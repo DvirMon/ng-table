@@ -228,7 +228,14 @@ export class NgpTableDirective<TRow = unknown, TValues extends ColumnValueMap = 
     if (isEditableTarget(event.target)) return;
 
     const table = this.ngpTable();
-    const renderRows = table.renderRows();
+    // Note: a group row with no registered cell has no element to hold focus, so it is left out of
+    // the order and arrowing passes over it, as before group headers became stops.
+    const renderRows = table
+      .renderRows()
+      .filter(
+        (row) =>
+          row.kind !== 'group' || this.elementOfGridCell({ area: 'group', rowId: row.id }) !== null,
+      );
     const order = {
       rowIds: renderRows.map((row) => row.id),
       columnIds: table.renderColumns().map((column) => column.id),
