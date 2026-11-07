@@ -122,6 +122,8 @@ export class NgpTableDirective<TRow = unknown, TValues extends ColumnValueMap = 
   // Note: set when focus leaves the grid; the row stays the Tab stop but its widgets go back to
   // `-1` until focus returns.
   private isRowWalkSuspended = false;
+  // Note: the last real column keyboard focus rested on, restored when leaving a group header.
+  private rememberedColumnId: string | null = null;
 
   constructor() {
     const flushAddedWidgets = this.keepAddedWidgetsOutOfTabOrder();
@@ -226,31 +228,38 @@ export class NgpTableDirective<TRow = unknown, TValues extends ColumnValueMap = 
     if (isEditableTarget(event.target)) return;
 
     const table = this.ngpTable();
-    const dataRows = table.renderRows().filter((row) => row.kind !== 'group');
+    const renderRows = table.renderRows();
     const order = {
-      rowIds: dataRows.map((row) => row.id),
+      rowIds: renderRows.map((row) => row.id),
       columnIds: table.renderColumns().map((column) => column.id),
+      groupRowIds: new Set(renderRows.filter((row) => row.kind === 'group').map((row) => row.id)),
     };
+    // Note: a group header or a treegrid row has no column, so the last real column is kept for
+    // the way back to a data cell.
+    if (current.area !== 'group' && current.columnId !== null) {
+      this.rememberedColumnId = current.columnId;
+    }
     // Note: direction and page step are read here, per keypress, so a host that changes either
     // between presses is followed.
     const focusedElement = this.elementOfGridCell(current) ?? this.host;
     const options = {
       isRtl: isRtlAt(this.host),
       pageSize: pageStepOf(this.host, focusedElement),
+      rememberedColumnId: this.rememberedColumnId ?? undefined,
     };
-    const rowDepths = dataRows.map((row) => row.depth);
+    const rowDepths = renderRows.map((row) => row.depth);
     const next = nextNavTarget(isTreegrid, { ...order, rowDepths }, current, event, options);
     if (next === null) return;
 
-    // A header target with no registered header cell has no element to hold focus: stay put.
-    const hasNoHeaderElement = next.area === 'header' && this.elementOfGridCell(next) === null;
-    if (hasNoHeaderElement) {
-      table.focus.moveTo(current);
+    // A header or group target with no registered cell has no element to hold focus: stay put.
+    const hasNoElement = next.area !== 'body' && this.elementOfGridCell(next) === null;
+    if (hasNoElement) {
+      table.focus.moveTo(this.toFocusTarget(current));
       event.preventDefault();
       return;
     }
 
-    table.focus.moveTo(next);
+    table.focus.moveTo(this.toFocusTarget(next));
     event.preventDefault();
   }
 
@@ -320,6 +329,18 @@ export class NgpTableDirective<TRow = unknown, TValues extends ColumnValueMap = 
       this.focusRegistry.enterCell(cell);
     }
 
+    if ('area' in cell && cell.area === 'group') {
+      const target = this.activeTarget();
+      const isGroupAlreadyActive =
+        target?.area === 'body' && target.columnId === null && target.rowId === cell.rowId;
+      if (isGroupAlreadyActive) return;
+
+      this.ngpTable().focus.moveTo({ area: 'body', rowId: cell.rowId, columnId: null });
+      return;
+    }
+
+    this.rememberedColumnId = cell.columnId;
+
     if ('area' in cell) {
       // Compares `area` too: a body cell and a header cell share column ids.
       const target = this.activeTarget();
@@ -377,7 +398,15 @@ export class NgpTableDirective<TRow = unknown, TValues extends ColumnValueMap = 
 
   private toGridCell(target: FocusTarget | null): GridCell | null {
     if (target?.area === 'header') return { area: 'header', columnId: target.columnId };
-    if (target?.area !== 'body' || target.columnId === null) return null;
+    if (target?.area !== 'body') return null;
+    if (target.columnId === null) {
+      // Note: a body target without a column is a group header's full-width cell; a data row
+      // with no column is row focus, which this grid does not address.
+      const isGroupRow = this.ngpTable()
+        .renderRows()
+        .some((row) => row.id === target.rowId && row.kind === 'group');
+      return isGroupRow ? { area: 'group', rowId: target.rowId } : null;
+    }
     return { area: 'body', rowId: target.rowId, columnId: target.columnId };
   }
 
@@ -390,15 +419,24 @@ export class NgpTableDirective<TRow = unknown, TValues extends ColumnValueMap = 
     this.ngpTable().focus.moveTo({ area: 'body', rowId: row.rowId, columnId: null });
   }
 
-  // Like `toGridCell`, but a body target with no column resolves to its row.
+  // Like `toGridCell`, but a body target with no column on a data row resolves to its row. On a
+  // group row the same target is the group header's stop, which `toGridCell` already resolves.
   private toFocusableCell(target: FocusTarget | null): GridCell | RowTarget | null {
+    const cell = this.toGridCell(target);
+    if (cell !== null) return cell;
     if (isRowTarget(target)) return { area: 'body', rowId: target.rowId, columnId: null };
-    return this.toGridCell(target);
+    return null;
   }
 
-  // Note: the registry tells header from body by an `area` key, so a body cell is passed without it.
+  private toFocusTarget(cell: TreegridTarget): FocusTarget {
+    if (cell.area === 'group') return { area: 'body', rowId: cell.rowId, columnId: null };
+    return cell;
+  }
+
+  // Note: the registry tells header, group and row cells from body by an `area` key, so a body
+  // cell is passed without it.
   private registryCellOf(cell: GridCell | RowTarget): RegistryCell {
-    if (cell.area === 'header' || isRowTarget(cell)) return cell;
+    if (cell.area === 'header' || cell.area === 'group' || isRowTarget(cell)) return cell;
     return { rowId: cell.rowId, columnId: cell.columnId };
   }
 
