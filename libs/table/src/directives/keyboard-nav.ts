@@ -137,9 +137,13 @@ function nextFromBody(
 
   // Note: a group header has no column of its own, so vertical moves out of it use the last real
   // column the caller remembered.
+  // Note: a remembered column that left the order (hidden, removed) falls back to the first one.
+  const remembered = options.rememberedColumnId;
   const columnId =
     current.area === 'group'
-      ? (options.rememberedColumnId ?? order.columnIds[0])
+      ? remembered !== undefined && order.columnIds.includes(remembered)
+        ? remembered
+        : order.columnIds[0]
       : current.columnId;
   const columnIndex = order.columnIds.indexOf(columnId);
   if (columnIndex === -1) return null;
