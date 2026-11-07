@@ -128,14 +128,14 @@ describe('group header cell → / ← in a treegrid', () => {
     expect(rowCount()).toBeGreaterThan(collapsed);
   });
 
-  it('leaves Enter alone', () => {
+  it('expands a collapsed group on Enter', () => {
     const { flush, groupCell, rowCount } = setup(TreegridGroupHost);
     const collapsed = rowCount();
 
     press(groupCell(), 'Enter');
     flush();
 
-    expect(rowCount()).toBe(collapsed);
+    expect(rowCount()).toBeGreaterThan(collapsed);
   });
 });
 
