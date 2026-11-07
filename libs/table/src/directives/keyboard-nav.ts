@@ -234,12 +234,13 @@ export function nextTreegridTarget(
   if (current.area === 'header') {
     const isHeaderKnown = order.columnIds.includes(current.columnId);
     const hasRows = order.rowIds.length > 0;
-    if (key === 'ArrowDown' && isHeaderKnown && hasRows) return rowAt(order, 0);
+    if (key === 'ArrowDown' && isHeaderKnown && hasRows) return rowStopAt(order, 0);
     return nextGridTarget(order, current, withKey(event, key), gridOptions);
   }
 
-  // Note: a group header is one full-width stop; the grid map owns it, not the row walk.
-  if (current.area === 'group') return nextGridTarget(order, current, withKey(event, key), gridOptions);
+  if (current.area === 'group') {
+    return nextFromGroup(order, current, withKey(event, key), isCtrl, gridOptions);
+  }
 
   if (current.columnId === null) return nextFromRow(order, current, key, options.pageSize);
 
@@ -247,6 +248,37 @@ export function nextTreegridTarget(
   const isFirstColumn = order.columnIds[0] === current.columnId;
   if (key === 'ArrowLeft' && isFirstColumn && rowIndex !== -1) return rowAt(order, rowIndex);
   return nextGridTarget(order, current, withKey(event, key), gridOptions);
+}
+
+// Note: a group header is one full-width stop; the grid map owns its keys. What changes in a
+// treegrid is where the walk lands: Ctrl+Home/End go to the first/last row stop, as they do from a
+// row, and a vertical move lands on the neighbouring row, not a cell, unless a real column was
+// remembered (the "way back to a data cell", K8a).
+function nextFromGroup(
+  order: TreegridNavOrder,
+  current: GroupCell,
+  event: NavKey,
+  isCtrl: boolean,
+  options: GridNavOptions,
+): TreegridTarget | null {
+  if (order.rowIds.indexOf(current.rowId) === -1) return null;
+
+  if (isCtrl && event.key === 'End') return rowStopAt(order, order.rowIds.length - 1);
+  if (isCtrl && event.key === 'Home') return rowStopAt(order, 0);
+
+  const next = nextGridTarget(order, current, event, options);
+  const remembered = options.rememberedColumnId;
+  const hasRememberedColumn = remembered !== undefined && order.columnIds.includes(remembered);
+  const isCellWithoutMemory = next?.area === 'body' && !hasRememberedColumn;
+  if (isCellWithoutMemory) return rowAt(order, order.rowIds.indexOf(next.rowId));
+  return next;
+}
+
+// The row-level stop: the group header's single cell, or the row itself.
+function rowStopAt(order: NavOrder, rowIndex: number): TreegridTarget {
+  const rowId = order.rowIds[rowIndex];
+  if (order.groupRowIds?.has(rowId) === true) return { area: 'group', rowId };
+  return rowAt(order, rowIndex);
 }
 
 function nextFromRow(
@@ -262,22 +294,22 @@ function nextFromRow(
   const hasColumns = order.columnIds.length > 0;
   switch (key) {
     case 'ArrowUp':
-      if (rowIndex > 0) return rowAt(order, rowIndex - 1);
+      if (rowIndex > 0) return rowStopAt(order, rowIndex - 1);
       return hasColumns ? headerAt(order, 0) : current;
     case 'ArrowDown':
-      return rowAt(order, Math.min(rowIndex + 1, lastRow));
+      return rowStopAt(order, Math.min(rowIndex + 1, lastRow));
     case 'Home':
-      return rowAt(order, 0);
+      return rowStopAt(order, 0);
     case 'End':
-      return rowAt(order, lastRow);
+      return rowStopAt(order, lastRow);
     case 'PageUp':
-      return rowAt(order, Math.max(rowIndex - pageSize, 0));
+      return rowStopAt(order, Math.max(rowIndex - pageSize, 0));
     case 'PageDown':
-      return rowAt(order, Math.min(rowIndex + pageSize, lastRow));
+      return rowStopAt(order, Math.min(rowIndex + pageSize, lastRow));
     case 'ArrowRight':
       return hasColumns ? { area: 'body', ...cellAt(order, rowIndex, 0) } : current;
     case 'ArrowLeft':
-      return rowAt(order, parentIndexOf(order, rowIndex));
+      return rowStopAt(order, parentIndexOf(order, rowIndex));
     default:
       return null;
   }
