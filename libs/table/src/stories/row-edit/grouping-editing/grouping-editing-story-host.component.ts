@@ -7,6 +7,7 @@ import { groupOrder } from '../../../api/features/with-grouping/schema';
 import { withSorting } from '../../../api/features/with-sorting';
 import { NgpTableDirective } from '../../../directives/ngp-table.directive';
 import { NgpTableRowMoveDirective } from '../../../directives/ngp-table-row-move.directive';
+import { NgpTableCellDirective } from '../../../directives/ngp-table-cell.directive';
 import { NgpTableRowDirective } from '../../../directives/ngp-table-row.directive';
 import { toAriaSort } from '../fixtures/utils';
 import { NullableSelectFieldDirective } from './nullable-select-field.directive';
@@ -43,6 +44,7 @@ function hasCategory(key: GroupKey): boolean {
     NgpTableDirective,
     NgpTableRowMoveDirective,
     NgpTableRowDirective,
+    NgpTableCellDirective,
     NullableSelectFieldDirective,
   ],
   templateUrl: './grouping-editing-story-host.component.html',

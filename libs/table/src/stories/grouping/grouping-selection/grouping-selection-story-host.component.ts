@@ -2,6 +2,7 @@ import { Component, computed, input, signal } from '@angular/core';
 import {
   createTable,
   NgpTableDirective,
+  NgpTableCellDirective,
   NgpTableRowDirective,
   setGroupLevels,
   withFiltering,
@@ -33,6 +34,7 @@ import type { CascadeMode } from './grouping-selection.types';
   imports: [
     NgpTableDirective,
     NgpTableRowDirective,
+    NgpTableCellDirective,
     ...GROUPING_STORY_PIPES,
     GroupingSelectionToolbarComponent,
   ],

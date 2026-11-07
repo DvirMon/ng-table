@@ -3,6 +3,7 @@ import {
   aggregate,
   createTable,
   NgpTableDirective,
+  NgpTableCellDirective,
   NgpTableRowDirective,
   patchRow,
   withGrouping,
@@ -39,6 +40,7 @@ const BREAKABLE_ROW_AMOUNT =
   imports: [
     NgpTableDirective,
     NgpTableRowDirective,
+    NgpTableCellDirective,
     ...GROUPING_STORY_PIPES,
     GroupingAggregatesToolbarComponent,
   ],

@@ -3,6 +3,7 @@ import {
   addGroupLevel,
   createTable,
   NgpTableDirective,
+  NgpTableCellDirective,
   NgpTableRowDirective,
   removeGroupLevel,
   setGroupLevels,
@@ -28,7 +29,12 @@ import type { GroupedColumnMode } from './grouping-columns.types';
   selector: 'ngp-grouping-columns-story-host',
   templateUrl: './grouping-columns-story-host.component.html',
   styleUrls: ['../../styles/story-host.css', '../grouping-story.css'],
-  imports: [NgpTableDirective, NgpTableRowDirective, ...GROUPING_STORY_PIPES],
+  imports: [
+    NgpTableDirective,
+    NgpTableRowDirective,
+    NgpTableCellDirective,
+    ...GROUPING_STORY_PIPES,
+  ],
 })
 export class GroupingColumnsStoryHostComponent {
   readonly groupedColumnMode = input<GroupedColumnMode>('keep');

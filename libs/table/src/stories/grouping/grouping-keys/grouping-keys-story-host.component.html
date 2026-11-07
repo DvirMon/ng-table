@@ -31,25 +31,25 @@
       @for (row of table.renderRows(); track row.id) {
         <tr [ngpTableRow]="row">
           @if (row.kind === 'group') {
-            @for (column of table.renderColumns(); track column.id; let isFirst = $first) {
-              <td class="story-host__cell" [class.grouping-story__cell--label]="isFirst">
-                @if (isFirst) {
-                  <span class="grouping-story__group-label">
-                    {{ row.groupKey?.label }}:
-                    @if (row.groupKey?.value | isBlankGroup) {
-                      <span class="grouping-story__group-label--blank">no value</span>
-                    } @else if (isDateValue(row.groupKey?.value)) {
-                      {{ row.groupKey.value | dealDate }}
-                    } @else {
-                      {{ row.groupKey?.value }}
-                    }
-                  </span>
-                  @if (showCount()) {
-                    <span class="grouping-story__count">{{ row | groupRowCount: table }}</span>
-                  }
+            <td
+              class="story-host__cell grouping-story__cell--label"
+              [ngpTableCell]="0"
+              [attr.colspan]="table.renderColumns().length"
+            >
+              <span class="grouping-story__group-label">
+                {{ row.groupKey?.label }}:
+                @if (row.groupKey?.value | isBlankGroup) {
+                  <span class="grouping-story__group-label--blank">no value</span>
+                } @else if (isDateValue(row.groupKey?.value)) {
+                  {{ row.groupKey.value | dealDate }}
+                } @else {
+                  {{ row.groupKey?.value }}
                 }
-              </td>
-            }
+              </span>
+              @if (showCount()) {
+                <span class="grouping-story__count">{{ row | groupRowCount: table }}</span>
+              }
+            </td>
           } @else {
             @for (column of table.renderColumns(); track column.id; let isFirst = $first) {
               <td

@@ -2,6 +2,7 @@ import { Component, input, signal } from '@angular/core';
 import {
   addGroupLevel,
   createTable,
+  NgpTableCellDirective,
   NgpTableDirective,
   NgpTableRowDirective,
   removeGroupLevel,
@@ -27,7 +28,12 @@ import { GROUPING_STORY_PIPES } from '../grouping-story.pipes';
   selector: 'ngp-grouping-basic-story-host',
   templateUrl: './grouping-basic-story-host.component.html',
   styleUrls: ['../../styles/story-host.css', '../grouping-story.css'],
-  imports: [NgpTableDirective, NgpTableRowDirective, ...GROUPING_STORY_PIPES],
+  imports: [
+    NgpTableDirective,
+    NgpTableRowDirective,
+    NgpTableCellDirective,
+    ...GROUPING_STORY_PIPES,
+  ],
 })
 export class GroupingBasicStoryHostComponent {
   readonly showCount = input(true);
