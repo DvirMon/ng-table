@@ -16,8 +16,8 @@ import { NGP_TABLE_ROW, NGP_TABLE_STORE } from './table.tokens';
  * Marks a `<td>` or `<div>` as a grid body cell and makes it a roving-tabindex stop.
  *
  * @remarks
- * Sets `role="gridcell"` and `aria-colindex`. Only the active cell is a Tab stop; group rows
- * bind no `tabindex`.
+ * Sets `role="gridcell"` and `aria-colindex`. Only the active cell is a Tab stop. In a group
+ * header row, put it on the one full-width cell (`colspan`); that cell is the group's stop.
  *
  * @example
  * <td [ngpTableCell]="0">{{ row.name }}</td>
@@ -49,21 +49,33 @@ export class NgpTableCellDirective {
       const columnId = this.table.ngpTable().renderColumns()[this.ngpTableCell()]?.id;
       const isGroupRow = this.row?.isGroupHeader() ?? true;
       const registry = this.focusRegistry;
-      if (registry === null) return;
-      if (rowId === undefined || columnId === undefined || isGroupRow) return;
+      if (registry === null || rowId === undefined) return;
+
+      // A group header row is one full-width stop, so its cell registers without a column.
+      if (isGroupRow) {
+        registry.register({ area: 'group', rowId }, this.element);
+        onCleanup(() => registry.unregister(this.element));
+        return;
+      }
+      if (columnId === undefined) return;
 
       registry.register({ rowId, columnId }, this.element);
       onCleanup(() => registry.unregister(this.element));
     });
   }
 
-  // Roving tabindex: the one cell matching `activeTarget` is the Tab stop. Group rows bind no
-  // attribute (group stops are #240).
+  // Roving tabindex: the one cell matching `activeTarget` is the Tab stop. A group header's cell
+  // matches a body target with no column.
   protected readonly tabindex: Signal<0 | -1 | null> = computed((): 0 | -1 | null => {
     const row = this.row;
-    if (row === null || row.isGroupHeader()) return null;
+    if (row === null) return null;
 
     const target = this.table.activeTarget();
+    if (row.isGroupHeader()) {
+      const isActiveGroup =
+        target?.area === 'body' && target.columnId === null && target.rowId === row.rowId();
+      return isActiveGroup ? 0 : -1;
+    }
     const columnId = this.table.ngpTable().renderColumns()[this.ngpTableCell()]?.id;
     const isActiveCell =
       target?.area === 'body' && target.rowId === row.rowId() && target.columnId === columnId;

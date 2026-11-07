@@ -4,6 +4,8 @@ import type { RowId } from '../api/types';
 export type NavOrder = {
   readonly rowIds: readonly RowId[];
   readonly columnIds: readonly string[];
+  /** The ids in `rowIds` that are group header rows; each is one full-width stop. */
+  readonly groupRowIds?: ReadonlySet<RowId>;
 };
 
 /** A body cell addressed by its row id and column id. */
@@ -34,14 +36,27 @@ export function isRowTarget(
   return target?.area === 'body' && target.columnId === null;
 }
 
-/** Anything the focus registry can hold: a body cell, a header cell or a treegrid row. */
-export type RegistryCell = BodyCell | HeaderCell | RowTarget;
+/** The single full-width cell of a group header row, addressed by its row id. */
+export type GroupCell = { readonly area: 'group'; readonly rowId: RowId };
 
-/** Any cell grid navigation can address: a header cell or a body cell. */
-export type GridCell = HeaderCell | GridBodyCell;
+/**
+ * Anything the focus registry can hold: a body cell, a header cell, a group header cell or a
+ * treegrid row.
+ */
+export type RegistryCell = BodyCell | HeaderCell | GroupCell | RowTarget;
 
-/** Inputs grid navigation needs beyond the key press: text direction and rows per page. */
-export type GridNavOptions = { readonly isRtl: boolean; readonly pageSize: number };
+/** Any cell grid navigation can address: a header cell, a body cell or a group header cell. */
+export type GridCell = HeaderCell | GridBodyCell | GroupCell;
+
+/**
+ * Inputs grid navigation needs beyond the key press: text direction and rows per page.
+ * `rememberedColumnId` is the last real column, restored when leaving a group header.
+ */
+export type GridNavOptions = {
+  readonly isRtl: boolean;
+  readonly pageSize: number;
+  readonly rememberedColumnId?: string;
+};
 
 /** Any target treegrid navigation can address: a header cell, a body cell or a whole row. */
 export type TreegridTarget = GridCell | RowTarget;

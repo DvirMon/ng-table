@@ -78,11 +78,16 @@ export function createFocusRegistry(): FocusRegistry {
     return 'area' in cell && cell.area === 'body';
   }
 
-  // Note: the key carries the id's type so row `1` and row `'1'` stay distinct. Header keys start
-  // with `header|`, which no body key can (those start with a `typeof` name and `:`).
+  // Note: the key carries the id's type so row `1` and row `'1'` stay distinct. Header, group and
+  // row keys start with `header|`, `group|` and `row|`, which no body key can (those start with a
+  // `typeof` name and `:`).
   function keyOf(cell: RegistryCell): string {
     if (isRow(cell)) return `row|${typeof cell.rowId}:${String(cell.rowId)}`;
-    if ('area' in cell) return `header|${cell.columnId}`;
+    if ('area' in cell) {
+      return cell.area === 'header'
+        ? `header|${cell.columnId}`
+        : `group|${typeof cell.rowId}:${String(cell.rowId)}`;
+    }
     return `${typeof cell.rowId}:${String(cell.rowId)}|${cell.columnId}`;
   }
 

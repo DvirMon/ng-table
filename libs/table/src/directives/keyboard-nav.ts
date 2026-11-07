@@ -3,6 +3,7 @@ import type {
   GridBodyCell,
   GridCell,
   GridNavOptions,
+  GroupCell,
   HeaderCell,
   NavKey,
   NavOrder,
@@ -75,9 +76,8 @@ export function nextGridTarget(
   if (isCtrl && event.key.startsWith('Arrow')) return null;
 
   const key = options.isRtl ? swapHorizontal(event.key) : event.key;
-  return current.area === 'header'
-    ? nextFromHeader(order, current, key, isCtrl)
-    : nextFromBody(order, current, withKey(event, key), isCtrl, options.pageSize);
+  if (current.area === 'header') return nextFromHeader(order, current, key, isCtrl);
+  return nextFromBody(order, current, withKey(event, key), isCtrl, options);
 }
 
 // Note: copies the fields by name; spreading a real `KeyboardEvent` loses its prototype getters.
@@ -110,7 +110,7 @@ function nextFromHeader(
     case 'ArrowRight':
       return headerAt(order, Math.min(columnIndex + 1, lastColumn));
     case 'ArrowDown':
-      return hasRows ? { area: 'body', ...cellAt(order, 0, columnIndex) } : current;
+      return hasRows ? stopAt(order, 0, order.columnIds[columnIndex]) : current;
     case 'ArrowUp':
     case 'PageUp':
     case 'PageDown':
@@ -118,7 +118,7 @@ function nextFromHeader(
     case 'Home':
       return headerAt(order, 0);
     case 'End':
-      if (isCtrl && hasRows) return { area: 'body', ...cellAt(order, lastRow, lastColumn) };
+      if (isCtrl && hasRows) return stopAt(order, lastRow, order.columnIds[lastColumn]);
       return headerAt(order, lastColumn);
     default:
       return null;
@@ -127,30 +127,61 @@ function nextFromHeader(
 
 function nextFromBody(
   order: NavOrder,
-  current: GridBodyCell,
+  current: GridBodyCell | GroupCell,
   event: NavKey,
   isCtrl: boolean,
-  pageSize: number,
+  options: GridNavOptions,
 ): GridCell | null {
   const rowIndex = order.rowIds.indexOf(current.rowId);
-  const columnIndex = order.columnIds.indexOf(current.columnId);
-  const isCurrentInOrder = rowIndex !== -1 && columnIndex !== -1;
-  if (!isCurrentInOrder) return null;
+  if (rowIndex === -1) return null;
+
+  // Note: a group header has no column of its own, so vertical moves out of it use the last real
+  // column the caller remembered.
+  const columnId =
+    current.area === 'group'
+      ? (options.rememberedColumnId ?? order.columnIds[0])
+      : current.columnId;
+  const columnIndex = order.columnIds.indexOf(columnId);
+  if (columnIndex === -1) return null;
 
   const lastRow = order.rowIds.length - 1;
-  const isFirstRow = rowIndex === 0;
+  const lastColumnId = order.columnIds[order.columnIds.length - 1];
 
-  if (event.key === 'ArrowUp' && isFirstRow) return headerAt(order, columnIndex);
-  if (event.key === 'Home' && isCtrl) return headerAt(order, 0);
-  if (event.key === 'PageUp') {
-    return { area: 'body', ...cellAt(order, Math.max(rowIndex - pageSize, 0), columnIndex) };
+  switch (event.key) {
+    case 'ArrowUp':
+      return rowIndex === 0 ? headerAt(order, columnIndex) : stopAt(order, rowIndex - 1, columnId);
+    case 'ArrowDown':
+      return stopAt(order, Math.min(rowIndex + 1, lastRow), columnId);
+    case 'PageUp':
+      return stopAt(order, Math.max(rowIndex - options.pageSize, 0), columnId);
+    case 'PageDown':
+      return stopAt(order, Math.min(rowIndex + options.pageSize, lastRow), columnId);
+    case 'Home':
+      if (isCtrl) return headerAt(order, 0);
+      break;
+    case 'End':
+      if (isCtrl) return stopAt(order, lastRow, lastColumnId);
+      break;
+    default:
+      break;
   }
-  if (event.key === 'PageDown') {
-    return { area: 'body', ...cellAt(order, Math.min(rowIndex + pageSize, lastRow), columnIndex) };
-  }
+
+  // Note: a group header is one full-width cell, so a horizontal move stays on it (handled, no move).
+  if (current.area === 'group') return isHorizontalKey(event.key) ? current : null;
 
   const target = nextBodyTarget(order, { rowId: current.rowId, columnId: current.columnId }, event);
   return target === null ? null : { area: 'body', ...target };
+}
+
+function isHorizontalKey(key: string): boolean {
+  return key === 'ArrowLeft' || key === 'ArrowRight' || key === 'Home' || key === 'End';
+}
+
+// The stop at a row: the group header's single cell, or the data cell at `columnId`.
+function stopAt(order: NavOrder, rowIndex: number, columnId: string): GridCell {
+  const rowId = order.rowIds[rowIndex];
+  if (order.groupRowIds?.has(rowId) === true) return { area: 'group', rowId };
+  return { area: 'body', rowId, columnId };
 }
 
 function swapHorizontal(key: string): string {
@@ -190,7 +221,11 @@ export function nextTreegridTarget(
 
   const key = options.isRtl ? swapHorizontal(event.key) : event.key;
   // Note: the key is already swapped for RTL, so the grid map must not swap it again.
-  const gridOptions: GridNavOptions = { isRtl: false, pageSize: options.pageSize };
+  const gridOptions: GridNavOptions = {
+    isRtl: false,
+    pageSize: options.pageSize,
+    rememberedColumnId: options.rememberedColumnId,
+  };
 
   if (current.area === 'header') {
     const isHeaderKnown = order.columnIds.includes(current.columnId);
@@ -198,6 +233,9 @@ export function nextTreegridTarget(
     if (key === 'ArrowDown' && isHeaderKnown && hasRows) return rowAt(order, 0);
     return nextGridTarget(order, current, withKey(event, key), gridOptions);
   }
+
+  // Note: a group header is one full-width stop; the grid map owns it, not the row walk.
+  if (current.area === 'group') return nextGridTarget(order, current, withKey(event, key), gridOptions);
 
   if (current.columnId === null) return nextFromRow(order, current, key, options.pageSize);
 
