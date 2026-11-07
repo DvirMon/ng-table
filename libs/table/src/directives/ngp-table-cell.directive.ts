@@ -19,7 +19,8 @@ import { NGP_TABLE_ROW, NGP_TABLE_STORE } from './table.tokens';
  * @remarks
  * Sets `role="gridcell"` and `aria-colindex`. Only the active cell is a Tab stop. In a group
  * header row, put it on the one full-width cell (`colspan`); that cell is the group's stop.
- * In a treegrid, → expands and ← collapses the focused group (swapped under RTL).
+ * In a treegrid, the group cell carries `aria-expanded`, and → expands and ← collapses the
+ * focused group (swapped under RTL).
  *
  * @example
  * <td [ngpTableCell]="0">{{ row.name }}</td>
@@ -32,6 +33,7 @@ import { NGP_TABLE_ROW, NGP_TABLE_STORE } from './table.tokens';
     role: 'gridcell',
     '[attr.aria-colindex]': 'ngpTableCell() + 1',
     '[attr.tabindex]': 'tabindex()',
+    '[attr.aria-expanded]': 'ariaExpanded()',
     '(keydown)': 'toggleGroupOnKeydown($event)',
   },
 })
@@ -86,6 +88,17 @@ export class NgpTableCellDirective {
     else return;
     event.preventDefault();
   }
+
+  // Note: APG puts a treegrid parent's `aria-expanded` on the row or one of its cells; the
+  // group cell holds focus, so it goes here and not on the row.
+  protected readonly ariaExpanded: Signal<'true' | 'false' | null> = computed(
+    (): 'true' | 'false' | null => {
+      const row = this.row;
+      if (row === null || !row.isGroupHeader()) return null;
+      if (!this.table.isTreegrid() || !hasTree(this.table.ngpTable())) return null;
+      return row.ngpTableRow().isExpanded === true ? 'true' : 'false';
+    },
+  );
 
   // Roving tabindex: the one cell matching `activeTarget` is the Tab stop. A group header's cell
   // matches a body target with no column.

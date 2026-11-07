@@ -8,7 +8,8 @@ import { NGP_TABLE_ROW, NGP_TABLE_STORE } from './table.tokens';
  * `data-expandable` (has children) and `data-expanded` (currently open).
  *
  * @remarks
- * Also sets `aria-level` (depth + 1) and, on an expandable row only, `aria-expanded`. With the
+ * Also sets `aria-level` (depth + 1) and, on an expandable non-group row, `aria-expanded` (a
+ * group header's sits on its group cell). With the
  * row itself focused, → expands, ← collapses (swapped under RTL) and Enter toggles an expandable
  * row. Keys from a cell or widget inside the row are left alone.
  *
@@ -23,7 +24,7 @@ import { NGP_TABLE_ROW, NGP_TABLE_STORE } from './table.tokens';
     '[attr.data-expandable]': 'isExpandable() ? "" : null',
     '[attr.data-expanded]': 'isExpanded() ? "" : null',
     '[attr.aria-level]': 'ariaLevel()',
-    '[attr.aria-expanded]': 'isExpandable() ? (isExpanded() ? "true" : "false") : null',
+    '[attr.aria-expanded]': 'hasAriaExpanded() ? (isExpanded() ? "true" : "false") : null',
     '(keydown)': 'toggleOnKeydown($event)',
   },
 })
@@ -42,6 +43,11 @@ export class NgpTableTreeRowDirective {
 
   protected readonly isExpandable: Signal<boolean> = computed(
     (): boolean => this.row.ngpTableRow().hasChildren === true,
+  );
+
+  // Note: a group header's `aria-expanded` sits on its focusable group cell (`ngpTableCell`).
+  protected readonly hasAriaExpanded: Signal<boolean> = computed(
+    (): boolean => this.isExpandable() && !this.row.isGroupHeader(),
   );
 
   protected readonly isExpanded: Signal<boolean> = computed(
