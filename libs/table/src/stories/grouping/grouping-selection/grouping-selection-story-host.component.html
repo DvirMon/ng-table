@@ -72,20 +72,20 @@
                 (change)="onToggleGroupSelection(row)"
               />
             </td>
-            @for (column of table.renderColumns(); track column.id; let isFirst = $first) {
-              <td class="story-host__cell" [class.grouping-story__cell--label]="isFirst">
-                @if (isFirst) {
-                  @if (row.groupKey?.value | isBlankGroup) {
-                    <span class="grouping-story__group-label grouping-story__group-label--blank">
-                      no value
-                    </span>
-                  } @else {
-                    <span class="grouping-story__group-label">{{ row.groupKey?.value }}</span>
-                  }
-                  <span class="grouping-story__count">{{ row | groupRowCount: table }}</span>
-                }
-              </td>
-            }
+            <td
+              class="story-host__cell grouping-story__cell--label"
+              [ngpTableCell]="0"
+              [attr.colspan]="table.renderColumns().length"
+            >
+              @if (row.groupKey?.value | isBlankGroup) {
+                <span class="grouping-story__group-label grouping-story__group-label--blank">
+                  no value
+                </span>
+              } @else {
+                <span class="grouping-story__group-label">{{ row.groupKey?.value }}</span>
+              }
+              <span class="grouping-story__count">{{ row | groupRowCount: table }}</span>
+            </td>
           } @else {
             @if (row.data; as rowData) {
               <td class="story-host__cell">

@@ -61,30 +61,30 @@
       @for (row of table.renderRows(); track row.id) {
         @if (row.kind === 'group') {
           <tr [ngpTableRow]="row" ngpTableTreeRow>
-            @for (column of table.renderColumns(); track column.id; let isFirst = $first) {
-              <td class="story-host__cell">
-                @if (isFirst) {
-                  <button
-                    ngpTableTreeToggle
-                    [attr.aria-label]="
-                      (row.groupKey?.value | isBlankGroup)
-                        ? 'the unlabelled group'
-                        : row.groupKey?.value
-                    "
-                  >
-                    ▸
-                  </button>
-                  @if (row.groupKey?.value | isBlankGroup) {
-                    <span class="grouping-story__group-label grouping-story__group-label--blank">
-                      no value
-                    </span>
-                  } @else {
-                    <span class="grouping-story__group-label">{{ row.groupKey?.value }}</span>
-                  }
-                  <span class="grouping-story__count">{{ row | groupRowCount: table }}</span>
-                }
-              </td>
-            }
+            <td
+              class="story-host__cell"
+              [ngpTableCell]="0"
+              [attr.colspan]="table.renderColumns().length"
+            >
+              <button
+                ngpTableTreeToggle
+                [attr.aria-label]="
+                  (row.groupKey?.value | isBlankGroup)
+                    ? 'the unlabelled group'
+                    : row.groupKey?.value
+                "
+              >
+                ▸
+              </button>
+              @if (row.groupKey?.value | isBlankGroup) {
+                <span class="grouping-story__group-label grouping-story__group-label--blank">
+                  no value
+                </span>
+              } @else {
+                <span class="grouping-story__group-label">{{ row.groupKey?.value }}</span>
+              }
+              <span class="grouping-story__count">{{ row | groupRowCount: table }}</span>
+            </td>
           </tr>
         } @else {
           <tr [ngpTableRow]="row" ngpTableTreeRow>

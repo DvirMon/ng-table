@@ -3,6 +3,7 @@ import {
   createTable,
   grouping,
   NgpTableDirective,
+  NgpTableCellDirective,
   NgpTableRowDirective,
   withGrouping,
   type GroupKey,
@@ -36,6 +37,7 @@ function isPresentKey(key: GroupKey): boolean {
   imports: [
     NgpTableDirective,
     NgpTableRowDirective,
+    NgpTableCellDirective,
     ...GROUPING_STORY_PIPES,
     GroupingWhenToolbarComponent,
   ],

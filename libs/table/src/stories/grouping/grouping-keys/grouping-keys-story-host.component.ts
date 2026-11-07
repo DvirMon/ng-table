@@ -3,6 +3,7 @@ import {
   createTable,
   groupKey,
   NgpTableDirective,
+  NgpTableCellDirective,
   NgpTableRowDirective,
   withGrouping,
 } from '../../../index';
@@ -31,7 +32,12 @@ function monthOf(date: Date): string {
   selector: 'ngp-grouping-keys-story-host',
   templateUrl: './grouping-keys-story-host.component.html',
   styleUrls: ['../../styles/story-host.css', '../grouping-story.css'],
-  imports: [NgpTableDirective, NgpTableRowDirective, ...GROUPING_STORY_PIPES],
+  imports: [
+    NgpTableDirective,
+    NgpTableRowDirective,
+    NgpTableCellDirective,
+    ...GROUPING_STORY_PIPES,
+  ],
 })
 export class GroupingKeysStoryHostComponent {
   readonly bucketClosedAtByMonth = input(true);

@@ -4,6 +4,7 @@ import {
   createTable,
   groupingAsync,
   NgpTableDirective,
+  NgpTableCellDirective,
   NgpTableRowDirective,
   withGrouping,
 } from '../../../index';
@@ -27,7 +28,12 @@ import { GROUPING_STORY_PIPES } from '../grouping-story.pipes';
   selector: 'ngp-grouping-async-rule-story-host',
   templateUrl: './grouping-async-rule-story-host.component.html',
   styleUrls: ['../../styles/story-host.css', '../grouping-story.css'],
-  imports: [NgpTableDirective, NgpTableRowDirective, ...GROUPING_STORY_PIPES],
+  imports: [
+    NgpTableDirective,
+    NgpTableRowDirective,
+    NgpTableCellDirective,
+    ...GROUPING_STORY_PIPES,
+  ],
 })
 export class GroupingAsyncRuleStoryHostComponent {
   readonly forceFailure = input(false);
