@@ -174,7 +174,7 @@ export class NgpTableExpandToggleDirective {
 
 The body is a `grid` (or, with `withTree()`, a `treegrid`) of `gridcell`s with one Tab stop ([ADR-0030](../../adr/0030-table-wide-keyboard-model.md)).
 
-- **Roving tabindex.** The cell at the stored position has `tabindex="0"`; every other data cell has `-1`. A group header's full-width `ngpTableCell` is its stop, with the same `0` / `-1` rule.
+- **Roving tabindex.** The cell at the stored position has `tabindex="0"`; every other data cell has `-1`. A group header's full-width `ngpTableCell` is its stop, with the same `0` / `-1` rule. A group row that renders one cell per column (e.g. per-column aggregates) puts `ngpTableCell` on its first cell only.
 - **Entry.** With no stored position, the Tab stop is the first data row's first cell. Afterwards it is the last focused cell.
 - **Keys.** Arrow keys move one cell. `Home` / `End` go to the row's first / last cell. `Ctrl` (`Cmd`) + `Home` goes to the first header cell; `Ctrl` (`Cmd`) + `End` to the last cell of the last row. There is no wrap: at an edge the position stays and the key is still handled. `Ctrl` + an arrow key, and `Alt` / `Shift` combinations, are not handled.
 - **Header row.** Header cells are arrow stops. `↑` from the first data row reaches the same-column header cell; `↓` returns to the same column. `←` / `→` / `Home` / `End` move across header cells. No wrap.
