@@ -145,7 +145,10 @@ Collapsible grouping (`withGrouping()` + `withTree()`) uses the same
 pair. A group collapses through `table.tree.toggle(groupId)`, and
 flattening stamps `hasChildren` / `isExpanded` on group rows, so the
 toggle still expands and collapses a group header. A click does not
-move focus: group rows are not treegrid stops until #240.
+move focus. A group header is an arrow stop (its full-width cell);
+with that cell focused in a treegrid, → expands and ← collapses the
+group (swapped under RTL), handled by `ngpTableCell`. In a plain
+`grid` the keys leave the group as it is.
 
 ```html
 <tr [ngpTableRow]="row" ngpTableTreeRow>
