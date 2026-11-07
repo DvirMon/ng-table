@@ -30,6 +30,7 @@ these directives reflect it and toggle it.
 With `withTree()` composed the host is `role="treegrid"`. Rows and
 cells are both keyboard stops. The row carries `aria-level` and
 `aria-expanded`; the toggle button carries neither (TR51).
+A group header is the exception: `aria-expanded` sits on its full-width `ngpTableCell`, not the row, because focus is on the cell (APG allows either, never both).
 
 ## `ngpTableTreeRow`
 
@@ -42,7 +43,7 @@ ARIA, set on the row:
 | Attribute       | Value                                                                 |
 | --------------- | --------------------------------------------------------------------- |
 | `aria-level`    | `depth + 1`, on every tree row                                        |
-| `aria-expanded` | `"true"` / `"false"` on an expandable row; absent on a leaf row       |
+| `aria-expanded` | `"true"` / `"false"` on an expandable non-group row; absent on a leaf or group row |
 
 Presence-only hooks (ADR-0026 rule 1) — `""` when true, absent
 otherwise:
