@@ -20,7 +20,7 @@ import { NGP_TABLE_ROW, NGP_TABLE_STORE } from './table.tokens';
  * Sets `role="gridcell"` and `aria-colindex`. Only the active cell is a Tab stop. In a group
  * header row, put it on the one full-width cell (`colspan`); that cell is the group's stop.
  * In a treegrid, the group cell carries `aria-expanded`, and → expands and ← collapses the
- * focused group (swapped under RTL).
+ * focused group (swapped under RTL), and Enter toggles it.
  *
  * @example
  * <td [ngpTableCell]="0">{{ row.name }}</td>
@@ -70,7 +70,8 @@ export class NgpTableCellDirective {
   }
 
   // Note: a group cell is the focus stop, so the tree row (which ignores keys from its cells)
-  // cannot do this. Same semantics as `ngpTableTreeRow`; a no-op key still falls through.
+  // cannot do this. Same semantics as `ngpTableTreeRow` (→/← expand/collapse, Enter toggles);
+  // a no-op arrow key still falls through. Space does nothing (K50).
   protected toggleGroupOnKeydown(event: Event): void {
     const row = this.row;
     if (!(event instanceof KeyboardEvent) || row === null || !row.isGroupHeader()) return;
@@ -85,6 +86,7 @@ export class NgpTableCellDirective {
 
     if (event.key === expandKey && isExpanded !== true) table.tree.expand([id]);
     else if (event.key === collapseKey && isExpanded === true) table.tree.collapse([id]);
+    else if (event.key === 'Enter') table.tree.toggle(id);
     else return;
     event.preventDefault();
   }
