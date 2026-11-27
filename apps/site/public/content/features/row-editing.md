@@ -61,6 +61,8 @@ Editing is tied to Signal Forms. Writing to `data` from an `(input)` handler, or
 
 ### Live table
 
+::demo row-editing/live-table
+
 The code above is the whole recipe. Per-cell `readonly` and `disabled` come from your form schema
 (`applyEach` with `disabled()` or `applyWhen`). No column option exists for it.
 

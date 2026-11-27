@@ -9,5 +9,7 @@
   <aside ngptCallout [kind]="block.variant">
     <ng-container *ngTemplateOutlet="list; context: { $implicit: block.blocks }" />
   </aside>
+  } @case ('demo') {
+  <ngpt-demo-block [demo]="block.demo" />
   } } }
 </ng-template>

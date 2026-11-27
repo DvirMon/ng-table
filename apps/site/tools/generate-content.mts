@@ -7,6 +7,8 @@
  *     Fetched lazily the first time the search overlay opens.
  *   - `public/content/<slug>.md` — each page's Markdown body, frontmatter stripped (path from
  *     `toPageBodyUrl`). Fetched when its page opens, then rendered by `ngpt-markdown-body`.
+ *   - `public/content/demos/<feature>/<recipe>.json` — the `.ts` files of each `::demo` a page uses
+ *     (path from `toDemoSourceUrl`), shown on the recipe's Source tab.
  *
  * Run: `npm run site:content`. `--check` writes nothing and fails when either file is stale.
  *
@@ -23,7 +25,11 @@ import { dirname, join, relative, resolve } from 'node:path';
 import type { Token, Tokens } from 'marked';
 import { parse as parseYaml } from 'yaml';
 import { createPageAnchors } from '../src/app/content/heading-anchor.ts';
-import { PAGE_BODY_DIR, toPageBodyUrl } from '../src/app/content/page-body-url.ts';
+import {
+  PAGE_BODY_DIR,
+  toDemoSourceUrl,
+  toPageBodyUrl,
+} from '../src/app/content/page-body-url.ts';
 import { decodeEntities, hasChildTokens, inlineText } from '../src/app/content/inline-text.ts';
 import type {
   ContentArchetype,
@@ -33,7 +39,7 @@ import type {
   ContentSection,
 } from '../src/app/content/content.types.ts';
 import type { SearchResultRecord } from '../src/app/design-system/search/search.types.ts';
-import { createMarkdown } from './content/markdown.mts';
+import { createMarkdown, type DemoToken } from './content/markdown.mts';
 
 const SITE_ROOT = resolve(import.meta.dirname, '..');
 const CONTENT_DIR = join(SITE_ROOT, 'content');
@@ -41,6 +47,7 @@ const NAV_FILE = join(CONTENT_DIR, 'nav.yml');
 const MANIFEST_FILE = join(SITE_ROOT, 'src/app/content/content.manifest.ts');
 const SEARCH_INDEX_FILE = join(SITE_ROOT, 'public/search-index.json');
 const PUBLIC_DIR = join(SITE_ROOT, 'public');
+const DEMOS_DIR = join(SITE_ROOT, 'src/app/demos');
 const PAGE_BODY_ROOT = join(PUBLIC_DIR, PAGE_BODY_DIR);
 const GENERATOR_PATH = 'apps/site/tools/generate-content.mts';
 
@@ -254,6 +261,34 @@ function isIndexedLevel(depth: number): depth is 2 | 3 {
   return depth === 2 || depth === 3;
 }
 
+function isDemoToken(token: Token): token is DemoToken {
+  return token.type === 'demo';
+}
+
+/** Ids of the `::demo` blocks at the top level of a page, in document order, without repeats. */
+function listDemos(page: SourcePage): string[] {
+  const ids = markdown.lexer(page.body).filter(isDemoToken).map((token) => token.demo);
+  return [...new Set(ids)];
+}
+
+interface DemoSourceFile {
+  name: string;
+  code: string;
+}
+
+/** A demo's `.ts` files, sorted by name; reports a `::demo` that names no folder. */
+function readDemoSources(page: SourcePage, demo: string): DemoSourceFile[] {
+  const dir = join(DEMOS_DIR, demo);
+  if (!existsSync(dir)) {
+    report(page.file, `\`::demo ${demo}\` has no folder at ${displayPath(dir)}`);
+    return [];
+  }
+  return readdirSync(dir)
+    .filter((name) => name.endsWith('.ts') && !name.endsWith('.spec.ts'))
+    .sort()
+    .map((name) => ({ name, code: readFileSync(join(dir, name), 'utf8').replaceAll('\r\n', '\n') }));
+}
+
 /**
  * Splits a page into regions at each H2/H3. An H4+ is not its own region (`Search Index.md`
  * § Granularity); its text and prose stay with the enclosing H2/H3 so nothing goes unsearched.
@@ -440,6 +475,13 @@ function main(): void {
     }
   }
 
+  const demoSources = new Map<string, DemoSourceFile[]>();
+  for (const page of lexed) {
+    for (const demo of listDemos(page.source)) {
+      demoSources.set(demo, readDemoSources(page.source, demo));
+    }
+  }
+
   const manifest = buildManifest(tree, lexed);
   const records = buildSearchIndex(lexed);
   checkAnchors(manifest, records);
@@ -456,6 +498,10 @@ function main(): void {
     ...lexed.map((page) => ({
       file: join(PUBLIC_DIR, toPageBodyUrl(page.source.frontmatter.slug)),
       text: page.source.body,
+    })),
+    ...[...demoSources].map(([demo, files]) => ({
+      file: join(PUBLIC_DIR, toDemoSourceUrl(demo)),
+      text: `${JSON.stringify(files, null, 2)}\n`,
     })),
   ];
   const expectedFiles = new Set(outputs.map((output) => output.file));
