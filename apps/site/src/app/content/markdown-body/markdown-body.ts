@@ -2,6 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { Callout } from '../../design-system/callout/callout';
 import { CodeBlock } from '../../design-system/code-block/code-block';
+import { DemoBlock } from './demo-block/demo-block';
 import { renderMarkdown } from './markdown-body.render';
 import type { MarkdownBlock } from './markdown-body.types';
 
@@ -12,7 +13,7 @@ import type { MarkdownBlock } from './markdown-body.types';
  */
 @Component({
   selector: 'ngpt-markdown-body',
-  imports: [NgTemplateOutlet, Callout, CodeBlock],
+  imports: [NgTemplateOutlet, Callout, CodeBlock, DemoBlock],
   templateUrl: './markdown-body.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: 'display: contents' },

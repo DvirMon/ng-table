@@ -20,4 +20,10 @@ export interface CalloutBlock {
   readonly blocks: readonly MarkdownBlock[];
 }
 
-export type MarkdownBlock = HtmlBlock | CodeFenceBlock | CalloutBlock;
+/** A `::demo <feature>/<recipe>` line, mounted as `ngpt-demo-block`. */
+export interface DemoBlock {
+  readonly kind: 'demo';
+  readonly demo: string;
+}
+
+export type MarkdownBlock = HtmlBlock | CodeFenceBlock | CalloutBlock | DemoBlock;

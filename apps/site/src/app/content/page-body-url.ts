@@ -12,3 +12,12 @@ export const PAGE_BODY_DIR = 'content';
 export function toPageBodyUrl(slug: string): string {
   return `/${PAGE_BODY_DIR}${slug}.md`;
 }
+
+/**
+ * Where a demo's source files are served as JSON, `[{ name, code }]`: `row-editing/live-table` →
+ * `/content/demos/row-editing/live-table.json`. Written by the generator from
+ * `src/app/demos/<id>/`, fetched by the demo block; both call this function.
+ */
+export function toDemoSourceUrl(demo: string): string {
+  return `/${PAGE_BODY_DIR}/demos/${demo}.json`;
+}

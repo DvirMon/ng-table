@@ -1,5 +1,9 @@
 import { Parser, type Token, type Tokens } from 'marked';
-import { createMarkdown, type CalloutToken } from '../../../../tools/content/markdown.mjs';
+import {
+  createMarkdown,
+  type CalloutToken,
+  type DemoToken,
+} from '../../../../tools/content/markdown.mjs';
 import { createPageAnchors } from '../heading-anchor';
 import { inlineText } from '../inline-text';
 import type { MarkdownBlock } from './markdown-body.types';
@@ -8,6 +12,10 @@ const markdown = createMarkdown();
 
 function isCalloutToken(token: Token): token is CalloutToken {
   return token.type === 'callout';
+}
+
+function isDemoToken(token: Token): token is DemoToken {
+  return token.type === 'demo';
 }
 
 function isCodeToken(token: Token): token is Tokens.Code {
@@ -61,6 +69,9 @@ function toBlocks(
         variant: token.variant,
         blocks: toBlocks(token.tokens, null),
       });
+    } else if (isDemoToken(token)) {
+      flushHtml();
+      blocks.push({ kind: 'demo', demo: token.demo });
     } else if (isCodeToken(token)) {
       flushHtml();
       blocks.push({
