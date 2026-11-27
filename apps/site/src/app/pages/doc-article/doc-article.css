@@ -1,0 +1,8 @@
+:host {
+  display: block;
+}
+
+.doc-article__eyebrow {
+  display: inline-block;
+  margin-block-end: var(--ngpt-sys-space-250);
+}
