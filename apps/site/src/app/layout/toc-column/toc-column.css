@@ -2,10 +2,13 @@
   display: block;
   position: sticky;
   top: var(--ngpt-sys-layout-scroll-offset);
-  max-height: calc(100vh - var(--ngpt-sys-layout-scroll-offset));
+  max-height: calc(100vh - var(--ngpt-sys-layout-scroll-offset) - var(--ngpt-sys-space-400));
   overflow-y: auto;
   width: var(--ngpt-sys-layout-toc-width);
-  padding: var(--ngpt-sys-space-900) var(--ngpt-sys-space-500);
+  padding: var(--ngpt-sys-space-700) var(--ngpt-sys-space-500);
+  background: var(--ngpt-bg-surface);
+  border: 1px solid var(--ngpt-comp-row-divider);
+  border-radius: var(--ngpt-sys-shape-corner-panel);
   font: var(--ngpt-sys-typescale-label-large-sm);
 }
 
@@ -25,7 +28,7 @@
 
 .toc__item {
   padding: var(--ngpt-sys-space-225) var(--ngpt-sys-space-250);
-  border-left: 2px solid transparent;
+  border-radius: var(--ngpt-sys-shape-corner-small-alt);
   color: var(--ngpt-text-muted);
   text-decoration: none;
 }
@@ -37,7 +40,7 @@
 
 .toc__item[data-active] {
   color: var(--ngpt-accent);
-  border-left-color: var(--ngpt-accent);
+  background: var(--ngpt-accent-bg);
 }
 
 .toc__item[data-nested] {

@@ -2,11 +2,13 @@
   display: block;
   position: sticky;
   top: var(--ngpt-sys-layout-scroll-offset);
-  max-height: calc(100vh - var(--ngpt-sys-layout-scroll-offset));
+  max-height: calc(100vh - var(--ngpt-sys-layout-scroll-offset) - var(--ngpt-sys-space-400));
   overflow-y: auto;
   width: var(--ngpt-sys-layout-sidebar-width);
   padding: var(--ngpt-sys-space-700) var(--ngpt-sys-space-500);
-  border-right: 1px solid var(--ngpt-comp-row-divider);
+  background: var(--ngpt-bg-surface);
+  border: 1px solid var(--ngpt-comp-row-divider);
+  border-radius: var(--ngpt-sys-shape-corner-panel);
   font: var(--ngpt-sys-typescale-label-large);
 }
 
