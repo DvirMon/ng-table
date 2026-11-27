@@ -5,6 +5,8 @@
  *     Bundled eagerly by the sidebar and routes, so it carries no body text.
  *   - `public/search-index.json` — one record per page plus one per H2/H3, with body text.
  *     Fetched lazily the first time the search overlay opens.
+ *   - `public/content/<slug>.md` — each page's Markdown body, frontmatter stripped (path from
+ *     `toPageBodyUrl`). Fetched when its page opens, then rendered by `ngpt-markdown-body`.
  *
  * Run: `npm run site:content`. `--check` writes nothing and fails when either file is stale.
  *
@@ -16,11 +18,12 @@
  * `docs/work/docs-zone/active/build-docs-zone/search-decisions.md`.
  */
 
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { join, relative, resolve } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative, resolve } from 'node:path';
 import type { Token, Tokens } from 'marked';
 import { parse as parseYaml } from 'yaml';
 import { createPageAnchors } from '../src/app/content/heading-anchor.ts';
+import { PAGE_BODY_DIR, toPageBodyUrl } from '../src/app/content/page-body-url.ts';
 import { decodeEntities, hasChildTokens, inlineText } from '../src/app/content/inline-text.ts';
 import type {
   ContentArchetype,
@@ -37,6 +40,8 @@ const CONTENT_DIR = join(SITE_ROOT, 'content');
 const NAV_FILE = join(CONTENT_DIR, 'nav.yml');
 const MANIFEST_FILE = join(SITE_ROOT, 'src/app/content/content.manifest.ts');
 const SEARCH_INDEX_FILE = join(SITE_ROOT, 'public/search-index.json');
+const PUBLIC_DIR = join(SITE_ROOT, 'public');
+const PAGE_BODY_ROOT = join(PUBLIC_DIR, PAGE_BODY_DIR);
 const GENERATOR_PATH = 'apps/site/tools/generate-content.mts';
 
 const ARCHETYPES: readonly ContentArchetype[] = [
@@ -391,6 +396,17 @@ function serializeSearchIndex(records: readonly SearchResultRecord[]): string {
 
 // ── Main ────────────────────────────────────────────────────────────────────────────────
 
+/** Every file under `dir`, recursively; empty when `dir` does not exist yet. */
+function listFiles(dir: string): string[] {
+  if (!existsSync(dir)) {
+    return [];
+  }
+  return readdirSync(dir, { withFileTypes: true }).flatMap((dirent) => {
+    const path = join(dir, dirent.name);
+    return dirent.isDirectory() ? listFiles(path) : [path];
+  });
+}
+
 function readIfExists(file: string): string | null {
   try {
     return readFileSync(file, 'utf8');
@@ -437,8 +453,17 @@ function main(): void {
   const outputs = [
     { file: MANIFEST_FILE, text: serializeManifest(manifest) },
     { file: SEARCH_INDEX_FILE, text: serializeSearchIndex(records) },
+    ...lexed.map((page) => ({
+      file: join(PUBLIC_DIR, toPageBodyUrl(page.source.frontmatter.slug)),
+      text: page.source.body,
+    })),
   ];
-  const stale = outputs.filter((output) => readIfExists(output.file) !== output.text);
+  const expectedFiles = new Set(outputs.map((output) => output.file));
+  const orphans = listFiles(PAGE_BODY_ROOT).filter((file) => !expectedFiles.has(file));
+  const stale = [
+    ...outputs.filter((output) => readIfExists(output.file) !== output.text),
+    ...orphans.map((file) => ({ file, text: '' })),
+  ];
   const summary = `${lexed.length} pages, ${records.length} search records`;
 
   if (isCheck) {
@@ -453,6 +478,11 @@ function main(): void {
   }
 
   for (const output of stale) {
+    if (orphans.includes(output.file)) {
+      rmSync(output.file);
+      continue;
+    }
+    mkdirSync(dirname(output.file), { recursive: true });
     writeFileSync(output.file, output.text);
   }
   console.log(
