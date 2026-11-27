@@ -29,4 +29,9 @@ export class DocsShell {
   protected readonly navRoot = DOCS_NAV_ROOT;
   protected readonly navSections = DOCS_NAV_SECTIONS;
   protected readonly activeSlug = computed(() => this.pageState().entry?.slug ?? null);
+
+  /** The TOC renders only with 2+ H2s (`specs/pages/Doc Article.md`); otherwise the grid is 2 columns. */
+  protected readonly showToc = computed(
+    () => this.pageState().headings.filter((h) => h.level === 2).length >= 2,
+  );
 }
