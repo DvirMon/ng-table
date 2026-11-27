@@ -14,21 +14,19 @@ Shiki and demo-embedding part of S5, S7 to S11, S14.
 
 ## Decisions made
 
-| Topic      | Decision                                                                                                                                                      |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Encoding   | Reverse the 112 garbled characters in `libs/table/docs/1-state/features/row-editing.md` with a script. Check the diff shows only those spots. Own fix commit. |
-| API tables | Hand-written for the proof of concept, checked once against `libs/table/src/index.ts`. Generating them is a later step (S13).                                 |
-| Demos      | Site-owned, in `apps/site/src/app/demos/<feature>/<recipe>/`. The generator embeds each demo's files as text for the Source tab (highlighted at build time).  |
-| Generator  | One generator, two outputs: `content.manifest.ts` and `search-index.json` (from `search-decisions.md`).                                                       |
-| Search     | No search library. `groupSearchResults` stays.                                                                                                                |
+| Topic       | Decision                                                                                                                                                      |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Encoding    | Reverse the 112 garbled characters in `libs/table/docs/1-state/features/row-editing.md` with a script. Check the diff shows only those spots. Own fix commit. |
+| API tables  | Hand-written for the proof of concept, checked once against `libs/table/src/index.ts`. Generating them is a later step (S13).                                 |
+| Demos       | Site-owned, in `apps/site/src/app/demos/<feature>/<recipe>/`. The generator embeds each demo's files as text for the Source tab (highlighted at build time).  |
+| Generator   | One generator, two outputs: `content.manifest.ts` and `search-index.json` (from `search-decisions.md`).                                                       |
+| Search      | No search library. `groupSearchResults` stays.                                                                                                                |
+| Nav item    | Pill, 10px radius, no left border (decided 2026-11-27). `nav-item` and its spec are updated.                                                                  |
+| Page home   | `/features/row-editing`, a "Features" section (decided 2026-11-27).                                                                                           |
+| API on page | Document `draft`, `endEdit` and `removeEdit`/`patchEdit`, each marked "may change" (decided 2026-11-27).                                                      |
 
 ## Open decisions
 
-- **Decide: pill nav item.** Doc Article v3 draws sidebar items as
-  filled pills (10px radius). `Sidebar Nav Item.md` says radius 0
-  with a flush 2px left border. Recommendation: accept the pills and
-  update the site copy of the spec and the `nav-item` component. v3
-  is already the decided shell. Blocks S8 only.
 - **Decide: where the page lives.** `review.md` says
   `/state-layer/row-editing`. `page-template.md` proposes a
   "Features" section (`/features/row-editing`). Recommendation:
@@ -56,7 +54,7 @@ Shiki and demo-embedding part of S5, S7 to S11, S14.
 | S5  | **Mostly done in #273.** Left: Shiki highlighting and embedding demo files. Generator: parse each page once; write `content.manifest.ts` and `search-index.json`; `npm run site:content` | code  | S2, S3                                  |
 | S6  | **Done in #273** (`checkTreeMatchesPages`, `checkAnchors`). Checks: fail on a slug/tree mismatch, and on a search record whose anchor has no heading                                     | code  | S5                                      |
 | S7  | Routing and page state: tree-driven routes, one `PageState` resolver, Not Found                                                                                                          | code  | S5                                      |
-| S8  | Docs shell v3: floating panels, sidebar from tree, TOC from headings, pagination, `docs` navbar variant                                                                                  | code  | S7, pill nav decision                   |
+| S8  | Docs shell v3: floating panels, sidebar from tree, TOC from headings, pagination, `docs` navbar variant                                                                                  | code  | S7                                      |
 | S9  | Renderer: HTML string in `ngptProse`, callouts, `preview-window` for recipes                                                                                                             | code  | S5                                      |
 | S10 | One demo: `live-table` ported from its story host, in-memory data                                                                                                                        | code  | none                                    |
 | S11 | Doc Article page, replaces `doc-placeholder`                                                                                                                                             | code  | S4, S8, S9, S10                         |
