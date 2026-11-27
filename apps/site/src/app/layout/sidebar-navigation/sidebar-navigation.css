@@ -21,7 +21,7 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--ngpt-text-muted);
-  margin: var(--ngpt-sys-comp-nav-section-gap) 0 var(--ngpt-sys-space-100);
+  margin: var(--ngpt-sys-comp-nav-section-gap) 0 var(--ngpt-sys-space-200);
 }
 
 .sidebar__section-group {

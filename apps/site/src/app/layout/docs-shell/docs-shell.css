@@ -9,12 +9,20 @@
 /* v3: sidebar, content and TOC are three floating panels on the app background, with wide gutters. */
 .docs-shell__grid {
   display: grid;
-  grid-template-columns: var(--ngpt-sys-layout-grid-columns);
+  grid-template-columns:
+    var(--ngpt-sys-layout-sidebar-width) minmax(0, 1fr)
+    var(--ngpt-sys-layout-toc-width);
+  /* Without this the sticky sidebar/TOC stretch to the row height and never stick. */
   align-items: start;
   gap: var(--ngpt-sys-space-500);
   max-width: var(--ngpt-sys-breakpoint-lg);
   margin: 0 auto;
   padding: var(--ngpt-sys-space-400) var(--ngpt-sys-space-800) var(--ngpt-sys-space-800);
+}
+
+/* Fewer than 2 H2s: no TOC column; the grid drops to 2 columns (`Doc Article.md`). */
+.docs-shell__grid[data-toc='hidden'] {
+  grid-template-columns: var(--ngpt-sys-layout-sidebar-width) minmax(0, 1fr);
 }
 
 /* The panel fills its track; the readable measure is the content cap, centred inside it by the
@@ -39,8 +47,9 @@
 
 /* Below `md` the TOC drops and the sidebar leaves the grid (`Responsive and Breakpoints.md`). */
 @media (max-width: 1023px) {
-  .docs-shell__grid {
-    grid-template-columns: 1fr;
+  .docs-shell__grid,
+  .docs-shell__grid[data-toc='hidden'] {
+    grid-template-columns: minmax(0, 1fr);
     padding-inline: var(--ngpt-sys-space-400);
   }
 

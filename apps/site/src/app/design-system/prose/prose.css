@@ -73,6 +73,22 @@
 }
 
 /* ---------------------------------------------------------------------- */
+/* Paragraphs — body copy rhythm from the Doc Article frame (14.5/1.65,    */
+/* tertiary, 24px below); the lede after the H1 is the larger intro size.  */
+/* ---------------------------------------------------------------------- */
+
+.ngpt-prose p {
+  font: var(--ngpt-sys-typescale-body-medium);
+  color: var(--ngpt-text-tertiary);
+  margin: 0 0 var(--ngpt-sys-space-600);
+}
+
+.ngpt-prose h1 + ngpt-markdown-body > .markdown-html:first-child > p:first-child {
+  font: var(--ngpt-sys-typescale-body-large);
+  margin-block-end: var(--ngpt-sys-space-700);
+}
+
+/* ---------------------------------------------------------------------- */
 /* Lists                                                                    */
 /* ---------------------------------------------------------------------- */
 
