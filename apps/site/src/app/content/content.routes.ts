@@ -7,6 +7,5 @@ export const contentRoutes: Route[] = CONTENT_MANIFEST.pages.map((page) => ({
   path: page.slug.slice(1),
   title: pageTitleResolver,
   resolve: { pageState: pageStateResolver },
-  loadComponent: () =>
-    import('../pages/doc-placeholder/doc-placeholder').then((m) => m.DocPlaceholder),
+  loadComponent: () => import('../pages/doc-article/doc-article').then((m) => m.DocArticle),
 }));
