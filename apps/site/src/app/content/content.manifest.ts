@@ -22,6 +22,12 @@ export const CONTENT_MANIFEST: ContentManifest = {
       "entries": [
         "/state-layer/sorting"
       ]
+    },
+    {
+      "label": "2. Features",
+      "entries": [
+        "/features/row-editing"
+      ]
     }
   ],
   "pages": [
@@ -75,7 +81,7 @@ export const CONTENT_MANIFEST: ContentManifest = {
       "hidden": false,
       "order": 2,
       "prev": "/getting-started/introduction",
-      "next": null,
+      "next": "/features/row-editing",
       "headings": [
         {
           "anchor": "sort-state",
@@ -101,6 +107,104 @@ export const CONTENT_MANIFEST: ContentManifest = {
           "anchor": "per-column-rules",
           "level": 2,
           "text": "Per-column rules"
+        }
+      ]
+    },
+    {
+      "slug": "/features/row-editing",
+      "label": "Row Editing",
+      "section": "2. Features",
+      "archetype": "Doc Article",
+      "eyebrow": "2. Features",
+      "hidden": false,
+      "order": 3,
+      "prev": "/state-layer/sorting",
+      "next": null,
+      "headings": [
+        {
+          "anchor": "import",
+          "level": 2,
+          "text": "Import"
+        },
+        {
+          "anchor": "usage",
+          "level": 2,
+          "text": "Usage"
+        },
+        {
+          "anchor": "recipes",
+          "level": 2,
+          "text": "Recipes"
+        },
+        {
+          "anchor": "live-table",
+          "level": 3,
+          "text": "Live table"
+        },
+        {
+          "anchor": "live-table-with-rollback",
+          "level": 3,
+          "text": "Live table with rollback"
+        },
+        {
+          "anchor": "gated-table",
+          "level": 3,
+          "text": "Gated table"
+        },
+        {
+          "anchor": "add-a-blank-row",
+          "level": 3,
+          "text": "Add a blank row"
+        },
+        {
+          "anchor": "save-pessimistic",
+          "level": 3,
+          "text": "Save, pessimistic"
+        },
+        {
+          "anchor": "save-optimistic",
+          "level": 3,
+          "text": "Save, optimistic"
+        },
+        {
+          "anchor": "delete-with-rollback",
+          "level": 3,
+          "text": "Delete with rollback"
+        },
+        {
+          "anchor": "a-server-push-under-an-open-row",
+          "level": 3,
+          "text": "A server push under an open row"
+        },
+        {
+          "anchor": "api-reference",
+          "level": 2,
+          "text": "API Reference"
+        },
+        {
+          "anchor": "config",
+          "level": 3,
+          "text": "Config"
+        },
+        {
+          "anchor": "members",
+          "level": 3,
+          "text": "Members"
+        },
+        {
+          "anchor": "updaters",
+          "level": 3,
+          "text": "Updaters"
+        },
+        {
+          "anchor": "types",
+          "level": 3,
+          "text": "Types"
+        },
+        {
+          "anchor": "limitations",
+          "level": 2,
+          "text": "Limitations"
         }
       ]
     }

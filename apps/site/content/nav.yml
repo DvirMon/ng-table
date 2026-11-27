@@ -12,3 +12,7 @@
 - section: 1. State Layer
   entries:
     - /state-layer/sorting
+
+- section: 2. Features
+  entries:
+    - /features/row-editing
