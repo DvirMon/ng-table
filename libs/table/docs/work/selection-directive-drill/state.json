@@ -14,7 +14,48 @@
   "designPath": null,
   "specPath": "libs/table/docs/work/selection-directive-drill/spec.md",
   "architecturePath": null,
-  "units": [],
+  "units": [
+    {
+      "remoteRef": "#288",
+      "branch": null,
+      "worktree": null,
+      "pr": null,
+      "readiness": "needs:tasks",
+      "assessed": "2026-12-05 — new store state with several interacting rules; step plan needed."
+    },
+    {
+      "remoteRef": "#289",
+      "branch": null,
+      "worktree": null,
+      "pr": null,
+      "readiness": "ready-for-agent",
+      "assessed": "2026-12-05 — low difficulty: two attribute bindings the spec enumerates."
+    },
+    {
+      "remoteRef": "#290",
+      "branch": null,
+      "worktree": null,
+      "pr": null,
+      "readiness": "needs:tasks",
+      "assessed": "2026-12-05 — two new public directives with native-wiring and dev-warning paths."
+    },
+    {
+      "remoteRef": "#291",
+      "branch": null,
+      "worktree": null,
+      "pr": null,
+      "readiness": "needs:tasks",
+      "assessed": "2026-12-05 — interaction of key model, store and native checkbox; one unverified browser detail."
+    },
+    {
+      "remoteRef": "#292",
+      "branch": null,
+      "worktree": null,
+      "pr": null,
+      "readiness": "needs:tasks",
+      "assessed": "2026-12-05 — delivery depends on the shared announcer (#286); step plan needed."
+    }
+  ],
   "createdAt": "2026-11-28T00:00:00Z",
-  "updatedAt": "2026-12-05T12:00:00Z"
+  "updatedAt": "2026-12-05T13:00:00Z"
 }
