@@ -2,6 +2,7 @@ import { computed, Directive, ElementRef, inject, type Signal } from '@angular/c
 
 import { hasTree } from './has-tree';
 import { NGP_TABLE_ROW, NGP_TABLE_STORE } from './table.tokens';
+import { applyTreeRowKey } from './tree-row-keys';
 
 /**
  * Marks a tree row with presence-only `data-context-row` (ancestor kept for a filter match),
@@ -62,21 +63,12 @@ export class NgpTableTreeRowDirective {
     const table = store.ngpTable();
     if (!hasTree(table)) return;
 
-    const isExpandable = this.isExpandable();
-    const isExpanded = this.isExpanded();
-    const isRtl = store.isRtl();
-    const expandKey = isRtl ? 'ArrowLeft' : 'ArrowRight';
-    const collapseKey = isRtl ? 'ArrowRight' : 'ArrowLeft';
-    const id = this.row.ngpTableRow().id;
-
-    const shouldExpand = event.key === expandKey && isExpandable && !isExpanded;
-    const shouldCollapse = event.key === collapseKey && isExpandable && isExpanded;
-    const shouldToggle = event.key === 'Enter' && isExpandable;
-
-    if (shouldExpand) table.tree.expand([id]);
-    else if (shouldCollapse) table.tree.collapse([id]);
-    else if (shouldToggle) table.tree.toggle(id);
-    else return;
-    event.preventDefault();
+    const handled = applyTreeRowKey(table.tree, event.key, {
+      id: this.row.ngpTableRow().id,
+      isExpandable: this.isExpandable(),
+      isExpanded: this.isExpanded(),
+      isRtl: store.isRtl(),
+    });
+    if (handled) event.preventDefault();
   }
 }
