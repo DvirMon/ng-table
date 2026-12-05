@@ -122,7 +122,7 @@ export class NgpTableDirective<TRow = unknown, TValues extends ColumnValueMap = 
   private lastSeenTable: TableStore<TRow, TValues> | null = null;
   // Note: set when focus leaves the grid; the row stays the Tab stop but its widgets go back to
   // `-1` until focus returns.
-  private isRowWalkSuspended = true;
+  private isRowWalkSuspended = false;
   // Note: the last real column keyboard focus rested on, restored when leaving a group header.
   private rememberedColumnId: string | null = null;
 
