@@ -1,9 +1,6 @@
 # What is the established convention for range selection in a multi-select data grid with row checkboxes, and where do sources disagree?
 
-[Index](..\index.md) · [PRD](..\prd.md) · [Decisions](..\decisions.md) · [Spec](..\spec.md) · [Design](..\design.md) · [Progress](..\tasks\progress.md) <!-- nav -->
-
-
-[Decisions](../decisions.md) <!-- nav -->
+[Index](../index.md) · [Decisions](../decisions.md) · [Spec](../spec.md) <!-- nav -->
 
 **Date:** 2026-11-28 · **Depth:** standard
 
