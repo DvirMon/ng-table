@@ -235,6 +235,10 @@ export function nextTreegridTarget(
     const isHeaderKnown = order.columnIds.includes(current.columnId);
     const hasRows = order.rowIds.length > 0;
     if (key === 'ArrowDown' && isHeaderKnown && hasRows) return rowStopAt(order, 0);
+    // Note: Ctrl+End lands on the last row stop, as it does from a row or a group header.
+    if (key === 'End' && isCtrl && isHeaderKnown && hasRows) {
+      return rowStopAt(order, order.rowIds.length - 1);
+    }
     return nextGridTarget(order, current, withKey(event, key), gridOptions);
   }
 
