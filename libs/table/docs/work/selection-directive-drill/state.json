@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 5,
+  "runId": "selection-directive-drill-20261128T000000Z",
+  "slug": "selection-directive-drill",
+  "ticketRef": "61",
+  "ticketUrl": "https://github.com/DvirMon/ng-table/issues/61",
+  "domainPath": "libs/table",
+  "workspaceRoot": "libs/table/docs/work/selection-directive-drill",
+  "isComplex": null,
+  "decisionsPath": "libs/table/docs/work/selection-directive-drill/decisions.md",
+  "prdPath": null,
+  "capabilityLogPath": "libs/table/docs/decisions/",
+  "figma": [],
+  "designPath": null,
+  "specPath": null,
+  "architecturePath": null,
+  "units": [],
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+}
