@@ -12,6 +12,7 @@ import {
 import { NGP_TABLE_FOCUS_REGISTRY } from './focus-registry';
 import { hasTree } from './has-tree';
 import { NGP_TABLE_ROW, NGP_TABLE_STORE } from './table.tokens';
+import { applyTreeRowKey } from './tree-row-keys';
 
 /**
  * Marks a `<td>` or `<div>` as a grid body cell and makes it a roving-tabindex stop.
@@ -79,16 +80,14 @@ export class NgpTableCellDirective {
     const table = this.table.ngpTable();
     if (!this.table.isTreegrid() || !hasTree(table)) return;
 
-    const isRtl = this.table.isRtl();
-    const expandKey = isRtl ? 'ArrowLeft' : 'ArrowRight';
-    const collapseKey = isRtl ? 'ArrowRight' : 'ArrowLeft';
-    const { id, isExpanded } = row.ngpTableRow();
-
-    if (event.key === expandKey && isExpanded !== true) table.tree.expand([id]);
-    else if (event.key === collapseKey && isExpanded === true) table.tree.collapse([id]);
-    else if (event.key === 'Enter') table.tree.toggle(id);
-    else return;
-    event.preventDefault();
+    const { id, isExpanded, hasChildren } = row.ngpTableRow();
+    const handled = applyTreeRowKey(table.tree, event.key, {
+      id,
+      isExpandable: hasChildren === true,
+      isExpanded: isExpanded === true,
+      isRtl: this.table.isRtl(),
+    });
+    if (handled) event.preventDefault();
   }
 
   // Note: APG puts a treegrid parent's `aria-expanded` on the row or one of its cells; the

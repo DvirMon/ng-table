@@ -26,6 +26,7 @@ import {
   type TreegridNavOrder,
   type TreegridTarget,
 } from './keyboard-nav.types';
+import { hasTree } from './has-tree';
 import { isRtlAt, pageStepOf } from './page-step';
 import { createPanelRegistry, NGP_TABLE_PANEL_REGISTRY } from './panel-registry';
 import { NGP_TABLE_STORE } from './table.tokens';
@@ -81,7 +82,7 @@ export class NgpTableDirective<TRow = unknown, TValues extends ColumnValueMap = 
     input.required<TableStore<TRow, TValues>>();
 
   /** Whether the current store composes `withTree()`. Read from the store, never from row data. */
-  readonly isTreegrid: Signal<boolean> = computed(() => 'tree' in this.ngpTable());
+  readonly isTreegrid: Signal<boolean> = computed(() => hasTree(this.ngpTable()));
 
   /** The total row count bound to `aria-rowcount`. */
   readonly ariaRowCount: Signal<number> = computed(() => this.ngpTable().totalRowCount());
@@ -121,7 +122,7 @@ export class NgpTableDirective<TRow = unknown, TValues extends ColumnValueMap = 
   private lastSeenTable: TableStore<TRow, TValues> | null = null;
   // Note: set when focus leaves the grid; the row stays the Tab stop but its widgets go back to
   // `-1` until focus returns.
-  private isRowWalkSuspended = false;
+  private isRowWalkSuspended = true;
   // Note: the last real column keyboard focus rested on, restored when leaving a group header.
   private rememberedColumnId: string | null = null;
 
@@ -229,12 +230,16 @@ export class NgpTableDirective<TRow = unknown, TValues extends ColumnValueMap = 
 
     const table = this.ngpTable();
     // Note: a group row with no registered cell has no element to hold focus, so it is left out of
-    // the order and arrowing passes over it, as before group headers became stops.
+    // the order and arrowing passes over it, as before group headers became stops. The current
+    // row always stays in, so a key can still move out of it.
+    const currentRowId = current.area === 'header' ? null : current.rowId;
     const renderRows = table
       .renderRows()
       .filter(
         (row) =>
-          row.kind !== 'group' || this.elementOfGridCell({ area: 'group', rowId: row.id }) !== null,
+          row.kind !== 'group' ||
+          row.id === currentRowId ||
+          this.elementOfGridCell({ area: 'group', rowId: row.id }) !== null,
       );
     const order = {
       rowIds: renderRows.map((row) => row.id),
