@@ -12,9 +12,9 @@
   "capabilityLogPath": "libs/table/docs/decisions/",
   "figma": [],
   "designPath": null,
-  "specPath": null,
+  "specPath": "libs/table/docs/work/selection-directive-drill/spec.md",
   "architecturePath": null,
   "units": [],
   "createdAt": "2026-11-28T00:00:00Z",
-  "updatedAt": "2026-11-28T00:00:00Z"
+  "updatedAt": "2026-12-05T12:00:00Z"
 }

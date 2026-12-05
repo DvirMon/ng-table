@@ -1,5 +1,8 @@
 # What is the established convention for range selection in a multi-select data grid with row checkboxes, and where do sources disagree?
 
+[Index](..\index.md) · [PRD](..\prd.md) · [Decisions](..\decisions.md) · [Spec](..\spec.md) · [Design](..\design.md) · [Progress](..\tasks\progress.md) <!-- nav -->
+
+
 [Decisions](../decisions.md) <!-- nav -->
 
 **Date:** 2026-11-28 · **Depth:** standard
@@ -172,7 +175,7 @@ TanStack PR #6409 is real but merged into `beta` on 2026-07-12, not into
 - **Fixed anchor vs moving anchor.** This is the main fork.
   - Fixed: the desktop model, where `truncate` and `clearSelectionRange` let a person pull the range back. AG Grid says it models Excel [S7]. React Aria, `@angular/aria` and PrimeNG agree [S16][S18][S14].
   - Moving: TanStack and MUI make each Shift-click start the next run from the last click. That chains runs but cannot shrink one [S9][S12].
-  - D7's `anchor()` reads as "last row toggled". It needs a separate rule for whether `selectRange` moves the anchor.
+  - [D7](..\decisions.md#d7)'s `anchor()` reads as "last row toggled". It needs a separate rule for whether `selectRange` moves the anchor.
 - **Select-only vs toggle by the clicked row.**
   - Select-only: the desktop libraries always select the run, so deselecting a run needs Ctrl+Shift (AG Grid) or does not exist [S8][S16].
   - Toggle: the checkbox-first libraries (TanStack, MUI) let Shift-click on a checkbox deselect a run [S9][S12].
