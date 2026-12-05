@@ -1,14 +1,14 @@
 ---
 title: Architecture — UI Layer Directive Specs
 type: architecture
-version: 0.5
-date: 2026-09-14
+version: 0.6
+date: 2026-12-05
 status: >
   draft — core + 1 feature drilled; full feature surface enumerated (5 stubs, 1 no-UI, 2 deferred).
   Re-checked 2026-09-14 against the 18 shipped stories: filtering's no-UI verdict holds but its
   API names were stale (R26 removed them), grouping and selection are no longer blocked on the
-  state layer, and `3-ui/directives/selection.md` is now itself the blocker on three ❌ product
-  stories.
+  state layer, and `3-ui/directives/selection.md` was the blocker on three ❌ product
+  stories. Selection was drilled 2026-12-05 (#61).
 audience: developers
 ---
 
@@ -22,8 +22,8 @@ This document indexes the directive-by-directive design of the NGP Table UI laye
 
 The full UI-layer surface is now enumerated (2026-08-07) — every state-layer feature has an explicit UI-layer verdict, so "what's left" is countable rather than estimated:
 
-- **Drilled:** sort.
-- **Stubbed, ready to drill:** expansion (unblocked by [#10](https://github.com/DvirMon/ng-table/issues/10)), grouping (**unblocked 2026-09-14** — `withGrouping()` ships and three stories render group rows), selection (**unblocked 2026-09-14** — D59 answered the scope question, and this stub is now what blocks range select, the keyboard focus model and SR announcements).
+- **Drilled:** sort, selection (2026-12-05, [#61](https://github.com/DvirMon/ng-table/issues/61)).
+- **Stubbed, ready to drill:** expansion (unblocked by [#10](https://github.com/DvirMon/ng-table/issues/10)), grouping (**unblocked 2026-09-14** — `withGrouping()` ships and three stories render group rows).
 - **Stubbed, blocked on a state-layer answer:** drag & drop, resizing.
 - **Decided to have no UI layer:** filtering — re-confirmed 2026-09-14 against three shipped stories.
 - **Deferred:** pagination, infinite scroll — their state-layer files are themselves undrilled.
@@ -42,12 +42,12 @@ The full UI-layer surface is now enumerated (2026-08-07) — every state-layer f
 | Feature | Reference                                       | Summary                                                                                                                                                                                                                                                                                                                                                          |
 | ------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Sort    | [`3-ui/directives/sort.md`](directives/sort.md) | `ngpTableSort` on `<th>`, button-inside-header pattern (matches `MatSortHeader`). **Revised 2026-07-21:** directive now owns click/keydown activation handling to read a configurable modifier key (default Shift) and call `store.toggleSort(columnId, { accumulate })` — reverses prior "display-only, consumer wires click" decision; see file for rationale. |
+| Selection | [`3-ui/directives/selection.md`](directives/selection.md) | `ngpTableSelectionCheckbox` and `[ngpTableSelectAllFor]` expose `checked`/`indeterminate`/`disabled`/`toggle` for any checkbox; `ngpTableRow` binds `aria-selected`, the host `aria-multiselectable`; fixed-anchor range select with APG grid keys (Shift+Space, Shift+Arrow, Ctrl/Cmd+A); bulk-change announcements through the shared announcer ([#286](https://github.com/DvirMon/ng-table/issues/286)). **Drilled 2026-12-05** ([#61](https://github.com/DvirMon/ng-table/issues/61)); decisions in [`decisions/selection.md`](../decisions/selection.md). Needs `anchor()` and `selectRange()` on `withSelection()`. |
 
 ## Features — Not Yet Drilled
 
 | Feature     | Reference                                                 | Blocked on                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | ----------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Selection   | [`3-ui/directives/selection.md`](directives/selection.md) | **The stated blocker is answered; a different one replaces it.** D59 settled "select all" scope — `selectAllIds(table)` is post-filter/post-sort, `{ includeHidden: true }` is the whole dataset, both first-class and separately named — and `filtering-selection/` renders them side by side. What this file is now the blocker _for_: shift-click range select (4 of 5 peers ship it), the roving-focus / Tab-containment model, and screen-reader announcements. All three are ❌ in [`0-product/selection.md`](../0-product/selection.md) §1.3/§4.1/§4.2/§4.3 **because this file is a stub**, which is the strongest current argument for drilling it. |
 | Resizing    | [`3-ui/directives/resizing.md`](directives/resizing.md)   | No state-layer feature yet; interaction with `columns.md`'s existing width-override input undecided                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | Drag & Drop | [`3-ui/directives/drag-drop.md`](directives/drag-drop.md) | State layer: does drag-reorder require clearing active sort, or no-op silently?                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | Expansion   | [`3-ui/directives/expansion.md`](directives/expansion.md) | Nothing — unblocked by [#10](https://github.com/DvirMon/ng-table/issues/10) landing 2026-08-07. **Scope decided 2026-08-07:** own file, one directive (`ngpTableExpandToggle`). Ready to drill.                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
@@ -80,7 +80,8 @@ The full UI-layer surface is now enumerated (2026-08-07) — every state-layer f
 
 ```
 ngpTableSort          ──requires (same-element DI)──▶  ngpTableColumn
-ngpTableSelectionCheckbox ──blocked-on──▶  withSelection() select-all scope (state layer, open)
+ngpTableSelectionCheckbox ──requires (row DI)──▶  ngpTableRow / NGP_TABLE_ROW  (available)
+selection range keys     ──blocked-on──▶  withSelection() anchor() + selectRange() (state layer, not built)
 ngpTableDragHandle    ──blocked-on──▶  drag-vs-sort interaction rule (state layer, open)
 ngpTableResizable     ──touches──▶  ngpTableColumn's [ngpColumnWidth] override (mechanism undecided)
 ngpTableExpandToggle  ──requires (row DI)──▶  ngpTableRow / NGP_TABLE_ROW  (available)
@@ -88,7 +89,7 @@ grouping (no directive) ──reuses──▶  ngpTableExpandToggle for group co
 virtual-scroll         ──depends-on──▶  styling-tokens.md's itemSize/row-height decision (not yet specced)
 ```
 
-> **Note on sequencing:** this session's UI layer drilling proceeded ahead of full state-layer sign-off, by explicit decision. Three of the five not-yet-drilled stubs above (selection, drag & drop, resizing) are the direct consequence — each genuinely needs a state-layer answer first, not just "hasn't been gotten to yet." The other two are different: `expansion.md` has no blocker at all, and `grouping.md` is blocked only on `withGrouping()` being implemented, not on any open question.
+> **Note on sequencing:** this session's UI layer drilling proceeded ahead of full state-layer sign-off, by explicit decision. Two of the not-yet-drilled stubs above (drag & drop, resizing) are the direct consequence — each genuinely needs a state-layer answer first, not just "hasn't been gotten to yet." The other two are different: `expansion.md` has no blocker at all, and `grouping.md` is blocked only on `withGrouping()` being implemented, not on any open question.
 
 ## Cross-Cutting Open Questions (span multiple files)
 
@@ -125,8 +126,8 @@ Ordered. Each item is blocked by the ones above it, except where noted as parall
 1. [x] **Implement `RenderRow` + core `renderRows()`** — **done 2026-08-07**, [#10](https://github.com/DvirMon/ng-table/issues/10). `ngpTableRow` and every row-scoped directive are unblocked.
 2. [x] **Decide whether the five unspecced state-layer features need UI-layer directives at all** — **done 2026-08-07.** Verdict per feature recorded in the inventory tables above: expansion (file + directive), grouping (file, no directive), filtering (neither), pagination + infinite scroll (deferred to their state-layer drilling). The UI-layer surface is now fully enumerated.
 3. [ ] **Drill `expansion.md`** — the only stub with no blocker left. Smallest remaining drilling session, and it unblocks nothing else, so it can run at any time.
-4. [ ] **Resolve the state-layer cross-cutting questions blocking `selection.md` and `drag-drop.md`** — select-all scope (visible vs. entire dataset); drag-reorder vs. active sort. Decisions, no code. Gates 5.
-5. [ ] **Drill `selection.md`, then `drag-drop.md`** — needs 4 (behavior). Row identity is already available via `NGP_TABLE_ROW`.
+4. [ ] **Resolve the state-layer cross-cutting question blocking `drag-drop.md`** — drag-reorder vs. active sort. (Select-all scope was settled by SE1, 2026-09-06.) Decisions, no code. Gates 5.
+5. [ ] **Drill `drag-drop.md`** — needs 4 (behavior). `selection.md` was drilled 2026-12-05. Row identity is already available via `NGP_TABLE_ROW`.
 6. [ ] **Run a dedicated styling/tokens session** — resolves `itemSize`/row-height and the full token catalog referenced across `styling-tokens.md` and `virtual-scroll.md`. _Fully independent; can run at any time._ Also feeds `grouping.md`'s `data-depth` indentation question.
 7. [ ] **Decide presentation fields on `ColumnDef`** (`width`, `label`) — see Cross-Cutting Open Questions. Gates 8.
 8. [ ] **Drill `resizing.md`** — needs 7 (does `[ngpColumnWidth]` override a store value, or is it the only value?).
