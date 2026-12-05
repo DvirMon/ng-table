@@ -1,6 +1,6 @@
 # Spec: selection-directive-drill
 
-[Index](index.md) · [PRD](prd.md) · [Decisions](decisions.md) · [Spec](spec.md) · [Design](design.md) · [Progress](tasks\progress.md) <!-- nav -->
+[Index](index.md) · [Decisions](decisions.md) · [Spec](spec.md) <!-- nav -->
 
 ## Goal
 

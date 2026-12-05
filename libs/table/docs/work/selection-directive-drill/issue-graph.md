@@ -1,6 +1,6 @@
 # Issue graph — selection-directive-drill epic (#61)
 
-[Index](index.md) · [PRD](prd.md) · [Decisions](decisions.md) · [Spec](spec.md) · [Design](design.md) · [Progress](tasks\progress.md) <!-- nav -->
+[Index](index.md) · [Decisions](decisions.md) · [Spec](spec.md) <!-- nav -->
 
 Epic: [#61](https://github.com/DvirMon/ng-table/issues/61) — build the selection UI contract drilled in #61 (ARIA states, checkbox directives, range select, announcements).
 

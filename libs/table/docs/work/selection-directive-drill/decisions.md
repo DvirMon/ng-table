@@ -1,9 +1,6 @@
 # Decisions: selection-directive-drill
 
-[Index](index.md) · [PRD](prd.md) · [Decisions](decisions.md) · [Spec](spec.md) · [Design](design.md) · [Progress](tasks\progress.md) <!-- nav -->
-
-
-[Decisions](decisions.md) <!-- nav -->
+[Index](index.md) · [Decisions](decisions.md) · [Spec](spec.md) <!-- nav -->
 
 - Ticket: #61 — drill `libs/table/docs/3-ui/directives/selection.md` (`spec: stub` → `spec: drilled`).
 - Domain path: `libs/table` (issue named `libs/shared/table`, which does not exist; confirmed by user).
