@@ -237,7 +237,7 @@ describe('NgpTableDirective roving tabindex', () => {
     expect(root.querySelectorAll('[tabindex="0"]')).toHaveLength(1);
   });
 
-  it('binds no tabindex on group header cells, even when focus() names the group row', () => {
+  it('keeps group header cells at tabindex="-1" when focus() names the group row with a column', () => {
     const { fixture, host, root } = setup(GroupedHost);
 
     host.table.focus.moveTo({ area: 'body', rowId: US_HEADER_ID, columnId: 'category' });
@@ -247,7 +247,7 @@ describe('NgpTableDirective roving tabindex', () => {
       root.querySelectorAll<HTMLElement>('[data-row-kind="group"] [role="gridcell"]'),
     );
     expect(groupCells.length).toBeGreaterThan(0);
-    for (const cell of groupCells) expect(cell.hasAttribute('tabindex')).toBe(false);
+    for (const cell of groupCells) expect(cell.getAttribute('tabindex')).toBe('-1');
   });
 
   it('renders a cell outside ngpTableRow without throwing and without a tabindex', () => {

@@ -59,13 +59,17 @@ function press(cell: HTMLElement, key: string): KeyboardEvent {
 function setup(hostType: typeof TreegridGroupHost | typeof GridGroupHost, dir?: 'rtl') {
   const fixture = TestBed.createComponent(hostType);
   const root: HTMLElement = fixture.nativeElement;
-  if (dir !== undefined) root.setAttribute('dir', dir);
   document.body.appendChild(root);
   const flush = (): void => {
     TestBed.tick();
     fixture.detectChanges();
   };
   flush();
+  // Note: jsdom ignores the `dir` attribute; `isRtlAt` reads the computed style of the grid host.
+  if (dir !== undefined) {
+    const host = root.querySelector<HTMLElement>('[role="grid"], [role="treegrid"]') ?? root;
+    host.style.direction = dir;
+  }
   const groupCell = (): HTMLElement => {
     const cell = root.querySelector<HTMLElement>('[data-row-kind="group"] [role="gridcell"]');
     if (cell === null) throw new Error('no group cell');
