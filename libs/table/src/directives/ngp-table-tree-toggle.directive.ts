@@ -53,11 +53,10 @@ export class NgpTableTreeToggleDirective extends NgpTableCollapsibleTrigger {
   protected override toggle(): void {
     const table = this.table.ngpTable();
     if (!hasTree(table)) return;
-    const { id: rowId, kind } = this.row.ngpTableRow();
+    const { id: rowId } = this.row.ngpTableRow();
     table.tree.toggle(rowId);
-    // Note: a group header registers no focus stop, so moving focus there would leave the grid
-    // with no `tabindex="0"`.
-    if (kind === 'group') return;
+    // Note: a group header's body target with no column resolves to its group cell, so the click
+    // never leaves focus on this aria-hidden button.
     table.focus.moveTo({ area: 'body', rowId, columnId: null }, { focusElement: true });
   }
 }
