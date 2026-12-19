@@ -12,12 +12,12 @@ parent: ../1-state/architecture.md
 
 ## Executive Summary
 
-`columns` is **core configuration** on `createTable()` — not an opt-in feature. Every table requires it, the same way `trackBy` is required. It is built via `createColumns(data, build, schema?)` — there is no plain-array form (#139). Declarations are static, but the _state_ derived from them (visibility, order) is runtime-mutable. `createColumns`'s optional third argument, `schema`, layers a declarative rule DX on top of the same call; see `../2-columns/architecture.md`.
+`columns` is **core configuration** on `createTable()` — not an opt-in feature. Every table requires it, the same way `trackBy` is required. It is built via `createColumns(data, build, schema?)` — there is no plain-array form (#139). Declarations are static, but the _state_ derived from them (hidden flag, order) is runtime-mutable. `createColumns`'s optional third argument, `schema`, layers a declarative rule DX on top of the same call; see `../2-columns/architecture.md`.
 
 ## Registration
 
 `columns` is a `ColumnSet<TRow, TCols>`, returned by `createColumns(data, build, schema?)`.
-`build` receives a `col()` builder; only `id` is required — `label`/`visible`/`accessor` are
+`build` receives a `col()` builder; only `id` is required — `label`/`hidden`/`accessor` are
 optional and resolved at store construction (see State Shape below). `order` is not a `col()`
 option at all — it derives from the builder array's own position.
 
@@ -25,18 +25,18 @@ option at all — it derives from the builder array's own position.
 createTable(
   data,
   { trackBy: 'id', columns: createColumns(data, (col) => [col('name'), col('status')]) },
-  // label/accessor/visible all defaulted; order follows array position
+  // label/accessor/hidden all defaulted; order follows array position
   /* withSorting(), withGrouping(), etc. */
 );
 
-// Override only what needs it — e.g. a computed accessor or non-default visibility.
+// Override only what needs it — e.g. a computed accessor or a hidden column.
 createTable(
   data,
   {
     trackBy: 'id',
     columns: createColumns(data, (col) => [
       col('fullName', { accessor: (row) => `${row.first} ${row.last}` }),
-      col('status', { visible: false }),
+      col('status', { hidden: true }),
     ]),
   },
   /* ...features */
@@ -51,7 +51,7 @@ createTable(
       data,
       (col) => [col('name'), col('status')],
       (path) => {
-        visible(path.status, { when: () => role() === 'admin' });
+        hidden(path.status, { when: () => role() !== 'admin' });
       },
     ),
   },
@@ -73,7 +73,7 @@ required on the declaration, everything else is optional and defaulted at resolu
 interface ColumnDef<TRow = unknown> {
   id: string;
   accessor: (row: TRow) => unknown; // function only — no string shorthand
-  visible: boolean; // mutated by toggleColumnVisibility()
+  hidden: boolean; // mutated by toggleColumnHidden()
   order: number; // mutated by reorderColumns()
   label: string;
   meta?: ReadonlyMap<ColumnMetaKey<unknown>, unknown>;
@@ -86,7 +86,7 @@ interface ColumnDef<TRow = unknown> {
 ```
 
 `ColumnDefInput<TRow>` — what the engine's resolver accepts — is the same shape with
-`accessor`/`visible`/`order`/`label` optional (only `id` required); a `ColumnDecl` from `col()`
+`accessor`/`hidden`/`order`/`label` optional (only `id` required); a `ColumnDecl` from `col()`
 satisfies it structurally. `resolveColumnDefs()` (`engine/core.ts`) fills the defaults in once
 at resolution, so `store.columns()` is always the full `ColumnDef` above:
 
@@ -100,10 +100,10 @@ type ColumnDefInput<TRow> = Pick<ColumnDef<TRow>, 'id'> & Partial<Omit<ColumnDef
 
 | Method                                                          | Description                                                                                                                                                                                                                                                                                            |
 | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `setColumns(defs: readonly ColumnWrite<TRow, TId>[])`           | Replace the full column list by id — `ColumnWrite` is `{ id, label?, visible?, accessor? }`; `order` and `meta` are not writable through this path                                                                                                                                                     |
+| `setColumns(defs: readonly ColumnWrite<TRow, TId>[])`           | Replace the full column list by id — `ColumnWrite` is `{ id, label?, hidden?, accessor? }`; `order` and `meta` are not writable through this path                                                                                                                                                     |
 | `updateColumns(updater: (columns: ColumnDef[]) => ColumnDef[])` | Derive the next column list from the current one — the `.update()` counterpart to `setColumns()`'s `.set()`. This is also the method `createColumns`'s schema-argument store-owned reactive/async rules call under the hood (see `../2-columns/reference/ownership-model.md`'s snapshot-diff patcher). |
 | `reorderColumns(ids: string[])`                                 | Re-assign `order` per the given id sequence                                                                                                                                                                                                                                                            |
-| `toggleColumnVisibility(id: string)`                            | Flip a column's `visible` flag                                                                                                                                                                                                                                                                         |
+| `toggleColumnHidden(id: string)`                            | Flip a column's `hidden` flag                                                                                                                                                                                                                                                                         |
 
 Columns are runtime-mutable — a deliberate choice over static/immutable columns.
 
@@ -116,7 +116,7 @@ column-order slice ([#128](https://github.com/DvirMon/ng-table/issues/128)) ship
 ordered-id state.
 
 ```ts
-table.columns.update(setColumns([{ id: 'name' }, { id: 'status', visible: false }]));
+table.columns.update(setColumns([{ id: 'name' }, { id: 'status', hidden: true }]));
 table.columns.update(reorderColumns(draggedColumnIds)); // re-apply the user's order
 ```
 
@@ -127,11 +127,11 @@ _render order_ — the column-side twin of `renderRows` ([#142](https://github.c
 unfiltered/unsorted (declaration order, every column including hidden ones); `renderColumns()` is
 what a template loop should actually iterate.
 
-- Excludes every column with `visible: false` (including one hidden by a `visible()`/`visibleAsync()`
+- Excludes every column with `hidden: true` (including one hidden by a `hidden()`/`hiddenAsync()`
   schema rule).
 - Sorted into render order; columns tied on order keep their declaration order (stable).
-- Updates automatically after `toggleColumnVisibility`, `reorderColumns`, `setColumns()`, or a
-  `visible()`/`visibleAsync()` schema rule changing — it's a `computed` over the same folded
+- Updates automatically after `toggleColumnHidden`, `reorderColumns`, `setColumns()`, or a
+  `hidden()`/`hiddenAsync()` schema rule changing — it's a `computed` over the same folded
   `columns()` those all write through.
 - Reading it never mutates or reorders `store.columns()` — the sort runs on a fresh array.
 - Each element is the same `ColumnDef` `columns()` returns (same `id`/`label`); `id` is typed as
@@ -149,7 +149,7 @@ what a template loop should actually iterate.
 
 An opt-in declarative layer on top of the core `columns` config, modeled on Angular Signal Forms
 (`form(model, schemaFn)`). The `schema` fn passed as `createColumns(data, build, schema)`'s third
-argument receives a typed `path` proxy and layers bare-named rules (`visible`, `sortNulls`,
+argument receives a typed `path` proxy and layers bare-named rules (`hidden`, `sortNulls`,
 `grouping`, and — per tier — sizing/pinning/group seeds) onto columns instead of hand-rolled
 `effect()` + `updateColumns()` wiring. Full design: `../2-columns/architecture.md` and the
 per-concern detail in `../2-columns/reference/`.
@@ -172,17 +172,17 @@ effect(() => {
   const allowed = permission.value();
   if (allowed === undefined) return;
   store.updateColumns((columns) =>
-    columns.map((c) => (c.id === 'salary' ? { ...c, visible: allowed } : c)),
+    columns.map((c) => (c.id === 'salary' ? { ...c, hidden: !allowed } : c)),
   );
 });
 ```
 
 See `apps/demo/src/app/table-demo/` in the acme monorepo for a working illustration of this pattern.
 
-**Pattern B (opt-in, via `createColumns`'s schema argument)** — `visibleAsync` moves this
+**Pattern B (opt-in, via `createColumns`'s schema argument)** — `hiddenAsync` moves this
 `effect()` + `resource()` + `updateColumns()` wiring into the store instead (a scoped exception
 to the consumer-owns-reactivity default above). See
-`../2-columns/reference/tier-1-intrinsic.md` (`visibleAsync`) and
+`../2-columns/reference/tier-1-intrinsic.md` (`hiddenAsync`) and
 `../2-columns/reference/ownership-model.md`. Pattern A stays the default here.
 
 ## Accessor Contract
@@ -227,8 +227,8 @@ Other features read `columns` directly rather than declaring a compile-time feat
 
 ## Competitive position
 
-**Verdict: ahead** on visibility — `toggleColumnVisibility` plus `createColumns`'s declarative,
-async-resolved, multi-writer `visible`/`visibleAsync` rules exist in none of the four.
+**Verdict: ahead** on visibility — `toggleColumnHidden` plus `createColumns`'s declarative,
+async-resolved, multi-writer `hidden`/`hiddenAsync` rules exist in none of the four.
 
 **Verdict: missing** on sizing and pinning — all four ship both in core, and neither is implemented
 here (see [features/column-sizing.md](./features/column-sizing.md) and
