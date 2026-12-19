@@ -102,6 +102,10 @@ Save click ג€” instead of `'blur'`. Same primitive, different resolution tr
 Consumer schema, not column config and not store state: `applyEach` + `disabled()` /
 `applyWhen`. No `ColumnDef` field exists for this and none is planned.
 
+The row schema keeps this: it has no built-in row `readonly`, and its path names the whole
+row only ([ADR-0031](../../adr/0031-row-rule-state-is-a-signal-per-row.md);
+`docs/discovery/row-schema-decisions.md`, D5 and D7).
+
 ### Reaching a row's field node (D23)
 
 The form is indexed over `data`; the template iterates `renderRows()`. The engine bridges them
