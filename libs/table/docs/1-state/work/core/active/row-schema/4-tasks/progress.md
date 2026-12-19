@@ -20,6 +20,8 @@ graph LR
   S7 --> S9
 ```
 
+Open items in the test plans are settled in [1-decisions.md](../1-decisions.md) (P1–P10).
+
 Parallel-safe: [S1, S2]; [S3, S4, S5] after S2; [S6, S7] after S3. S1 and S6 both touch selection story fixtures (merge conflict, not a hard edge).
 
 | Step | Title | Status |
