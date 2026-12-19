@@ -26,7 +26,7 @@ Parallel-safe: [S1, S2]; [S3, S4, S5] after S2; [S6, S7] after S3. S1 and S6 bot
 
 | Step | Title | Status |
 |---|---|---|
-| 1 | Rename column visible to hidden | ⬚ pending |
+| 1 | Rename column visible to hidden | ✅ done |
 | 2 | Row rule state in the engine | ⬚ pending |
 | 3 | Feature schema plumbing, withRowSchema, hidden rule | ⬚ pending |
 | 4 | Row directive writes data-* attributes | ⬚ pending |
