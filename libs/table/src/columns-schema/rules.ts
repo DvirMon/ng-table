@@ -1,5 +1,7 @@
 import type { ResourceRef, Signal } from '@angular/core';
 import { HIDDEN } from '../engine/columns';
+import type { RowRuleContext } from '../engine/row-rules/types';
+import { isRowPath, recordRowHidden, type RowPath } from '../schema/row-schema';
 import { metadata, metadataAsync } from './metadata';
 import type { ColumnHandle, ColumnRuleContext } from './types';
 
@@ -11,11 +13,26 @@ import type { ColumnHandle, ColumnRuleContext } from './types';
  * Convenience wrapper over `metadata()` writing to the internal `HIDDEN` key
  * (`engine/columns.ts`). Multiple `hidden()` calls on the same column OR-combine
  * (`HIDDEN` is exempted from `metadata()`'s single-writer rule).
+ *
+ * Also takes a row path inside `withRowSchema()`, where it hides the rows `when` matches.
+ * A column handle never passes as a row path, nor the reverse.
  */
 export function hidden<TRow, K extends string>(
   path: ColumnHandle<TRow, K>,
   hidden: { when: (ctx: ColumnRuleContext<TRow>) => boolean },
+): void;
+export function hidden<TRow>(
+  path: RowPath<TRow>,
+  hidden: { when: (ctx: RowRuleContext<TRow>) => boolean },
+): void;
+export function hidden(
+  path: ColumnHandle<any, string> | RowPath<any>,
+  hidden: { when: (ctx: any) => boolean },
 ): void {
+  if (isRowPath(path)) {
+    recordRowHidden(path, hidden);
+    return;
+  }
   metadata(path, HIDDEN, hidden.when);
 }
 
