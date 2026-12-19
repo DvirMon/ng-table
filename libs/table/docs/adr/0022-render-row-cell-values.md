@@ -6,6 +6,9 @@
 ADR-0005 (central stamping precedent), ADR-0014 (the `accessor` wrap),
 ADR-0021 (column ids vs. row fields — why `cells` is column-keyed on both row kinds)
 
+> **Partly superseded by [ADR-0031](0031-row-rule-state-is-a-signal-per-row.md):**
+> D1/D2, for rule state only.
+
 **Source:** `../1-state/work/core/active/render-row-cell-values/decisions.md` (D1–D11)
 
 ## Context
