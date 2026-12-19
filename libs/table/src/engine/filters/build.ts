@@ -24,7 +24,7 @@ function keyRules<TRow>(declared: Record<string, AnyRule>): FilterRuleRecord<TRo
 
 // Structural `path` proxy handed to a schema fn — fabricates a `FilterHandle` per string
 // property, via the same Proxy+cache mechanism columns/grouping use. No recorder session here,
-// deliberately: unlike `visible`/`grouping` (imperative calls that must be collected
+// deliberately: unlike `hidden`/`grouping` (imperative calls that must be collected
 // as a side effect while the schema fn runs), every filter rule builder is a pure function that
 // immediately returns its own record — the schema fn's own returned object *is* the full
 // declaration, so there is nothing a session would need to collect.
@@ -33,11 +33,9 @@ function buildFiltersPath<TRow, TValues extends ColumnValueMap>(): FiltersPath<T
   // structurally overlap with `FiltersPath`'s mapped-type domain (`ColumnIdIn<TValues>` literals),
   // so a single `as` isn't accepted; the proxy's runtime behavior (fabricate-per-property) is what
   // actually enforces the narrower domain.
-  return createPathProxy(
-    (id): FilterHandle<TRow, Extract<keyof TValues, string>> => ({
-      id: id as Extract<keyof TValues, string>,
-    }),
-  ) as unknown as FiltersPath<TRow, TValues>;
+  return createPathProxy((id): FilterHandle<TRow, Extract<keyof TValues, string>> => ({
+    id: id as Extract<keyof TValues, string>,
+  })) as unknown as FiltersPath<TRow, TValues>;
 }
 
 /**

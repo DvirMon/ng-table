@@ -40,7 +40,7 @@ export function wireColumnsSchemaAsync<TRow>(
         assertDeclarationsAreKnown([handle.id], knownIds, 'createColumns');
         const column = core.baseColumns().find((c) => c.id === handle.id);
         return {
-          visible: column?.visible ?? true,
+          hidden: column?.hidden ?? false,
           label: column?.label ?? handle.id,
           meta: column?.meta,
         };

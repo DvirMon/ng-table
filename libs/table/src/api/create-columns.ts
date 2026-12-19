@@ -1,4 +1,4 @@
-import { assertUniqueColumnIds, VISIBLE } from '../engine/columns';
+import { assertUniqueColumnIds, HIDDEN } from '../engine/columns';
 import { columnSchema } from '../columns-schema/schema';
 import type { ColumnRule, ColumnSchema, ColumnsSchemaFn } from '../columns-schema/types';
 import { assertDeclarationsAreKnown } from '../schema/validate';
@@ -113,8 +113,8 @@ function assertRuleColumnIdsAreKnown<TRow>(
 // `(columnId, key)` pair is an authoring error, not a case to combine. Keys compare by object
 // identity, matching `createColumnMetaKey()`'s identity-is-the-key design.
 //
-// `VISIBLE` (`engine/columns.ts`) is exempted: `visible()`/`visibleAsync()` are
-// allowed to target the same column multiple times, AND-combined by `foldColumnRules` — the
+// `HIDDEN` (`engine/columns.ts`) is exempted: `hidden()`/`hiddenAsync()` are
+// allowed to target the same column multiple times, OR-combined by `foldColumnRules` — the
 // one deliberate multi-writer key in the table.
 function assertMetadataKeysAreUnique<TRow>(rules: readonly ColumnRule<TRow>[]): void {
   if (typeof ngDevMode !== 'undefined' && !ngDevMode) return;
@@ -122,7 +122,7 @@ function assertMetadataKeysAreUnique<TRow>(rules: readonly ColumnRule<TRow>[]): 
   const seenKeysByColumnId = new Map<string, Set<unknown>>();
   for (const rule of rules) {
     if (rule.kind !== 'metadata' && rule.kind !== 'metadata-async') continue;
-    if (rule.key === VISIBLE) continue;
+    if (rule.key === HIDDEN) continue;
     const seenKeys = seenKeysByColumnId.get(rule.columnId) ?? new Set<unknown>();
     if (seenKeys.has(rule.key)) {
       throw new Error(

@@ -45,7 +45,7 @@ export function assertUniqueColumnIds<TRow>(
 }
 
 /**
- * Fills in `accessor`/`visible`/`order`/`label` for any column def that omitted
+ * Fills in `accessor`/`hidden`/`order`/`label` for any column def that omitted
  * them, so the resolved state (`store.columns()`) is always a full `ColumnDef[]`
  * regardless of how sparse the author-facing `ColumnDefInput[]` was.
  *
@@ -61,19 +61,19 @@ export function resolveColumnDefs<TRow>(
   return defs.map((def, index) => ({
     ...def,
     accessor: def.accessor ?? ((row: TRow) => (isRecord(row) ? row[def.id] : undefined)),
-    visible: def.visible ?? true,
+    hidden: def.hidden ?? false,
     order: def.order ?? index,
     label: def.label ?? def.id,
   }));
 }
 
 /**
- * Filters to visible columns and sorts them into render order — the column-side twin of
+ * Filters out hidden columns and sorts them into render order — the column-side twin of
  * `renderRows`. Stable sort: ties keep declaration order. Never mutates `columns` or its
  * elements.
  */
 export function selectRenderColumns<TRow>(columns: ColumnDef<TRow>[]): ColumnDef<TRow>[] {
-  return columns.filter((column) => column.visible === true).sort((a, b) => a.order - b.order);
+  return columns.filter((column) => !column.hidden).sort((a, b) => a.order - b.order);
 }
 
 /** Rewrites `order` from the given id list. Columns absent from `ids` keep their current order. */
@@ -88,31 +88,31 @@ export function applyColumnOrder<TRow>(
   }));
 }
 
-/** Sets `visible` on one column by id. Unknown ids are a no-op. */
-export function setColumnVisible<TRow>(
+/** Sets `hidden` on one column by id. Unknown ids are a no-op. */
+export function setColumnHidden<TRow>(
   columns: ColumnDef<TRow>[],
   id: string,
-  visible: boolean,
+  hidden: boolean,
 ): ColumnDef<TRow>[] {
-  return columns.map((column) => (column.id === id ? { ...column, visible } : column));
+  return columns.map((column) => (column.id === id ? { ...column, hidden } : column));
 }
 
-/** Flips `visible` on one column by id. Unknown ids are a no-op. */
-export function toggleColumnVisible<TRow>(
+/** Flips `hidden` on one column by id. Unknown ids are a no-op. */
+export function toggleColumnHidden<TRow>(
   columns: ColumnDef<TRow>[],
   id: string,
 ): ColumnDef<TRow>[] {
   return columns.map((column) =>
-    column.id === id ? { ...column, visible: !column.visible } : column,
+    column.id === id ? { ...column, hidden: !column.hidden } : column,
   );
 }
 
 /**
- * Internal metadata key `visible()`/`visibleAsync()` (`columns-schema/rules.ts`) write to —
+ * Internal metadata key `hidden()`/`hiddenAsync()` (`columns-schema/rules.ts`) write to —
  * never exported, so consumers can't read or collide with it via `readColumnMeta()`. See
- * `foldColumnRules` for its AND-combining special case.
+ * `foldColumnRules` for its OR-combining special case.
  */
-export const VISIBLE: ColumnMetaKey<boolean> = { kind: 'column-meta-key' };
+export const HIDDEN: ColumnMetaKey<boolean> = { kind: 'column-meta-key' };
 
 /**
  * One rule's contribution to the fold: which column and metadata key it targets, and a live
@@ -133,11 +133,11 @@ export type ColumnRuleRegistry<TRow = unknown> = readonly ColumnRuleEntry<TRow>[
 
 /**
  * Folds registered rules onto `columns` — the single resolution path for
- * both `visible` and consumer metadata, grouped by `(columnId, key)`.
+ * both `hidden` and consumer metadata, grouped by `(columnId, key)`.
  *
  * @remarks
- * `VISIBLE` entries AND together per column (unresolved contributes
- * nothing, so base `visible` stands); every other key is single-writer,
+ * `HIDDEN` entries OR together per column (unresolved contributes
+ * nothing, so base `hidden` stands); every other key is single-writer,
  * landing in `column.meta`. Unknown `columnId`s and ruleless columns pass
  * through unchanged.
  */
@@ -162,19 +162,19 @@ export function foldColumnRules<TRow>(
     const byKey = valuesByColumnId.get(column.id);
     if (!byKey) return column;
 
-    const visibleValues = byKey.get(VISIBLE);
-    const isEveryVisibleValueTrue =
-      visibleValues !== undefined && visibleValues.every((value) => value === true);
-    const visible = visibleValues ? isEveryVisibleValueTrue : column.visible;
+    const hiddenValues = byKey.get(HIDDEN);
+    const isAnyHiddenValueTrue =
+      hiddenValues !== undefined && hiddenValues.some((value) => value === true);
+    const hidden = hiddenValues ? isAnyHiddenValueTrue : column.hidden;
 
     let meta: Map<ColumnMetaKey<unknown>, unknown> | undefined;
     for (const [key, values] of byKey) {
-      if (key === VISIBLE) continue;
+      if (key === HIDDEN) continue;
       meta ??= new Map();
       meta.set(key, values[values.length - 1]);
     }
 
-    const withVisible = visible === column.visible ? column : { ...column, visible };
-    return meta ? { ...withVisible, meta } : withVisible;
+    const withHidden = hidden === column.hidden ? column : { ...column, hidden };
+    return meta ? { ...withHidden, meta } : withHidden;
   });
 }
