@@ -213,6 +213,18 @@ describe('foldColumnRules', () => {
     expect(name.hidden).toBe(true);
   });
 
+  it('lets resolved rules replace the base hidden flag when every rule says false', () => {
+    const hiddenColumns = resolveColumnDefs<Person>(
+      [{ id: 'id' }, { id: 'name', hidden: true }],
+      'createTable',
+    );
+    const registry = [hiddenRule('name', false), hiddenRule('name', false)];
+
+    const [, name] = foldColumnRules(hiddenColumns, registry);
+
+    expect(name.hidden).toBe(false);
+  });
+
   it('ignores a rule targeting a column id absent from the current columns', () => {
     const registry = [hiddenRule('missing', true)];
 
