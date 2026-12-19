@@ -2,10 +2,13 @@ import { computed, signal, type Signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { expectTypeOf, vi } from 'vitest';
 import { removeRow } from '../../mutations/row-mutations';
+import { hidden } from '../../columns-schema/rules';
+import type { RowPath } from '../../schema/row-schema';
 import { noData } from '../../table.mock';
 import { createColumns } from '../create-columns';
 import { createTable } from '../create-table';
 import type { ColumnDecl, ColumnSet, RowId, TableStore } from '../types';
+import { expandable } from './expansion/rules';
 import { withComputed } from './with-computed';
 import {
   withExpansion,
@@ -14,6 +17,7 @@ import {
   type ExpansionSlice,
 } from './with-expansion';
 import { withGrouping } from './with-grouping';
+import { withRowSchema } from './with-row-schema';
 import { withTree } from './with-tree/feature';
 
 // The panel doesn't read row shape at all — a flat fixture, no `children` field.
@@ -1079,5 +1083,87 @@ describe('withExpansion', () => {
         ),
       );
     });
+  });
+});
+
+describe('withExpansion — expandable rule', () => {
+  function makeStore(
+    rule: (p: RowPath<Row>) => void,
+    config: { multi?: boolean } = {},
+    hideIds: readonly RowId[] = [],
+  ) {
+    return inContext(() =>
+      createTable(
+        signal<Row[]>(makeRows()),
+        { trackBy: 'id', columns: makeColumns() },
+        withRowSchema<{ rows: Signal<Row[]> }>((p) =>
+          hidden(p, { when: ({ value }) => hideIds.includes(value().id) }),
+        ),
+        withExpansion({ ...config, schema: rule }),
+      ),
+    );
+  }
+
+  it('expand() with no ids opens only rows the expandable rule allows', () => {
+    const store = makeStore((p) => expandable(p, { when: ({ value }) => value().id !== 'r2' }));
+    const added: RowId[][] = [];
+    store.expansion.changed.subscribe((change) => added.push([...change.added]));
+
+    store.expansion.expand();
+
+    expect([...store.expansion()]).toEqual(['r1', 'r3']);
+    expect(added).toEqual([['r1', 'r3']]);
+  });
+
+  it('several expandable rules must all allow a row — one false rule blocks it', () => {
+    const store = makeStore((p) => {
+      expandable(p, { when: ({ value }) => value().id !== 'r1' });
+      expandable(p, { when: ({ value }) => value().id !== 'r2' });
+    });
+
+    store.expansion.expand();
+
+    expect([...store.expansion()]).toEqual(['r3']);
+  });
+
+  it('expand() with no ids skips hidden rows', () => {
+    const store = makeStore(() => undefined, {}, ['r2']);
+
+    store.expansion.expand();
+
+    expect([...store.expansion()]).toEqual(['r1', 'r3']);
+  });
+
+  it('expand(ids) opens the named ids even when the rule rejects them', () => {
+    const store = makeStore((p) => expandable(p, { when: ({ value }) => value().id !== 'r2' }));
+
+    store.expansion.expand(['r2']);
+
+    expect(store.expansion().has('r2')).toBe(true);
+  });
+
+  it('single-open expand() with no ids keeps the last expandable, non-hidden row', () => {
+    const store = makeStore(() => undefined, { multi: false }, ['r3']);
+
+    store.expansion.expand();
+
+    expect([...store.expansion()]).toEqual(['r2']);
+  });
+
+  it('a throwing expandable rule reports once and leaves every row allowed', () => {
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const store = makeStore((p) =>
+      expandable(p, {
+        when: (): boolean => {
+          throw new Error('boom');
+        },
+      }),
+    );
+
+    store.expansion.expand();
+
+    expect([...store.expansion()]).toEqual(['r1', 'r2', 'r3']);
+    expect(consoleErrorSpy).toHaveBeenCalledTimes(1);
+    consoleErrorSpy.mockRestore();
   });
 });
