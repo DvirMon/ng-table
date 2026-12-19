@@ -6,6 +6,8 @@ import { mockRows, mockTrackBy, noData, type MockRow } from '../../../table.mock
 import { createColumns } from '../../create-columns';
 import { createTable } from '../../create-table';
 import { withComputed } from '../with-computed';
+import { hidden } from '../../../columns-schema/rules';
+import { withRowSchema } from '../with-row-schema';
 import { selectable } from './schema';
 import { withSelection, type SelectionChange, type SelectionMembers } from './feature';
 import { withSorting } from '../with-sorting';
@@ -530,5 +532,90 @@ describe('withSelection', () => {
       expectTypeOf(store.count).toEqualTypeOf<Signal<number>>();
       expectTypeOf(store).toHaveProperty('selectedRows');
     });
+  });
+});
+
+describe('selectable rule', () => {
+  it('two selectable rules must both allow a row (AND)', () => {
+    const store = inContext(() =>
+      createTable(
+        signal<MockRow[]>(mockRows),
+        { trackBy: mockTrackBy, columns: makeColumns() },
+        withSelection({
+          schema: (p) => {
+            selectable(p, { when: ({ value }) => value().id !== 1 });
+            selectable(p, { when: ({ value }) => value().id !== 2 });
+          },
+        }),
+      ),
+    );
+
+    store.select([1, 2, 3]);
+    expect([...store.selectedRows()]).toEqual([3]);
+  });
+
+  it('a selectable rule reading a signal re-evaluates after the signal changes', () => {
+    const locked = signal(new Set<number>());
+    const store = inContext(() =>
+      createTable(
+        signal<MockRow[]>(mockRows),
+        { trackBy: mockTrackBy, columns: makeColumns() },
+        withSelection({
+          schema: (p) => {
+            selectable(p, { when: ({ value }) => !locked().has(value().id) });
+          },
+        }),
+      ),
+    );
+
+    expect(store.isSelectable(1)).toBe(true);
+
+    locked.set(new Set([1]));
+    TestBed.tick();
+
+    store.toggle(1);
+    expect(store.selectedRows().size).toBe(0);
+    expect(store.isSelectable(1)).toBe(false);
+  });
+
+  it('a hidden row is still selectable by id', () => {
+    const store = inContext(() =>
+      createTable(
+        signal<MockRow[]>(mockRows),
+        { trackBy: mockTrackBy, columns: makeColumns() },
+        withRowSchema((p) => {
+          hidden(p, { when: ({ value }) => value().id === 2 });
+        }),
+        withSelection(),
+      ),
+    );
+
+    expect(store.isSelectable(2)).toBe(true);
+    store.select([2]);
+    expect(store.selectedRows().has(2)).toBe(true);
+  });
+
+  it('a selected row that becomes hidden stays selected and emits nothing (D21)', () => {
+    const hiddenIds = signal(new Set<number>());
+    const store = inContext(() =>
+      createTable(
+        signal<MockRow[]>(mockRows),
+        { trackBy: mockTrackBy, columns: makeColumns() },
+        withRowSchema((p) => {
+          hidden(p, { when: ({ value }) => hiddenIds().has(value().id) });
+        }),
+        withSelection(),
+      ),
+    );
+
+    store.select([2]);
+    const emissions: SelectionChange[] = [];
+    store.selectionChanged.subscribe((change) => emissions.push(change));
+
+    hiddenIds.set(new Set([2]));
+    TestBed.tick();
+
+    expect(store.selectedRows().has(2)).toBe(true);
+    expect(emissions).toEqual([]);
   });
 });
