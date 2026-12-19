@@ -13,7 +13,7 @@ taken about this capability, one line each, oldest first. The contract itself �
 is today — is [`1-state/features/row-schema.md`](../1-state/features/row-schema.md).
 
 Per-feature rules have their own rows: `selectable` in [`selection.md`](selection.md)
-(SE37–SE41), `expandable` in [`expansion.md`](expansion.md) (E65–E67) and
+(SE37–SE41), `expandable` in [`expansion.md`](expansion.md) (E65–E68) and
 [`tree.md`](tree.md) (TR55–TR56), column `hidden` in [`columns.md`](columns.md)
 (COL46–COL47).
 

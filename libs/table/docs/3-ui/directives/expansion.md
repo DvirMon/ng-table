@@ -39,6 +39,7 @@ Distinct concerns: the toggle _causes_ the change, the panel _keeps its content 
 - **Row id from DI**, via the enclosing row directive — never an input.
 - **Click:** a host `(click)` calls `table.expansion.toggle(id)`. No outputs (E53), same as `ngpTableTreeToggle`. Enter and Space come from the native `<button>`.
 - **Shared core:** `isOpen`, `toggle`, `type="button"`, `aria-expanded` and `data-expanded` come from the shared collapsible trigger core (#209); this directive supplies `isOpen = expansion().has(id)` and adds `aria-controls`.
+- **Rejected row (`expandable` rule, [ADR-0032](../../adr/0032-can-expand-is-a-row-rule.md)):** on a row the panel's `expandable` rule rejects, the toggle is `disabled`, writes `data-expandable="false"` (absent otherwise) and its click does nothing. It stays in the DOM so the consumer can style or hide it. Rows with no rule are unaffected.
 - **`aria-controls`** is bound only while the row's panel is mounted, so it never points at a missing id.
 - **Opening does not move focus** (APG disclosure); the next Tab lands inside the panel.
 
