@@ -4,6 +4,8 @@ import { mockRows, mockTrackBy, noData, type MockRow } from '../../../table.mock
 import { createColumns } from '../../create-columns';
 import { createTable } from '../../create-table';
 import { filter } from '../with-filtering/rules';
+import { hidden } from '../../../columns-schema/rules';
+import { withRowSchema } from '../with-row-schema';
 import { selectAllIds } from './utils';
 import { withFiltering } from '../with-filtering';
 import { withSelection } from './feature';
@@ -90,5 +92,23 @@ describe('selectAllIds', () => {
     expect(() => selectAllIds(store)).not.toThrow();
     expect(selectAllIds(store)).toEqual([]);
     expect(selectAllIds(store, { includeHidden: true })).toEqual([]);
+  });
+});
+
+describe('selectAllIds with hidden rows', () => {
+  it('selectAllIds() leaves out rows marked hidden', () => {
+    const store = inContext(() =>
+      createTable(
+        signal<MockRow[]>(mockRows),
+        { trackBy: mockTrackBy, columns: makeColumns() },
+        withRowSchema((p) => {
+          hidden(p, { when: ({ value }) => value().id === 2 });
+        }),
+        withSelection(),
+      ),
+    );
+
+    expect(selectAllIds(store)).toEqual([1, 3]);
+    expect(selectAllIds(store, { includeHidden: true })).toEqual([1, 2, 3]);
   });
 });
