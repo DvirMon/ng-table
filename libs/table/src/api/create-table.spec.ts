@@ -165,6 +165,8 @@ describe('createTable', () => {
         index: 0,
         sourceIndex: 0,
         cells: { name: 'Ann', status: 'active' },
+        hidden: expect.any(Function),
+        meta: expect.any(Function),
       },
       {
         id: 'r2',
@@ -175,6 +177,8 @@ describe('createTable', () => {
         index: 1,
         sourceIndex: 1,
         cells: { name: 'Bob', status: 'inactive' },
+        hidden: expect.any(Function),
+        meta: expect.any(Function),
       },
     ]);
   });
