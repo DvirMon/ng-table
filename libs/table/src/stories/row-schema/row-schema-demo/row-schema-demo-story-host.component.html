@@ -1,0 +1,98 @@
+<div class="story-host">
+  <p class="story-host__hint">
+    Archived rows carry <code>data-hidden</code>: the arrow keys and select-all skip them, and the
+    stylesheet decides whether they show. Select a row and press "Hide selected": it leaves the
+    screen but stays selected. Locked rows cannot be selected, sealed rows have a disabled toggle
+    (<code>data-expandable="false"</code>), and <code>data-priority</code> on every row comes from a
+    custom key declared with <code>createRowMetaKey</code> and an <code>attr</code>.
+  </p>
+
+  <div class="row-schema-story__toolbar">
+    <label>
+      <input type="checkbox" [checked]="revealHidden()" (change)="setReveal($event)" />
+      Show hidden rows (dimmed)
+    </label>
+    <button type="button" (click)="hideSelected()" [disabled]="selectedCount() === 0">
+      Hide selected
+    </button>
+    <button type="button" (click)="showAllManuallyHidden()">Unhide manually hidden</button>
+  </div>
+
+  <div class="row-schema-story__banner" role="status">
+    {{ selectedCount() }} selected, {{ selectedHiddenCount() }} of them hidden
+  </div>
+
+  <table
+    [ngpTable]="table"
+    class="story-host__table row-schema-story__table"
+    [class.row-schema-story__table--reveal]="revealHidden()"
+  >
+    <thead>
+      <tr>
+        <th class="story-host__cell row-schema-story__cell--control">
+          <input
+            type="checkbox"
+            aria-label="Select all selectable visible rows"
+            [checked]="allSelected()"
+            (change)="toggleAll()"
+          />
+        </th>
+        @for (column of table.renderColumns(); track column.id) {
+          <th class="story-host__cell">{{ column.label }}</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @let selectedRowIds = table.selectedRows();
+      @for (row of table.renderRows(); track row.id) {
+        @let isSelected = selectedRowIds.has(row.id);
+        <tr
+          [ngpTableRow]="row"
+          [class.row-schema-story__row--selected]="isSelected"
+          [attr.aria-selected]="isSelected"
+        >
+          <td class="story-host__cell row-schema-story__cell--control">
+            <input
+              type="checkbox"
+              [checked]="isSelected"
+              [attr.aria-disabled]="table.isSelectable(row.id) ? null : true"
+              [attr.aria-label]="'Select ' + row.data?.name"
+              (change)="toggleRow(row.id)"
+            />
+          </td>
+          @for (column of table.renderColumns(); track column.id) {
+            <td class="story-host__cell">
+              @if (column.id === 'name') {
+                <button
+                  ngpTablePanelToggle
+                  class="row-schema-story__toggle"
+                  [attr.aria-label]="'Details of ' + row.data?.name"
+                >
+                  ▸
+                </button>
+              }
+              {{ row.cells[column.id] }}
+              @if (column.id === 'name' && !table.isSelectable(row.id)) {
+                <span class="row-schema-story__badge">locked</span>
+              }
+            </td>
+          }
+        </tr>
+        @if (table.expansion().has(row.id)) {
+          <tr>
+            <td class="story-host__cell" [attr.colspan]="table.renderColumns().length + 1">
+              <div
+                [ngpTablePanel]="row.id"
+                class="row-schema-story__panel"
+                role="region"
+                [attr.aria-label]="'Details of ' + row.data?.name"
+              >
+                {{ row.data?.detail }}
+              </div>
+            </td>
+          </tr>
+        }
+      }
+    </tbody>
+  </table>
+</div>
