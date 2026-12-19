@@ -1,5 +1,6 @@
 import { computed, Directive, effect, ElementRef, inject, type Signal } from '@angular/core';
 
+import { PANEL_EXPANDABLE } from '../api/features/expansion/rules';
 import { hasExpansion } from './expansion.guard';
 import { NgpTableCollapsibleTrigger } from './ngp-table-collapsible-trigger.directive';
 import { NGP_TABLE_PANEL_REGISTRY } from './panel-registry';
@@ -18,8 +19,9 @@ function assertExpansionComposed(readTable: () => unknown): void {
  *
  * @remarks
  * The type is always `button`. Sets `aria-expanded` and `data-expanded` from the table's
- * expansion state, so the button follows a row opened by any other path. Note: throws in dev
- * mode unless the table composes `withExpansion()`.
+ * expansion state, so the button follows a row opened by any other path. On a row the
+ * `expandable` rule rejects it is `disabled`, writes `data-expandable="false"` and does nothing
+ * on click. Note: throws in dev mode unless the table composes `withExpansion()`.
  *
  * @example
  * <button ngpTablePanelToggle
@@ -30,6 +32,8 @@ function assertExpansionComposed(readTable: () => unknown): void {
   host: {
     '[attr.aria-expanded]': 'isOpen() ? "true" : "false"',
     '[attr.aria-controls]': 'controlsId()',
+    '[attr.disabled]': 'canExpand() ? null : ""',
+    '[attr.data-expandable]': 'canExpand() ? null : "false"',
   },
 })
 export class NgpTablePanelToggleDirective extends NgpTableCollapsibleTrigger {
@@ -41,6 +45,12 @@ export class NgpTablePanelToggleDirective extends NgpTableCollapsibleTrigger {
   protected readonly controlsId: Signal<string | null> = computed((): string | null =>
     this.registry.panelId(this.row.ngpTableRow().id)(),
   );
+
+  protected readonly canExpand: Signal<boolean> = computed((): boolean => {
+    const table = this.table.ngpTable();
+    const id = this.row.ngpTableRow().id;
+    return !hasExpansion(table) || table.rowStateOf(id).meta(PANEL_EXPANDABLE)() !== false;
+  });
 
   protected override readonly isOpen: Signal<boolean> = computed((): boolean => {
     const table = this.table.ngpTable();
@@ -65,6 +75,6 @@ export class NgpTablePanelToggleDirective extends NgpTableCollapsibleTrigger {
 
   protected override toggle(): void {
     const table = this.table.ngpTable();
-    if (hasExpansion(table)) table.expansion.toggle(this.row.ngpTableRow().id);
+    if (hasExpansion(table) && this.canExpand()) table.expansion.toggle(this.row.ngpTableRow().id);
   }
 }

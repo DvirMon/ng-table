@@ -9,8 +9,10 @@ import type {
 } from '../../../engine/types';
 import { stage } from '../../../schema/stage-rules';
 import { stageSchema } from '../../../schema/stage-schema';
+import type { RowRuleFields } from '../../../engine/row-rules/state';
 import { createTableFeature } from '../../create-table-feature';
 import type { DerivedDict, RowId, TableStore, TrackByFn } from '../../types';
+import { collectExpandableRules, TREE_EXPANDABLE } from '../expansion/rules';
 import { createExpansionStore, type ExpansionWriteOptions } from '../expansion/state';
 import { buildFlatTreeStage } from './nest';
 import { buildRevealedIds, createClosedWhileRevealed } from './reveal';
@@ -18,7 +20,7 @@ import type { TreeMembers, TreeSlice, TreeWriteOptions, WithTreeConfig } from '.
 
 // F-bounded so a factory body gets `input.rows(): RowOf<In>[]` with no cast. Includes `value` so
 // `parentOf()` / `descendantsOf()` can walk all of the row data, not the pipeline's `rows()` view.
-type TreeInput<In> = Pick<TableStore<RowOf<In>>, 'rows' | 'trackBy' | 'value'>;
+type TreeInput<In> = Pick<TableStore<RowOf<In>>, 'rows' | 'trackBy' | 'value' | 'rowStateOf'>;
 
 // The parent link `withTree({ parentId })` contributes to `ctx.parentOf` for every stage
 // (ADR-0028) — total and silent. A throw or an `undefined` return both degrade to a root;
@@ -36,11 +38,13 @@ function toSilentParentLink<TRow>(
 }
 
 // Discovers expandable ids straight from flat rows (`expand()` with no ids, and `state()`) —
-// degrades like the `'tree'` stage (self/absent/cycle/throw all become a root), silently.
+// degrades like the `'tree'` stage (self/absent/cycle/throw all become a root), silently. A
+// rule-hidden row is never discovered, so `expand()` skips it and `state()` ignores it.
 function discoverExpandableIdsFlat<TRow>(
   rows: readonly TRow[],
   trackBy: TrackByFn<TRow>,
   config: WithTreeConfig<TRow>,
+  rowStateOf: (id: RowId) => RowRuleFields,
 ): RowId[] {
   const parentOf = toSilentParentLink(config.parentId!);
   const { parentById } = resolveTreeLinks(rows, { parentOf, trackBy });
@@ -52,18 +56,13 @@ function discoverExpandableIdsFlat<TRow>(
     }
   });
 
-  const isExpandable = config.isExpandable;
-  const canExpand: (row: TRow) => boolean = isExpandable
-    ? (row) => {
-        try {
-          return isExpandable(row);
-        } catch {
-          return false;
-        }
-      }
-    : (row) => idsWithChildren.has(trackBy(row));
+  // A declared rule replaces the structure (P9); the engine already guards a throwing rule.
+  const canExpand = (id: RowId): boolean => {
+    const state = rowStateOf(id);
+    return !state.hidden() && (state.meta(TREE_EXPANDABLE)() ?? idsWithChildren.has(id));
+  };
 
-  return rows.filter((row) => canExpand(row)).map((row) => trackBy(row));
+  return rows.map((row) => trackBy(row)).filter(canExpand);
 }
 
 // Discovers expandable ids when `parentId` is configured; a collapse-only instance (no
@@ -72,11 +71,12 @@ function discoverExpandableIds<TRow>(
   rows: readonly TRow[],
   trackBy: TrackByFn<TRow>,
   config: WithTreeConfig<TRow>,
+  rowStateOf: (id: RowId) => RowRuleFields,
 ): RowId[] {
   if (!config.parentId) {
     return [];
   }
-  return discoverExpandableIdsFlat(rows, trackBy, config);
+  return discoverExpandableIdsFlat(rows, trackBy, config, rowStateOf);
 }
 
 // Resolves every row's parent link over all of `value()`, not the pipeline's `rows()` view — a
@@ -131,7 +131,7 @@ function collectDescendantIds(id: RowId, childrenByParent: ReadonlyMap<RowId, Ro
 const EMPTY_CONTEXT_ROW_IDS: ReadonlySet<RowId> = new Set();
 
 function buildTreeSpec<TRow>(
-  input: Pick<TableStore<TRow>, 'rows' | 'trackBy' | 'value'>,
+  input: Pick<TableStore<TRow>, 'rows' | 'trackBy' | 'value' | 'rowStateOf'>,
   config: WithTreeConfig<TRow>,
   ctx: StageContext<TRow>,
 ): TableFeatureSpec<TRow, TreeMembers> {
@@ -171,7 +171,7 @@ function buildTreeSpec<TRow>(
 
   function expand(ids?: readonly RowId[], options?: TreeWriteOptions): void {
     const scanRows = options?.includeHidden ? input.value() : input.rows();
-    const target = ids ?? discoverExpandableIds(scanRows, input.trackBy, config);
+    const target = ids ?? discoverExpandableIds(scanRows, input.trackBy, config, input.rowStateOf);
     reopenClosedRevealed(target);
     store.setExpanded([...new Set([...store.expanded(), ...target])], options);
   }
@@ -209,7 +209,7 @@ function buildTreeSpec<TRow>(
 
   function createStateComputed(scanRows: () => readonly TRow[]): Signal<'all' | 'some' | 'none'> {
     return computed(() => {
-      const expandable = discoverExpandableIds(scanRows(), input.trackBy, config);
+      const expandable = discoverExpandableIds(scanRows(), input.trackBy, config, input.rowStateOf);
       if (expandable.length === 0) {
         return 'none';
       }
@@ -249,13 +249,14 @@ function buildTreeSpec<TRow>(
   // single-claim stage free for a future claimant.
   const renderStages = config.parentId
     ? stageSchema<TRow>('render', (s) => {
-        stage(s.tree, { run: buildFlatTreeStage(input.trackBy, config) });
+        stage(s.tree, { run: buildFlatTreeStage(input.trackBy, config, input.rowStateOf) });
       })
     : undefined;
 
   return {
     members: { tree },
     renderStages,
+    rowRules: collectExpandableRules(config.schema, TREE_EXPANDABLE),
     // Contributed unconditionally: a collapse-only instance is exactly what hides a group
     // header's members, and the walk needs a defined set to do it.
     // (open + revealed) - closed; never written back to the open set. `closed` is read

@@ -74,6 +74,7 @@ export { createTableFeature } from './api/create-table-feature';
 export { withComputed } from './api/features/with-computed';
 export { composeFeatures } from './api/features/compose-features';
 export { withRowSchema } from './api/features/with-row-schema';
+export { expandable } from './api/features/expansion/rules';
 export { createRowMetaKey, and, list, max, min, or } from './engine/row-rules/keys';
 export type {
   RowMetaKey,

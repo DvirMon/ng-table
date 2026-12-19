@@ -1,6 +1,7 @@
 import { computed, effect, signal, untracked, type Signal } from '@angular/core';
 import type { Observable } from 'rxjs';
 import type { Feature, RowOf, TableFeatureSpec } from '../../engine/types';
+import type { RowSchemaFn } from '../../schema/row-schema';
 import { createTableFeature } from '../create-table-feature';
 import type { DerivedDict, FocusTarget, RowId, TableStore } from '../types';
 import {
@@ -8,10 +9,14 @@ import {
   type ExpansionChange,
   type ExpansionWriteOptions,
 } from './expansion/state';
+import { collectExpandableRules, PANEL_EXPANDABLE } from './expansion/rules';
 
 export type { ExpansionChange, ExpansionWriteOptions } from './expansion/state';
 
-export interface WithExpansionConfig {
+export interface WithExpansionConfig<TRow = unknown> {
+  /** Declares row rules for the panel: `expandable(p, { when })` limits which rows `expand()`
+   *  with no ids opens, and which rows' toggle works. Explicit ids are not filtered. */
+  schema?: RowSchemaFn<TRow>;
   /** Seeds the open set at construction, and `everExpanded` alongside it. Emits nothing on
    *  `changed`. */
   initial?: readonly RowId[];
@@ -49,7 +54,7 @@ export interface ExpansionSlice {
   /** One emission per write, carrying the whole symmetric difference. */
   readonly changed: Observable<ExpansionChange>;
   toggle(id: RowId, options?: ExpansionWriteOptions): void;
-  /** Adds. Omitted `ids`: every row in `rows()`. */
+  /** Adds. Omitted `ids`: every row in `rows()` that is not hidden and can expand. */
   expand(ids?: readonly RowId[], options?: ExpansionWriteOptions): void;
   /** Removes. Omitted `ids`: everything currently open. */
   collapse(ids?: readonly RowId[], options?: ExpansionWriteOptions): void;
@@ -66,12 +71,15 @@ export interface ExpansionMembers {
 }
 
 // F-bounded so a factory body gets `input.rows(): RowOf<In>[]` with no cast.
-type ExpansionInput<In> = Pick<TableStore<RowOf<In>>, 'rows' | 'trackBy' | 'focus' | 'indexById'>;
+type ExpansionInput<In> = Pick<
+  TableStore<RowOf<In>>,
+  'rows' | 'trackBy' | 'focus' | 'indexById' | 'rowStateOf'
+>;
 
 function buildExpansionSpec<TRow>(
-  input: Pick<TableStore<TRow>, 'rows' | 'trackBy' | 'focus' | 'indexById'>,
+  input: Pick<TableStore<TRow>, 'rows' | 'trackBy' | 'focus' | 'indexById' | 'rowStateOf'>,
   multi: Signal<boolean>,
-  config: WithExpansionConfig,
+  config: WithExpansionConfig<TRow>,
 ): TableFeatureSpec<TRow, ExpansionMembers> {
   // Note: accumulated via the store's `onExpanded` hook, not the store itself. Exempt from
   // `onRowsRemoved` pruning; only `release()` removes ids.
@@ -104,8 +112,14 @@ function buildExpansionSpec<TRow>(
     store.toggle(id, options);
   }
 
+  // `expand()` with no ids skips hidden rows (D9) and rows the `expandable` rule rejects.
+  function canOpenWithoutIds(id: RowId): boolean {
+    const state = input.rowStateOf(id);
+    return !state.hidden() && state.meta(PANEL_EXPANDABLE)() !== false;
+  }
+
   function expand(ids?: readonly RowId[], options?: ExpansionWriteOptions): void {
-    const target = ids ?? input.rows().map(input.trackBy);
+    const target = ids ?? input.rows().map(input.trackBy).filter(canOpenWithoutIds);
     const targeted = new Set(target);
     const kept = [...store.expanded()].filter((id) => !targeted.has(id));
     // Targets go last so "last" is the last id of this write, even for an already-open target.
@@ -202,6 +216,7 @@ function buildExpansionSpec<TRow>(
       effect(onMultiChanged);
       effect(followFocus);
     },
+    rowRules: collectExpandableRules(config.schema, PANEL_EXPANDABLE),
     onDestroy: () => store.destroy(),
     onRowsRemoved: (ids) => store.onRowsRemoved(ids),
   };
@@ -224,18 +239,18 @@ export function withExpansion<In extends ExpansionInput<In>, D extends DerivedDi
   derive: Feature<NoInfer<In> & ExpansionMembers, D>,
 ): Feature<In, ExpansionMembers & D>;
 export function withExpansion<In extends ExpansionInput<In>>(
-  config?: WithExpansionConfig,
+  config?: WithExpansionConfig<RowOf<In>>,
 ): Feature<In, ExpansionMembers>;
 export function withExpansion<In extends ExpansionInput<In>, D extends DerivedDict>(
-  config: WithExpansionConfig | undefined,
+  config: WithExpansionConfig<RowOf<In>> | undefined,
   derive: Feature<NoInfer<In> & ExpansionMembers, D>,
 ): Feature<In, ExpansionMembers & D>;
 export function withExpansion(
-  configOrDerive: WithExpansionConfig | Feature<any, any> = {},
+  configOrDerive: WithExpansionConfig<any> | Feature<any, any> = {},
   maybeDerive?: Feature<any, any>,
 ): Feature<any, any> {
   const isDeriveFirst = typeof configOrDerive === 'function';
-  const config: WithExpansionConfig = isDeriveFirst ? {} : configOrDerive;
+  const config: WithExpansionConfig<any> = isDeriveFirst ? {} : configOrDerive;
   const derive = isDeriveFirst ? configOrDerive : maybeDerive;
   const multi = resolveMulti(config.multi);
   const factory = <In extends ExpansionInput<In>>(

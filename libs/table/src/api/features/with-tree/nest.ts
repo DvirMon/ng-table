@@ -1,7 +1,9 @@
 import type { RenderNode, RenderNodeTransform } from '../../../engine/render-stages';
 import { resolveTreeLinks, type BrokenLinkKind } from '../../../engine/tree-links';
+import type { RowRuleFields } from '../../../engine/row-rules/state';
 import type { ParentLink } from '../../../engine/types';
 import type { RowId, TrackByFn } from '../../types';
+import { TREE_EXPANDABLE } from '../expansion/rules';
 import type { WithTreeConfig } from './types';
 
 export interface ReportFlag {
@@ -33,24 +35,6 @@ export function guardCallback<TRow, R>(
       return fallback;
     }
   };
-}
-
-// One guard per evaluation, shared across `withTree()`'s callbacks: a throwing
-// `isExpandable` degrades to `false` and reports once, never per row. See ADR-0014.
-function guardIsExpandable<TRow>(
-  config: WithTreeConfig<TRow>,
-): ((row: TRow) => boolean) | undefined {
-  if (!config.isExpandable) {
-    return undefined;
-  }
-  const reported: ReportFlag = { done: false };
-  return guardCallback<TRow, boolean>(
-    config.isExpandable,
-    reported,
-    '[withTree] isExpandable threw. The affected row(s) render without a toggle for this ' +
-      'evaluation.',
-    false,
-  );
 }
 
 // Reports a broken-link kind at most once per evaluation, shared across every pool the
@@ -88,7 +72,8 @@ function isRowNode<TRow>(node: RenderNode<TRow>): node is RowNode<TRow> {
 interface NestContext<TRow> {
   readonly trackBy: TrackByFn<TRow>;
   readonly parentOf: ParentLink<TRow>;
-  readonly isExpandableGuarded: ((row: TRow) => boolean) | undefined;
+  // The declared `expandable` rule's value; `undefined` when no rule is declared, or it threw.
+  readonly declaredExpandable: (row: TRow) => boolean | undefined;
   readonly reported: Record<BrokenLinkKind, boolean>;
   readonly parentIdThrew: ReportFlag;
 }
@@ -131,9 +116,10 @@ function nestFlatPool<TRow>(
   }
 
   const nodeById = new Map(poolNodes.map((node) => [ctx.trackBy(node.data), node]));
-  const canExpand =
-    ctx.isExpandableGuarded ??
-    ((row: TRow): boolean => (childIdsByParent.get(ctx.trackBy(row))?.length ?? 0) > 0);
+  // A declared rule replaces the structure; with none, some other row in this pool declares
+  // this row as its parent (P9).
+  const canExpand = (row: TRow): boolean =>
+    ctx.declaredExpandable(row) ?? (childIdsByParent.get(ctx.trackBy(row))?.length ?? 0) > 0;
 
   const buildNode = (id: RowId): RowNode<TRow> => {
     const node = nodeById.get(id)!;
@@ -179,6 +165,7 @@ function nestFlatSiblings<TRow>(
 export function buildFlatTreeStage<TRow>(
   trackBy: TrackByFn<TRow>,
   config: WithTreeConfig<TRow>,
+  rowStateOf: (id: RowId) => RowRuleFields,
 ): RenderNodeTransform<TRow> {
   const parentId = config.parentId!;
   return (nodes) => {
@@ -194,7 +181,7 @@ export function buildFlatTreeStage<TRow>(
     const ctx: NestContext<TRow> = {
       trackBy,
       parentOf,
-      isExpandableGuarded: guardIsExpandable(config),
+      declaredExpandable: (row) => rowStateOf(trackBy(row)).meta(TREE_EXPANDABLE)(),
       reported,
       parentIdThrew: parentIdReported,
     };
