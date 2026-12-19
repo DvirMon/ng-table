@@ -16,6 +16,14 @@ Decisions: D6, D20, D23
 
 Update the owed specs. Add header note to ADR-0022 pointing at ADR-0031 (rule state only). Keep `libs/table/CLAUDE.md` to invariants, no status. Keep `hidden` (marked) apart from ADR-0017 "hidden" (removed).
 
+## Watch out
+
+`hidden` (marked, stays in `rows()`) is not ADR-0017 "hidden" (removed). Drop all status words from `libs/table/CLAUDE.md`. Run `npm run llms` / `llms:check` and `table:status` if specs' frontmatter changes.
+
+## Out of scope
+
+Code changes. Reintroducing aliases in docs.
+
 ## Done when
 
 `nx run shared-table:typecheck` clean (run again after any `.ts` fix), `typecheck-spec` clean, no leftover old names.
