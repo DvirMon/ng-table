@@ -1,6 +1,6 @@
 # ADR-0027 — The schema-declaration surface: keying, authoring forms, resolver naming
 
-**Status:** accepted
+**Status:** accepted (amended 2026-12-18)
 **Date:** 2026-09-25
 **Related:** [ADR-0019](0019-columns-path-keyed-by-declared-column-ids.md) (owed this ADR since
 its 2026-09-20 amendment — see below), [ADR-0020](0020-open-stage-registration-for-third-party-features.md)
@@ -8,7 +8,8 @@ its 2026-09-20 amendment — see below), [ADR-0020](0020-open-stage-registration
 (its path-vocabulary rule is reconciled below — read this instead of inferring it from
 ADR-0024's header), [ADR-0024](0024-single-value-source-accessor.md) (the keying rule this ADR
 formalizes), [ADR-0025](0025-schema-rule-functions-are-bare-named.md) (gains the reader-naming
-sentence below)
+sentence below), [ADR-0031](0031-row-rule-state-is-a-signal-per-row.md) and
+[ADR-0032](0032-can-expand-is-a-row-rule.md) (row rules; see the 2026-12-18 amendment)
 
 **Source:** [`docs/1-state/work/grouping/active/grouping-config-simplification/2-decisions.md`](../1-state/work/grouping/active/grouping-config-simplification/2-decisions.md)
 D11(b)/(c)/(d) — the reasoning lives there and explicitly does not claim ownership of it. Logged
@@ -200,3 +201,28 @@ built` to `shipped`, each now pointing at this ADR as their built record alongsi
 
 None. All three rules were already fully reasoned in D11; this ADR is the missing document, not
 a new decision.
+
+## Amendment (2026-12-18) — row-keyed paths
+
+Row rules (`hidden`, `selectable`, `selectionReadonly`, `expandable`, and custom `metadata`
+keys) are declared through a **row-keyed path**. See
+[ADR-0031](0031-row-rule-state-is-a-signal-per-row.md),
+[ADR-0032](0032-can-expand-is-a-row-rule.md) and the decisions log
+`docs/discovery/row-schema-decisions.md`. Two rules above need an exception for it.
+
+- **Rule 1.** A schema path names declared column ids, **except** a row-schema path, which names
+  the whole row. It has no child field paths. The type is built so field paths can be added
+  later without a breaking change.
+- **Rule 3.** The inventory found no callback with exactly one row as its subject. Row rules are
+  that case: a row rule's `when` receives the one row, `({ value }) => value()`, as in Signal
+  Forms, because a row path names one instance, not a cross-section of every row. The tier rule
+  still holds for column-keyed paths.
+
+The "One `TableConfig.schema` every declarator records into" alternative stays rejected, and the
+row rules follow it: the named feature rules `selectable` and `selectionReadonly` are declared in
+`withSelection({ schema })`, and `expandable` in `withExpansion({ schema })` (and `withTree`'s).
+`withRowSchema` holds only `hidden` and custom `metadata` keys. A feature rule cannot be written
+without its feature, so no inert-or-throw rule is needed.
+
+[ADR-0018](0018-when-vs-enable-predicate-naming.md) (`when` for data-driven predicates) and
+[ADR-0025](0025-schema-rule-functions-are-bare-named.md) (bare-named rules) already fit.
