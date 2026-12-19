@@ -1,5 +1,7 @@
 import type { ResourceRef, Signal } from '@angular/core';
 import { recorderOf } from '../schema/path-proxy';
+import type { RowMetaKey, RowRuleContext } from '../engine/row-rules/types';
+import { isRowPath, recordRowMetadata, type RowPath } from '../schema/row-schema';
 import type { ColumnHandle, ColumnMetaKey, ColumnRuleContext } from './types';
 import type { ColumnDef } from '../api/types';
 
@@ -25,12 +27,35 @@ export function createColumnMetaKey<T>(): ColumnMetaKey<T> {
  * `logic` is a plain value or a closure over `ColumnRuleContext<TRow>` —
  * both resolve the same way, at wiring time. A second call for the same
  * `(column, key)` pair throws (single-writer, no reducer/combine story).
+ *
+ * Also takes a row path and a `createRowMetaKey()` key inside `withRowSchema()`; the value
+ * reads back as `row.meta(key)()` (one word for both, P2).
  */
 export function metadata<TRow, K extends string, T>(
   path: ColumnHandle<TRow, K>,
   key: ColumnMetaKey<T>,
   logic: NoInfer<T> | ((ctx: ColumnRuleContext<TRow>) => NoInfer<T>),
+): void;
+export function metadata<TRow, T>(
+  path: RowPath<TRow>,
+  key: RowMetaKey<T>,
+  logic: NoInfer<T> | ((ctx: RowRuleContext<TRow>) => NoInfer<T>),
+): void;
+export function metadata(
+  path: ColumnHandle<any, string> | RowPath<any>,
+  key: ColumnMetaKey<unknown> | RowMetaKey<unknown>,
+  logic: unknown,
 ): void {
+  if (isRowPath(path)) {
+    if (key.kind !== 'row-meta-key') {
+      throw new Error('[metadata] a row path needs a createRowMetaKey() key.');
+    }
+    recordRowMetadata(path, key, logic);
+    return;
+  }
+  if (key.kind !== 'column-meta-key') {
+    throw new Error('[metadata] a column handle needs a createColumnMetaKey() key.');
+  }
   const recorder = recorderOf(path);
   // `T` erases to `unknown` here — `key`/`logic` are read back together, still at their
   // original type, inside `wiring.ts`. Same rationale as `metadataAsync()`'s erasure below.
