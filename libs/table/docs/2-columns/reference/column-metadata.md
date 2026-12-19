@@ -16,8 +16,8 @@ Angular Signal Forms' `createMetadataKey()` / `metadata()` / `field().metadata(k
 
 > **Rows have the same channel.** Row rules and custom row keys (`createRowMetaKey`,
 > `metadata` on the row path) are covered by [ADR-0031](../../adr/0031-row-rule-state-is-a-signal-per-row.md).
-> Column `visible()` is renamed `hidden()`, with the old names kept as deprecated aliases for one
-> release (decision D18 in `docs/discovery/row-schema-decisions.md`).
+> Column `visible()` is renamed `hidden()`, with no aliases for the old names (decisions D18 and
+> D23 in `docs/discovery/row-schema-decisions.md`).
 
 ## Not the same thing as `signal-forms-techniques.md` §1's _generic per-key reducer_
 
