@@ -44,7 +44,7 @@ const capturedColumns = createColumns<DealRow>()([
   { id: 'id' },
   { id: 'amount' },
   { id: 'owner', accessor: (row) => row.owner.name },
-  { id: 'selected', visible: false },
+  { id: 'selected', hidden: true },
 ]);
 
 describe('createColumns — case 1: a hoisted capture keeps its literal ids', () => {
@@ -106,7 +106,7 @@ describe('ColumnValues — case 3: the defaulted arm is exact, not a fallback', 
 describe('ColumnValues — case 4: the carrier arm degrades to unknown, not an error', () => {
   it("maps 'selected' to unknown when its id is not a keyof DealRow and it declares no accessor", () => {
     typecheckOnly(() => {
-      // The carrier-column shape (`{ id, accessor, visible: false }`) minus its accessor —
+      // The carrier-column shape (`{ id, accessor, hidden: true }`) minus its accessor —
       // the one combination the map genuinely cannot resolve. unknown is the honest answer;
       // there is nothing on DealRow to fall back to and no accessor to infer from.
       expectTypeOf<

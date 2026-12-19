@@ -173,7 +173,7 @@ describe('buildClusters / buildClusterNodes — non-primitive group-value report
         { id: 2, meta: { tag: 'b' } },
       ];
       const columns: ColumnDef<MetaRow>[] = [
-        { id: 'meta', accessor: (row) => row.meta, visible: true, order: 0, label: 'meta' },
+        { id: 'meta', accessor: (row) => row.meta, hidden: false, order: 0, label: 'meta' },
       ];
       const extractValueByColumn = new Map<string, (fieldValue: unknown) => unknown>([
         ['meta', (fieldValue) => (fieldValue as { tag: string }).tag],
@@ -195,7 +195,7 @@ describe('buildClusters / buildClusterNodes — non-primitive group-value report
         { id: 2, value: undefined },
       ];
       const columns: ColumnDef<NullableRow>[] = [
-        { id: 'value', accessor: (row) => row.value, visible: true, order: 0, label: 'value' },
+        { id: 'value', accessor: (row) => row.value, hidden: false, order: 0, label: 'value' },
       ];
 
       buildClusterNodes<NullableRow>(rows, ['value'], columns);
@@ -217,7 +217,7 @@ describe('buildClusters / buildClusterNodes — non-primitive group-value report
         {
           id: 'createdAt',
           accessor: (row) => row.createdAt,
-          visible: true,
+          hidden: false,
           order: 0,
           label: 'createdAt',
         },
@@ -730,7 +730,7 @@ describe('buildClusterNodes — a carrier column is groupable (Step 6, AC #2, G5
     meta: { region: string };
   }
 
-  it('partitions by an accessor whose id matches no row field, regardless of visible', () => {
+  it('partitions by an accessor whose id matches no row field, regardless of hidden', () => {
     const rows: RowWithMeta[] = [
       { id: 1, meta: { region: 'US' } },
       { id: 2, meta: { region: 'EU' } },
@@ -740,7 +740,7 @@ describe('buildClusterNodes — a carrier column is groupable (Step 6, AC #2, G5
       {
         id: 'region',
         accessor: (row) => row.meta.region,
-        visible: false,
+        hidden: true,
         order: 0,
         label: 'region',
       },
@@ -765,7 +765,7 @@ describe('groupKey receives the accessor output (Step 6, AC #8, G68)', () => {
     const rows: Row[] = [{ id: 1, region: 'US' }];
     const captured: unknown[] = [];
     const columns: ColumnDef<Row>[] = [
-      { id: 'region', accessor: (row) => row.region, visible: true, order: 0, label: 'region' },
+      { id: 'region', accessor: (row) => row.region, hidden: false, order: 0, label: 'region' },
     ];
     const extractValueByColumn = new Map<string, (fieldValue: unknown) => unknown>([
       [
@@ -793,7 +793,7 @@ describe('groupKey receives the accessor output (Step 6, AC #8, G68)', () => {
       {
         id: 'tier',
         accessor: (row) => (row.amount > 100 ? 'high' : 'low'),
-        visible: true,
+        hidden: false,
         order: 0,
         label: 'tier',
       },
@@ -832,7 +832,7 @@ describe('a throwing accessor degrades and dedupes through readGroupValue (Step 
           accessor: () => {
             throw new Error('boom');
           },
-          visible: true,
+          hidden: false,
           order: 0,
           label: 'region',
         },
@@ -860,7 +860,7 @@ describe('a throwing accessor degrades and dedupes through readGroupValue (Step 
         accessor: () => {
           throw new Error('boom');
         },
-        visible: true,
+        hidden: false,
         order: 0,
         label: 'region',
       };

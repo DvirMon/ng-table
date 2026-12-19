@@ -7,9 +7,9 @@ import {
   foldColumnRules,
   resolveColumnDefs,
   selectRenderColumns,
-  setColumnVisible,
-  toggleColumnVisible,
-  VISIBLE,
+  HIDDEN,
+  setColumnHidden,
+  toggleColumnHidden,
   type ColumnRuleEntry,
 } from './columns';
 
@@ -22,7 +22,7 @@ describe('resolveColumnDefs', () => {
   it('fills every optional field from the id and index', () => {
     const [column] = resolveColumnDefs<Person>([{ id: 'name' }], 'createTable');
 
-    expect(column.visible).toBe(true);
+    expect(column.hidden).toBe(false);
     expect(column.order).toBe(0);
     expect(column.label).toBe('name');
     expect(column.accessor({ id: 1, name: 'Ann' })).toBe('Ann');
@@ -36,11 +36,11 @@ describe('resolveColumnDefs', () => {
 
   it('keeps explicitly provided values', () => {
     const [column] = resolveColumnDefs<Person>(
-      [{ id: 'name', visible: false, order: 7, label: 'Full name' }],
+      [{ id: 'name', hidden: true, order: 7, label: 'Full name' }],
       'createTable',
     );
 
-    expect(column).toMatchObject({ visible: false, order: 7, label: 'Full name' });
+    expect(column).toMatchObject({ hidden: true, order: 7, label: 'Full name' });
   });
 
   it('throws with the exact D10 message when two columns share an id', () => {
@@ -132,24 +132,24 @@ describe('applyColumnOrder', () => {
   });
 });
 
-describe('column visibility', () => {
+describe('column hidden', () => {
   const columns = resolveColumnDefs<Person>([{ id: 'id' }, { id: 'name' }], 'createTable');
 
   it('toggles only the named column', () => {
-    const next = toggleColumnVisible(columns, 'name');
+    const next = toggleColumnHidden(columns, 'name');
 
-    expect(next.find((column) => column.id === 'name')?.visible).toBe(false);
-    expect(next.find((column) => column.id === 'id')?.visible).toBe(true);
+    expect(next.find((column) => column.id === 'name')?.hidden).toBe(true);
+    expect(next.find((column) => column.id === 'id')?.hidden).toBe(false);
   });
 
   it('sets an explicit value', () => {
-    const next = setColumnVisible(columns, 'name', false);
+    const next = setColumnHidden(columns, 'name', true);
 
-    expect(next.find((column) => column.id === 'name')?.visible).toBe(false);
+    expect(next.find((column) => column.id === 'name')?.hidden).toBe(true);
   });
 
   it('is a no-op for an unknown id', () => {
-    expect(toggleColumnVisible(columns, 'nope')).toEqual(columns);
+    expect(toggleColumnHidden(columns, 'nope')).toEqual(columns);
   });
 });
 
@@ -157,8 +157,8 @@ describe('selectRenderColumns', () => {
   it('returns [] when every column is hidden', () => {
     const columns = resolveColumnDefs<Person>(
       [
-        { id: 'id', visible: false },
-        { id: 'name', visible: false },
+        { id: 'id', hidden: true },
+        { id: 'name', hidden: true },
       ],
       'createTable',
     );
@@ -201,46 +201,46 @@ describe('selectRenderColumns', () => {
 describe('foldColumnRules', () => {
   const columns = resolveColumnDefs<Person>([{ id: 'id' }, { id: 'name' }], 'createTable');
 
-  function visibleRule(columnId: string, value: boolean | undefined): ColumnRuleEntry<Person> {
-    return { columnId, key: VISIBLE, result: signal(value).asReadonly() };
+  function hiddenRule(columnId: string, value: boolean | undefined): ColumnRuleEntry<Person> {
+    return { columnId, key: HIDDEN, result: signal(value).asReadonly() };
   }
 
-  it('ANDs multiple resolved rules on the same column', () => {
-    const registry = [visibleRule('name', true), visibleRule('name', false)];
+  it('ORs multiple resolved rules on the same column', () => {
+    const registry = [hiddenRule('name', false), hiddenRule('name', true)];
 
     const [, name] = foldColumnRules(columns, registry);
 
-    expect(name.visible).toBe(false);
+    expect(name.hidden).toBe(true);
   });
 
   it('ignores a rule targeting a column id absent from the current columns', () => {
-    const registry = [visibleRule('missing', false)];
+    const registry = [hiddenRule('missing', true)];
 
     expect(foldColumnRules(columns, registry)).toEqual(columns);
   });
 
   it('passes a column with no registered rules through untouched', () => {
-    const registry = [visibleRule('name', false)];
+    const registry = [hiddenRule('name', true)];
 
     const [id] = foldColumnRules(columns, registry);
 
     expect(id).toBe(columns[0]);
   });
 
-  it('overrides the base visibility with a resolved rule result', () => {
-    const registry = [visibleRule('name', false)];
+  it('overrides the base hidden flag with a resolved rule result', () => {
+    const registry = [hiddenRule('name', true)];
 
     const [, name] = foldColumnRules(columns, registry);
 
-    expect(name.visible).toBe(false);
+    expect(name.hidden).toBe(true);
   });
 
-  it('leaves the base visibility when every rule in a group is unresolved', () => {
-    const registry = [visibleRule('name', undefined)];
+  it('leaves the base hidden flag when every rule in a group is unresolved', () => {
+    const registry = [hiddenRule('name', undefined)];
 
     const [, name] = foldColumnRules(columns, registry);
 
-    expect(name.visible).toBe(columns[1].visible);
+    expect(name.hidden).toBe(columns[1].hidden);
     expect(name).toBe(columns[1]);
   });
 
@@ -294,13 +294,13 @@ describe('foldColumnRules', () => {
     expect(id.meta).toBeUndefined();
   });
 
-  it('folds visible and meta entries for the same column together', () => {
+  it('folds hidden and meta entries for the same column together', () => {
     const KEY = { kind: 'column-meta-key' as const };
-    const registry = [visibleRule('name', false), metaRule('name', KEY, 'label-a')];
+    const registry = [hiddenRule('name', true), metaRule('name', KEY, 'label-a')];
 
     const [, name] = foldColumnRules(columns, registry);
 
-    expect(name.visible).toBe(false);
+    expect(name.hidden).toBe(true);
     expect(name.meta?.get(KEY)).toBe('label-a');
   });
 });

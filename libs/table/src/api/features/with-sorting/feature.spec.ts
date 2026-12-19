@@ -840,7 +840,7 @@ describe('withSorting', () => {
   describe('ctx.valueOf resolver guard (Issue #117 Step 7, via engine/resolvers.ts)', () => {
     it('an unknown column id thrown from ctx.valueOf names both withSorting and the id', () => {
       const columns: ColumnDef<Row>[] = [
-        { id: 'name', accessor: (row) => row.name, visible: true, order: 0, label: 'Name' },
+        { id: 'name', accessor: (row) => row.name, hidden: false, order: 0, label: 'Name' },
       ];
       const ctx = buildValueOfContext<Row>(() => columns, new Set(['name']), 'withSorting');
 
@@ -849,7 +849,7 @@ describe('withSorting', () => {
 
     it('a declared column id resolves the accessor value, not a throw', () => {
       const columns: ColumnDef<Row>[] = [
-        { id: 'name', accessor: (row) => row.name, visible: true, order: 0, label: 'Name' },
+        { id: 'name', accessor: (row) => row.name, hidden: false, order: 0, label: 'Name' },
       ];
       const ctx = buildValueOfContext<Row>(() => columns, new Set(['name']), 'withSorting');
 

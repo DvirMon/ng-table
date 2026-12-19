@@ -1,7 +1,7 @@
 import { createColumns } from './create-columns';
 import { columnSchema } from '../columns-schema/schema';
 import { createColumnMetaKey, metadata } from '../columns-schema/metadata';
-import { visible } from '../columns-schema/rules';
+import { hidden } from '../columns-schema/rules';
 import { getNgDevMode, setNgDevMode } from '../ng-dev-mode.testing';
 import type { ColumnsSchemaFn } from '../columns-schema/types';
 
@@ -61,17 +61,17 @@ describe('createColumns', () => {
     expect(Object.prototype.hasOwnProperty.call(result.columns[0], 'accessor')).toBe(false);
   });
 
-  it('col(id, opts) carries label, visible and accessor', () => {
+  it('col(id, opts) carries label, hidden and accessor', () => {
     const accessor = (row: Row): number => row.amount;
 
     const result = createColumns(
       vi.fn(() => mockRows),
-      (col) => [col('amount', { label: 'Amount', visible: false, accessor })],
+      (col) => [col('amount', { label: 'Amount', hidden: true, accessor })],
     );
 
     expect(result.columns[0]).toMatchObject({
       label: 'Amount',
-      visible: false,
+      hidden: true,
       accessor,
     });
   });
@@ -252,14 +252,14 @@ describe('createColumns', () => {
       );
     });
 
-    it('does not throw when visible() targets the same column twice — the one AND-combined exemption', () => {
+    it('does not throw when hidden() targets the same column twice — the one OR-combined exemption', () => {
       expect(() =>
         createColumns(
           vi.fn(() => mockRows),
           (col) => [col('amount')],
           (path) => {
-            visible(path.amount, { when: () => true });
-            visible(path.amount, { when: () => false });
+            hidden(path.amount, { when: () => false });
+            hidden(path.amount, { when: () => true });
           },
         ),
       ).not.toThrow();

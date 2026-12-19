@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
-import { VISIBLE } from '../../engine/columns';
+import { HIDDEN } from '../../engine/columns';
 import type { Feature, Shape, TableFeatureSpec } from '../../engine/types';
 import { stage } from '../../schema/stage-rules';
 import { stageSchema } from '../../schema/stage-schema';
@@ -180,11 +180,9 @@ function fLazy(): Feature<Store, { lazy: Signal<number> }> {
 function fShadowsRows(): Feature<Store, { rows: Signal<MockRow[]> }> {
   return named(
     'fShadowsRows',
-    createTableFeature(
-      (): TableFeatureSpec<MockRow, { rows: Signal<MockRow[]> }> => ({
-        members: { rows: signal<MockRow[]>([]) },
-      }),
-    ),
+    createTableFeature((): TableFeatureSpec<MockRow, { rows: Signal<MockRow[]> }> => ({
+      members: { rows: signal<MockRow[]>([]) },
+    })),
   );
 }
 
@@ -204,52 +202,42 @@ function fThrows(): Feature<Store, NoMembers> {
 function fFilterFirstTwo(displayName = 'fFilterFirstTwo'): Feature<Store, NoMembers> {
   return named(
     displayName,
-    createTableFeature(
-      (): TableFeatureSpec<MockRow, NoMembers> => ({
-        stages: stageSchema<MockRow>('pipeline', (s) =>
-          stage(s.filter, { run: (rows) => rows.slice(0, 2) }),
-        ),
-      }),
-    ),
+    createTableFeature((): TableFeatureSpec<MockRow, NoMembers> => ({
+      stages: stageSchema<MockRow>('pipeline', (s) =>
+        stage(s.filter, { run: (rows) => rows.slice(0, 2) }),
+      ),
+    })),
   );
 }
 
 function fSortByNameDesc(): Feature<Store, NoMembers> {
   return named(
     'fSortByNameDesc',
-    createTableFeature(
-      (): TableFeatureSpec<MockRow, NoMembers> => ({
-        stages: stageSchema<MockRow>('pipeline', (s) =>
-          stage(s.sort, {
-            run: (rows) => [...rows].sort((left, right) => right.name.localeCompare(left.name)),
-          }),
-        ),
-      }),
-    ),
+    createTableFeature((): TableFeatureSpec<MockRow, NoMembers> => ({
+      stages: stageSchema<MockRow>('pipeline', (s) =>
+        stage(s.sort, {
+          run: (rows) => [...rows].sort((left, right) => right.name.localeCompare(left.name)),
+        }),
+      ),
+    })),
   );
 }
 
 function fGroupRenderStage(displayName: string): Feature<Store, NoMembers> {
   return named(
     displayName,
-    createTableFeature(
-      (): TableFeatureSpec<MockRow, NoMembers> => ({
-        renderStages: stageSchema<MockRow>('render', (s) =>
-          stage(s.group, { run: (rows) => rows }),
-        ),
-      }),
-    ),
+    createTableFeature((): TableFeatureSpec<MockRow, NoMembers> => ({
+      renderStages: stageSchema<MockRow>('render', (s) => stage(s.group, { run: (rows) => rows })),
+    })),
   );
 }
 
 function fHidesColumn(columnId: string, displayName: string): Feature<Store, NoMembers> {
   return named(
     displayName,
-    createTableFeature(
-      (): TableFeatureSpec<MockRow, NoMembers> => ({
-        columnRules: [{ columnId, key: VISIBLE, result: signal(false).asReadonly() }],
-      }),
-    ),
+    createTableFeature((): TableFeatureSpec<MockRow, NoMembers> => ({
+      columnRules: [{ columnId, key: HIDDEN, result: signal(true).asReadonly() }],
+    })),
   );
 }
 
@@ -258,11 +246,9 @@ function fHidesColumn(columnId: string, displayName: string): Feature<Store, NoM
 function fParentLink(displayName: string): Feature<Store, NoMembers> {
   return named(
     displayName,
-    createTableFeature(
-      (): TableFeatureSpec<MockRow, NoMembers> => ({
-        parentLink: (row) => (row.id === 2 ? 1 : null),
-      }),
-    ),
+    createTableFeature((): TableFeatureSpec<MockRow, NoMembers> => ({
+      parentLink: (row) => (row.id === 2 ? 1 : null),
+    })),
   );
 }
 
@@ -271,15 +257,13 @@ function fParentLink(displayName: string): Feature<Store, NoMembers> {
 function fKeepsLinkedRows(displayName: string): Feature<Store, NoMembers> {
   return named(
     displayName,
-    createTableFeature(
-      (): TableFeatureSpec<MockRow, NoMembers> => ({
-        stages: stageSchema<MockRow>('pipeline', (s) =>
-          stage(s.filter, {
-            run: (rows, ctx) => rows.filter((row) => ctx.parentOf?.(row) != null),
-          }),
-        ),
-      }),
-    ),
+    createTableFeature((): TableFeatureSpec<MockRow, NoMembers> => ({
+      stages: stageSchema<MockRow>('pipeline', (s) =>
+        stage(s.filter, {
+          run: (rows, ctx) => rows.filter((row) => ctx.parentOf?.(row) != null),
+        }),
+      ),
+    })),
   );
 }
 
@@ -305,25 +289,23 @@ function fReadsParentOf(
 function fParentsSecondRow(displayName: string): Feature<Store, NoMembers> {
   return named(
     displayName,
-    createTableFeature(
-      (): TableFeatureSpec<MockRow, NoMembers> => ({
-        renderStages: stageSchema<MockRow>('render', (s) =>
-          stage(s.tree, {
-            run: (nodes) => {
-              const byId = new Map(nodes.map((node) => [node.id, node]));
-              const row1 = byId.get(1);
-              const row2 = byId.get(2);
-              if (!row1 || !row2) {
-                throw new Error('expected seeded nodes 1/2 to be present');
-              }
-              return nodes
-                .filter((node) => node.id !== 2)
-                .map((node) => (node.id === 1 ? { ...row1, children: [row2] } : node));
-            },
-          }),
-        ),
-      }),
-    ),
+    createTableFeature((): TableFeatureSpec<MockRow, NoMembers> => ({
+      renderStages: stageSchema<MockRow>('render', (s) =>
+        stage(s.tree, {
+          run: (nodes) => {
+            const byId = new Map(nodes.map((node) => [node.id, node]));
+            const row1 = byId.get(1);
+            const row2 = byId.get(2);
+            if (!row1 || !row2) {
+              throw new Error('expected seeded nodes 1/2 to be present');
+            }
+            return nodes
+              .filter((node) => node.id !== 2)
+              .map((node) => (node.id === 1 ? { ...row1, children: [row2] } : node));
+          },
+        }),
+      ),
+    })),
   );
 }
 
@@ -338,19 +320,17 @@ function trailOf(node: { aggregates?: Record<string, unknown> }): string {
 function fTreeTrail(displayName: string): Feature<Store, NoMembers> {
   return named(
     displayName,
-    createTableFeature(
-      (): TableFeatureSpec<MockRow, NoMembers> => ({
-        renderStages: stageSchema<MockRow>('render', (s) =>
-          stage(s.tree, {
-            run: (nodes) =>
-              nodes.map((node) => ({
-                ...node,
-                aggregates: { ...(node.aggregates ?? {}), trail: `${trailOf(node)}tree>` },
-              })),
-          }),
-        ),
-      }),
-    ),
+    createTableFeature((): TableFeatureSpec<MockRow, NoMembers> => ({
+      renderStages: stageSchema<MockRow>('render', (s) =>
+        stage(s.tree, {
+          run: (nodes) =>
+            nodes.map((node) => ({
+              ...node,
+              aggregates: { ...(node.aggregates ?? {}), trail: `${trailOf(node)}tree>` },
+            })),
+        }),
+      ),
+    })),
   );
 }
 
@@ -362,32 +342,28 @@ function fTreeTrail(displayName: string): Feature<Store, NoMembers> {
 function fPinAfterTree(displayName: string): Feature<Store, NoMembers> {
   return named(
     displayName,
-    createTableFeature(
-      (): TableFeatureSpec<MockRow, NoMembers> => ({
-        renderStages: stageSchema<MockRow>('render', (s) =>
-          stage(s.tree, {
-            name: 'pin',
-            placement: 'after',
-            run: (nodes) =>
-              nodes.map((node) => ({
-                ...node,
-                aggregates: { ...(node.aggregates ?? {}), trail: `${trailOf(node)}pin>` },
-              })),
-          }),
-        ),
-      }),
-    ),
+    createTableFeature((): TableFeatureSpec<MockRow, NoMembers> => ({
+      renderStages: stageSchema<MockRow>('render', (s) =>
+        stage(s.tree, {
+          name: 'pin',
+          placement: 'after',
+          run: (nodes) =>
+            nodes.map((node) => ({
+              ...node,
+              aggregates: { ...(node.aggregates ?? {}), trail: `${trailOf(node)}pin>` },
+            })),
+        }),
+      ),
+    })),
   );
 }
 
 function fExpandedRows(ids: readonly RowId[], displayName: string): Feature<Store, NoMembers> {
   return named(
     displayName,
-    createTableFeature(
-      (): TableFeatureSpec<MockRow, NoMembers> => ({
-        expandedRows: signal(new Set<RowId>(ids)).asReadonly(),
-      }),
-    ),
+    createTableFeature((): TableFeatureSpec<MockRow, NoMembers> => ({
+      expandedRows: signal(new Set<RowId>(ids)).asReadonly(),
+    })),
   );
 }
 
@@ -413,9 +389,9 @@ function contextRowIds(store: Store): readonly RowId[] {
 function fSetup(label: string, order: string[]): Feature<Store, NoMembers> {
   return named(
     label,
-    createTableFeature(
-      (_input: Store): TableFeatureSpec<MockRow, NoMembers> => ({ setup: () => order.push(label) }),
-    ),
+    createTableFeature((_input: Store): TableFeatureSpec<MockRow, NoMembers> => ({
+      setup: () => order.push(label),
+    })),
   );
 }
 
@@ -437,20 +413,18 @@ function fSetupReadsZ(seen: { value?: number }): Feature<Store, NoMembers> {
 function fDestroy(label: string, destroyed: string[]): Feature<Shape, NoMembers> {
   return named(
     label,
-    createTableFeature(
-      (): TableFeatureSpec<unknown, NoMembers> => ({ onDestroy: () => destroyed.push(label) }),
-    ),
+    createTableFeature((): TableFeatureSpec<unknown, NoMembers> => ({
+      onDestroy: () => destroyed.push(label),
+    })),
   );
 }
 
 function fRowsRemoved(label: string, seen: string[]): Feature<Shape, NoMembers> {
   return named(
     label,
-    createTableFeature(
-      (): TableFeatureSpec<unknown, NoMembers> => ({
-        onRowsRemoved: (ids: readonly RowId[]) => seen.push(`${label}:${ids.join(',')}`),
-      }),
-    ),
+    createTableFeature((): TableFeatureSpec<unknown, NoMembers> => ({
+      onRowsRemoved: (ids: readonly RowId[]) => seen.push(`${label}:${ids.join(',')}`),
+    })),
   );
 }
 
@@ -598,8 +572,8 @@ describe('composeFeatures', () => {
       );
 
       const columns = store.columns();
-      expect(columns.find((column) => column.id === 'name')?.visible).toBe(false);
-      expect(columns.find((column) => column.id === 'id')?.visible).toBe(false);
+      expect(columns.find((column) => column.id === 'name')?.hidden).toBe(true);
+      expect(columns.find((column) => column.id === 'id')?.hidden).toBe(true);
     });
 
     it('case 14 — a composite works as a trailing derive block (empty spec keys stay absent)', () => {

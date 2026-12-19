@@ -487,9 +487,9 @@ describe('withFiltering', () => {
       expect(store.rows().map((row) => row.id)).toEqual(['a2']);
     });
 
-    it('a carrier column (visible: false) still narrows rows()', () => {
+    it('a carrier column (hidden: true) still narrows rows()', () => {
       const columns = createColumns(noData<AccessorRow>(), (col) => [
-        col('total', { visible: false, accessor: (row) => row.amount * 2 }),
+        col('total', { hidden: true, accessor: (row) => row.amount * 2 }),
       ]);
       const store = inContext(() =>
         createTable(

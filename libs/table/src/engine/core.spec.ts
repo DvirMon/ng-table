@@ -75,7 +75,7 @@ describe('createTableCore — cells on data rows (ADR-0022)', () => {
       columns: [
         ...createColumns(noData<Row>(), (col) => [
           col('name'),
-          col('shout', { visible: false, accessor: (row) => row.name.toUpperCase() }),
+          col('shout', { hidden: true, accessor: (row) => row.name.toUpperCase() }),
         ]).columns,
       ],
       trackBy: 'id',

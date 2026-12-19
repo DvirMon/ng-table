@@ -815,9 +815,9 @@ describe('buildFilterModel — accessor & columns integration (Step 4, #115)', (
     expect(matches(invoice({ owner: { name: 'Bea' } }))).toBe(false);
   });
 
-  it('a carrier column (visible: false) with a derived accessor still filters', () => {
+  it('a carrier column (hidden: true) with a derived accessor still filters', () => {
     const { filters } = buildWithColumns(
-      (col) => [col('total', { visible: false, accessor: (row) => row.amount * 2 })],
+      (col) => [col('total', { hidden: true, accessor: (row) => row.amount * 2 })],
       (path) => ({ total: equals(path.total) }),
     );
     filters.total().value.set(200);
