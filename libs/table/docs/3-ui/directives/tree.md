@@ -50,7 +50,7 @@ otherwise:
 
 | Attribute          | From                                                   | Meaning                                                         |
 | ------------------ | ------------------------------------------------------ | --------------------------------------------------------------- |
-| `data-expandable`  | `RenderRow.hasChildren` (overridden by `isExpandable`) | the row can open — a lazy parent with no loaded children counts |
+| `data-expandable`  | `RenderRow.hasChildren` (overridden by an `expandable` rule) | the row can open — a lazy parent with no loaded children counts |
 | `data-expanded`    | `RenderRow.isExpanded`                                 | the row is open                                                 |
 | `data-context-row` | `RenderRow.isContextRow`                               | the row is kept only as an ancestor of a filter match           |
 
