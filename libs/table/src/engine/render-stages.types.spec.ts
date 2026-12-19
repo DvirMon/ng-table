@@ -30,6 +30,18 @@ describe('RenderNode — engine-stamped fields', () => {
   it('does not carry isContextRow', () => {
     expectTypeOf<RenderNode<Row>>().not.toHaveProperty('isContextRow');
   });
+
+  it('refuses a stage setting the row rule state', () => {
+    typecheckOnly(() => {
+      const base = { id: 'r1', kind: 'row' as const, data: { id: 'r1' }, children: [] };
+      // @ts-expect-error — `hidden` is engine-stamped, never set by a stage
+      const withHidden: RenderNode<Row> = { ...base, hidden: undefined };
+      // @ts-expect-error — `meta` is engine-stamped, never set by a stage
+      const withMeta: RenderNode<Row> = { ...base, meta: undefined };
+      void withHidden;
+      void withMeta;
+    });
+  });
 });
 
 describe('RenderNodeTransform — ctx parameter carries TRow, not the node', () => {
