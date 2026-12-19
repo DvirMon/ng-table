@@ -64,6 +64,7 @@ export function registerRowRules<TRow>(
   into: OwnedRowRule<TRow>[],
   entries: readonly RowRuleEntry<TRow>[],
   owner: string,
+  attrKeys?: RowMetaKey<unknown>[],
 ): void {
   for (const entry of entries) {
     const isSingleWriterKey = entry.key.reducer === undefined;
@@ -77,7 +78,31 @@ export function registerRowRules<TRow>(
       );
     }
     into.push({ ...entry, owner });
+    if (attrKeys) {
+      registerAttrKey(attrKeys, entry.key, owner);
+    }
   }
+}
+
+// Two keys writing one `data-<attr>` would leave the winner to effect order, so it throws.
+function registerAttrKey(
+  attrKeys: RowMetaKey<unknown>[],
+  key: RowMetaKey<unknown>,
+  owner: string,
+): void {
+  const attr = key.attr;
+  const isKnownKey = attrKeys.includes(key);
+  if (attr === undefined || isKnownKey) {
+    return;
+  }
+  const sharesAttr = attrKeys.some((registered) => registered.attr === attr);
+  if (sharesAttr) {
+    throw new Error(
+      `[createTable] ${owner} writes a row meta key with attr "${attr}", which another key ` +
+        `on this table already writes as data-${attr}. Give each key its own attr.`,
+    );
+  }
+  attrKeys.push(key);
 }
 
 /** Per-row rule state, kept by `RowId`. */

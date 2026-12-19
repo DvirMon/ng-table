@@ -154,6 +154,7 @@ function createBaseStore<TRow>(
     totalRowCount,
     indexById: handle.core.indexById,
     focus,
+    rowAttrKeys: handle.rowAttrKeys,
   };
 }
 
@@ -217,7 +218,7 @@ function foldFeatures<TRow>(
 
     // Accumulates (ADR-0031); a key without a reducer takes one writer.
     if (spec.rowRules) {
-      registerRowRules(handle.rowRules, spec.rowRules, label);
+      registerRowRules(handle.rowRules, spec.rowRules, label, handle.rowAttrKeys);
     }
 
     // Single-claim (ADR-0028) — a second contribution throws, naming both features.

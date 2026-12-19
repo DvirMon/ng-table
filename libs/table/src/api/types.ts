@@ -289,6 +289,10 @@ export interface TableStore<TRow, TValues extends ColumnValueMap = ColumnValueMa
    * overrides it. */
   readonly totalRowCount: Signal<number>;
 
+  /** The row rule keys this table declared with an `attr`, each written as `data-<attr>` on
+   * its row. Read-only; complete once the table is constructed. */
+  readonly rowAttrKeys: readonly RowMetaKey<unknown>[];
+
   /** Read: the row data — the consumer's own signal, single source of truth. Write:
    * `.update(updater)` — e.g. `table.value.update(insertRow(row, { at: 0 }))`. */
   readonly value: WritableView<TRow[], RowUpdater<TRow>>;
