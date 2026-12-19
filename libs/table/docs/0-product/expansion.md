@@ -475,7 +475,7 @@ corrected. The costs of the current behavior are not accepted — see OQ-exp-8.
 **OQ-exp-4 — Per-row "can this row expand"? — resolved 2026-09-30: consumer-owned, no library
 gate.** Whether a row has detail depends on panel content, which is consumer data — OQ-exp-5
 already made panel content and its loading/error state the consumer's, so eligibility follows.
-The library holds only the open set and its signals: no per-row predicate, no `isExpandable(id)`.
+The library holds only the open set and its signals: no per-row predicate, no `isExpandable(id)` (reversed by an `expandable` rule, ADR-0032).
 Unlike selection's D58, whose gate reads the row's own lock state. Recipe: the template hides the
 chevron per row (`@if (row.notes)`); expand-all passes filtered ids,
 `expand(rows().filter(hasDetail).map(trackBy))`; the "all open?" label compares against the

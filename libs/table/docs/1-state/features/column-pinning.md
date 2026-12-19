@@ -57,9 +57,9 @@ rather than semantics. See the open question about collapsing them to sets.
 
 ```ts
 interface ColumnPinningMembers<TRow> {
-  leftColumns: Signal<ColumnDef<TRow>[]>; // pinned left,  visible, ordered
-  centerColumns: Signal<ColumnDef<TRow>[]>; // unpinned,     visible, ordered
-  rightColumns: Signal<ColumnDef<TRow>[]>; // pinned right, visible, ordered
+  leftColumns: Signal<ColumnDef<TRow>[]>; // pinned left,  not hidden, ordered
+  centerColumns: Signal<ColumnDef<TRow>[]>; // unpinned,     not hidden, ordered
+  rightColumns: Signal<ColumnDef<TRow>[]>; // pinned right, not hidden, ordered
 }
 ```
 
@@ -71,8 +71,8 @@ three rails; asking a template to partition the column list itself would put the
 
 ## Behavior
 
-- **Pin membership survives hiding.** `toggleColumnVisibility(id)` does not remove the id
-  from `columnPinning`; the region computeds filter by `visible`. Unhiding restores the pin.
+- **Pin membership survives hiding.** `toggleColumnHidden(id)` does not remove the id
+  from `columnPinning`; the region computeds skip hidden columns. Unhiding restores the pin.
   Dropping the pin on hide would make a visibility toggle silently destructive — and it is
   the kind of asymmetry that only shows up after a persistence round trip.
 - **Pinning is idempotent and exclusive.** `pinColumn(id, 'left')` on a right-pinned column
@@ -133,7 +133,7 @@ double-owned.
 Pinning is one slice of the atomic snapshot in
 [state-persistence.md](../state-persistence.md). Because rail order is derived rather than
 stored, a snapshot carries one `pinned?: 'left' | 'right'` per column entry — folded into
-the same per-column record as `order`, `visible` and `width`, so pin and order restore in
+the same per-column record as `order`, `hidden` and `width`, so pin and order restore in
 one pass and cannot land out of step (the failure mode behind PrimeNG's #14888
 order-restore bug). Ids absent from the current `columns()` are dropped on restore.
 

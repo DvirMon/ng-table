@@ -81,7 +81,7 @@ type SnapshotVersion = 1;
 interface ColumnSnapshotEntry {
   id: string;
   order: number;
-  visible: boolean;
+  hidden: boolean;
   width?: number; // withColumnSizing() — omitted when unsized
   pinned?: 'left' | 'right'; // withColumnPinning() — omitted when unpinned
 }
@@ -196,7 +196,7 @@ Consequences that make this the preferred shape:
   `PIPELINE_ANCHORS`/`RENDER_ANCHORS`.
 - Slot collisions are already solved: `engine/slots.ts` throws at construction for a
   duplicate key, so two features cannot silently share a snapshot slice.
-- Core column state (`order`/`visible`) belongs to no feature, so the core contributes the
+- Core column state (`order`/`hidden`) belongs to no feature, so the core contributes the
   `columns` entry directly rather than through a slice — the only enumerated part, and it
   is enumerated because `columns` is core API, not a plugin.
 - Rule 2 (one transaction) becomes implementable: `restore()` calls every `write()` inside

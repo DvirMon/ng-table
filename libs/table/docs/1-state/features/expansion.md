@@ -47,13 +47,14 @@ interface ExpansionSlice {
 ## Config
 
 ```ts
-interface WithExpansionConfig {
+interface WithExpansionConfig<TRow> {
   initial?: readonly RowId[];
   multi?: boolean | (() => boolean); // default true
+  schema?: RowSchemaFn<TRow>; // declares `expandable(p, { when })` rules
 }
 ```
 
-Not generic in `TRow` — nothing in it reads a row. `initial` is covered under
+`TRow` is only the row type `schema` rules read; nothing else in it touches a row. `initial` is covered under
 [Initial State and Persistence](#initial-state-and-persistence); `multi` under
 [Single-open](#single-open-multi).
 
@@ -83,16 +84,31 @@ Not generic in `TRow` — nothing in it reads a row. `initial` is covered under
   `release(ids?)` frees kept panels (E39). Panel a11y directives ship in #199 (E41). The
   panel stays outside `renderRows()` (E12 kept); virtual scroll must support it (E42).
 
-- **No discovery walk.** `expand()` with no `ids` targets every row in `rows()` — the panel has
-  no `parentId` and no concept of hierarchy, so "expand everything" is the flat row set, not a
-  tree walk. `withTree()`'s `expand()` differs here (it scans flat data for `parentId` links).
+- **No discovery walk.** `expand()` with no `ids` targets the rows of `rows()` that are neither
+  marked by a `hidden` rule nor rejected by an `expandable` rule — the panel has no `parentId`
+  and no concept of hierarchy, so "expand everything" is the flat row set, not a tree walk.
+  `withTree()`'s `expand()` differs here (it scans flat data for `parentId` links).
+- **`expandable(p, { when })` — "can this row expand" ([ADR-0032](../../adr/0032-can-expand-is-a-row-rule.md)).**
+  Declared in `withExpansion({ schema })`; rules AND, and no rule means every row can expand.
+  It gates the bare `expand()` only: an explicit `expand(ids)`, `toggle` and `set` are not
+  gated, so a consumer or a restore can still open any id. A throwing `when` reads as no rule
+  and reports once (ADR-0014). The panel's key is internal to `withExpansion` and is separate
+  from the tree's, so a panel rule never limits `withTree()`, and the reverse.
+
+  ```ts
+  withExpansion({ schema: (p) => expandable(p, { when: ({ value }) => value().hasDetail }) });
+  ```
+
+  **Hidden.** A row a `hidden` rule marks (`withRowSchema`) is skipped by bare `expand()` too.
+  That `hidden` only marks the row; it is not ADR-0017's "hidden" (a row removed from
+  `rows()` under a collapsed parent).
 
 ## Methods
 
 | Method                                     | Description                                                                                                                                                |
 | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `table.expansion.toggle(rowId, options?)`  | Toggle a single row's open state. Emits `changed` once.                                                                                                    |
-| `table.expansion.expand(ids?, options?)`   | Adds. Omitted `ids`: every row in `rows()`, unioned with what's already open; targets are ordered last, so single mode keeps the last target.              |
+| `table.expansion.expand(ids?, options?)`   | Adds. Omitted `ids`: every row in `rows()` that is not `hidden` and passes `expandable`, unioned with what's already open; targets are ordered last, so single mode keeps the last target. |
 | `table.expansion.collapse(ids?, options?)` | Removes. Omitted `ids`: everything currently open.                                                                                                         |
 | `table.expansion.set(ids, options?)`       | Atomic replace — the restore path.                                                                                                                         |
 | `table.expansion.release(ids?)`            | Removes closed ids from `everExpanded`; open ids are skipped; omitted `ids` frees every closed id. Never touches the open set; emits nothing on `changed`. |
@@ -212,12 +228,11 @@ there is no contributor to the union for `engine/flatten.ts`'s `flattenVisible` 
 
 ## Open Questions
 
-- [x] **Non-expandable rows.** **Resolved 2026-09-30 — consumer-owned, no library gate**
-      (`0-product/expansion.md` OQ-exp-4). No per-row predicate, no `isExpandable(id)`; this
-      deliberately does not mirror selection's D58 (`enableRowSelection`). Reason: whether a row has
-      detail depends on panel content, which is consumer data (OQ-exp-5), unlike selection's lock state
-      on the row itself. Recipe: hide the toggle per row in the template; expand-all passes filtered
-      ids, `expand(rows().filter(hasDetail).map(trackBy))`. Bare `expand()` means every row.
+- [x] **Non-expandable rows.** Resolved 2026-09-30 as consumer-owned (`0-product/expansion.md`
+      OQ-exp-4); **reopened and reversed 2026-12-18 by
+      [ADR-0032](../../adr/0032-can-expand-is-a-row-rule.md)**: `expandable(p, { when })` in
+      `withExpansion({ schema })` is the library's per-row gate for bare `expand()`. Selection's
+      shape (D58) and this one now match: a rule, written in the feature's own schema.
 - [ ] Should `everExpanded` be seeded by a snapshot `restore()`, or only by `initial`?
 - [ ] Precise lazy-load UX contract (e.g. a per-row loading indicator) not addressed — likely a
       UI-layer concern once directives are specced, but the _state_ for "is this panel currently

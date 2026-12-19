@@ -21,6 +21,9 @@ This log **restates nothing**. Every row links to the record that holds the rati
 | **WS**            | [`1-state/work/selection/archive/with-selection/2-decisions.md`](../1-state/work/selection/archive/with-selection/2-decisions.md) — the state-layer `withSelection()` grill                      |
 | **SDD**           | [`work/selection-directive-drill/decisions.md`](../work/selection-directive-drill/decisions.md) — #61, the UI-layer drill of `selection.md`                                                      |
 | **SDD discovery** | [`work/selection-directive-drill/discovery/range-selection-conventions.md`](../work/selection-directive-drill/discovery/range-selection-conventions.md) — range-select survey across peers      |
+| **RSD** | [`docs/discovery/row-schema-decisions.md`](../../../../docs/discovery/row-schema-decisions.md) — the #297 row-schema product decisions (D1–D23) |
+| **RSP** | [`1-state/work/core/active/row-schema/1-decisions.md`](../1-state/work/core/active/row-schema/1-decisions.md) — #297 planning decisions (P1–P10) |
+| **ADR32** | [ADR-0032](../adr/0032-can-expand-is-a-row-rule.md) — "can expand" is a row rule |
 
 ## Decisions
 
@@ -45,10 +48,10 @@ This log **restates nothing**. Every row links to the record that holds the rati
 | SE17 | `selectionChanged` completes in `onDestroy`                                                                                                            | 09-06 | shipped                                                           | WS D17     |
 | SE18 | Write verbs take `{ emitEvent: false }` for a silent write, covering async restore                                                                     | 09-06 | shipped                                                           | WS D18     |
 | SE19 | `withSelection()` will declare a `selection` snapshot slice when persistence is built, writing through the silent path; it ships no persistence now   | 09-06 | accepted, not built                                               | WS D19     |
-| SE20 | Row selectability ships as `enableRowSelection`, a write-path gate: gates `toggle`, `select` and the seed, never `deselect`; no reconcile             | 09-09 | shipped                                                           | WS D58     |
+| SE20 | Row selectability ships as `enableRowSelection`, a write-path gate: gates `toggle`, `select` and the seed, never `deselect`; no reconcile             | 09-09 | shipped · `enableRowSelection` form replaced by SE39 | WS D58     |
 | SE21 | `selectAllIds(table, { includeHidden })` ships as a standalone helper, never a `withSelection()` config or method                                      | 09-11 | shipped                                                           | WS D59     |
-| SE22 | A write blocked by `enableRowSelection` is a silent no-op: no throw, no warn                                                                           | 09-12 | shipped                                                           | WS D60     |
-| SE23 | `isSelectable(id)` ships as a read method exposing the SE20 predicate; the caller pre-filters before `selectionStateOf`                                | 09-12 | shipped                                                           | WS D61     |
+| SE22 | A write blocked by `enableRowSelection` is a silent no-op: no throw, no warn                                                                           | 09-12 | shipped · `enableRowSelection` form replaced by SE39 | WS D60     |
+| SE23 | `isSelectable(id)` ships as a read method exposing the SE20 predicate; the caller pre-filters before `selectionStateOf`                                | 09-12 | shipped · `enableRowSelection` form replaced by SE39 | WS D61     |
 | SE24 | The UI drill covers selection's full ADR-0029 a11y contract, range select included — each category decided or marked not applicable                    | 11-28 | standing                                                          | SDD D1     |
 | SE25 | `ngpTableRow` binds `aria-selected` whenever `withSelection()` is composed; absent on unselectable rows; no dependency on a checkbox directive         | 11-28 | accepted, not built                                               | SDD D2     |
 | SE26 | `aria-multiselectable="true"` unless `enableMultiRowSelection` is the literal `false`; a per-row function counts as multi and is never evaluated      | 11-28 | accepted, not built                                               | SDD D3     |
@@ -62,12 +65,17 @@ This log **restates nothing**. Every row links to the record that holds the rati
 | SE34 | Keys follow the APG grid/treegrid patterns: `Shift+Space`, `Shift+Arrow`, `Ctrl/Cmd+A`; `Shift+Left/Right` unbound                                     | 11-28 | accepted, not built                                               | SDD D11    |
 | SE35 | Only bulk changes are announced (range, select-all, `Ctrl/Cmd+A`); a single toggle is not; no selection write moves focus                              | 11-30 | accepted, not built                                               | SDD D12    |
 | SE36 | Accessible names are consumer-owned; hidden content and reduced motion are not applicable; failure modes settled (anchor gone, pruned runs, paged rows, one delta per `selectRange`) | 11-30 | accepted, not built                                               | SDD D13    |
+| SE37 | A readonly selection checkbox is a built-in selection rule (`selectionReadonly`) that the checkbox directive enforces | 12-18 | superseded by SE38 | RSD D17 |
+| SE38 | A readonly selection checkbox is a consumer custom key made with `createRowMetaKey`, not a built-in rule; the library never reads it and writes no `aria-*` for it | 12-19 | shipped | RSD D20, D7 |
+| SE39 | Row selectability is the `selectable(p, { when })` row rule in `withSelection({ schema })`; `enableRowSelection` is removed with no alias; several rules AND; no rule allows every row; the write-path gate, silent no-op and `isSelectable` stay | 12-19 | shipped · replaces the `enableRowSelection` form of SE20, SE22, SE23 | RSD D19, D22; ADR32 |
+| SE40 | A selected row that a `hidden` rule marks stays selected: selection is the user's data and a rule never clears it | 12-19 | shipped | RSD D21 |
+| SE41 | `selectAllIds` skips rows a `hidden` rule marks; `includeHidden: true` returns them along with filtered-out rows | 12-19 | shipped · extends SE21 | RSD D9; RSP P8 |
 
 ## Still open
 
 - **SE31** — the cross-cutting announcer is [#286](https://github.com/DvirMon/ng-table/issues/286). Selection's messages (SE35) wait on it for delivery only.
 - **SE34** — which event (`keydown` or `keyup`) needs `preventDefault()` for `Shift+Space` on a native checkbox is unverified. A real-checkbox test settles it; amend SE34's record then.
-- **Non-expandable rows.** If a "non-expandable row" rule lands in expansion, it must not diverge from SE20's shape. Recorded in the expansion spec; no issue yet.
+- ~~**Non-expandable rows.**~~ Settled by E65: `expandable(p, { when })` has the same shape as `selectable` (SE39).
 
 ## Maintaining this log
 

@@ -28,9 +28,9 @@ Full decision record: [`work/with-selection/2-decisions.md`](../work/with-select
 
 ```ts
 interface WithSelectionConfig<TRow> {
-  enableRowSelection?: boolean | ((row: TRow) => boolean); // default true
   enableMultiRowSelection?: boolean | ((row: TRow) => boolean); // default true
   initialSelection?: RowId[];
+  schema?: RowSchemaFn<TRow>; // declares `selectable(p, { when })` rules
 }
 
 interface SelectionChange {
@@ -69,41 +69,56 @@ interface SelectionMembers {
 | `deselect(ids, opts?)`  | Bulk remove in one write; never subject to the multi-select rule — removal can't violate single-select.                                                                                                                                                          |
 | `clearSelection(opts?)` | Empties the set.                                                                                                                                                                                                                                                 |
 | `selectionStateOf(ids)` | `'none' \| 'some' \| 'all'` for exactly the given id set (D7) — the caller supplies the denominator; unaffected by selection state on ids outside it.                                                                                                            |
-| `isSelectable(id)`      | The `enableRowSelection` predicate, read-side, for one id (D61). Permissive for an id that resolves to no row (D8). Lets a caller pre-filter its own denominator against the same rule `select()` enforces, instead of duplicating `enableRowSelection`'s logic. |
+| `isSelectable(id)`      | The `selectable` rule, read-side, for one id (D61). Permissive for an id that resolves to no row (D8). Lets a caller pre-filter its own denominator against the same rule `select()` enforces, instead of duplicating the rule's logic. |
 
 Every write verb never checks whether an id is data-backed — an unknown id still
 toggles/selects, and both the row-selection and multi-select predicates default permissive when
 no row resolves (D8).
 
-## `enableRowSelection` Contract
+## `selectable` Contract
 
 ```ts
-withSelection({ enableRowSelection: false }); // no row selectable
-withSelection({ enableRowSelection: (row) => row.status !== 'locked' }); // per-row exception
+withSelection({
+  schema: (p) => {
+    selectable(p, { when: ({ value }) => value().status !== 'locked' });
+  },
+});
 ```
 
-D58 (#29). A rule on the write verbs, never stored state — resolved per row, inside each write,
-against the row(s) involved.
+D58 (#29), moved to a row rule by D19/D22 (#297, [ADR-0032](../../adr/0032-can-expand-is-a-row-rule.md)).
+`selectable(p, { when })` is a named row rule written in `withSelection`'s own `schema`; `p` is the
+whole-row path. `enableRowSelection` is removed, with no alias. The rule is a rule on the write
+verbs, never stored selection state — resolved per row, inside each write, against the row(s)
+involved.
 
+- **Rules AND; no rule means every row is selectable.** Several `selectable` rules must all
+  allow the row. The rule's value is the row's `row.meta(SELECTABLE)()` (key internal to
+  `withSelection`; not exported).
 - **Gates id-adding writes only** — `toggle`, `select`, and the `initialSelection` seed. Never
   `deselect`/`clearSelection`, so a row that becomes non-selectable while selected stays
   escapable.
 - **Write path, not read path** — `selectedRows()` and `selectionStateOf()` do not consult the
-  predicate; selection stays a plain id set. The predicate is readable on its own via
-  `isSelectable(id)` (D61) — a caller composes it with `selectionStateOf()`'s id set instead of
-  the tri-state helper doing the filtering itself; D58 governs the two write-adjacent reads
-  unchanged.
-- **Rule source moves** — `selectable(p, { when })`, written in `withSelection`'s own `schema`,
-  replaces the `enableRowSelection` predicate, which is removed with no deprecation period (D22).
-  A readonly checkbox is a consumer custom key, not a built-in rule. See
-  [ADR-0032](../../adr/0032-can-expand-is-a-row-rule.md) and decisions D15, D19, D20 and D22 in
-  `docs/discovery/row-schema-decisions.md`.
+  rule; selection stays a plain id set. The rule is readable on its own via `isSelectable(id)`
+  (D61) — a caller composes it with `selectionStateOf()`'s id set instead of the tri-state helper
+  doing the filtering itself.
+- **A throwing `when` degrades.** The row reads as selectable and the failure is reported once
+  per rule (ADR-0014).
 - **No reconcile** — a row turning non-selectable while selected is not auto-deselected.
-- **Permissive when the id resolves to no row** (D8 untouched) — this rule answers a different
-  question than D8: D8 governs ids with no row behind them, `enableRowSelection` governs rows
-  that resolve and answer `false`.
+- **Permissive when the id resolves to no row** (D8 untouched) — D8 governs ids with no row
+  behind them; this rule governs rows that resolve and answer `false`.
+- **A readonly checkbox is not a built-in rule.** A consumer who wants a checkbox that shows state
+  but can't toggle makes a custom key (`createRowMetaKey`, optionally with an `attr`) and reads it
+  in their own template (D20). The library never reads it.
 - Answers a different write path than `enableMultiRowSelection` below — a blocked id is simply
   dropped from the candidate set before the multi-select rule runs, never truncated/thrown.
+
+### Hidden rows (`hidden` rule, #297)
+
+A row marked by a `hidden` rule (`withRowSchema`) stays in `rows()` and in `selectedRows()` if
+already selected (D21: selection is the user's data, a rule never clears it). It is left out of
+**select-all**: `selectAllIds(table)` skips rule-hidden rows, `selectAllIds(table, { includeHidden:
+true })` includes them. This `hidden` only marks the row; it is not the "hidden" of a row removed
+under a collapsed parent (ADR-0017).
 
 ## `enableMultiRowSelection` Contract
 
@@ -141,12 +156,12 @@ Not a `SelectionMembers` method — a standalone function reading only the **cor
 becomes a third write verb.
 
 ```ts
-table.select(selectAllIds(table)); // visible/matching — default
-table.select(selectAllIds(table, { includeHidden: true })); // every row, filtered or not
+table.select(selectAllIds(table)); // matching, not rule-hidden — default
+table.select(selectAllIds(table, { includeHidden: true })); // every row, filtered or rule-hidden
 table.deselect(selectAllIds(table)); // "deselect all visible" toggle half
 ```
 
-`includeHidden` is a boolean, not a `scope` enum — exactly two datasets exist at the core level
+`includeHidden` (filtered-out rows and rows a `hidden` rule marks) is a boolean, not a `scope` enum — exactly two datasets exist at the core level
 (`rows`, `value`), permanently. A future page- or group-scoped select-all builds its own id array
 (`table.renderRows()` filtered by `kind === 'row'`, or a group's rows) and passes it to
 `select()`/`deselect()` directly, rather than becoming a third case here (D59).
@@ -168,7 +183,7 @@ table.selectionStateOf(ids); // 'all' — same id set select() actually stored
 Resolves the Q4/#57 residual question: `select(ids)` drops non-selectable ids (D58), so an
 unfiltered `selectAllIds(table)` fed straight to `selectionStateOf()` under-reports (`'some'`
 forever, never `'all'`). `isSelectable(id)` gives the caller the exact predicate `select()`
-enforces, so the two sides agree without either side duplicating `enableRowSelection`'s logic —
+enforces, so the two sides agree without either side duplicating the `selectable` rule's logic —
 the same "helper, caller composes it" shape as `selectAllIds()` (D59), not a change to
 `selectionStateOf()` itself or to D58's write/read split.
 
@@ -212,13 +227,12 @@ None. Standalone — reads only `rows` (for the multi-select predicate's row loo
 - [ ] **`withPagination()` / `withInfiniteScroll()` mutual exclusivity** — unrelated to
       selection directly, but selection's scope-free design assumes rows are addressable by id
       regardless of which is composed; revisit if that assumption changes.
-- [x] **`selectionStateOf(ids)` denominator vs. `enableRowSelection`.** Resolved 2026-09-12 by
-      D61 (#32): `isSelectable(id)` exposes the D58 predicate read-side; the caller pre-filters
+- [x] **`selectionStateOf(ids)` denominator vs. the `selectable` rule.** Resolved 2026-09-12 by
+      D61 (#32): `isSelectable(id)` exposes the D58 rule read-side; the caller pre-filters
       (`selectAllIds(table).filter(table.isSelectable)`) rather than `selectionStateOf()`
       consulting the predicate itself. D58's write/read split is unchanged.
-- [ ] **Residual questions after D58** (see [2-decisions.md](../work/with-selection/2-decisions.md)):
-      is "non-expandable row" in `withExpansion()` the same question as `enableRowSelection`, and
-      should the two shapes converge.
+- [x] **Residual questions after D58.** Resolved 2026-12-18 by ADR-0032: "can expand" is the
+      `expandable` row rule, the same shape as `selectable`.
 
 ---
 

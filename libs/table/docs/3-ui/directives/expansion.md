@@ -174,7 +174,7 @@ No stylesheet ships (ADR-0026, OQ-exp-6). Both are consumer code.
 
 **Keep-mounted.** The `@if` above plus the per-row predicate; the closed state is `grid-template-rows: 0fr` keyed on `[inert]`, so a closed kept panel is also invisible. Paint-hide (`visibility: hidden`) delayed to the end of the transition, if wanted, is the consumer's.
 
-**Expand all / collapse all.** Stay consumer-called (`table.expansion.expand()` / `collapse()`), as in the demo toolbar — no directive (OQ-exp-4).
+**Expand all / collapse all.** Stay consumer-called (`table.expansion.expand()` / `collapse()`), as in the demo toolbar — no directive (OQ-exp-4). Bare `expand()` skips rows a `hidden` rule marks and rows an `expandable` rule rejects ([ADR-0032](../../adr/0032-can-expand-is-a-row-rule.md)).
 
 ---
 

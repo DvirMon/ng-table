@@ -46,6 +46,9 @@ column.
 | **TUI spec**    | [`3-ui/work/tree/active/tree-ui-layer/2-spec.md`](../3-ui/work/tree/active/tree-ui-layer/2-spec.md) — #165 spec                                                                                                   |
 | **CC**          | [`3-ui/work/directive-api-surface/active/collapsible-core/1-decisions.md`](../3-ui/work/directive-api-surface/active/collapsible-core/1-decisions.md) — #209, shared collapsible core                             |
 | **KM**          | [`3-ui/work/keyboard/active/treegrid-keyboard-model/1-decisions.md`](../3-ui/work/keyboard/active/treegrid-keyboard-model/1-decisions.md) — #196/#201, table-wide keyboard model and treegrid                      |
+| **RSD** | [`docs/discovery/row-schema-decisions.md`](../../../../docs/discovery/row-schema-decisions.md) — the #297 row-schema product decisions (D1–D23) |
+| **RSP** | [`1-state/work/core/active/row-schema/1-decisions.md`](../1-state/work/core/active/row-schema/1-decisions.md) — #297 planning decisions (P1–P10) |
+| **ADR32** | [ADR-0032](../adr/0032-can-expand-is-a-row-rule.md) — "can expand" is a row rule |
 
 ## Decisions
 
@@ -105,6 +108,8 @@ column.
 | TR52 | `Enter` on a focused treegrid row toggles it when expandable and does nothing on a leaf; no row-activate output | 10-10 | decided (#239) | KM K5b |
 | TR53 | Tab on a focused treegrid row walks that row's operable widgets, then leaves the grid; cells holding a nested composite are skipped | 10-10 | decided (#239) | KM K6a |
 | TR54 | Feature keys use the DOM contract (feature directive handles its key in the bubble phase and calls `preventDefault()`, core skips prevented keys); "← to parent" stays in core, from render order | 10-13 | decided (#239) | KM K14b |
+| TR55 | Tree "can expand" is the `expandable(p, { when })` row rule in `withTree({ schema })`; `isExpandable` is removed with no alias; a declared rule replaces the structural `hasChildren` check, no rule keeps it | 12-19 | shipped | RSD D19, D22; RSP P9; ADR32 |
+| TR56 | The tree and the panel each keep their own `expandable` key, so a panel rule never limits the tree and the reverse; tree `state()` and bare `expand()` ignore hidden rows, and `includeHidden` does not bring rule-hidden rows back | 12-19 | shipped | RSP P9 |
 
 ## Still open
 

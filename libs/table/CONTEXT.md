@@ -22,8 +22,15 @@ filtering alike. There is no second value path, which is what makes a group
 header and the column beneath it unable to disagree.
 
 **Carrier column** — a column declared for its value alone and never rendered
-(`visible: false`). How a table groups, sorts or filters by something it does not
+(`hidden: true`). How a table groups, sorts or filters by something it does not
 display. It is an ordinary column in every other respect.
+
+**Row rule** — a per-row fact computed from the row's data and read on the render row as a
+signal: `row.hidden()`, `row.meta(KEY)()`. Declared in a schema function (`withRowSchema`, or a
+feature's own `schema` for its named rule). The result is _rule state_.
+
+**Hidden row** — a row a `hidden` rule marks. It stays in `rows()`; the consumer skips it in the
+template. Not the same as a row removed from `rows()` under a collapsed parent.
 
 **Context row** — a row shown only because one of its descendants matched the
 filter. It gives the match its place in the tree; it did not match itself.

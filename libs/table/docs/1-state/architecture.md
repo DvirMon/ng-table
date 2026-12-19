@@ -90,7 +90,7 @@ open?" check ([`features/expansion.md`](features/expansion.md)), single-open and
 | Reference                                                                                                                                                                                                                                                | Status       |
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
 | [`columns`](columns.md) — column definitions, runtime-mutable order/visibility                                                                                                                                                                           | ✅ Drilled   |
-| [`createColumns`'s schema argument](../2-columns/architecture.md) — declarative column schema DX (bare-named rules, e.g. `visible`/`sortNulls`/`grouping`) layered on `columns` core config; detail in [`2-columns/reference/`](../2-columns/reference/) | 📝 Spec only |
+| [`createColumns`'s schema argument](../2-columns/architecture.md) — declarative column schema DX (bare-named rules, e.g. `hidden`/`sortNulls`/`grouping`) layered on `columns` core config; detail in [`2-columns/reference/`](../2-columns/reference/) | 📝 Spec only |
 
 `createColumns`'s schema argument can seed the initial state of the two not-yet-drilled `withColumnPinning()` / `withColumnSizing()` features below (via `applyPinned` / `applyWidth`+`applyFlex`) — see [2-columns/reference/tier-2-layout.md](../2-columns/reference/tier-2-layout.md).
 

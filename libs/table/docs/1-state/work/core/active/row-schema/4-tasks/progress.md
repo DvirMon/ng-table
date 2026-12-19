@@ -34,4 +34,4 @@ Parallel-safe: [S1, S2]; [S3, S4, S5] after S2; [S6, S7] after S3. S1 and S6 bot
 | 6 | selectable rule, remove enableRowSelection | ✅ done |
 | 7 | expandable rule, remove isExpandable | ✅ done |
 | 8 | Row schema story | ✅ done |
-| 9 | Docs, ADR-0022 note, invariants | ⬚ pending |
+| 9 | Docs, ADR-0022 note, invariants | ✅ done |
