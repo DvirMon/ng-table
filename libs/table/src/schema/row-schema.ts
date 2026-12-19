@@ -1,6 +1,7 @@
-import type { RowRuleContext, RowRuleEntry } from '../engine/row-rules/types';
-import type { RowMetaKey } from '../engine/row-rules/types';
+import { HIDDEN } from '../engine/row-rules/keys';
+import type { RowMetaKey, RowRuleContext, RowRuleEntry } from '../engine/row-rules/types';
 import { PATH_RECORDER, type PathRecorder } from './path-proxy';
+import { runRecordedSchema } from './run';
 
 // See docs/adr/0027 (amendment) and docs/adr/0031; decisions D5 and D19.
 
@@ -28,9 +29,25 @@ export function isRowPath<TRow>(path: object): path is RowPath<TRow> {
 
 /**
  * Runs a row schema fn once, synchronously, and returns the rules it recorded.
+ *
+ * @remarks
+ * A handle kept past the call throws on its next use, like every recorder-backed handle.
  */
 export function runRowSchemaFn<TRow>(fn: RowSchemaFn<TRow>): readonly RowRuleEntry<TRow>[] {
-  throw new Error('not implemented');
+  return runRecordedSchema<TRow, RowRuleEntry<TRow>, RowPath<TRow>>(
+    (recorder) => ({ [ROW_PATH]: true, [PATH_RECORDER]: recorder }),
+    fn,
+  );
+}
+
+/**
+ * The rules a feature's optional `schema` option records, for its spec's `rowRules`. The one
+ * plumbing point steps 6 and 7 use for `selectable`/`expandable`.
+ */
+export function collectRowRules<TRow>(
+  schema: RowSchemaFn<TRow> | undefined,
+): readonly RowRuleEntry<TRow>[] | undefined {
+  return schema ? runRowSchemaFn(schema) : undefined;
 }
 
 /** Records a `hidden` rule on the row path. */
@@ -38,14 +55,23 @@ export function recordRowHidden<TRow>(
   path: RowPath<TRow>,
   opts: { when: (ctx: RowRuleContext<TRow>) => boolean },
 ): void {
-  throw new Error('not implemented');
+  // `when` is passed as is, so a failure report names the consumer's own function (P5).
+  path[PATH_RECORDER].record({ key: HIDDEN, rule: opts.when });
 }
 
-/** Records a metadata rule on the row path. */
+/** Records a metadata rule on the row path. A plain value is a rule that returns it. */
 export function recordRowMetadata<TRow, T>(
   path: RowPath<TRow>,
   key: RowMetaKey<T>,
   logic: T | ((ctx: RowRuleContext<TRow>) => T),
 ): void {
-  throw new Error('not implemented');
+  const rule = isRule<TRow, T>(logic) ? logic : () => logic;
+  // `RowRuleEntry` erases `T` to `unknown`; the key and its rule are read back together.
+  path[PATH_RECORDER].record({ key, rule });
+}
+
+function isRule<TRow, T>(
+  logic: T | ((ctx: RowRuleContext<TRow>) => T),
+): logic is (ctx: RowRuleContext<TRow>) => T {
+  return typeof logic === 'function';
 }

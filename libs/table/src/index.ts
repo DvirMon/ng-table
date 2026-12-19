@@ -73,6 +73,15 @@ export type {
 export { createTableFeature } from './api/create-table-feature';
 export { withComputed } from './api/features/with-computed';
 export { composeFeatures } from './api/features/compose-features';
+export { withRowSchema } from './api/features/with-row-schema';
+export { createRowMetaKey, and, list, max, min, or } from './engine/row-rules/keys';
+export type {
+  RowMetaKey,
+  RowMetaKeyOptions,
+  RowMetaReducer,
+  RowRuleContext,
+} from './engine/row-rules/types';
+export type { RowPath, RowSchemaFn } from './schema/row-schema';
 export { columnSchema } from './columns-schema/schema';
 export { hidden, hiddenAsync } from './columns-schema/rules';
 export { createColumnMetaKey, metadata, readColumnMeta } from './columns-schema/metadata';
