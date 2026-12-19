@@ -1,6 +1,7 @@
 import { Component, computed, signal } from '@angular/core';
 import { createTable } from '../../../api/create-table';
 import { withSelection } from '../../../api/features/with-selection';
+import { selectable } from '../../../api/features/with-selection/schema';
 import { selectAllIds } from '../../../api/features/with-selection/utils';
 import type { RowId } from '../../../api/types';
 import { patchRow, removeRow } from '../../../mutations/row-mutations';
@@ -33,7 +34,11 @@ export class MultiSelectionStoryHostComponent {
   protected readonly table = createTable(
     this.data,
     multiSelectionConfig,
-    withSelection({ enableRowSelection: (row: SelectionRow) => !row.locked }),
+    withSelection({
+      schema: (p) => {
+        selectable(p, { when: ({ value }) => !value().locked });
+      },
+    }),
   );
 
   protected readonly eventLog = createSelectionEventLog(this.table.selectionChanged);
@@ -45,7 +50,7 @@ export class MultiSelectionStoryHostComponent {
   protected readonly selectedCount = computed(() => this.table.selectedRows().size);
 
   /** The header checkbox's denominator: visible rows a `select()` would actually accept.
-   * Pre-filtered with `isSelectable()` (D61) rather than re-deriving `enableRowSelection` —
+   * Pre-filtered with `isSelectable()` (D61) rather than re-deriving the `selectable` rule —
    * without it a locked row would hold the header permanently indeterminate. */
   protected readonly selectableRowIds = computed(() =>
     selectAllIds(this.table).filter((id) => this.table.isSelectable(id)),
