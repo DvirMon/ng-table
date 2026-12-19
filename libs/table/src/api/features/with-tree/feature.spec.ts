@@ -19,10 +19,13 @@ import { createTableFeature } from '../../create-table-feature';
 import type { ColumnDecl, ColumnSet, RenderRow, RowId, TableStore } from '../../types';
 import { selectAllIds } from '../with-selection/utils';
 import { withComputed } from '../with-computed';
+import { withRowSchema } from '../with-row-schema';
 import { withFiltering } from '../with-filtering/feature';
 import { contains } from '../with-filtering/rules';
 import { withGrouping, type GroupingMembers } from '../with-grouping';
 import { withSorting, type SortingMembers } from '../with-sorting';
+import { hidden } from '../../../columns-schema/rules';
+import type { RowPath } from '../../../schema/row-schema';
 import { expandable } from '../expansion/rules';
 import { withTree } from './feature';
 import type { ExpansionChange, TreeMembers, TreeSlice, WithTreeConfig } from './types';
@@ -2346,5 +2349,73 @@ describe('withTree', () => {
         ((row: FlatRow) => boolean) | undefined
       >();
     });
+  });
+});
+
+describe('withTree — expandable rule', () => {
+  function makeStore(options: {
+    rule?: (p: RowPath<FlatRow>) => void;
+    hideIds?: readonly RowId[];
+  }) {
+    const hideIds = options.hideIds ?? [];
+    return inContext(() =>
+      createTable(
+        signal<FlatRow[]>(makeFlatRows()),
+        { trackBy: 'id', columns: makeFlatColumns() },
+        withRowSchema<{ rows: Signal<FlatRow[]> }>((p) =>
+          hidden(p, { when: ({ value }) => hideIds.includes(value().id) }),
+        ),
+        withTree({ parentId: (row) => row.parentId, schema: options.rule }),
+      ),
+    );
+  }
+
+  const rejectR1 = (p: RowPath<FlatRow>): void =>
+    expandable(p, { when: ({ value }) => value().id !== 'r1' });
+
+  it('F — a parent the rule rejects renders no toggle, while an allowed row keeps one', () => {
+    const store = makeStore({ rule: rejectR1 });
+    store.tree.expand(['r1']);
+
+    const rows = store.renderRows();
+
+    expect(rows.find((row) => row.id === 'r1')?.hasChildren).toBe(false);
+    expect(rows.find((row) => row.id === 'c1')?.hasChildren).toBe(true);
+  });
+
+  it('G — expand() with no ids opens only rows the expandable rule allows', () => {
+    const store = makeStore({ rule: rejectR1 });
+
+    store.tree.expand();
+
+    expect(store.tree().has('r1')).toBe(false);
+    expect(store.tree().has('c1')).toBe(true);
+  });
+
+  it('H — expand() with no ids skips hidden rows, even with includeHidden', () => {
+    const store = makeStore({ hideIds: ['c1'] });
+
+    store.tree.expand();
+    expect([...store.tree()]).toEqual(['r1']);
+
+    store.tree.collapse();
+    store.tree.expand(undefined, { includeHidden: true });
+    expect(store.tree().has('c1')).toBe(false);
+  });
+
+  it('I — state() ignores hidden rows, so it reads all after expand() skipped one', () => {
+    const store = makeStore({ hideIds: ['c1'] });
+
+    store.tree.expand();
+
+    expect(store.tree.state()).toBe('all');
+  });
+
+  it('without a rule, the structure decides which rows expand', () => {
+    const store = makeStore({});
+
+    store.tree.expand();
+
+    expect([...store.tree()].sort()).toEqual(['c1', 'r1']);
   });
 });
