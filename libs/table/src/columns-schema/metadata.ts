@@ -19,7 +19,7 @@ export function createColumnMetaKey<T>(): ColumnMetaKey<T> {
 
 /**
  * Registers a metadata value for one column under `key`, called inside a
- * `columnSchema()` body alongside `visible()`/`visibleAsync()`.
+ * `columnSchema()` body alongside `hidden()`/`hiddenAsync()`.
  *
  * @remarks
  * `logic` is a plain value or a closure over `ColumnRuleContext<TRow>` —
@@ -46,8 +46,8 @@ export function metadata<TRow, K extends string, T>(
 /**
  * Resource-backed counterpart to `metadata()` — records a `MetadataAsyncRule` instead of a
  * plain `MetadataRule`. Not exported from `index.ts`: consumer metadata has no async story
- * yet, this exists solely so `visibleAsync()` (`columns-schema/rules.ts`) can write to the
- * internal `VISIBLE` key through the same recorder `metadata()` uses.
+ * yet, this exists solely so `hiddenAsync()` (`columns-schema/rules.ts`) can write to the
+ * internal `HIDDEN` key through the same recorder `metadata()` uses.
  * @internal
  */
 export function metadataAsync<TRow, K extends string, TParams, TResult, T>(

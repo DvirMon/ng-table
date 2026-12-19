@@ -1,4 +1,8 @@
-import { applyColumnOrder, resolveColumnDefs, toggleColumnVisible } from '../engine/columns';
+import {
+  applyColumnOrder,
+  resolveColumnDefs,
+  toggleColumnHidden as toggleHiddenById,
+} from '../engine/columns';
 import type { ColumnDef, ColumnsUpdater, ColumnWrite } from '../api/types';
 
 // No updater below fabricates an id — `setColumns` only emits ids its `defs` were typed against
@@ -26,9 +30,9 @@ export function reorderColumns<TRow, TId extends string = string>(
   return (columns) => applyColumnOrder(columns, ids) as ColumnDef<TRow, TId>[];
 }
 
-/** Flips one column's `visible` flag by id. Unknown id is a no-op. */
-export function toggleColumnVisibility<TRow, TId extends string = string>(
+/** Flips one column's `hidden` flag by id. Unknown id is a no-op. */
+export function toggleColumnHidden<TRow, TId extends string = string>(
   id: string,
 ): ColumnsUpdater<TRow, TId> {
-  return (columns) => toggleColumnVisible(columns, id) as ColumnDef<TRow, TId>[];
+  return (columns) => toggleHiddenById(columns, id) as ColumnDef<TRow, TId>[];
 }

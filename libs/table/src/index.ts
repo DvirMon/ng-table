@@ -74,7 +74,7 @@ export { createTableFeature } from './api/create-table-feature';
 export { withComputed } from './api/features/with-computed';
 export { composeFeatures } from './api/features/compose-features';
 export { columnSchema } from './columns-schema/schema';
-export { visible, visibleAsync } from './columns-schema/rules';
+export { hidden, hiddenAsync } from './columns-schema/rules';
 export { createColumnMetaKey, metadata, readColumnMeta } from './columns-schema/metadata';
 export { sortNulls, sortFn, sortable, sortingSchema } from './api/features/with-sorting/schema';
 export type {
@@ -113,7 +113,7 @@ export {
   swapRowId,
 } from './mutations/optimistic-mutations';
 export type { PatchEditOptions } from './mutations/optimistic-mutations';
-export { setColumns, reorderColumns, toggleColumnVisibility } from './mutations/update-columns';
+export { setColumns, reorderColumns, toggleColumnHidden } from './mutations/update-columns';
 export {
   setGroupLevels,
   addGroupLevel,

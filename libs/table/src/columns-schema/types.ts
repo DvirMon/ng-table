@@ -12,7 +12,7 @@ export interface ColumnRuleContext<TRow> {
   /** Another column's current declared state, named by handle instead of a string-keyed lookup. */
   stateOf<K extends string>(
     handle: ColumnHandle<TRow, K, unknown>,
-  ): Pick<ColumnDef<TRow>, 'visible' | 'label' | 'meta'>;
+  ): Pick<ColumnDef<TRow>, 'hidden' | 'label' | 'meta'>;
 }
 
 /**
@@ -53,7 +53,7 @@ export interface ColumnMetaKey<T> {
   readonly _type?: T;
 }
 
-// VISIBLE-key exemption and full write path: docs/2-columns/reference/column-metadata.md
+// HIDDEN-key exemption and full write path: docs/2-columns/reference/column-metadata.md
 /**
  * Consumer-defined side-channel data attached to a column. Single-writer for consumer keys: a
  * second `metadata()` call for the same column and key throws.
@@ -69,7 +69,7 @@ export interface MetadataRule<TRow, T = unknown> {
 // resource construction (`factory(params)`) must happen once at wiring time, not on every fold.
 /**
  * Resource-backed counterpart to `MetadataRule`. Not part of the public `metadata()` surface —
- * used internally by `visibleAsync()` (`columns-schema/rules.ts`).
+ * used internally by `hiddenAsync()` (`columns-schema/rules.ts`).
  */
 export interface MetadataAsyncRule<TRow, TParams = unknown, TResult = unknown, T = unknown> {
   readonly kind: 'metadata-async';

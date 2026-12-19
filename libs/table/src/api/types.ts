@@ -75,7 +75,7 @@ export interface RenderRow<TRow> {
 export interface ColumnDef<TRow = unknown, TId extends string = string> {
   id: TId;
   accessor: (row: TRow) => unknown;
-  visible: boolean;
+  hidden: boolean;
   order: number;
   label: string;
 
@@ -85,7 +85,7 @@ export interface ColumnDef<TRow = unknown, TId extends string = string> {
 }
 
 /** Sparse column shape that `resolveColumnDefs` resolves to a full `ColumnDef`. Only `id` is
- * required — `accessor`, `visible`, `order` and `label` default to `(row) => row[id]`, `true`,
+ * required — `accessor`, `hidden`, `order` and `label` default to `(row) => row[id]`, `false`,
  * the array index, and `id`. */
 export type ColumnDefInput<TRow = unknown, TId extends string = string> = Pick<
   ColumnDef<TRow, TId>,
@@ -111,14 +111,14 @@ export interface ColumnDecl<TRow, K extends string, V> {
   readonly [COLUMN_DECL]: true;
   readonly id: K;
   readonly label?: string;
-  readonly visible?: boolean;
+  readonly hidden?: boolean;
   readonly accessor?: (row: TRow) => V;
 }
 
 /** Presentation-only column options — no id, no value source. */
 export interface Presentation {
   readonly label?: string;
-  readonly visible?: boolean;
+  readonly hidden?: boolean;
 }
 
 /** Builder handed to `createColumns(data, build)`'s `build` callback. */
