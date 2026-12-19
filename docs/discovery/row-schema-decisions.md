@@ -331,8 +331,9 @@ Behavior is unchanged: `visible` combined with AND equals
 - `setColumnVisible` becomes `setColumnHidden`.
 - `stateOf` changes to match.
 
-The old names stay as deprecated aliases for one release, then
-are removed. Stories and docs need updating.
+~~The old names stay as deprecated aliases for one release, then
+are removed.~~ Superseded by D23: no aliases. The rename itself
+stands. Stories and docs need updating.
 
 ### D19 — Named feature rules go in each feature's own `schema` (2026-12-18)
 
@@ -400,8 +401,17 @@ The user chose a clean break. `enableRowSelection` and tree's
 `isExpandable` are removed, with no deprecation period. They are
 replaced by the named rules `selectable` and `expandable`.
 
-The column rename in D18 is different: `visible()` keeps its
-deprecated aliases for one release.
+The column rename in D18 follows the same rule: no aliases (D23).
+
+### D23 — The `visible()` to `hidden()` rename ships in this work, with no aliases (2026-12-19)
+
+Nothing is released yet, so nothing breaks. The rename in D18
+is done in this work, in one go: `ColumnDef.hidden`,
+`setColumnHidden` and `stateOf`. The old names are removed, with
+no deprecated aliases and no later removal release.
+
+This supersedes the "deprecated aliases for one release" part of
+D18. The rename itself stands.
 
 ## For the spec
 
@@ -411,8 +421,8 @@ deprecated aliases for one release.
   amendment for row-keyed paths are written.
 - Gone: "can code change a readonly selection row". D20 makes
   readonly a custom key, so the library has no rule to answer it.
-- Rename blast radius (stories, docs, `docs/1-state/columns.md`)
-  and the release that removes the aliases (D18).
+- Stories, docs and `docs/1-state/columns.md` need updating in
+  the same work as the rename (D23).
 
 ## Open
 
