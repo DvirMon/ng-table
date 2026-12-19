@@ -28,7 +28,7 @@ Architectural constraints agreed in drilling sessions. Changing them requires cr
 - **Native `<table>` or `<div>` grid, one directive set.** Superseded 2026-08-17 by [ADR-0005](docs/adr/0005-generic-table-host.md) — selectors are dual-tag (`table[ngpTable], div[ngpTable]`, etc.), ARIA roles injected unconditionally regardless of host tag. Still no shadow DOM. Read the ADR before building the div-grid path.
 - **Attribute-only directives** — never insert/remove/reorder DOM. Structural logic lives in the template (consumer's responsibility).
 - **`createTable()` returns an instance, not a class.** Consumers call `const table = createTable(…)`, not `new Table(…)`.
-- **`rows()` never returns wrapper objects.** Store yields `RenderRow<TRow>[]` directly.
+- **`rows()` never returns wrapper objects.** Store yields `RenderRow<TRow>[]` directly. The one exception is row **rule state** (ADR-0031): `row.hidden()` and `row.meta(KEY)()` are signals, kept by `RowId` so they survive `renderRows` rebuilding row objects. Cell values stay plain (ADR-0022). A row marked hidden stays in `rows()`; that is not ADR-0017's hidden (removed under a collapsed parent).
 - **State as `data-*` attributes, values as CSS custom properties.** No inline styles on directives; no attribute duplication for styling and data.
 - **No shipped CSS by default.** ng-primitives is the reference: ship `data-*` hooks and output custom properties, document the CSS as a consumer recipe. Add a stylesheet only when a behavior cannot work without one. ADR-0026 permits per-capability sheets; that is not a default.
 
@@ -42,7 +42,7 @@ runs_ — declare (`api/`) → compile/run (`field/`, `schema/`) — not by feat
 src/
   index.ts        ← the table's own public surface; the only barrel (ADR-0004 #93)
   api/            ← factory + declaration surface a consumer touches
-  columns-schema/ ← column schema DSL: columnSchema(), metadata, visibility rules
+  columns-schema/ ← column schema DSL: columnSchema(), metadata, hidden rules
   schema/         ← the shared declare-phase mechanism, key-space agnostic
   mutations/      ← row and column mutation verbs
   engine/         ← the runtime; exports only the feature-author surface listed in index.ts

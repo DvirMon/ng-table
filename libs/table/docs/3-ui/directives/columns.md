@@ -28,8 +28,8 @@ audience: developers
 `columns` is core config on `createTable()` (locked in `1-state/architecture.md` — required on every call, like `trackBy`), not a template-scattered definition and not a separate opt-in feature.
 
 Authored via `createColumns(data, build, schema?)` — only `id` is required on each `col()`;
-`accessor` / `visible` / `order` are resolved at store construction (`accessor` defaults to
-`(row) => row[id]`, `visible` to `true`, `order` to builder-array index). `store.columns()` is
+`accessor` / `hidden` / `order` are resolved at store construction (`accessor` defaults to
+`(row) => row[id]`, `hidden` to `false`, `order` to builder-array index). `store.columns()` is
 always a fully resolved `ColumnDef<TRow>[]`.
 
 ```ts
@@ -38,7 +38,7 @@ createTable(
   {
     trackBy: 'id',
     columns: createColumns(data, (col) => [
-      col('name'), // accessor/visible/order defaulted
+      col('name'), // accessor/hidden/order defaulted
       col('status'),
       col('fullName', { accessor: (row) => `${row.first} ${row.last}` }),
     ]),
@@ -49,10 +49,10 @@ createTable(
 
 Per-column sorting config (`sortNulls`/`sortFn`/`sortable`) is never a `col()` option — it's
 declared through `withSorting({ schema })`, not `ColumnDef` at all (#100). `col()`'s `opts` only
-ever types `accessor`/`visible`/`order`/`label`.
+ever types `accessor`/`hidden`/`order`/`label`.
 
-An opt-in declarative layer, the schema argument of `createColumns`, can drive `visible`
-reactively on top of this config (`visible(path.status, { when: … })`) — see
+An opt-in declarative layer, the schema argument of `createColumns`, can drive `hidden`
+reactively on top of this config (`hidden(path.status, { when: … })`) — see
 `../2-columns/architecture.md`. It writes through the store's own `updateColumns()`, so from the
 UI layer's point of view nothing changes: schema-driven columns arrive through `store.columns()`
 exactly like statically-configured ones. (`order` is no longer schema-drivable at all — dropped
@@ -62,7 +62,7 @@ entirely, see [columns.md COL4](../../decisions/columns.md).)
 
 | Owned by                                          | Examples                                                                                                                                                                                             | Overridable from template? |
 | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
-| Store (logical — drives behavior)                 | `id`, `accessor`, `visible`, `order`, `label`, `meta` — `ColumnDef` carries no per-feature config at all (#100); sorting/filtering/grouping behavior is declared through each feature's own `schema` | No                         |
+| Store (logical — drives behavior)                 | `id`, `accessor`, `hidden`, `order`, `label`, `meta` — `ColumnDef` carries no per-feature config at all (#100); sorting/filtering/grouping behavior is declared through each feature's own `schema` | No                         |
 | Directive (presentation — drives appearance only) | `width`, header label / custom header + cell templates                                                                                                                                               | Yes, local only            |
 
 **Rule of thumb:** if a property affects _what data flows through the pipeline or how it's computed_, it's store-owned with no override. If it only affects _how something looks/renders in this particular template usage_, it's a directive-local input.
@@ -95,7 +95,7 @@ export class NgpTableColumnDirective {
 </th>
 ```
 
-A template override never writes back to the store — `accessor`, `visible`, `order`, sortability, and `sortFn` stay locked to the store (or to its schema rules) regardless of any local override present.
+A template override never writes back to the store — `accessor`, `hidden`, `order`, sortability, and `sortFn` stay locked to the store (or to its schema rules) regardless of any local override present.
 
 ---
 
@@ -105,7 +105,7 @@ Columns are rendered via native `@for` over the store's columns, per `overview.m
 
 The consumer's own template holds the `createTable()` instance directly (it's a component field), so it reads `table.columns()` — it does not go through `NGP_TABLE_STORE`; that token exists for _directives_ nested inside the table (see `core.md`).
 
-**`store.columns()` is unfiltered and unsorted** — it holds every column in author order, including `visible: false` ones. Presentation order and visibility are the store's job, not the template's: `table.renderColumns()` is the visible columns in render order, the column-side twin of `renderRows` ([#142](https://github.com/DvirMon/ng-table/issues/142)). A template renders straight from it — no filter, no sort:
+**`store.columns()` is unfiltered and unsorted** — it holds every column in author order, including `hidden: true` ones. Presentation order and visibility are the store's job, not the template's: `table.renderColumns()` is the columns not hidden, in render order, the column-side twin of `renderRows` ([#142](https://github.com/DvirMon/ng-table/issues/142)). A template renders straight from it — no filter, no sort:
 
 ```html
 <table [ngpTable]="table">
@@ -128,4 +128,4 @@ The consumer's own template holds the `createTable()` instance directly (it's a 
 
 - [ ] Custom header/cell template mechanism (`ngpColumnHeader`-style `@ContentChild`) shown above as illustrative — exact API (input vs. structural template ref, naming) not yet finalized.
 - [ ] **Presentation fields on `ColumnDef`** — `width` and a header `label` are referenced throughout this file but exist nowhere in `api/types.ts`. Decide: keep presentation strictly directive-local (status quo, template must supply labels itself), or add optional presentation fields to `ColumnDefInput` so a column can carry its own default label/width. Blocks `resizing.md`, which needs to know whether `[ngpColumnWidth]` overrides a store value or _is_ the only value.
-- [x] **Should the DS ship the visible/order derivation?** Yes — `table.renderColumns()`, shipped in [#142](https://github.com/DvirMon/ng-table/issues/142)/[#143](https://github.com/DvirMon/ng-table/issues/143). See `1-state/columns.md`.
+- [x] **Should the DS ship the hidden/order derivation?** Yes — `table.renderColumns()`, shipped in [#142](https://github.com/DvirMon/ng-table/issues/142)/[#143](https://github.com/DvirMon/ng-table/issues/143). See `1-state/columns.md`.

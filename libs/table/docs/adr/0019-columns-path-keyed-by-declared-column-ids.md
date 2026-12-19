@@ -65,7 +65,7 @@ The "What still stands" sentence below — "Key `ColumnsPath` by the literal ids
 [ADR-0024](0024-single-value-source-accessor.md) makes the column `accessor` the single value
 source: all four consumers (cells, sorting, grouping, filtering) read through
 `readAccessor(column, row)`, and any value used by grouping or filtering must be declared as a
-column — a carrier column (`visible: false`) where it is not displayed. ADR-0024's header names this
+column — a carrier column (`hidden: true`) where it is not displayed. ADR-0024's header names this
 ADR as _"the keying this ADR describes"_. So a schema fn on a **feature's** config keys by declared
 column id, exactly as `columnsSchema` does.
 

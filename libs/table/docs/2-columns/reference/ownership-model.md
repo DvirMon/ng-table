@@ -15,7 +15,7 @@ The contract every rule function obeys, regardless of tier. Read this before any
 ## The schema is reactive/async only ✅ decided 2026-07-25
 
 **Static column config never goes through the schema — it goes on `col()` in the builder array
-(only `id` required, `accessor`/`visible`/`order` default and are set directly as options).** The
+(only `id` required, `accessor`/`hidden`/`order` default and are set directly as options).** The
 schema argument's entire value proposition is the wiring it gives —
 `effect()`/`resource()`/store-owned `updateColumns()` calls — over something that changes. A static
 value gets none of that: same outcome, same resolution timing as a literal on the array, just paid
@@ -52,8 +52,8 @@ above), all routing to the same store-owned patcher:
 
 | Input shape                                         | Wiring                                                | Example                                                    |
 | --------------------------------------------------- | ----------------------------------------------------- | ---------------------------------------------------------- |
-| **reactive** `{ when: () => T }`                    | store `effect()` → `updateColumns()` on change (live) | `visible(path.status, { when: () => role() === 'admin' })` |
-| **async** `{ params, factory, onSuccess, onError }` | store `resource()` + `effect()` → `updateColumns()`   | `visibleAsync(path.status, {...})`                         |
+| **reactive** `{ when: () => T }`                    | store `effect()` → `updateColumns()` on change (live) | `hidden(path.status, { when: () => role() !== 'admin' })` |
+| **async** `{ params, factory, onSuccess, onError }` | store `resource()` + `effect()` → `updateColumns()`   | `hiddenAsync(path.status, {...})`                         |
 
 > **`{ when }` object form, not a bare function.** Signal Forms deprecated passing a raw function to
 > `hidden`/`disabled` (`packages/forms/signals/src/api/rules/hidden.ts:45-50`) precisely because the
@@ -92,5 +92,5 @@ makes each async variant cheap to add later — one rule type + one function, la
 Two rules targeting the same column property **combine via a reducer** (Signal Forms' model), not
 build-time rejection — decided 2026-07-25, see
 [Signal Forms techniques §2](signal-forms-techniques.md#2--reducers-replace-conflict-rejection--decided-2026-07-25--reducer-combine-reverses-the-earlier-settled-decision).
-Each `MetadataKey` (§1's generic core) carries its own reducer; `visible` defaults to `and`. This
+Each `MetadataKey` (§1's generic core) carries its own reducer; `hidden` defaults to `or`. This
 supersedes the hub's earlier "reject at build time" Decisions entry.

@@ -124,9 +124,9 @@ label, each reporting once via `console.error` (ADR-0014), rather than throwing.
 
 ### Carrier columns
 
-A value the table groups by but never renders is declared as a column with `visible: false` and
-an `accessor` — `{ id: 'region', accessor: (row) => row.meta.region, visible: false }`. Grouping
-partitions on it like any other declared column. `visible` is not enforced by the library; a
+A value the table groups by but never renders is declared as a column with `hidden: true` and
+an `accessor` — `{ id: 'region', accessor: (row) => row.meta.region, hidden: true }`. Grouping
+partitions on it like any other declared column. `hidden` is not enforced by the library; a
 consumer filters it out of its own column list for rendering.
 
 ### Declared vs. applied (G37)

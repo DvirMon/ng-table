@@ -6,8 +6,10 @@
 ADR-0005 (central stamping precedent), ADR-0014 (the `accessor` wrap),
 ADR-0021 (column ids vs. row fields — why `cells` is column-keyed on both row kinds)
 
-> **Partly superseded by [ADR-0031](0031-row-rule-state-is-a-signal-per-row.md):**
-> D1/D2, for rule state only.
+> **Partly superseded by [ADR-0031](0031-row-rule-state-is-a-signal-per-row.md):** D1/D2
+> (`rows()` never returns wrapper objects; no per-row closures or signals) stop holding for
+> **rule state only** (`row.hidden()`, `row.meta(KEY)()`). Cell values and every other decision
+> here stand.
 
 **Source:** `../1-state/work/core/active/render-row-cell-values/decisions.md` (D1–D11)
 

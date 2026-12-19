@@ -38,7 +38,7 @@ Code (a toolbar button, a test) can call `selectRange` with no directive present
 
 ### `aria-selected` on the row (D2)
 
-`ngpTableRow` binds `aria-selected="true|false"` whenever `withSelection()` is composed. The attribute is absent on rows where `isSelectable(id)` is false. It does not depend on either checkbox directive: a table selected by row click alone still gets it.
+`ngpTableRow` binds `aria-selected="true|false"` whenever `withSelection()` is composed. The attribute is absent on rows where `isSelectable(id)` is false (the `selectable` rule, written in `withSelection({ schema })`). It does not depend on either checkbox directive: a table selected by row click alone still gets it.
 
 ### `aria-multiselectable` on the host (D3)
 
@@ -90,7 +90,7 @@ In single mode (`enableMultiRowSelection: false`) the consumer normally renders 
 Where every surveyed source agrees:
 
 - A range is every row from the anchor to the target, both ends included. Rows outside it keep their state.
-- "Between" is current display order (after sort and filter). Hidden rows and group headers are not counted.
+- "Between" is current display order (after sort and filter). Rows a `hidden` rule marks, and group headers, are not counted.
 - Unselectable rows inside the range are skipped.
 - A plain click or checkbox toggle that selects a row makes it the anchor. Select-all resets the anchor.
 - The anchor is a row id, never an index.
@@ -143,7 +143,7 @@ The text is overridable and translatable by the product (ADR-0029 category 8). D
 | 4   | Keyboard operation of triggers   | native checkbox: Space; `Shift+Space` selects the row (D11)                              |
 | 5   | Keyboard navigation between rows | not here — ADR-0030; selection only plugs keys in                                        |
 | 6   | Focus management                 | no selection write moves focus (D12); recovery when rows go away is ADR-0030             |
-| 7   | Hidden and inert content         | not applicable — selection hides nothing                                                 |
+| 7   | Hidden and inert content         | not applicable — selection hides nothing; it ignores rows a `hidden` rule marks (select-all, range) |
 | 8   | Live announcements               | bulk changes only (D12), through the shared announcer (D8)                               |
 | 9   | Reduced motion                   | not applicable — selection animates nothing                                              |
 

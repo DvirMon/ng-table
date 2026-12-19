@@ -208,7 +208,7 @@ five-year request; products discovery §1).
 
 **Covered by:** nothing.
 
-**Code:** shipped — `isExpandable` overrides `hasChildren` (`nest.ts:132-134`) and drives
+**Code:** shipped — an `expandable` rule overrides `hasChildren` (`nest.ts:132-134`) and drives
 `data-expandable`; appended rows nest on the next evaluation.
 
 **Design status:** decided — TR13, TR35.
@@ -861,7 +861,7 @@ The tree UI spec is [`3-ui/directives/tree.md`](../3-ui/directives/tree.md) (`sp
 
 | Gap                    | State owes                                  | UI owes                                                                                           |
 | ---------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Lazy parent (1.4, 4.4) | nothing new: `isExpandable` + appended rows | a recipe story showing the toggle, the fetch, the loaded children, and a loading indicator (OQ-4) |
+| Lazy parent (1.4, 4.4) | nothing new: an `expandable` rule + appended rows | a recipe story showing the toggle, the fetch, the loaded children, and a loading indicator (OQ-4) |
 
 Context-row marking (2.3), listed here on 2026-09-27, is closed on both halves.
 

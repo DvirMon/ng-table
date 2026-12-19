@@ -3,7 +3,7 @@ title: Architecture — Column Schema DX (createColumns's schema argument) — H
 type: architecture
 version: 0.3
 date: 2026-07-24
-status: partially implemented — schema wiring, `metadata()`/`visible`/`visibleAsync` (Tier 1) shipped via `createColumns`'s schema argument; Tier 2/3 and the generic per-key reducer core are still spec only (see [column-metadata.md](reference/column-metadata.md))
+status: partially implemented — schema wiring, `metadata()`/`hidden`/`hiddenAsync` (Tier 1) shipped via `createColumns`'s schema argument; Tier 2/3 and the generic per-key reducer core are still spec only (see [column-metadata.md](reference/column-metadata.md))
 audience: developers
 parent: ../1-state/architecture.md
 ---
@@ -20,7 +20,7 @@ same per-file split `1-state/architecture.md` uses for state features).
 | Doc                                                                                    | Covers                                                                                                                                                                                                                              |
 | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [2-columns/reference/ownership-model.md](reference/ownership-model.md)                 | The seed-vs-rule contract, three input shapes (static / reactive / async), store-owns-reactivity law, snapshot-diff patcher. **Read first.**                                                                                        |
-| [2-columns/reference/tier-1-intrinsic.md](reference/tier-1-intrinsic.md)               | `visible` (+Async), `applyOrder` (never shipped — order dropped from the schema, see [columns.md COL4](../decisions/columns.md)) — column-owned, no store feature. First-impl scope.                                                |
+| [2-columns/reference/tier-1-intrinsic.md](reference/tier-1-intrinsic.md)               | `hidden` (+Async), `applyOrder` (never shipped — order dropped from the schema, see [columns.md COL4](../decisions/columns.md)) — column-owned, no store feature. First-impl scope.                                                |
 | [2-columns/reference/tier-2-layout.md](reference/tier-2-layout.md)                     | `applyWidth`, `applyFlex` — column-owned sizing. `applyPinned` — seeds a new `withColumnPinning()` store feature, not a column field. The real gaps.                                                                                |
 | [2-columns/reference/tier-3-feature-config.md](reference/tier-3-feature-config.md)     | `applyEnableSorting`, `sortFn` (not yet available — #100), `applyDefaultSort`, `applyEnableFiltering`, `applyFilterFn`, `applyGroup`, `applyAggregateFn` — seed opt-in store features.                                              |
 | [2-columns/reference/data-derived.md](reference/data-derived.md)                       | **REJECTED** — data-derived column set (from row keys). Kept for historical record only; `createColumns`'s schema argument alone covers the DX need.                                                                                |
@@ -55,7 +55,7 @@ doc is the result of that design conversation.
 
 ## Decisions (settled, not open for relitigation)
 
-- **Full slice, sync + async.** `visible`, `applyOrder`, and `visibleAsync` are all
+- **Full slice, sync + async.** `hidden`, `applyOrder`, and `hiddenAsync` are all
   in scope for the first implementation. Other `ColumnDef` fields get the same rule-function
   treatment later — see the tier files.
 - **Additive, not a replacement — a new sibling field, not a widened one.** `columns` is
@@ -77,7 +77,7 @@ doc is the result of that design conversation.
         data,
         (col) => [col('name'), col('status'), col('price')],
         (path) => {
-          visible(path.status, { when: () => role() === 'admin' });
+          hidden(path.status, { when: () => role() !== 'admin' });
         },
       ),
     },
@@ -97,7 +97,7 @@ doc is the result of that design conversation.
 
   ```ts
   const adminSchema = columnSchema<Product>((path) => {
-    visible(path.price, { when: () => isAdmin() });
+    hidden(path.price, { when: () => !isAdmin() });
   });
   createColumns(data, (col) => [col('name'), col('price')], adminSchema);
   ```
@@ -113,21 +113,21 @@ doc is the result of that design conversation.
   The generic per-key reducer this decision describes is **not implemented** — shipped code
   (`assertMetadataKeysAreUnique` in `engine/columns-schema/resolve.ts`) throws
   synchronously on a duplicate `metadata()` registration for the same `(columnId, key)`. The one
-  exception is the internal `VISIBLE` key: multiple `visible`/`visibleAsync` calls on
-  the same column id are hardcoded AND-combined in `foldColumnRules` (`engine/columns.ts`), not
+  exception is the internal `HIDDEN` key: multiple `hidden`/`hiddenAsync` calls on
+  the same column id are hardcoded OR-combined in `foldColumnRules` (`engine/columns.ts`), not
   driven by a general per-key reducer table. See
   [column-metadata.md](reference/column-metadata.md) for the full implemented-vs-spec
   breakdown.
 - **`apply*Async` has an optional `onError`**, mirroring `validateAsync`'s `onError` — lets a
   consumer choose the fallback on request failure instead of freezing at the last-resolved value.
-- **Which variant to use — `visible` vs. `visibleAsync` — is about who owns the value at
+- **Which variant to use — `hidden` vs. `hiddenAsync` — is about who owns the value at
   runtime, not whether it happened to be fetched.** Backported from D13
   ([`work/with-grouping/2-decisions.md`](../1-state/work/with-grouping/2-decisions.md),
   [`work/with-grouping/3-spec.md`](../1-state/work/with-grouping/3-spec.md)), which names the same
   criterion for `grouping`/`groupingAsync` (shipped, issue #26); this file described the
   two as counterparts without ever stating when to choose which.
 
-  |                    | `visible` (sync/reactive)                                            | `visibleAsync` (resource-backed)                                        |
+  |                    | `hidden` (sync/reactive)                                            | `hiddenAsync` (resource-backed)                                        |
   | ------------------ | -------------------------------------------------------------------- | ----------------------------------------------------------------------- |
   | Use when           | the value is settled by the time it matters, however it was obtained | the server owns it at runtime and it can change; the rule must re-query |
   | Owns fetching      | consumer                                                             | the rule (`params`/`factory`)                                           |
@@ -136,9 +136,9 @@ doc is the result of that design conversation.
 
   A value fetched once at init and closed over (e.g. `linkedSignal(() => prefs.value()?.canSeeCol
 ?? …)` read inside `{ when }`) is the sync case, not the async one — it is async only in _how_
-  it was obtained, and `visible`'s `{ when }` already runs reactively off that signal.
-  `visibleAsync` is strictly heavier and is for the case that must re-query: default to
-  `visible`, reach for `visibleAsync` only when the rule itself must own re-fetching.
+  it was obtained, and `hidden`'s `{ when }` already runs reactively off that signal.
+  `hiddenAsync` is strictly heavier and is for the case that must re-query: default to
+  `hidden`, reach for `hiddenAsync` only when the rule itself must own re-fetching.
 
 - **Data-derived column set — rejected 2026-07-31.** A `createColumns(data, schemaFn)` overload
   deriving columns from row-data keys at runtime was proposed and rejected — never a dependency of
@@ -151,7 +151,7 @@ doc is the result of that design conversation.
   reactivity.** The reactive form uses `{ when }` (not a bare function). Full contract in
   [ownership-model.md](reference/ownership-model.md).
 
-  > **Revision (2026-07-24):** reverses an earlier position that made `visible`'s function form
+  > **Revision (2026-07-24):** reverses an earlier position that made `hidden`'s function form
   > snapshot-once/eager. The store owns the reactive `effect()` at construction, so the reactive
   > shape is now genuinely live, matching Signal Forms' `disabled(path, {when})`. Static behavior is
   > still reachable — pass a resolved value, not `{ when }`.
@@ -204,8 +204,8 @@ export type ColumnDefInput<TRow = unknown> = Pick<ColumnDef<TRow>, 'id'> &
 
 Only `id` is required; every other `ColumnDef` field is optional. `resolveColumnDefs()`
 (`api/create-table.ts`) defaults the three that used to be required: `accessor ?? (row) =>
-row[id]`, `visible ?? true`, `order ?? index` (array position). `setColumns()` takes the
-narrower `ColumnWrite<TRow, TId>[]` — `id` plus optional `accessor`/`visible`/`label`, no
+row[id]`, `hidden ?? false`, `order ?? index` (array position). `setColumns()` takes the
+narrower `ColumnWrite<TRow, TId>[]` — `id` plus optional `accessor`/`hidden`/`label`, no
 `order` or `meta` (see `../1-state/columns.md`); the resolved store state
 (`store.columns()`) is always a full `ColumnDef<TRow>[]`. No requirement that every `keyof TRow`
 have an entry; no support for columns outside `keyof TRow` (derived columns) in this first
@@ -365,7 +365,7 @@ sizing-vs-pinning ownership split above.
 
 Feature-local open questions live in each tier / companion file. Cross-cutting ones:
 
-- [x] **~~`visible`'s function form is snapshot-once, not reactive.~~** RESOLVED 2026-07-24 —
+- [x] **~~`hidden`'s function form is snapshot-once, not reactive.~~** RESOLVED 2026-07-24 —
       superseded by the [ownership model](reference/ownership-model.md); reactive `{ when }` is live.
 - [x] **~~Metadata+reducer core vs bespoke rule functions.~~** RESOLVED 2026-07-25 — hybrid: bespoke
       typed rule-function public surface, one generic `applyMeta`+reducer core internally. See
@@ -377,7 +377,7 @@ Feature-local open questions live in each tier / companion file. Cross-cutting o
       `accessor: (row: TRow) => unknown` in [api/types.ts](../../src/api/types.ts:24-26) are not
       `keyof TRow`-constrained, so `{ id: 'actions', accessor: (row) => row }` works with zero code
       change. The actual gap was narrower: the schema `path` proxy is typed 100% off `keyof TRow`
-      (ownership-model.md), so `visible(path.actions, ...)` etc. couldn't target a derived column.
+      (ownership-model.md), so `hidden(path.actions, ...)` etc. couldn't target a derived column.
       Fix: a schema fn typed `<TRow, ExtraCols>((path) => ...)` — consumer declares an `ExtraCols`
       interface (e.g. `{ actions: unknown }`), path proxy types over `TRow & ExtraCols`. Column
       _creation_ stays builder-only (schema is reactive/async-only, never a membership source per
@@ -410,7 +410,7 @@ Feature-local open questions live in each tier / companion file. Cross-cutting o
 - [x] ~~Resolve the two ⚠️ open decisions (§1 metadata core, §2 reducer vs reject).~~ Already
       resolved 2026-07-25 (see Open Questions above) — stale item, removed as blocker.
 - [ ] Optional follow-up once shipped: replace the manual `effect()` + `resource()` pattern in
-      `apps/demo/src/app/table-demo/table-demo.ts` with `visibleAsync`, as a live Pattern B
+      `apps/demo/src/app/table-demo/table-demo.ts` with `hiddenAsync`, as a live Pattern B
       illustration.
 
 ---
@@ -421,8 +421,8 @@ Feature-local open questions live in each tier / companion file. Cross-cutting o
 
 ## Competitive position
 
-**Verdict: ahead** — a declarative, async-resolved, multi-writer column-visibility rule system
-(`visible` / `visibleAsync`, AND-combined) exists in none of TanStack, AG Grid, Material
+**Verdict: ahead** — a declarative, async-resolved, multi-writer column-hiding rule system
+(`hidden` / `hiddenAsync`, OR-combined) exists in none of TanStack, AG Grid, Material
 React Table or PrimeNG.
 
 Full reasoning: [gap-analysis.md](../1-state/work/meta/archive/state-feature-competitive-audit/gap-analysis.md).

@@ -80,7 +80,7 @@ recording, and recording is what it got.
 spelling.** A keyed `columns: { [id]: config }` record on a feature's own config object was
 considered for sorting and rejected: it says the same thing the schema mechanism already says,
 and two spellings of one idea is exactly what the shared mechanism (`schema/path-proxy.ts`)
-exists to prevent. `columnsSchema` itself is left holding only `visible`/`visibleAsync` and the
+exists to prevent. `columnsSchema` itself is left holding only `hidden`/`hiddenAsync` and the
 raw `metadata()` channel — it carries no feature's config.
 
 ### Rule 3 — resolvers come in two tiers, and the tier decides the arity
@@ -93,7 +93,7 @@ exposing three resolvers, one per **register**:
 ```ts
 ctx.valueOf(path.total, row); // the data          → 250              (per row)
 ctx.criterionOf(path.status); // the filter input  → { min, max }     (table-wide)
-ctx.stateOf(path.region); // the column config  → { visible, label, meta }
+ctx.stateOf(path.region); // the column config  → { hidden, label, meta }
 ```
 
 > `valueOf` answers _what does the data say?_ `criterionOf` answers _what did the user ask for?_

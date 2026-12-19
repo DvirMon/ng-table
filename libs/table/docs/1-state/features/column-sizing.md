@@ -141,7 +141,7 @@ contract this feature owes persistence:
 2. Restore goes through `setColumnWidth`'s clamp, so a snapshot written against an older
    `min`/`max` config cannot reintroduce an out-of-range width.
 3. Widths persist **per column id**, folded into that column's entry in the snapshot's
-   per-column record alongside `order`/`visible`/`pinned` — one atomic entry per column, not
+   per-column record alongside `order`/`hidden`/`pinned` — one atomic entry per column, not
    four independent slice arrays that can restore out of step.
 4. A restored width for an id no longer in `columns()` is dropped silently. It is not an
    error, and it is not retained "in case the column comes back".

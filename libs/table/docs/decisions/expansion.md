@@ -40,6 +40,9 @@ cross-references still resolve.
 | **PTS discovery** | [`active/panel-tree-split/discovery-emission-shape.md`](../1-state/work/expansion/active/panel-tree-split/discovery-emission-shape.md) — cross-library expand/collapse emission-shape survey, #124 |
 | **TFD**           | [`work/tree/active/tree-flat-data/1-decisions.md`](../1-state/work/tree/active/tree-flat-data/1-decisions.md) — #163, tree from flat data                                                          |
 | **TFD arch**      | [`work/tree/active/tree-flat-data/3-architecture.md`](../1-state/work/tree/active/tree-flat-data/3-architecture.md) — #163 architecture                                                            |
+| **RSD** | [`docs/discovery/row-schema-decisions.md`](../../../../docs/discovery/row-schema-decisions.md) — the #297 row-schema product decisions (D1–D23) |
+| **RSP** | [`1-state/work/core/active/row-schema/1-decisions.md`](../1-state/work/core/active/row-schema/1-decisions.md) — #297 planning decisions (P1–P10) |
+| **ADR32** | [ADR-0032](../adr/0032-can-expand-is-a-row-rule.md) — "can expand" is a row rule |
 
 ## Decisions
 
@@ -109,6 +112,9 @@ cross-references still resolve.
 | E62 | `release()` skips open ids — only closed ids leave `everExpanded`, keeping `open ⊆ everExpanded` so an `everExpanded`-gated panel never unmounts while open; no-arg `release()` frees every closed panel                                                                                                                                                                                                            | 10-10 | decided (#200) · amends E39                                                                                                | [expansion-release D1](../work/expansion-release/1-decisions.md)                                                 |
 | E63 | #190's story 2.3 is written with a "free kept panels" `release()` button from the start; #190 depends on #200, not the reverse                                                                                                                                                                                                                                                                                      | 10-10 | decided (#200)                                                                                                             | [expansion-release D4](../work/expansion-release/1-decisions.md)                                                 |
 | E64 | A single-open panel follows the focused data row while open — none open opens nothing; group headers, header cells and panel targets never switch it                                                                                                                                                                                                                                                                | 10-27 | decided · #234                                                                                                             | [treegrid-keyboard-model K11](../3-ui/work/keyboard/active/treegrid-keyboard-model/1-decisions.md)               |
+| E65 | "Can this row expand" is the `expandable(p, { when })` row rule, written in `withExpansion({ schema })`; several rules AND; no rule allows every row. Reverses the consumer-owned answer of OQ-exp-4 | 12-18 | shipped | RSD D12, D13, D19; ADR32 |
+| E66 | No "starts open" rule: a rule and the user's toggle would both write the open state; the default open state stays with `initial`, read once | 12-18 | standing | RSD D12 |
+| E67 | Bare `expand()` skips rows a `hidden` rule marks and rows an `expandable` rule rejects; an explicit `expand(ids)`, `toggle` and `set` are not gated | 12-19 | shipped | RSD D9, D12 |
 
 ## Still open
 

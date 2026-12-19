@@ -33,6 +33,7 @@ shipped.
 | `pagination` | — | stub | none | — | — | — | [state](1-state/features/pagination.md) |
 | `row-animation` | — | — | — | drilled | shipped | — | [ui](3-ui/directives/row-animation.md) |
 | `row-editing` | [log](decisions/row-editing.md) | drilled | shipped | — | — | [✅](0-product/row-editing.md) | [state](1-state/features/row-editing.md) · [product](0-product/row-editing.md) |
+| `row-schema` | [log](decisions/row-schema.md) | drilled | shipped | — | — | — | [state](1-state/features/row-schema.md) |
 | `selection` | [log](decisions/selection.md) | drilled | partial | drilled | none | [✅](0-product/selection.md) | [state](1-state/features/selection.md) · [ui](3-ui/directives/selection.md) · [product](0-product/selection.md) |
 | `sorting` | [log](decisions/sorting.md) | drilled | shipped | drafted | none | [✅](0-product/sorting.md) | [state](1-state/features/sorting.md) · [ui](3-ui/directives/sort.md) · [product](0-product/sorting.md) |
 | `state-persistence` | — | drafted | none | — | — | — | [state](1-state/state-persistence.md) |

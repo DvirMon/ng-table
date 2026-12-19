@@ -49,7 +49,7 @@ composes.
 [ADR-0024](../../adr/0024-single-value-source-accessor.md)). `path.status` above is a handle onto
 the column declared `id: 'status'` in `columns`; the value a criterion narrows against is whatever
 that column's `accessor` resolves per row — the same value the cell displays, not necessarily
-`row.status`. A carrier column (`visible: false`, declared for its accessor alone) is filterable
+`row.status`. A carrier column (`hidden: true`, declared for its accessor alone) is filterable
 like any other. Naming a column id that is not declared throws at construction (see
 [Errors](#errors)); a column present at construction but later removed by `setColumns()` degrades
 at evaluation time (see [Semantics](#semantics)).

@@ -94,7 +94,7 @@ No `*`-prefixed (Angular structural) directives anywhere in NGP Table — locked
 | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Role    | Root directive and **store anchor**. Takes the `createTable()` instance as its input and provides _itself_ under `NGP_TABLE_STORE` (see Store Connection Pattern above), so descendants resolve the store through DI without any consumer-authored providers. Also the anchor selector for `table[ngpTable]`-scoped styling. Instantiates nothing — the store's lifetime belongs to the component field that created it. |
 | Inputs  | `[ngpTable]="table"` — required, the `createTable()` instance                                                                                                                                                                                                                                                                                                                                                            |
-| ARIA    | `role="treegrid"` if and only if `withTree()` is composed, else `role="grid"`; `aria-rowcount`, `aria-colcount`. The role follows the table the host is bound to, never row data. Keyboard model: see [Grid navigation](#grid-navigation).                                                                                                                                                                                  |
+| ARIA    | `role="treegrid"` if and only if `withTree()` is composed, else `role="grid"`; `aria-rowcount` (the table's row count minus rows a `hidden` rule marks; a count a feature overrode, such as a server total, is left as is), `aria-colcount`. The role follows the table the host is bound to, never row data. Keyboard model: see [Grid navigation](#grid-navigation).                                                                                                                                                                                  |
 | Notes   | Coexists with `style="table-layout: fixed;"` when virtual scroll is in use (see `virtual-scroll.md`)                                                                                                                                                                                                                                                                                                                     |
 
 ---
@@ -122,6 +122,7 @@ export const NGP_TABLE_ROW = new InjectionToken<NgpTableRowDirective>('NGP_TABLE
   host: {
     '[attr.data-row-kind]': 'renderRow().kind',
     '[attr.data-depth]': 'renderRow().depth',
+    '[attr.data-hidden]': "renderRow().hidden() ? '' : null",
     '[style.--ngp-table-row-depth]': 'renderRow().depth',
   },
 })
@@ -132,6 +133,19 @@ export class NgpTableRowDirective {
   readonly isGroupHeader = computed(() => this.renderRow().kind === 'group');
 }
 ```
+
+**Row rule state ([ADR-0031](../../adr/0031-row-rule-state-is-a-signal-per-row.md)).** The row
+directive also writes:
+
+- `data-hidden` — present while a `hidden` rule marks the row. The row stays in `renderRows()`;
+  the consumer skips it with `@if (!row.hidden())` or CSS. This is not ADR-0017's "hidden" (a
+  row removed from `rows()` under a collapsed parent).
+- `data-<attr>` for every row rule key created with `createRowMetaKey({ attr })`, per ADR-0026:
+  attribute present for `true`, absent for `false`/`undefined`/`null`, the value for a string or
+  number, never a class. `attr` is the bare suffix (`'badge'` writes `data-badge`); a value
+  starting with `data-`, a name the library already writes (`data-row-kind`, `data-depth`,
+  `data-hidden`), or one used by two keys on one table is refused at construction. Custom keys
+  never write `aria-*` (ADR-0029).
 
 `data-row-kind` / `data-depth` follow `styling-tokens.md`'s convention (state as `data-*`), so group headers and nesting indentation are styleable without a second input. `--ngp-table-row-depth` carries the same depth as a CSS custom property, so one `calc(var(--ngp-table-row-depth) * <step>)` rule indents any depth and inherits into cells and buttons. The row's attribute set is `role`, `data-row-kind`, `data-depth`, `aria-rowindex` and `--ngp-table-row-depth`. It carries no `aria-expanded` yet: ARIA allows that on a row only inside a `treegrid`, and the host is `role="grid"` until `withTree()` (ADR-0030) — expansion state lives on the toggle button.
 
@@ -182,6 +196,9 @@ The body is a `grid` (or, with `withTree()`, a `treegrid`) of `gridcell`s with o
 - **RTL.** When the host's computed `direction` is `rtl`, read at keypress, `←` / `→` swap meaning.
 - **Click.** Focus landing in a cell, by click or otherwise, moves the position to that cell.
 - **DOM focus.** The position always moves. DOM focus follows only while focus is already inside the grid, or when the move was made with `focus.moveTo(target, { focusElement: true })`. No focus is taken on load.
+- **Hidden rows.** Arrow, `Home` / `End` and paging steps skip rows a `hidden` rule marks. The
+  rows keep their `aria-rowindex`, so the index may have gaps, which ARIA allows. `←` on a
+  child whose parent is hidden stays on the child.
 - **Opt out.** A key whose `keydown` was already `preventDefault()`-ed (for example by an inner control) is ignored by the grid.
 
 ### Treegrid row focus

@@ -67,7 +67,7 @@ rather than recounted here:
 
 | Story                                                                      | Composes                                            | What it demonstrates                                                                                                                                                                                                                                                                                                                                                                                                |
 | -------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`multi-selection/`](../../src/stories/selection/multi-selection/)         | `withSelection({ enableRowSelection })`             | The whole read/write surface on one screen: accumulating row checkboxes, a header checkbox whose second state is the clear, locked rows that stay in the tab order and keep a mark they already had, a saved selection carrying an id no row has, and an external delete that drops the count without emitting. A `selectionChanged` event log makes D9's single-delta clear and D11's silent prune distinguishable |
+| [`multi-selection/`](../../src/stories/selection/multi-selection/)         | `withSelection({ schema: selectable })`            | The whole read/write surface on one screen: accumulating row checkboxes, a header checkbox whose second state is the clear, locked rows that stay in the tab order and keep a mark they already had, a saved selection carrying an id no row has, and an external delete that drops the count without emitting. A `selectionChanged` event log makes D9's single-delta clear and D11's silent prune distinguishable |
 | [`single-selection/`](../../src/stories/selection/single-selection/)       | `withSelection({ enableMultiRowSelection: false })` | A radio group, so the replace rule is the control's own semantics and arrow-key roving focus comes free; a Clear button, because a radio has no untick gesture; and a two-id restore that makes D14 throw under `ngDevMode`, naming what it discarded, rendered on canvas                                                                                                                                           |
 | [`filtering-selection/`](../../src/stories/selection/filtering-selection/) | `+ withFiltering()` `+ withSorting()`               | Retention across a filter, restored exactly; two separately named select-all scopes; sorting changing nothing and deleting pruning. **Measured under the filtering plan** — see [`filtering.md`](filtering.md) §5 F-S1                                                                                                                                                                                              |
 | [`grouping-selection/`](../../src/stories/grouping/grouping-selection/)    | `+ withGrouping()` `+ withFiltering()`              | All three peer cascade defaults off one `rowsOf()` call; no group header ever in the selection. **Measured under the grouping plan** — see [`grouping.md`](grouping.md) §5 X-G1                                                                                                                                                                                                                                     |
@@ -223,7 +223,7 @@ row's checkbox leaves every other mark alone, and the event log shows the single
 click works on a locked row that already carried a mark, because removal is ungated by design (D58).
 
 **Design status:** covered — `deselect(ids)` is exempt from both the multi-select and
-`enableRowSelection` rules, so it always succeeds regardless of a row's lock/mode state.
+`selectable` rule, so it always succeeds regardless of a row's lock/mode state.
 
 ## 1.7 — Clear my whole selection in one action _(both)_ — ✅ covered
 
@@ -420,7 +420,7 @@ _Not demonstrated:_ the stated failure path — a bulk `select()` **asked** to i
 dropping them silently rather than throwing. The host pre-filters, so D58's own gating never fires
 on canvas. It is unit-tested, not rendered.
 
-**Design status:** write-path half covered — `enableRowSelection` (D58) gates every id-adding
+**Design status:** write-path half covered — the `selectable` rule (D58) gates every id-adding
 write but never `deselect`/`clearSelection`, so an already-selected row that later becomes locked
 keeps its mark until explicitly cleared (D58/D60). Missing: the visual half (no directive renders
 disabled-not-hidden yet). See
@@ -698,7 +698,7 @@ for whatever made it selectable? — genuinely open, no precedent to lean on.**
 _Recommendation:_ none offered — the competitive research found no comparable case in any tracker
 to weigh evidence from, unlike every other open question in this document. This needs a real
 product decision made fresh, not inferred from the market.
-_To decide:_ whether this is even in scope for `enableRowSelection`'s existing predicate (re-run on
+_To decide:_ whether this is even in scope for the `selectable` rule (re-run on
 every edit?) or a wholly separate mechanism.
 _Sequencing:_ not blocking anything else; worth deciding before row-editing × selection composition
 is designed in earnest (relevant to X-1 once bulk edit exists).
@@ -762,7 +762,7 @@ Owned by `3-ui/directives/selection.md` (currently `spec: stub, code: none`).
   knob to answer this and are still fixing it years later.
 - **Signal-read, unstamped selection, never on `RenderRow` (D5)** — avoids the re-render-storm bug
   class three of five competitors have shipped and needed year-plus fixes for (Theme 7).
-- **`enableRowSelection` gates writes only, never forces deselection (D58)** — matches the
+- **The `selectable` rule (was `enableRowSelection`) gates writes only, never forces deselection (D58)** — matches the
   majority industry position; only AG Grid auto-deselects, and pays for it with a 16-value cause
   enum just to explain the library-initiated change to subscribers.
 - **Silent reconciliation prune on row removal (D11)** — already ahead of Material React Table's

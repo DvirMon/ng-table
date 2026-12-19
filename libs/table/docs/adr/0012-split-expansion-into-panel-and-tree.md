@@ -85,8 +85,8 @@ so it takes AG Grid's split.
 1. **`withExpansion()` becomes the detail-panel feature.** Open/closed id tracking only —
    members, no render stage, no `childrenAccessor`. It keeps the existing exported name because
    panel expansion is the common case and the name reads correctly for it.
-2. **`withTree()` is new** and owns everything tree-specific: `childrenAccessor`, `isExpandable`,
-   and the `'tree'` render stage from ADR-0011. `depth` itself is engine-owned since ADR-0023 —
+2. **`withTree()` is new** and owns everything tree-specific: `childrenAccessor`, `isExpandable` (since replaced by the `expandable` row rule,
+   [ADR-0032](0032-can-expand-is-a-row-rule.md)), and the `'tree'` render stage from ADR-0011. `depth` itself is engine-owned since ADR-0023 —
    derived by `flattenVisible`'s walk from a node's position, not stamped by any feature's stage.
 3. **Shared open-id machinery is extracted to `createExpansionStore()`** — a factory, **not a
    feature**, following the `api/features/editing-state.ts` precedent (D37/A2): `withOptimistic()`

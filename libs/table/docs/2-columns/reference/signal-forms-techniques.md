@@ -49,7 +49,7 @@ independent implementations. Implementation touches `schema/column-rules.ts` (th
 
 ## 2 — Reducers replace conflict-rejection ✅ decided 2026-07-25 — reducer-combine (reverses the earlier settled decision)
 
-The hub's Decisions say: _throw at build time on two `visible` rules for one column._ Signal Forms
+The hub's Decisions say: _throw at build time on two `hidden` rules for one column._ Signal Forms
 does the opposite — rules **accumulate** into an array and combine
 (`schema/logic_node.ts:105` `all: [...]`, `:245-250` `logic.hidden.push(...)`). Multiple `hidden`
 rules coexist, reduced (visibility = OR: hidden if any rule hides).
@@ -58,12 +58,12 @@ So the real choice is **not** "reject conflicts" — it's "pick a reducer." `or`
 arguably more useful than throwing: two independent permission checks, hide if either fails, no
 authoring error.
 
-**Decided: reducer-combine, superseding the hub's "conflicting `visible` rules rejected at build
+**Decided: reducer-combine, superseding the hub's "conflicting `hidden` rules rejected at build
 time" decision.** Made cheap by §1's generic reducer core landing — no separate conflict-rejection
 code path needed, each `MetadataKey`'s reducer _is_ the conflict resolution. Default reducer per
-property: `visible` → `and` (visible only if every rule says visible — a permission check hiding a
-column should always win over a rule that shows it, the safer default for gating sensitive data);
-revisit per-property if a real case wants `or` instead. Build-time rejection is dropped entirely —
+property: `hidden` → `or` (hidden if any rule hides — a permission check hiding a
+column always wins over a rule that shows it, the safer default for gating sensitive data);
+revisit per-property if a real case wants `and` instead. Build-time rejection is dropped entirely —
 no property in Tier 1–3 keeps throw-on-conflict.
 
 ---
@@ -72,7 +72,7 @@ no property in Tier 1–3 keeps throw-on-conflict.
 
 `hidden(path, { when: fn })` — and Signal Forms **deprecated passing a raw function**
 (`api/rules/hidden.ts:45-50`) because the `boolean | fn` overload is ambiguous. The early
-`visible(path, boolean | fn)` draft had exactly that ambiguity. Adopt `{ when }` for the
+`hidden(path, boolean | fn)` draft had exactly that ambiguity. Adopt `{ when }` for the
 reactive shape, bare `boolean`/value for static — no overload guessing. Already reflected in the
 [Ownership model](ownership-model.md) and tier files.
 
@@ -132,6 +132,6 @@ can't widen `TRow`. Portable directly to the `apply*` signatures.
 | 6   | `assertPathIsCurrent`   | ✅ adopt now                                               | `create-columns.ts`                                  |
 | 7   | `NoInfer` args          | ✅ adopt now                                               | `schema/column-rules.ts`                             |
 | 1   | metadata + reducer core | ✅ decided — hybrid (bespoke public, generic internal)     | `schema/column-rules.ts` core + each tier's `apply*` |
-| 2   | reducer vs reject       | ✅ decided — reducer-combine (`and` default for `visible`) | hub Decisions, supersedes build-time rejection       |
+| 2   | reducer vs reject       | ✅ decided — reducer-combine (`or` default for `hidden`) | hub Decisions, supersedes build-time rejection       |
 | 4   | `applyEach` wildcard    | ⏳ defer                                                   | future                                               |
 | 5   | `apply`/`schema` reuse  | ⏳ defer (revisits grounding)                              | future                                               |
