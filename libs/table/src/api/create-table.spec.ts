@@ -10,8 +10,8 @@ import { withExpansion } from './features/with-expansion';
 import { withGrouping } from './features/with-grouping';
 import { withTree } from './features/with-tree/feature';
 import { columnSchema } from '../columns-schema/schema';
-import { visible } from '../columns-schema/rules';
-import { reorderColumns, setColumns, toggleColumnVisibility } from '../mutations/update-columns';
+import { hidden } from '../columns-schema/rules';
+import { reorderColumns, setColumns, toggleColumnHidden } from '../mutations/update-columns';
 import type { ColumnSchema, ColumnsSchemaFn } from '../columns-schema/types';
 import type { Feature, RowOf, Shape, TableFeatureSpec } from '../engine/types';
 import { stage } from '../schema/stage-rules';
@@ -70,7 +70,7 @@ function makeColumnSet(
 // something beyond alphabetical/id order: `name` (index 1) then `id` (index 2).
 function makeRenderColumns(): ColumnSet<Row, readonly ColumnDecl<Row, string, unknown>[]> {
   return createColumns(noData<Row>(), (col) => [
-    col('status', { visible: false }),
+    col('status', { hidden: true }),
     col('name'),
     col('id'),
   ]);
@@ -231,23 +231,23 @@ describe('createTable', () => {
     expect(store.rows()).toEqual([]);
   });
 
-  it('applies an inline schema function via visible (via a column set’s schema)', () => {
+  it('applies an inline schema function via hidden (via a column set’s schema)', () => {
     const data = signal<Row[]>([]);
     const store = TestBed.runInInjectionContext(() =>
       createTable(data, {
         trackBy: 'id',
         columns: makeColumnSet(data, (path) => {
-          visible(path.status, { when: () => false });
+          hidden(path.status, { when: () => true });
         }),
       }),
     );
 
-    expect(store.columns().find((column) => column.id === 'status')?.visible).toBe(false);
+    expect(store.columns().find((column) => column.id === 'status')?.hidden).toBe(true);
   });
 
-  it('applies a standalone columnSchema() value via visible (via a column set’s schema)', () => {
+  it('applies a standalone columnSchema() value via hidden (via a column set’s schema)', () => {
     const hideStatus = columnSchema<Row, 'name' | 'status'>((path) => {
-      visible(path.status, { when: () => false });
+      hidden(path.status, { when: () => true });
     });
 
     const data = signal<Row[]>([]);
@@ -258,7 +258,7 @@ describe('createTable', () => {
       }),
     );
 
-    expect(store.columns().find((column) => column.id === 'status')?.visible).toBe(false);
+    expect(store.columns().find((column) => column.id === 'status')?.hidden).toBe(true);
   });
 
   it('composes two synthetic features where the second reads the first’s member', () => {
@@ -507,12 +507,12 @@ describe('createTable', () => {
       expect(store.renderColumns().map((column) => column.id)).toEqual(['name', 'id']);
     });
 
-    it('updates after toggleColumnVisibility', () => {
+    it('updates after toggleColumnHidden', () => {
       const store = makeStore();
 
       expect(store.renderColumns().map((column) => column.id)).toContain('name');
 
-      store.columns.update(toggleColumnVisibility('name'));
+      store.columns.update(toggleColumnHidden('name'));
 
       expect(store.renderColumns().map((column) => column.id)).not.toContain('name');
     });
@@ -535,14 +535,14 @@ describe('createTable', () => {
       expect(store.renderColumns().map((column) => column.id)).toEqual(['name']);
     });
 
-    it('updates after a visible() schema rule changes', () => {
+    it('updates after a hidden() schema rule changes', () => {
       const role = signal<'admin' | 'guest'>('guest');
       const data = signal<Row[]>([]);
       const store = TestBed.runInInjectionContext(() =>
         createTable(data, {
           trackBy: 'id',
           columns: makeColumnSet(data, (path) => {
-            visible(path.status, { when: () => role() === 'admin' });
+            hidden(path.status, { when: () => role() !== 'admin' });
           }),
         }),
       );
@@ -1509,7 +1509,7 @@ describe('focus recovery (#233)', () => {
     const { table } = setup();
     table.focus.moveTo({ area: 'body', rowId: 'r1', columnId: 'status' });
 
-    table.columns.update(toggleColumnVisibility('status'));
+    table.columns.update(toggleColumnHidden('status'));
     TestBed.tick();
 
     expect(table.focus()).toEqual({ area: 'body', rowId: 'r1', columnId: 'name' });
@@ -1519,7 +1519,7 @@ describe('focus recovery (#233)', () => {
     const { table } = setup();
     table.focus.moveTo({ area: 'header', columnId: 'name' });
 
-    table.columns.update(toggleColumnVisibility('name'));
+    table.columns.update(toggleColumnHidden('name'));
     TestBed.tick();
 
     expect(table.focus()).toEqual({ area: 'header', columnId: 'status' });
@@ -1530,8 +1530,8 @@ describe('focus recovery (#233)', () => {
     table.focus.moveTo({ area: 'body', rowId: 'r1', columnId: 'name' });
 
     expect(() => {
-      table.columns.update(toggleColumnVisibility('name'));
-      table.columns.update(toggleColumnVisibility('status'));
+      table.columns.update(toggleColumnHidden('name'));
+      table.columns.update(toggleColumnHidden('status'));
       TestBed.tick();
     }).not.toThrow();
 

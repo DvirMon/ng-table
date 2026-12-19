@@ -63,12 +63,12 @@ const BARE_CELL_TEMPLATE = `
 
 function createFlatTable(
   rows: GroupingMockRow[],
-  columnIds: { id: 'region' | 'category' | 'amount'; visible?: boolean }[],
+  columnIds: { id: 'region' | 'category' | 'amount'; hidden?: boolean }[],
 ) {
   return createTable(signal<GroupingMockRow[]>(rows), {
     trackBy: mockGroupingTrackBy,
     columns: createColumns(noData<GroupingMockRow>(), (col) =>
-      columnIds.map(({ id, visible }) => col(id, { visible })),
+      columnIds.map(({ id, hidden }) => col(id, { hidden })),
     ),
   });
 }
@@ -92,7 +92,7 @@ class DivHost {
 @Component({ imports: IMPORTS, template: NATIVE_TEMPLATE })
 class HiddenFirstColumnHost {
   readonly table = createFlatTable(mockGroupingRows, [
-    { id: 'region', visible: false },
+    { id: 'region', hidden: true },
     { id: 'category' },
     { id: 'amount' },
   ]);
@@ -123,7 +123,7 @@ class EmptyHost {
 class AllHiddenHost {
   readonly table = createFlatTable(
     mockGroupingRows,
-    ALL_COLUMNS.map(({ id }) => ({ id, visible: false })),
+    ALL_COLUMNS.map(({ id }) => ({ id, hidden: true })),
   );
 }
 
@@ -1469,7 +1469,7 @@ class HeaderGridHost {
 @Component({ imports: HEADER_IMPORTS, template: HEADER_TEMPLATE })
 class HiddenFirstColumnHeaderHost {
   readonly table = createFlatTable(mockGroupingRows, [
-    { id: 'region', visible: false },
+    { id: 'region', hidden: true },
     { id: 'category' },
     { id: 'amount' },
   ]);

@@ -1,5 +1,5 @@
 import { columnSchema } from './schema';
-import { visible, visibleAsync } from './rules';
+import { hidden, hiddenAsync } from './rules';
 import type { ColumnHandle, ColumnsPath } from './types';
 
 interface Row {
@@ -12,9 +12,9 @@ interface Row {
 type MockColumnId = 'name' | 'status';
 
 describe('columnSchema', () => {
-  it('records a visible rule for the targeted column', () => {
+  it('records a hidden rule for the targeted column', () => {
     const schema = columnSchema<Row, MockColumnId>((path) => {
-      visible(path.status, { when: () => false });
+      hidden(path.status, { when: () => true });
     });
 
     expect(schema.kind).toBe('column-schema');
@@ -27,16 +27,16 @@ describe('columnSchema', () => {
 
   it('records multiple rules across different columns in call order', () => {
     const schema = columnSchema<Row, MockColumnId>((path) => {
-      visible(path.status, { when: () => true });
-      visible(path.name, { when: () => false });
+      hidden(path.status, { when: () => false });
+      hidden(path.name, { when: () => true });
     });
 
     expect(schema.rules.map((rule) => rule.columnId)).toEqual(['status', 'name']);
   });
 
-  it('records a visibleAsync rule', () => {
+  it('records a hiddenAsync rule', () => {
     const schema = columnSchema<Row, MockColumnId>((path) => {
-      visibleAsync(path.status, {
+      hiddenAsync(path.status, {
         params: () => 'role',
         factory: () =>
           ({
@@ -44,8 +44,8 @@ describe('columnSchema', () => {
             status: () => 'idle',
             error: () => undefined,
           }) as never,
-        onSuccess: () => true,
-        onError: () => false,
+        onSuccess: () => false,
+        onError: () => true,
       });
     });
 
@@ -63,8 +63,8 @@ describe('columnSchema', () => {
 
     expect(stashedPath).toBeDefined();
     expect(() => {
-      visible((stashedPath as ColumnsPath<Row, MockColumnId>).status, {
-        when: () => true,
+      hidden((stashedPath as ColumnsPath<Row, MockColumnId>).status, {
+        when: () => false,
       });
     }).toThrow(/outside its schema function/);
   });
@@ -76,10 +76,10 @@ describe('columnSchema', () => {
     });
 
     const second = columnSchema<Row, MockColumnId>((path) => {
-      visible(path.status, { when: () => true });
+      hidden(path.status, { when: () => false });
     });
 
-    expect(() => visible(firstHandle as ColumnHandle<Row>, { when: () => true })).toThrow();
+    expect(() => hidden(firstHandle as ColumnHandle<Row>, { when: () => false })).toThrow();
     expect(second.rules).toHaveLength(1);
   });
 });

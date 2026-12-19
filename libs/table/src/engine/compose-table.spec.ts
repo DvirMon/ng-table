@@ -241,7 +241,7 @@ describe('composeTable', () => {
     expect(resolved).toHaveLength(2);
     expect(resolved[0]).toMatchObject({
       id: 'name',
-      visible: true,
+      hidden: false,
       order: 0,
       label: 'name',
     });

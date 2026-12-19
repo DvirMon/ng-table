@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { resolveColumnDefs } from '../engine/columns';
 import type { MockRow } from '../table.mock';
-import { reorderColumns, setColumns, toggleColumnVisibility } from './update-columns';
+import { reorderColumns, setColumns, toggleColumnHidden } from './update-columns';
 import type { ColumnDef, ColumnsUpdater } from '../api/types';
 
 describe('setColumns', () => {
@@ -16,7 +16,7 @@ describe('setColumns', () => {
   it('resolves a sparse ColumnWrite to a full ColumnDef (mirrors engine/columns.spec.ts)', () => {
     const [column] = setColumns<MockRow>([{ id: 'name' }])([]);
 
-    expect(column.visible).toBe(true);
+    expect(column.hidden).toBe(false);
     expect(column.order).toBe(0);
     expect(column.label).toBe('name');
     expect(column.accessor({ id: 1, name: 'Ann' })).toBe('Ann');
@@ -27,12 +27,12 @@ describe('setColumns', () => {
 
     const result = setColumns<MockRow>([
       { id: 'id' },
-      { id: 'name', label: 'Full name', visible: false },
+      { id: 'name', label: 'Full name', hidden: true },
     ])(columns);
 
     const edited = result.find((column) => column.id === 'name');
     expect(edited?.label).toBe('Full name');
-    expect(edited?.visible).toBe(false);
+    expect(edited?.hidden).toBe(true);
   });
 });
 
@@ -57,14 +57,14 @@ describe('reorderColumns', () => {
   });
 });
 
-describe('toggleColumnVisibility', () => {
-  it('flips visible for the named column', () => {
+describe('toggleColumnHidden', () => {
+  it('flips hidden for the named column', () => {
     const columns = resolveColumnDefs<MockRow>([{ id: 'id' }, { id: 'name' }], 'test');
 
-    const result = toggleColumnVisibility<MockRow>('name')(columns);
+    const result = toggleColumnHidden<MockRow>('name')(columns);
 
-    expect(result.find((column) => column.id === 'name')?.visible).toBe(false);
-    expect(result.find((column) => column.id === 'id')?.visible).toBe(true);
+    expect(result.find((column) => column.id === 'name')?.hidden).toBe(true);
+    expect(result.find((column) => column.id === 'id')?.hidden).toBe(false);
   });
 
   it('calling it twice returns to the original value', () => {
@@ -72,15 +72,15 @@ describe('toggleColumnVisibility', () => {
     const applyTwice = (updater: ColumnsUpdater<MockRow>, cols: ColumnDef<MockRow>[]) =>
       updater(updater(cols));
 
-    const result = applyTwice(toggleColumnVisibility<MockRow>('name'), columns);
+    const result = applyTwice(toggleColumnHidden<MockRow>('name'), columns);
 
-    expect(result.find((column) => column.id === 'name')?.visible).toBe(true);
+    expect(result.find((column) => column.id === 'name')?.hidden).toBe(false);
   });
 
   it('is a no-op for an unknown id', () => {
     const columns = resolveColumnDefs<MockRow>([{ id: 'id' }, { id: 'name' }], 'test');
 
-    const result = toggleColumnVisibility<MockRow>('nope')(columns);
+    const result = toggleColumnHidden<MockRow>('nope')(columns);
 
     expect(result).toEqual(columns);
   });

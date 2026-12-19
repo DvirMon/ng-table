@@ -82,7 +82,7 @@ describe('setColumns — case 4: a shorter list still typechecks', () => {
   });
 });
 
-describe('setColumns — case 5: accessor/visible/label are accepted', () => {
+describe('setColumns — case 5: accessor/hidden/label are accepted', () => {
   it('accepts an edit through the narrowed shape', () => {
     typecheckOnly(() => {
       const table = createTable(data, { trackBy: 'id', columns: makeColumns() });
@@ -93,7 +93,7 @@ describe('setColumns — case 5: accessor/visible/label are accepted', () => {
           {
             id: 'name',
             label: 'Full name',
-            visible: false,
+            hidden: true,
             accessor: (row) => row.name,
           },
         ]),

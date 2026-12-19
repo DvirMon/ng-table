@@ -99,10 +99,10 @@ describe('readAccessor', () => {
 });
 
 describe('buildDataCells', () => {
-  it('keys by column.id for every column passed, including visible: false ones', () => {
+  it('keys by column.id for every column passed, including hidden: true ones', () => {
     const columns: ColumnDef<Row>[] = [
       makeColumn('name', (row) => row.name),
-      { ...makeColumn('id', (row) => row.id), visible: false },
+      { ...makeColumn('id', (row) => row.id), hidden: true },
     ];
     const reported = new Set<string>();
 
