@@ -6,6 +6,11 @@ export type NavOrder = {
   readonly columnIds: readonly string[];
   /** The ids in `rowIds` that are group header rows; each is one full-width stop. */
   readonly groupRowIds?: ReadonlySet<RowId>;
+  /**
+   * The ids in `rowIds` a row rule marks hidden. They stay in the order so the treegrid parent
+   * lookup keeps working, but no key lands on one; the current row may be one and can still leave.
+   */
+  readonly hiddenRowIds?: ReadonlySet<RowId>;
 };
 
 /** A body cell addressed by its row id and column id. */
