@@ -16,6 +16,7 @@ import type { StageRule } from '../schema/stage-rules';
 import type { ColumnRuleRegistry } from './columns';
 import type { RowTransform } from './pipeline';
 import type { RenderNodeTransform } from './render-stages';
+import type { RowRuleEntry } from './row-rules/types';
 import type { WritableView } from './writable-view';
 
 /** Core config `composeTable()` needs. Resolved by `createTable()` from the public config. */
@@ -124,6 +125,14 @@ export interface TableFeatureSpec<TRow, Members extends object = {}> {
    * via `SlotRegistry`, so two features touching the same column both apply.
    */
   columnRules?: ColumnRuleRegistry<TRow>;
+
+  // See docs/adr/0031-row-rule-state-is-a-signal-per-row.md.
+  /**
+   * Per-row rules, each writing one key. Accumulates across features: writers of a key with
+   * a reducer merge through it; a key without one takes a single writer, and a second throws
+   * at construction.
+   */
+  rowRules?: readonly RowRuleEntry<TRow>[];
 
   /** Runs after every feature is composed, inside the owner's injection context. */
   setup?: () => void;

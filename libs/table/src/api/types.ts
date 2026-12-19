@@ -1,6 +1,7 @@
 import type { Injector, Signal, WritableSignal } from '@angular/core';
 import type { ColumnMetaKey, ColumnRule } from '../columns-schema/types';
 import type { ValueOfContext } from '../engine/resolvers';
+import type { RowMetaKey } from '../engine/row-rules/types';
 import type { Feature } from '../engine/types';
 import type { WritableView } from '../engine/writable-view';
 
@@ -70,6 +71,15 @@ export interface RenderRow<TRow> {
   /** The resolved value per column, keyed by declared column id. Values are raw and ignore
    * column visibility/order — format with a pipe. */
   readonly cells: Readonly<Record<string, unknown>>;
+
+  // See docs/adr/0031-row-rule-state-is-a-signal-per-row.md.
+  /** Whether a row rule marks this row hidden. The row stays in `renderRows()`; skip it in
+   * the template. `false` when no rule writes it, and on synthesized rows. */
+  readonly hidden: Signal<boolean>;
+
+  /** Reads a row rule key's value for this row. An unwritten key reads its reducer's empty
+   * value, or `undefined`; synthesized rows always read that default. */
+  readonly meta: <T>(key: RowMetaKey<T>) => Signal<T | undefined>;
 }
 
 export interface ColumnDef<TRow = unknown, TId extends string = string> {

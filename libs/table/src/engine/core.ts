@@ -11,6 +11,7 @@ import { flattenVisible } from './flatten';
 import { runPipeline, type RowTransform } from './pipeline';
 import { runRenderStages, type RenderNodeTransform } from './render-stages';
 import { buildDefaultRenderNodes, normalizeTrackBy, unionIdSets } from './rows';
+import { createRowRuleState, DEFAULT_ROW_RULE_FIELDS, type OwnedRowRule } from './row-rules/state';
 import type { ResolvedStage } from './stage-order';
 import type { ParentLink, TableCore, TableEngineConfig } from './types';
 import { createWritableView } from './writable-view';
@@ -39,6 +40,8 @@ export interface TableCoreHandle<TRow> {
   // after construction.
   /** The contributed parent link, set at most once during `composeTable()`'s fold. */
   readonly parentLink: { value?: ParentLink<TRow> };
+  /** Every contributed row rule, filled by `composeTable()`'s fold before any row is read. */
+  readonly rowRules: OwnedRowRule<TRow>[];
 }
 
 /**
@@ -60,6 +63,7 @@ export function createTableCore<TRow>(config: TableEngineConfig<TRow>): TableCor
   const expandedSources: Signal<ReadonlySet<RowId>>[] = [];
   const contextSources: Signal<ReadonlySet<RowId>>[] = [];
   const parentLink: TableCoreHandle<TRow>['parentLink'] = {};
+  const rowRules: OwnedRowRule<TRow>[] = [];
   // Always runs first, never replaced — the `RenderNode[]` seed every render stage chain
   // starts from.
   const seedRenderNodes = buildDefaultRenderNodes(trackBy);
@@ -107,6 +111,14 @@ export function createTableCore<TRow>(config: TableEngineConfig<TRow>): TableCor
     return map;
   });
 
+  // Rule state kept by `RowId` across `renderRows` passes (ADR-0031). A node reads its row
+  // through `indexById`, so a rule re-runs only when that row's data object changes. Nodes of
+  // ids that left `data` are released on the next `renderRows` pass.
+  const rowRuleState = createRowRuleState(rowRules, (id) => {
+    const index = indexById().get(id);
+    return index === undefined ? undefined : config.data()[index];
+  });
+
   // Depends on `rows` and on `data` (via `indexById`) — recomputes on every
   // filter/group/sort/expand change, not only when `data` re-emits.
   // `index`, `sourceIndex` and `cells` are assigned here, not by a render stage: `index` is the
@@ -125,9 +137,14 @@ export function createTableCore<TRow>(config: TableEngineConfig<TRow>): TableCor
     const tree = runRenderStages(seedRenderNodes(pipelineRows), renderStages, {
       parentOf: parentLink.value,
     });
+    rowRuleState.release(byId);
     return flattenVisible(tree, expanded()).map((row, index) => {
       const isSynthesizedRow = row.data === null;
       const hasNoContextFlag = isSynthesizedRow || !contextIds;
+      // Synthesized rows skip rules and read defaults (P4).
+      const ruleFields = isSynthesizedRow
+        ? DEFAULT_ROW_RULE_FIELDS
+        : rowRuleState.fieldsFor(row.id);
       return {
         ...row,
         index,
@@ -136,6 +153,8 @@ export function createTableCore<TRow>(config: TableEngineConfig<TRow>): TableCor
         cells: isSynthesizedRow
           ? buildGroupCells(row.aggregates)
           : buildDataCells(row.data, resolvedColumns, reportedColumns),
+        hidden: ruleFields.hidden,
+        meta: ruleFields.meta,
       };
     });
   });
@@ -168,5 +187,6 @@ export function createTableCore<TRow>(config: TableEngineConfig<TRow>): TableCor
     contextSources,
     contextRows: context,
     parentLink,
+    rowRules,
   };
 }

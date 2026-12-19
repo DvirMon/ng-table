@@ -1,9 +1,12 @@
 import type { RenderRow, RowId } from '../api/types';
 import type { RenderNode } from './render-stages';
 
-/** What the walk produces. `index`, `sourceIndex` and `cells` are stamped centrally in
- *  `engine/core.ts` after it runs. */
-export type FlatRenderRow<TRow> = Omit<RenderRow<TRow>, 'index' | 'sourceIndex' | 'cells'>;
+/** What the walk produces. `index`, `sourceIndex`, `cells`, `hidden` and `meta` are stamped
+ *  centrally in `engine/core.ts` after it runs. */
+export type FlatRenderRow<TRow> = Omit<
+  RenderRow<TRow>,
+  'index' | 'sourceIndex' | 'cells' | 'hidden' | 'meta'
+>;
 
 /**
  * Depth-first walk producing the flat render rows a template consumes.

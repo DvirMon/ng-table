@@ -3,7 +3,8 @@ import type { ResolvedStage } from './stage-order';
 import type { StageContext } from './types';
 
 /** Engine-internal render IR, never exported from `index.ts`. A node states structure, never
- *  position: `depth`, `parentId`, `index`, `sourceIndex` and `cells` are stamped later. Other
+ *  position: `depth`, `parentId`, `index`, `sourceIndex`, `cells` and the row rule state
+ *  (`hidden`, `meta`) are stamped later. Other
  *  fields are shared with `RenderRow` by construction. */
 export interface RenderNode<TRow> extends Omit<
   RenderRow<TRow>,
@@ -15,6 +16,8 @@ export interface RenderNode<TRow> extends Omit<
   | 'cells'
   | 'hasChildren'
   | 'isContextRow'
+  | 'hidden'
+  | 'meta'
 > {
   // Design: ADR-0023
   /** Overrides the walk's `children.length > 0` derivation — set `true` for a lazy row

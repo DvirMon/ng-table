@@ -21,6 +21,7 @@ import type {
   TableStore,
   TrackByFn,
 } from './api/types';
+import { DEFAULT_ROW_RULE_FIELDS } from './engine/row-rules/state';
 import { createWritableView } from './engine/writable-view';
 
 // Inert `table.focus`: reads `null`, `moveTo` is a no-op.
@@ -61,6 +62,7 @@ export function mockDataRenderRow(overrides: Partial<RenderRow<unknown>> = {}): 
     data: { name: 'Ada' },
     index: 0,
     cells: {},
+    ...DEFAULT_ROW_RULE_FIELDS,
     ...overrides,
   };
 }
@@ -76,6 +78,7 @@ export function mockGroupRenderRow(
     data: null,
     index: 0,
     cells: {},
+    ...DEFAULT_ROW_RULE_FIELDS,
     ...overrides,
   };
 }

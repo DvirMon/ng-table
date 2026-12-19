@@ -8,7 +8,7 @@ import type { RenderStage } from './render-stages';
 declare const ngDevMode: boolean | undefined;
 
 // `undefined` counts as on — only an explicit `false` disables the checks.
-function isNgDevModeOff(): boolean {
+export function isNgDevModeOff(): boolean {
   return typeof ngDevMode !== 'undefined' && !ngDevMode;
 }
 
