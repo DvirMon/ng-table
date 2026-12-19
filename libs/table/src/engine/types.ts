@@ -16,6 +16,7 @@ import type { StageRule } from '../schema/stage-rules';
 import type { ColumnRuleRegistry } from './columns';
 import type { RowTransform } from './pipeline';
 import type { RenderNodeTransform } from './render-stages';
+import type { RowRuleFields } from './row-rules/state';
 import type { RowRuleEntry } from './row-rules/types';
 import type { WritableView } from './writable-view';
 
@@ -68,6 +69,8 @@ export interface TableCore<TRow, TValues extends ColumnValueMap = ColumnValueMap
   /** The visible columns of `columns`, in render order. */
   readonly renderColumns: Signal<ColumnDef<TRow, ColumnIdIn<TValues>>[]>;
   readonly trackBy: TrackByFn<TRow>;
+  /** A data row's rule state by id, complete for rows `renderRows` leaves out (collapsed ones). */
+  readonly rowStateOf: (id: RowId) => RowRuleFields;
   /** Maps a row's trackBy id to its position in `data()`. Feeds `sourceIndex` and the removal-reconciliation diff. */
   readonly indexById: Signal<ReadonlyMap<RowId, number>>;
   /** Read: the consumer's row data, never copied. Write: `.update()` writes through, resolving `trackBy` for id-based updaters. */
