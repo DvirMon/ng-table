@@ -100,6 +100,28 @@ describe('row rule state', () => {
     expect(() => createRowMetaKey<number>({ attr: 'depth' })).toThrow(/depth/);
   });
 
+  it('lists the keys that opted in to an attr, once each', () => {
+    const BADGE = createRowMetaKey<string>({ attr: 'badge' });
+    const NOTE = createRowMetaKey<string>();
+    const store = compose([
+      rowRules({ key: BADGE, rule: () => 'a' }, { key: NOTE, rule: () => 'n' }),
+    ]);
+
+    expect(store.rowAttrKeys).toEqual([BADGE]);
+  });
+
+  it('refuses two keys that share one attr on a table, naming the attr', () => {
+    const FIRST = createRowMetaKey<string>({ attr: 'badge' });
+    const SECOND = createRowMetaKey<string>({ attr: 'badge' });
+
+    expect(() =>
+      compose([
+        rowRules({ key: FIRST, rule: () => 'a' }),
+        rowRules({ key: SECOND, rule: () => 'b' }),
+      ]),
+    ).toThrow(/badge/);
+  });
+
   it('degrades a throwing rule to the default and reports it', () => {
     const report = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     function hideR2OrThrow(ctx: { value: () => Row }): boolean {
