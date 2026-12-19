@@ -30,7 +30,6 @@ export function nextBodyTarget(order: NavOrder, current: BodyCell, event: NavKey
   const hasUnhandledModifier = event.altKey === true || event.shiftKey === true;
   if (hasUnhandledModifier) return null;
 
-  const lastRow = order.rowIds.length - 1;
   const lastColumn = order.columnIds.length - 1;
   const isCtrl = event.ctrlKey || event.metaKey === true;
   const isArrow = event.key.startsWith('Arrow');
@@ -42,13 +41,17 @@ export function nextBodyTarget(order: NavOrder, current: BodyCell, event: NavKey
     case 'ArrowRight':
       return cellAt(order, rowIndex, Math.min(columnIndex + 1, lastColumn));
     case 'ArrowUp':
-      return cellAt(order, Math.max(rowIndex - 1, 0), columnIndex);
+      return cellAt(order, stepVisible(order, rowIndex, -1), columnIndex);
     case 'ArrowDown':
-      return cellAt(order, Math.min(rowIndex + 1, lastRow), columnIndex);
+      return cellAt(order, stepVisible(order, rowIndex, 1), columnIndex);
     case 'Home':
-      return isCtrl ? cellAt(order, 0, 0) : cellAt(order, rowIndex, 0);
+      return isCtrl
+        ? cellAt(order, firstVisibleOr(order, rowIndex), 0)
+        : cellAt(order, rowIndex, 0);
     case 'End':
-      return isCtrl ? cellAt(order, lastRow, lastColumn) : cellAt(order, rowIndex, lastColumn);
+      return isCtrl
+        ? cellAt(order, lastVisibleOr(order, rowIndex), lastColumn)
+        : cellAt(order, rowIndex, lastColumn);
     default:
       return null;
   }
@@ -101,8 +104,9 @@ function nextFromHeader(
   if (columnIndex === -1) return null;
 
   const lastColumn = order.columnIds.length - 1;
-  const lastRow = order.rowIds.length - 1;
-  const hasRows = lastRow >= 0;
+  const firstRow = firstVisibleOr(order, -1);
+  const lastRow = lastVisibleOr(order, -1);
+  const hasRows = firstRow !== -1;
 
   switch (key) {
     case 'ArrowLeft':
@@ -110,7 +114,7 @@ function nextFromHeader(
     case 'ArrowRight':
       return headerAt(order, Math.min(columnIndex + 1, lastColumn));
     case 'ArrowDown':
-      return hasRows ? stopAt(order, 0, order.columnIds[columnIndex]) : current;
+      return hasRows ? stopAt(order, firstRow, order.columnIds[columnIndex]) : current;
     case 'ArrowUp':
     case 'PageUp':
     case 'PageDown':
@@ -148,23 +152,25 @@ function nextFromBody(
   const columnIndex = order.columnIds.indexOf(columnId);
   if (columnIndex === -1) return null;
 
-  const lastRow = order.rowIds.length - 1;
   const lastColumnId = order.columnIds[order.columnIds.length - 1];
 
   switch (event.key) {
-    case 'ArrowUp':
-      return rowIndex === 0 ? headerAt(order, columnIndex) : stopAt(order, rowIndex - 1, columnId);
+    case 'ArrowUp': {
+      const previous = stepVisible(order, rowIndex, -1);
+      const isFirstVisibleRow = previous === rowIndex;
+      return isFirstVisibleRow ? headerAt(order, columnIndex) : stopAt(order, previous, columnId);
+    }
     case 'ArrowDown':
-      return stopAt(order, Math.min(rowIndex + 1, lastRow), columnId);
+      return stopAt(order, stepVisible(order, rowIndex, 1), columnId);
     case 'PageUp':
-      return stopAt(order, Math.max(rowIndex - options.pageSize, 0), columnId);
+      return stopAt(order, stepVisible(order, rowIndex, -options.pageSize), columnId);
     case 'PageDown':
-      return stopAt(order, Math.min(rowIndex + options.pageSize, lastRow), columnId);
+      return stopAt(order, stepVisible(order, rowIndex, options.pageSize), columnId);
     case 'Home':
       if (isCtrl) return headerAt(order, 0);
       break;
     case 'End':
-      if (isCtrl) return stopAt(order, lastRow, lastColumnId);
+      if (isCtrl) return stopAt(order, lastVisibleOr(order, rowIndex), lastColumnId);
       break;
     default:
       break;
@@ -179,6 +185,39 @@ function nextFromBody(
 
 function isHorizontalKey(key: string): boolean {
   return key === 'ArrowLeft' || key === 'ArrowRight' || key === 'Home' || key === 'End';
+}
+
+function isHiddenAt(order: NavOrder, rowIndex: number): boolean {
+  return order.hiddenRowIds?.has(order.rowIds[rowIndex]) === true;
+}
+
+// Walks `steps` visible rows up (negative) or down from `from`, counting only visible rows, and
+// stops at the edge. `from` itself may be hidden: a focused row that became hidden can still leave.
+function stepVisible(order: NavOrder, from: number, steps: number): number {
+  const direction = steps < 0 ? -1 : 1;
+  let index = from;
+  for (let remaining = Math.abs(steps); remaining > 0; remaining--) {
+    let candidate = index + direction;
+    while (candidate >= 0 && candidate < order.rowIds.length && isHiddenAt(order, candidate)) {
+      candidate += direction;
+    }
+    const isOutOfRows = candidate < 0 || candidate >= order.rowIds.length;
+    if (isOutOfRows) break;
+    index = candidate;
+  }
+  return index;
+}
+
+function firstVisibleOr(order: NavOrder, fallback: number): number {
+  const index = order.rowIds.findIndex((_, rowIndex) => !isHiddenAt(order, rowIndex));
+  return index === -1 ? fallback : index;
+}
+
+function lastVisibleOr(order: NavOrder, fallback: number): number {
+  for (let index = order.rowIds.length - 1; index >= 0; index--) {
+    if (!isHiddenAt(order, index)) return index;
+  }
+  return fallback;
 }
 
 // The stop at a row: the group header's single cell, or the data cell at `columnId`.
@@ -233,11 +272,12 @@ export function nextTreegridTarget(
 
   if (current.area === 'header') {
     const isHeaderKnown = order.columnIds.includes(current.columnId);
-    const hasRows = order.rowIds.length > 0;
-    if (key === 'ArrowDown' && isHeaderKnown && hasRows) return rowStopAt(order, 0);
+    const firstRow = firstVisibleOr(order, -1);
+    const hasRows = firstRow !== -1;
+    if (key === 'ArrowDown' && isHeaderKnown && hasRows) return rowStopAt(order, firstRow);
     // Note: Ctrl+End lands on the last row stop, as it does from a row or a group header.
     if (key === 'End' && isCtrl && isHeaderKnown && hasRows) {
-      return rowStopAt(order, order.rowIds.length - 1);
+      return rowStopAt(order, lastVisibleOr(order, firstRow));
     }
     return nextGridTarget(order, current, withKey(event, key), gridOptions);
   }
@@ -265,10 +305,11 @@ function nextFromGroup(
   isCtrl: boolean,
   options: GridNavOptions,
 ): TreegridTarget | null {
-  if (order.rowIds.indexOf(current.rowId) === -1) return null;
+  const rowIndex = order.rowIds.indexOf(current.rowId);
+  if (rowIndex === -1) return null;
 
-  if (isCtrl && event.key === 'End') return rowStopAt(order, order.rowIds.length - 1);
-  if (isCtrl && event.key === 'Home') return rowStopAt(order, 0);
+  if (isCtrl && event.key === 'End') return rowStopAt(order, lastVisibleOr(order, rowIndex));
+  if (isCtrl && event.key === 'Home') return rowStopAt(order, firstVisibleOr(order, rowIndex));
 
   const next = nextGridTarget(order, current, event, options);
   const remembered = options.rememberedColumnId;
@@ -294,26 +335,30 @@ function nextFromRow(
   const rowIndex = order.rowIds.indexOf(current.rowId);
   if (rowIndex === -1) return null;
 
-  const lastRow = order.rowIds.length - 1;
   const hasColumns = order.columnIds.length > 0;
   switch (key) {
-    case 'ArrowUp':
-      if (rowIndex > 0) return rowStopAt(order, rowIndex - 1);
+    case 'ArrowUp': {
+      const previous = stepVisible(order, rowIndex, -1);
+      if (previous !== rowIndex) return rowStopAt(order, previous);
       return hasColumns ? headerAt(order, 0) : current;
+    }
     case 'ArrowDown':
-      return rowStopAt(order, Math.min(rowIndex + 1, lastRow));
+      return rowStopAt(order, stepVisible(order, rowIndex, 1));
     case 'Home':
-      return rowStopAt(order, 0);
+      return rowStopAt(order, firstVisibleOr(order, rowIndex));
     case 'End':
-      return rowStopAt(order, lastRow);
+      return rowStopAt(order, lastVisibleOr(order, rowIndex));
     case 'PageUp':
-      return rowStopAt(order, Math.max(rowIndex - pageSize, 0));
+      return rowStopAt(order, stepVisible(order, rowIndex, -pageSize));
     case 'PageDown':
-      return rowStopAt(order, Math.min(rowIndex + pageSize, lastRow));
+      return rowStopAt(order, stepVisible(order, rowIndex, pageSize));
     case 'ArrowRight':
       return hasColumns ? { area: 'body', ...cellAt(order, rowIndex, 0) } : current;
-    case 'ArrowLeft':
-      return rowStopAt(order, parentIndexOf(order, rowIndex));
+    case 'ArrowLeft': {
+      // Note: a hidden parent is not a reachable stop, so the child stays, as a top-level row does.
+      const parentIndex = parentIndexOf(order, rowIndex);
+      return rowStopAt(order, isHiddenAt(order, parentIndex) ? rowIndex : parentIndex);
+    }
     default:
       return null;
   }

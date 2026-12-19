@@ -84,8 +84,19 @@ export class NgpTableDirective<TRow = unknown, TValues extends ColumnValueMap = 
   /** Whether the current store composes `withTree()`. Read from the store, never from row data. */
   readonly isTreegrid: Signal<boolean> = computed(() => hasTree(this.ngpTable()));
 
-  /** The total row count bound to `aria-rowcount`. */
-  readonly ariaRowCount: Signal<number> = computed(() => this.ngpTable().totalRowCount());
+  /**
+   * The row count bound to `aria-rowcount`: `totalRowCount` minus the rendered rows a row rule
+   * hides. A `totalRowCount` a feature overrode (it no longer equals `rows().length`) is a count
+   * of something else, such as a server total, so it is left as is. A hidden child under a
+   * collapsed parent is not rendered and not subtracted.
+   */
+  readonly ariaRowCount: Signal<number> = computed(() => {
+    const table = this.ngpTable();
+    const total = table.totalRowCount();
+    const isTotalOverridden = total !== table.rows().length;
+    if (isTotalOverridden) return total;
+    return total - table.renderRows().filter((row) => row.hidden()).length;
+  });
 
   /** The column count bound to `aria-colcount`. */
   readonly ariaColCount: Signal<number> = computed(() => this.ngpTable().columns().length);
@@ -96,7 +107,7 @@ export class NgpTableDirective<TRow = unknown, TValues extends ColumnValueMap = 
     const focused = table.focus();
     if (focused !== null) return focused;
 
-    const firstDataRow = table.renderRows().find((row) => row.kind !== 'group');
+    const firstDataRow = table.renderRows().find((row) => row.kind !== 'group' && !row.hidden());
     const firstColumn = table.renderColumns()[0];
     if (firstColumn === undefined) return null;
 
@@ -245,6 +256,9 @@ export class NgpTableDirective<TRow = unknown, TValues extends ColumnValueMap = 
       rowIds: renderRows.map((row) => row.id),
       columnIds: table.renderColumns().map((column) => column.id),
       groupRowIds: new Set(renderRows.filter((row) => row.kind === 'group').map((row) => row.id)),
+      // Note: hidden rows stay in the order (the treegrid parent lookup needs them); the key maps
+      // step over them.
+      hiddenRowIds: new Set(renderRows.filter((row) => row.hidden()).map((row) => row.id)),
     };
     // Note: a group header or a treegrid row has no column, so the last real column is kept for
     // the way back to a data cell.
