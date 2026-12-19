@@ -1,10 +1,7 @@
 import type { RowId, TableStore } from '../../types';
 
 /** The slice of the core store this helper reads. */
-type SelectAllIdsInput<TRow> = Pick<
-  TableStore<TRow>,
-  'rows' | 'value' | 'trackBy' | 'rowRuleFields'
->;
+type SelectAllIdsInput<TRow> = Pick<TableStore<TRow>, 'rows' | 'value' | 'trackBy' | 'rowStateOf'>;
 
 /**
  * Ids for every currently-visible/matching row (default), or every row when `includeHidden` is
@@ -22,5 +19,5 @@ export function selectAllIds<TRow>(
   return table
     .rows()
     .map(table.trackBy)
-    .filter((id) => !table.rowRuleFields(id).hidden());
+    .filter((id) => !table.rowStateOf(id).hidden());
 }

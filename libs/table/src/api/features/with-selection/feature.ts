@@ -47,7 +47,7 @@ export interface SelectionMembers {
 /** The slice of the accumulating store this feature reads, row-typed via `RowOf<In>`. */
 type SelectionInput<In> = Pick<
   TableStore<RowOf<In>>,
-  'rows' | 'trackBy' | 'indexById' | 'rowRuleFields'
+  'rows' | 'trackBy' | 'indexById' | 'rowStateOf'
 >;
 
 /** Normalizes an `enable*` config field into a per-row predicate, permissive by default. */
@@ -63,7 +63,7 @@ function toRowPredicate<TRow>(
  * with the state they guard.
  */
 function buildSelectionSpec<TRow>(
-  input: Pick<TableStore<TRow>, 'rows' | 'trackBy' | 'indexById' | 'rowRuleFields'>,
+  input: Pick<TableStore<TRow>, 'rows' | 'trackBy' | 'indexById' | 'rowStateOf'>,
   config: WithSelectionConfig<TRow>,
 ): TableFeatureSpec<TRow, SelectionMembers> {
   const canMultiSelect = toRowPredicate(config.enableMultiRowSelection);
@@ -82,7 +82,7 @@ function buildSelectionSpec<TRow>(
   // An id with no row in `data` is permissive. An unwritten `SELECTABLE` key reads `undefined`.
   function isSelectable(id: RowId): boolean {
     const hasRow = input.indexById().has(id);
-    return !hasRow || input.rowRuleFields(id).meta(SELECTABLE)() !== false;
+    return !hasRow || input.rowStateOf(id).meta(SELECTABLE)() !== false;
   }
 
   function applyRowSelectionGate(ids: readonly RowId[]): readonly RowId[] {
