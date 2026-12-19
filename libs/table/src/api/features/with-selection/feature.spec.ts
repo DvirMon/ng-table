@@ -6,6 +6,7 @@ import { mockRows, mockTrackBy, noData, type MockRow } from '../../../table.mock
 import { createColumns } from '../../create-columns';
 import { createTable } from '../../create-table';
 import { withComputed } from '../with-computed';
+import { selectable } from './schema';
 import { withSelection, type SelectionChange, type SelectionMembers } from './feature';
 import { withSorting } from '../with-sorting';
 import type { ColumnDecl, ColumnSet, RowId, TableStore } from '../../types';
@@ -134,12 +135,16 @@ describe('withSelection', () => {
     expect([...store.selectedRows()]).toEqual([1]);
   });
 
-  it('enableRowSelection blocks toggle() from adding a non-selectable row', () => {
+  it('selectable blocks toggle() from adding a non-selectable row', () => {
     const store = inContext(() =>
       createTable(
         signal<MockRow[]>(mockRows),
         { trackBy: mockTrackBy, columns: makeColumns() },
-        withSelection({ enableRowSelection: (row) => row.id !== 1 }),
+        withSelection({
+          schema: (p) => {
+            selectable(p, { when: ({ value }) => value().id !== 1 });
+          },
+        }),
       ),
     );
 
@@ -147,12 +152,16 @@ describe('withSelection', () => {
     expect(store.selectedRows().size).toBe(0);
   });
 
-  it('enableRowSelection drops only the non-selectable ids from a select(ids) mixed array', () => {
+  it('selectable drops only the non-selectable ids from a select(ids) mixed array', () => {
     const store = inContext(() =>
       createTable(
         signal<MockRow[]>(mockRows),
         { trackBy: mockTrackBy, columns: makeColumns() },
-        withSelection({ enableRowSelection: (row) => row.id !== 1 }),
+        withSelection({
+          schema: (p) => {
+            selectable(p, { when: ({ value }) => value().id !== 1 });
+          },
+        }),
       ),
     );
 
@@ -161,32 +170,39 @@ describe('withSelection', () => {
   });
 
   it('deselect() of an already-selected row is ungated even after the row becomes non-selectable', () => {
-    const selectableIds = new Set([1, 2, 3]);
+    const selectableIds = signal(new Set([1, 2, 3]));
     const store = inContext(() =>
       createTable(
         signal<MockRow[]>(mockRows),
         { trackBy: mockTrackBy, columns: makeColumns() },
-        withSelection({ enableRowSelection: (row) => selectableIds.has(row.id) }),
+        withSelection({
+          schema: (p) => {
+            selectable(p, { when: ({ value }) => selectableIds().has(value().id) });
+          },
+        }),
       ),
     );
 
     store.toggle(1);
     expect(store.selectedRows().has(1)).toBe(true);
 
-    selectableIds.delete(1); // row 1 becomes non-selectable while selected
+    selectableIds.set(new Set([2, 3])); // row 1 becomes non-selectable while selected
+    TestBed.tick();
 
     store.deselect([1]);
     expect(store.selectedRows().has(1)).toBe(false);
   });
 
-  it('enableRowSelection gates the initialSelection seed', () => {
+  it('selectable gates the initialSelection seed', () => {
     const store = inContext(() =>
       createTable(
         signal<MockRow[]>(mockRows),
         { trackBy: mockTrackBy, columns: makeColumns() },
         withSelection({
           initialSelection: [1, 2],
-          enableRowSelection: (row) => row.id !== 1,
+          schema: (p) => {
+            selectable(p, { when: ({ value }) => value().id !== 1 });
+          },
         }),
       ),
     );
@@ -194,12 +210,16 @@ describe('withSelection', () => {
     expect([...store.selectedRows()]).toEqual([2]);
   });
 
-  it('enableRowSelection stays permissive for an id that resolves to no row (D8)', () => {
+  it('selectable stays permissive for an id that resolves to no row (D8)', () => {
     const store = inContext(() =>
       createTable(
         signal<MockRow[]>(mockRows),
         { trackBy: mockTrackBy, columns: makeColumns() },
-        withSelection({ enableRowSelection: () => false }),
+        withSelection({
+          schema: (p) => {
+            selectable(p, { when: () => false });
+          },
+        }),
       ),
     );
 
@@ -207,12 +227,16 @@ describe('withSelection', () => {
     expect(store.selectedRows().has(999)).toBe(true);
   });
 
-  it('a write fully blocked by enableRowSelection emits no selectionChanged', () => {
+  it('a write fully blocked by selectable emits no selectionChanged', () => {
     const store = inContext(() =>
       createTable(
         signal<MockRow[]>(mockRows),
         { trackBy: mockTrackBy, columns: makeColumns() },
-        withSelection({ enableRowSelection: (row) => row.id !== 1 }),
+        withSelection({
+          schema: (p) => {
+            selectable(p, { when: ({ value }) => value().id !== 1 });
+          },
+        }),
       ),
     );
 
@@ -258,12 +282,16 @@ describe('withSelection', () => {
     expect(store.selectionStateOf([1, 2])).toBe('all');
   });
 
-  it('isSelectable(id) mirrors enableRowSelection, permissive for an unresolvable id (D8, D61)', () => {
+  it('isSelectable(id) mirrors selectable, permissive for an unresolvable id (D8, D61)', () => {
     const store = inContext(() =>
       createTable(
         signal<MockRow[]>(mockRows),
         { trackBy: mockTrackBy, columns: makeColumns() },
-        withSelection({ enableRowSelection: (row) => row.id !== 1 }),
+        withSelection({
+          schema: (p) => {
+            selectable(p, { when: ({ value }) => value().id !== 1 });
+          },
+        }),
       ),
     );
 
@@ -277,7 +305,11 @@ describe('withSelection', () => {
       createTable(
         signal<MockRow[]>(mockRows),
         { trackBy: mockTrackBy, columns: makeColumns() },
-        withSelection({ enableRowSelection: (row) => row.id !== 1 }),
+        withSelection({
+          schema: (p) => {
+            selectable(p, { when: ({ value }) => value().id !== 1 });
+          },
+        }),
       ),
     );
 
