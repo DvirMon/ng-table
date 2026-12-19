@@ -1,5 +1,6 @@
 import type { Signal } from '@angular/core';
 import type { Observable } from 'rxjs';
+import type { RowSchemaFn } from '../../../schema/row-schema';
 import type { RowId } from '../../types';
 import type { ExpansionChange, ExpansionWriteOptions } from '../expansion/state';
 
@@ -10,9 +11,10 @@ export type { ExpansionChange, ExpansionWriteOptions } from '../expansion/state'
 export type TreeWriteOptions = ExpansionWriteOptions & { includeHidden?: boolean };
 
 export interface WithTreeConfig<TRow> {
-  /** Renders the toggle independently of whether children are loaded — lazy children.
-   *  Default: some other row's `parentId` resolves to this row. */
-  isExpandable?: (row: TRow) => boolean;
+  /** Declares row rules for the tree. `expandable(p, { when })` replaces the structural check
+   *  (some other row's `parentId` resolves to this row), so a lazy row can render a toggle
+   *  before its children load. No rule: the structure decides. */
+  schema?: RowSchemaFn<TRow>;
   /** Seeds the open set at construction. Emits nothing on `changed`. */
   initial?: readonly RowId[];
   /**
@@ -32,13 +34,14 @@ export interface TreeSlice {
   (): ReadonlySet<RowId>;
   /** One emission per write, carrying the whole symmetric difference. */
   readonly changed: Observable<ExpansionChange>;
-  /** `'all'` when every expandable row is open, `'none'` when none is — including
+  /** `'all'` when every expandable, non-hidden row is open, `'none'` when none is — including
    *  "nothing is expandable", which is what a collapse-only instance always reads. The default
    *  scan is the filtered view (`rows()`); `includeHidden` scans all of `data()`. */
   state(options?: { includeHidden?: boolean }): 'all' | 'some' | 'none';
   /** Flips one id. A revealed context row closes without changing the open set. */
   toggle(id: RowId, options?: ExpansionWriteOptions): void;
-  /** Adds. Omitted `ids`: every expandable row found by the discovery walk. */
+  /** Adds. Omitted `ids`: every expandable row found by the discovery walk, never a hidden row
+   *  (`includeHidden` widens the scan to `data()`, not to rule-hidden rows). */
   expand(ids?: readonly RowId[], options?: TreeWriteOptions): void;
   /** Removes. Omitted `ids`: everything currently open. */
   collapse(ids?: readonly RowId[], options?: ExpansionWriteOptions): void;
