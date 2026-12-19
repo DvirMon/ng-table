@@ -44,8 +44,8 @@ allow (AND). No rule means every row is allowed.
   decided 2026-12-18). `withRowSchema` keeps only `hidden` and custom
   `metadata` keys.
 - Selection's `enableRowSelection` migrates to `selectable(p, { when })`
-  and adds `selectionReadonly(p, { when })`, both in `withSelection`'s
-  schema. Tree's `isExpandable` migrates to `expandable(p, { when })`
+  in `withSelection`'s schema. A readonly checkbox is a consumer custom
+  key, not a built-in rule (D20). Tree's `isExpandable` migrates to `expandable(p, { when })`
   in `withTree`'s schema. Migration style (deprecation period or clean
   break) is open for the spec.
 - A rule cannot be written without its feature, so no dev-mode error

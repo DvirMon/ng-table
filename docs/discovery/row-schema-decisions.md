@@ -294,6 +294,9 @@ between two readings:
 
 ### D17 — A readonly selection checkbox is a selection rule (2026-12-18)
 
+> **Superseded by D20 (2026-12-19).** Kept for the record.
+> `selectionReadonly` is not a built-in rule. It is a custom key.
+
 A readonly selection checkbox is a second rule that selection
 owns: `selectionReadonly(p, { when })`. It is written in
 `withRowSchema`, following the D15 pattern. (Per D19 it now
@@ -343,7 +346,6 @@ missed it.
 withSelection({
   schema: (p) => {
     selectable(p, { when });
-    selectionReadonly(p, { when });
   },
 }),
 withExpansion({ schema: (p) => expandable(p, { when }) }),
@@ -353,8 +355,8 @@ withRowSchema<Order>((p) => {
 }),
 ```
 
-- `selectable` and `selectionReadonly` are written in
-  `withSelection({ schema })`.
+- `selectable` is written in `withSelection({ schema })`. (A
+  readonly selection checkbox is not a built-in rule: see D20.)
 - `expandable` is written in `withExpansion({ schema })`, and in
   `withTree`'s schema.
 - `withRowSchema` keeps only `hidden` and custom `metadata` keys.
@@ -366,6 +368,20 @@ ADR-0027 needs an amendment for row-keyed paths (its Rule 1 and
 Rule 3); it is written. ADR-0018 (`when`) and ADR-0025 (bare
 names) already fit.
 
+### D20 — `selectionReadonly` is a custom key, not a built-in rule (2026-12-19)
+
+The user reversed D17. There is no built-in `selectionReadonly`
+rule. A readonly selection checkbox is a custom key that the
+consumer makes with `createRowMetaKey` and reads in their own code
+or directive. It is the same as the "locked" example in D7.
+
+- The library never reads it, so it stays a named custom key
+  (D8).
+- It cannot write `aria-*` (ADR-0029). The consumer owns that.
+- The named feature rules are now `selectable` and `expandable`.
+  `hidden` stays built-in in `withRowSchema`.
+- The D17 reasons for a built-in rule stay on record above.
+
 ## For the spec
 
 - Verify that a feature rule's path type is only exposed inside
@@ -374,8 +390,8 @@ names) already fit.
   amendment for row-keyed paths are written.
 - Migrating `enableRowSelection` and `isExpandable`: a
   deprecation period or a clean break.
-- Whether code (`select()`, select-all) can still change a
-  readonly row (D17).
+- Gone: "can code change a readonly selection row". D20 makes
+  readonly a custom key, so the library has no rule to answer it.
 - Rename blast radius (stories, docs, `docs/1-state/columns.md`)
   and the release that removes the aliases (D18).
 
