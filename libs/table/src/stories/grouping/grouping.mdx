@@ -379,11 +379,11 @@ same value.
 
 `withGrouping()` does not touch the column list, and takes no position on whether a grouped column
 keeps its place. All three dispositions — keep, hide, move to front — are consumer code over
-`toggleColumnVisibility` and `reorderColumns`.
+`toggleColumnHidden` and `reorderColumns`.
 
-`hide` sets `visible: false`; the column stays in `table.columns()`, so the disposition reverses
+`hide` sets `hidden: true`; the column stays in `table.columns()`, so the disposition reverses
 cleanly when the level comes off. `columns()` is the folded list rather than a render order — it
-carries `visible` and `order` and leaves the reading to whoever renders it, which is why
+carries `hidden` and `order` and leaves the reading to whoever renders it, which is why
 `move-to-front` is a write to `order` and not the table re-sorting itself.
 
 <Canvas of={ColumnsStories.Columns} />
