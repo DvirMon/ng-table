@@ -3,6 +3,7 @@ import { Subject, type Observable } from 'rxjs';
 import { pruneByIds } from '../../../engine/rows';
 import type { Feature, RowOf, TableFeatureSpec } from '../../../engine/types';
 import { createTableFeature } from '../../create-table-feature';
+import type { RowSchemaFn } from '../../../schema/row-schema';
 import type { DerivedDict, RowId, TableStore } from '../../types';
 
 export interface WithSelectionConfig<TRow> {
@@ -11,6 +12,8 @@ export interface WithSelectionConfig<TRow> {
   /** Whether a row may be co-selected with others. Default: `true`. */
   enableMultiRowSelection?: boolean | ((row: TRow) => boolean);
   initialSelection?: RowId[];
+  /** Declares row rules for selection, such as `selectable(p, { when })`. */
+  schema?: RowSchemaFn<TRow>;
 }
 
 export interface SelectionChange {
