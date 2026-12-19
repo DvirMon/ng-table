@@ -108,3 +108,34 @@ describe('nextGridTarget', () => {
     expect(nextGridTarget(order, current, event, ltr)).toBeNull();
   });
 });
+
+describe('nextGridTarget with hidden rows', () => {
+  const hiddenMiddle: NavOrder = {
+    rowIds: [1, 2, 3],
+    columnIds: ['name', 'age'],
+    hiddenRowIds: new Set([2]),
+  };
+
+  it('skips a hidden row on ArrowDown and ArrowUp', () => {
+    expect(nextGridTarget(hiddenMiddle, body(1, 'age'), press('ArrowDown'), ltr)).toEqual(
+      body(3, 'age'),
+    );
+    expect(nextGridTarget(hiddenMiddle, body(3, 'age'), press('ArrowUp'), ltr)).toEqual(
+      body(1, 'age'),
+    );
+  });
+
+  it('lands Ctrl+End on the last visible row', () => {
+    const hiddenLast: NavOrder = { ...hiddenMiddle, hiddenRowIds: new Set([3]) };
+    expect(
+      nextGridTarget(hiddenLast, body(1, 'name'), press('End', { ctrlKey: true }), ltr),
+    ).toEqual(body(2, 'age'));
+  });
+
+  it('moves from a header cell to the first visible row', () => {
+    const hiddenFirst: NavOrder = { ...hiddenMiddle, hiddenRowIds: new Set([1]) };
+    expect(nextGridTarget(hiddenFirst, header('age'), press('ArrowDown'), ltr)).toEqual(
+      body(2, 'age'),
+    );
+  });
+});

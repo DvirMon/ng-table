@@ -1,7 +1,8 @@
-import { computed, signal } from '@angular/core';
+import { computed, signal, type Signal } from '@angular/core';
 
 import { createColumns } from './api/create-columns';
 import { createTable } from './api/create-table';
+import { createTableFeature } from './api/create-table-feature';
 import type { RowEditMembers } from './api/features/with-row-edit';
 import { withTree } from './api/features/with-tree/feature';
 import { createDraftRows } from './api/features/editing/draft-rows';
@@ -21,7 +22,9 @@ import type {
   TableStore,
   TrackByFn,
 } from './api/types';
+import { HIDDEN } from './engine/row-rules/keys';
 import { DEFAULT_ROW_RULE_FIELDS } from './engine/row-rules/state';
+import type { RowOf, Shape, TableFeatureSpec } from './engine/types';
 import { createWritableView } from './engine/writable-view';
 
 // Inert `table.focus`: reads `null`, `moveTo` is a no-op.
@@ -97,6 +100,29 @@ export const mockRows: MockRow[] = [
 ];
 
 export const mockTrackBy: TrackByFn<MockRow> = (row) => row.id;
+
+function hasRowId(value: unknown): value is { readonly id: RowId } {
+  return typeof value === 'object' && value !== null && 'id' in value;
+}
+
+/**
+ * Test-only feature that marks rows hidden through the `HIDDEN` row rule, for specs that need
+ * `row.hidden()` before `withRowSchema` exists. Rows whose `id` is in `hiddenIds()` read hidden;
+ * the rows stay in `rows()`.
+ */
+export function withHiddenRowIds(hiddenIds: Signal<ReadonlySet<RowId>>) {
+  return createTableFeature(<In extends Shape>(_store: In): TableFeatureSpec<RowOf<In>, {}> => ({
+    rowRules: [
+      {
+        key: HIDDEN,
+        rule: (ctx) => {
+          const row = ctx.value();
+          return hasRowId(row) && hiddenIds().has(row.id);
+        },
+      },
+    ],
+  }));
+}
 
 /** `count` distinct `MockRow`s, ids `0…count-1` — sized fixtures for benchmarks. */
 export function createMockRows(count: number): MockRow[] {

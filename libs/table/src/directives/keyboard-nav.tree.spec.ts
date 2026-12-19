@@ -110,3 +110,15 @@ describe('nextTreegridTarget', () => {
     );
   });
 });
+
+describe('nextTreegridTarget with hidden rows', () => {
+  it('does not move to a wrong parent when the parent row is hidden', () => {
+    const hiddenParent: TreegridNavOrder = { ...order, hiddenRowIds: new Set(['a']) };
+    expect(nextTreegridTarget(hiddenParent, row('a1'), press('ArrowLeft'), ltr)).toEqual(row('a1'));
+  });
+
+  it('skips a hidden row when moving between treegrid rows', () => {
+    const hiddenSecond: TreegridNavOrder = { ...order, hiddenRowIds: new Set(['a1']) };
+    expect(nextTreegridTarget(hiddenSecond, row('a'), press('ArrowDown'), ltr)).toEqual(row('a1x'));
+  });
+});
