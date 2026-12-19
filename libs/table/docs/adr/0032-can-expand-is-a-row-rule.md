@@ -45,9 +45,11 @@ allow (AND). No rule means every row is allowed.
   `metadata` keys.
 - Selection's `enableRowSelection` migrates to `selectable(p, { when })`
   in `withSelection`'s schema. A readonly checkbox is a consumer custom
-  key, not a built-in rule (D20). Tree's `isExpandable` migrates to `expandable(p, { when })`
-  in `withTree`'s schema. Migration style (deprecation period or clean
-  break) is open for the spec.
+  key, not a built-in rule (D20).
+- Tree's `isExpandable` migrates to `expandable(p, { when })` in
+  `withTree`'s schema.
+- Both migrations are a clean break (D22): the old options are
+  removed, with no deprecation period.
 - A rule cannot be written without its feature, so no dev-mode error
   is needed. To verify at implementation: types expose the rule path
   only inside the feature's schema callback.
