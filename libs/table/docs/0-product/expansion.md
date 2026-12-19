@@ -480,7 +480,8 @@ Unlike selection's D58, whose gate reads the row's own lock state. Recipe: the t
 chevron per row (`@if (row.notes)`); expand-all passes filtered ids,
 `expand(rows().filter(hasDetail).map(trackBy))`; the "all open?" label compares against the
 consumer's own eligible count. Bare `expand()` means "every row" — correct when every row has
-detail.
+detail. **Reopened 2026-12-18 by [ADR-0032](../adr/0032-can-expand-is-a-row-rule.md):**
+`expandable(p, { when })` in `withExpansion`'s schema.
 
 **OQ-exp-5 — Who owns a panel's loading/error state? — resolved 2026-09-30.**
 The consumer — no library state or helper. Documented recipe: the panel body is its own component,
