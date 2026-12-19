@@ -23,6 +23,7 @@ import { withFiltering } from '../with-filtering/feature';
 import { contains } from '../with-filtering/rules';
 import { withGrouping, type GroupingMembers } from '../with-grouping';
 import { withSorting, type SortingMembers } from '../with-sorting';
+import { expandable } from '../expansion/rules';
 import { withTree } from './feature';
 import type { ExpansionChange, TreeMembers, TreeSlice, WithTreeConfig } from './types';
 
@@ -180,7 +181,7 @@ describe('withTree', () => {
     expect(expanded.has('g1')).toBe(false);
   });
 
-  it('expand(ids) adds exactly those ids, with no isExpandable filter and no discovery recursion', () => {
+  it('expand(ids) adds exactly those ids, with no expandable filter and no discovery recursion', () => {
     const store = inContext(() =>
       createTable(
         signal<FlatRow[]>(makeFlatRows()),
@@ -189,7 +190,7 @@ describe('withTree', () => {
       ),
     );
 
-    // c2 has no children — the default isExpandable would reject it. The synthetic id has no
+    // c2 has no children — the default structure would reject it. The synthetic id has no
     // corresponding row at all. Both must still land in the open set verbatim.
     store.tree.expand(['c2', 'synthetic:not-a-row']);
 
@@ -736,7 +737,7 @@ describe('withTree', () => {
       }
     });
 
-    it('E — isExpandable decides hasChildren — a lazy row shows a toggle before children exist, and an appended child row nests under it', () => {
+    it('E — expandable decides hasChildren — a lazy row shows a toggle before children exist, and an appended child row nests under it', () => {
       interface LazyRow {
         id: string;
         name: string;
@@ -751,7 +752,10 @@ describe('withTree', () => {
         createTable(
           data,
           { trackBy: 'id', columns },
-          withTree({ parentId: (row) => row.parentId, isExpandable: (row) => row.id === 'lazy' }),
+          withTree({
+            parentId: (row) => row.parentId,
+            schema: (p) => expandable(p, { when: ({ value }) => value().id === 'lazy' }),
+          }),
         ),
       );
 
@@ -1690,28 +1694,32 @@ describe('withTree', () => {
       consoleErrorSpy.mockRestore();
     });
 
-    it('a throwing isExpandable degrades to false — no toggle renders — and reports once, with its own message', () => {
+    it('a throwing expandable rule degrades to the structural default and reports once, with the engine message', () => {
       const store = inContext(() =>
         createTable(
           signal<FlatRow[]>(makeFlatRows()),
           { trackBy: 'id', columns: makeFlatColumns() },
           withTree({
             parentId: (row) => row.parentId,
-            isExpandable: (): boolean => {
-              throw new Error('boom');
-            },
+            schema: (p) =>
+              expandable(p, {
+                when: (): boolean => {
+                  throw new Error('boom');
+                },
+              }),
           }),
         ),
       );
 
       const renderRows = store.renderRows();
 
-      expect(renderRows.find((row) => row.id === 'r1')?.hasChildren).toBe(false);
+      // The engine degrades a throwing rule to the key's default: no rule, so the structure decides.
+      expect(renderRows.find((row) => row.id === 'r1')?.hasChildren).toBe(true);
       expect(consoleErrorSpy).toHaveBeenCalledTimes(1);
-      expect(consoleErrorSpy.mock.calls[0][0]).toContain('isExpandable');
+      expect(consoleErrorSpy.mock.calls[0][0]).toContain('withTree');
     });
 
-    it('a parentId and isExpandable that both throw report twice in one evaluation, once per callback — the per-callback dedupe flags, not a shared one', () => {
+    it('a parentId and an expandable rule that both throw report twice in one evaluation, once per callback — separate dedupe, not a shared one', () => {
       const store = inContext(() =>
         createTable(
           signal<FlatRow[]>(makeFlatRows()),
@@ -1720,9 +1728,12 @@ describe('withTree', () => {
             parentId: (): RowId | null | undefined => {
               throw new Error('parent-boom');
             },
-            isExpandable: (): boolean => {
-              throw new Error('expandable-boom');
-            },
+            schema: (p) =>
+              expandable(p, {
+                when: (): boolean => {
+                  throw new Error('expandable-boom');
+                },
+              }),
           }),
         ),
       );
@@ -1732,7 +1743,7 @@ describe('withTree', () => {
       expect(consoleErrorSpy).toHaveBeenCalledTimes(2);
     });
 
-    it('the default isExpandable produces no second report — with only parentId supplied and throwing, the count stays at 1 per evaluation', () => {
+    it('the default structure produces no second report — with only parentId supplied and throwing, the count stays at 1 per evaluation', () => {
       const store = inContext(() =>
         createTable(
           signal<FlatRow[]>(makeFlatRows()),
