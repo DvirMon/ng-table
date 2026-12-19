@@ -16,7 +16,7 @@ and resolver-naming rules)
 [`../2-columns/work/column-id-identity/`](../2-columns/work/column-id-identity/) — two discovery
 docs on column-id identity and model-derived ids.
 
-Four consumers (cell rendering, sorting, grouping, filtering) currently read from three different paths: cells and sorting use `column.accessor`, while grouping and filtering read raw row fields. This silent divergence means a column with a derived accessor (e.g., `{ id: 'total', accessor: r => r.price * r.qty }`) renders and sorts correctly but collapses grouping and filtering. We adopt the column accessor as the single value source: all features read through `readAccessor(column, row)`, and any value used by grouping or filtering must be declared as a column. A value the table reads but never renders is declared as a **carrier column** — `{ id, accessor, visible: false }`, an ordinary column in every other respect.
+Four consumers (cell rendering, sorting, grouping, filtering) currently read from three different paths: cells and sorting use `column.accessor`, while grouping and filtering read raw row fields. This silent divergence means a column with a derived accessor (e.g., `{ id: 'total', accessor: r => r.price * r.qty }`) renders and sorts correctly but collapses grouping and filtering. We adopt the column accessor as the single value source: all features read through `readAccessor(column, row)`, and any value used by grouping or filtering must be declared as a column. A value the table reads but never renders is declared as a **carrier column** — `{ id, accessor, hidden: true }`, an ordinary column in every other respect.
 
 ## Consequences
 
