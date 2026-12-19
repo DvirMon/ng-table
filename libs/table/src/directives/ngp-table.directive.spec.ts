@@ -10,6 +10,7 @@ import { NgpTableRowDirective } from './ngp-table-row.directive';
 import { NgpTableTreeRowDirective } from './ngp-table-tree-row.directive';
 import { createColumns } from '../api/create-columns';
 import { createTable } from '../api/create-table';
+import type { RowId } from '../api/types';
 import { withGrouping } from '../api/features/with-grouping/feature';
 import {
   createMockRows,
@@ -20,6 +21,7 @@ import {
   mockTrackBy,
   noData,
   type GroupingMockRow,
+  withHiddenRowIds,
   type MockRow,
 } from '../table.mock';
 
@@ -2460,5 +2462,105 @@ describe('NgpTableDirective treegrid row Tab walk', () => {
     if (button === null || innerActive === null) throw new Error('fixture not rendered');
     expect(button.hasAttribute('tabindex')).toBe(false);
     expect(innerActive.getAttribute('tabindex')).toBe('-1');
+  });
+});
+
+@Component({ imports: IMPORTS, template: GRID_TEMPLATE })
+class HiddenRowsGridHost {
+  readonly hiddenIds = signal<ReadonlySet<RowId>>(new Set());
+  readonly table = createTable(
+    signal<MockRow[]>([...mockRows]),
+    {
+      trackBy: mockTrackBy,
+      columns: createColumns(noData<MockRow>(), (col) => [col('id'), col('name')]),
+    },
+    withHiddenRowIds(this.hiddenIds),
+  );
+}
+
+describe('NgpTableDirective hidden rows', () => {
+  function setupHidden(hiddenIds: number[] = []) {
+    const fixture = TestBed.createComponent(HiddenRowsGridHost);
+    fixture.componentInstance.hiddenIds.set(new Set(hiddenIds));
+    const root: HTMLElement = fixture.nativeElement;
+    document.body.appendChild(root);
+    const flush = (): void => {
+      TestBed.tick();
+      fixture.detectChanges();
+    };
+    flush();
+
+    const cell = (rowId: number, columnId: 'id' | 'name'): HTMLElement => {
+      const colIndex = columnId === 'id' ? '1' : '2';
+      const found = root.querySelector<HTMLElement>(
+        `[aria-rowindex="${rowId}"] [aria-colindex="${colIndex}"]`,
+      );
+      if (found === null) throw new Error(`no cell ${rowId}/${columnId}`);
+      return found;
+    };
+    const press = (target: HTMLElement, init: KeyboardEventInit): KeyboardEvent => {
+      const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init });
+      target.dispatchEvent(event);
+      return event;
+    };
+    const tabStops = (): HTMLElement[] =>
+      Array.from(root.querySelectorAll<HTMLElement>('[tabindex="0"]'));
+    const gridElement = (): HTMLElement => {
+      const found = root.querySelector<HTMLElement>('[role="grid"]');
+      if (found === null) throw new Error('no grid');
+      return found;
+    };
+
+    return { host: fixture.componentInstance, flush, cell, press, tabStops, gridElement };
+  }
+
+  afterEach(() => {
+    document.body.replaceChildren();
+  });
+
+  it('skips a hidden row when arrowing through the grid', () => {
+    const { host, flush, cell, press } = setupHidden([2]);
+    cell(1, 'id').focus();
+    flush();
+
+    press(cell(1, 'id'), { key: 'ArrowDown' });
+    flush();
+
+    expect(host.table.focus()).toEqual({ area: 'body', rowId: 3, columnId: 'id' });
+    expect(document.activeElement).toBe(cell(3, 'id'));
+  });
+
+  it('moves out of the focused row after it becomes hidden', () => {
+    const { host, flush, cell, press } = setupHidden();
+    cell(2, 'id').focus();
+    flush();
+    host.hiddenIds.set(new Set([2]));
+    flush();
+
+    const event = press(cell(2, 'id'), { key: 'ArrowDown' });
+    flush();
+
+    expect(host.table.focus()).toEqual({ area: 'body', rowId: 3, columnId: 'id' });
+    expect(event.defaultPrevented).toBe(true);
+  });
+
+  it('puts the Tab stop on the first visible data row', () => {
+    const { flush, cell, tabStops } = setupHidden([1]);
+    flush();
+
+    expect(tabStops()).toEqual([cell(2, 'id')]);
+  });
+
+  it('leaves hidden rows out of aria-rowcount and counts them again when shown', () => {
+    const { host, flush, gridElement } = setupHidden();
+    expect(gridElement().getAttribute('aria-rowcount')).toBe('3');
+
+    host.hiddenIds.set(new Set([2]));
+    flush();
+    expect(gridElement().getAttribute('aria-rowcount')).toBe('2');
+
+    host.hiddenIds.set(new Set());
+    flush();
+    expect(gridElement().getAttribute('aria-rowcount')).toBe('3');
   });
 });
