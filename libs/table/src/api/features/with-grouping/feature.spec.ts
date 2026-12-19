@@ -16,6 +16,7 @@ import {
   type TaskTreeMockRow,
 } from '../../../table.mock';
 import { insertRow, patchRow, removeRow } from '../../../mutations/row-mutations';
+import { DEFAULT_ROW_RULE_FIELDS } from '../../../engine/row-rules/state';
 import { setColumns } from '../../../mutations/update-columns';
 import { getNgDevMode, setNgDevMode } from '../../../ng-dev-mode.testing';
 import {
@@ -2307,6 +2308,7 @@ describe('rowsOf and when (Q3, #85)', () => {
       data: null,
       index: 0,
       cells: {},
+      ...DEFAULT_ROW_RULE_FIELDS,
     };
 
     expect(() => store.rowsOf(bogusHeader)).not.toThrow();

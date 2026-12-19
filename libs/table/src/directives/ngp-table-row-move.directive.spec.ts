@@ -4,6 +4,7 @@ import { By } from '@angular/platform-browser';
 
 import { NgpTableDirective } from './ngp-table.directive';
 import { NgpTableRowMoveDirective } from './ngp-table-row-move.directive';
+import { DEFAULT_ROW_RULE_FIELDS } from '../engine/row-rules/state';
 import { createMockTableStore } from '../table.mock';
 import type { RenderRow, RowId, TableStore } from '../api/types';
 
@@ -45,7 +46,7 @@ function stubReducedMotion(prefersReducedMotion: boolean): void {
 }
 
 function mockRenderRow(id: RowId, index: number): RenderRow<unknown> {
-  return { id, depth: 0, kind: 'row', data: null, index, cells: {} };
+  return { id, depth: 0, kind: 'row', data: null, index, cells: {}, ...DEFAULT_ROW_RULE_FIELDS };
 }
 
 function createControllableStore(): {
