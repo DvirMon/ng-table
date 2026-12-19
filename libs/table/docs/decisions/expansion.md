@@ -115,6 +115,7 @@ cross-references still resolve.
 | E65 | "Can this row expand" is the `expandable(p, { when })` row rule, written in `withExpansion({ schema })`; several rules AND; no rule allows every row. Reverses the consumer-owned answer of OQ-exp-4 | 12-18 | shipped | RSD D12, D13, D19; ADR32 |
 | E66 | No "starts open" rule: a rule and the user's toggle would both write the open state; the default open state stays with `initial`, read once | 12-18 | standing | RSD D12 |
 | E67 | Bare `expand()` skips rows a `hidden` rule marks and rows an `expandable` rule rejects; an explicit `expand(ids)`, `toggle` and `set` are not gated | 12-19 | shipped | RSD D9, D12 |
+| E68 | `ngpTablePanelToggle` on a row the `expandable` rule rejects is disabled, writes `data-expandable="false"` and ignores clicks ("disable and mark"); it stays in the DOM | 12-19 | shipped | RSP P10; ADR32 |
 
 ## Still open
 
