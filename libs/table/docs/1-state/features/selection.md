@@ -94,9 +94,10 @@ against the row(s) involved.
   the tri-state helper doing the filtering itself; D58 governs the two write-adjacent reads
   unchanged.
 - **Rule source moves** — `selectable(p, { when })`, written in `withSelection`'s own `schema`,
-  replaces the `enableRowSelection` predicate. A readonly checkbox is a consumer custom key, not a
-  built-in rule. See [ADR-0032](../../adr/0032-can-expand-is-a-row-rule.md) and decisions D15, D19
-  and D20 in `docs/discovery/row-schema-decisions.md`.
+  replaces the `enableRowSelection` predicate, which is removed with no deprecation period (D22).
+  A readonly checkbox is a consumer custom key, not a built-in rule. See
+  [ADR-0032](../../adr/0032-can-expand-is-a-row-rule.md) and decisions D15, D19, D20 and D22 in
+  `docs/discovery/row-schema-decisions.md`.
 - **No reconcile** — a row turning non-selectable while selected is not auto-deselected.
 - **Permissive when the id resolves to no row** (D8 untouched) — this rule answers a different
   question than D8: D8 governs ids with no row behind them, `enableRowSelection` governs rows

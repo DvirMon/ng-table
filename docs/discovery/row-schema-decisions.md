@@ -394,14 +394,21 @@ it.
 
 This answers the edge case left open at the end of D9.
 
+### D22 — Clean break: `enableRowSelection` and `isExpandable` are removed (2026-12-19)
+
+The user chose a clean break. `enableRowSelection` and tree's
+`isExpandable` are removed, with no deprecation period. They are
+replaced by the named rules `selectable` and `expandable`.
+
+The column rename in D18 is different: `visible()` keeps its
+deprecated aliases for one release.
+
 ## For the spec
 
 - Verify that a feature rule's path type is only exposed inside
   that feature's `schema` callback (D19).
 - ADR-0032 ("can expand" is a row rule) and the ADR-0027
   amendment for row-keyed paths are written.
-- Migrating `enableRowSelection` and `isExpandable`: a
-  deprecation period or a clean break.
 - Gone: "can code change a readonly selection row". D20 makes
   readonly a custom key, so the library has no rule to answer it.
 - Rename blast radius (stories, docs, `docs/1-state/columns.md`)
