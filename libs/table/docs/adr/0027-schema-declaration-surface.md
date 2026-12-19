@@ -204,7 +204,7 @@ a new decision.
 
 ## Amendment (2026-12-18) — row-keyed paths
 
-Row rules (`hidden`, `selectable`, `selectionReadonly`, `expandable`, and custom `metadata`
+Row rules (`hidden`, `selectable`, `expandable`, and custom `metadata`
 keys) are declared through a **row-keyed path**. See
 [ADR-0031](0031-row-rule-state-is-a-signal-per-row.md),
 [ADR-0032](0032-can-expand-is-a-row-rule.md) and the decisions log
@@ -219,7 +219,7 @@ keys) are declared through a **row-keyed path**. See
   still holds for column-keyed paths.
 
 The "One `TableConfig.schema` every declarator records into" alternative stays rejected, and the
-row rules follow it: the named feature rules `selectable` and `selectionReadonly` are declared in
+row rules follow it: the named feature rule `selectable` is declared in
 `withSelection({ schema })`, and `expandable` in `withExpansion({ schema })` (and `withTree`'s).
 `withRowSchema` holds only `hidden` and custom `metadata` keys. A feature rule cannot be written
 without its feature, so no inert-or-throw rule is needed.
