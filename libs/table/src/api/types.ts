@@ -1,6 +1,7 @@
 import type { Injector, Signal, WritableSignal } from '@angular/core';
 import type { ColumnMetaKey, ColumnRule } from '../columns-schema/types';
 import type { ValueOfContext } from '../engine/resolvers';
+import type { RowRuleFields } from '../engine/row-rules/state';
 import type { RowMetaKey } from '../engine/row-rules/types';
 import type { Feature } from '../engine/types';
 import type { WritableView } from '../engine/writable-view';
@@ -292,6 +293,11 @@ export interface TableStore<TRow, TValues extends ColumnValueMap = ColumnValueMa
   /** The row rule keys this table declared with an `attr`, each written as `data-<attr>` on
    * its row. Read-only; complete once the table is constructed. */
   readonly rowAttrKeys: readonly RowMetaKey<unknown>[];
+
+  /** A data row's rule state by id: `hidden()` and `meta(KEY)()`. Complete for every row in
+   * `value()`, including rows `renderRows()` leaves out under a collapsed parent. An id not in
+   * `value()` reads the rule defaults. */
+  readonly rowStateOf: (id: RowId) => RowRuleFields;
 
   /** Read: the row data — the consumer's own signal, single source of truth. Write:
    * `.update(updater)` — e.g. `table.value.update(insertRow(row, { at: 0 }))`. */

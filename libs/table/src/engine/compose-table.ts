@@ -155,6 +155,7 @@ function createBaseStore<TRow>(
     indexById: handle.core.indexById,
     focus,
     rowAttrKeys: handle.rowAttrKeys,
+    rowStateOf: handle.core.rowStateOf,
   };
 }
 

@@ -173,6 +173,7 @@ export function createTableCore<TRow>(config: TableEngineConfig<TRow>): TableCor
     renderRows,
     renderColumns,
     trackBy,
+    rowStateOf: (id) => rowRuleState.fieldsFor(id),
     indexById,
     value: createWritableView(
       () => config.data(),
