@@ -61,7 +61,7 @@ unconditionally `null` / `[]`.
 
 ```ts
 interface WithTreeConfig<TRow> {
-  isExpandable?: (row: TRow) => boolean;
+  schema?: RowSchemaFn<TRow>;
   initial?: readonly RowId[];
   parentId?: (row: TRow) => RowId | null | undefined;
   revealContextRow?: (row: TRow) => boolean;
@@ -75,10 +75,12 @@ behavior always passes the accessor explicitly). `childrenAccessor` — the old 
 path — was removed with no deprecation window (#167, D1/D3); see
 [Migration: nested `children` → flat `parentId`](#migration-nested-children--flat-parentid) below.
 
-`isExpandable` decides whether a row renders the expand toggle independently of whether its
-children are loaded — for lazy-loaded children, where a row's children legitimately don't exist
-in `data()` yet until the row has been opened once. Defaults to "some other row's `parentId`
-resolves to this row."
+`schema: (p) => expandable(p, { when })` decides whether a row renders the expand toggle
+independently of whether its children are loaded — for lazy-loaded children, where a row's
+children legitimately don't exist in `data()` yet until the row has been opened once. A declared
+rule replaces the structural check; with no rule, "some other row's `parentId` resolves to this
+row" decides (ADR-0032). `expand()` with no ids and `state()` skip hidden rows, and
+`includeHidden` does not bring them back.
 
 `initial` seeds the open set at construction, same contract as `withExpansion()`'s — a plain
 array, read once, emits nothing on `changed`.
@@ -118,10 +120,9 @@ array, read once, emits nothing on `changed`.
   collapse-only instance always reads. Scans the filtered view by default;
   `state({ includeHidden: true })` scans all of `data()`. Answers "are all rows expanded?" without a consumer
   re-walking the tree themselves.
-- **Degrading callbacks (ADR-0014).** A throwing `isExpandable` is a runtime, data-dependent
-  failure — it degrades rather than throws. The affected row renders without a toggle for that
-  evaluation, and the failure is reported once per evaluation (not once per row), in production as
-  well as dev. `parentId` has its own degrade rule, above.
+- **Degrading callbacks (ADR-0014).** A throwing `expandable` rule is a runtime, data-dependent
+  failure — the engine guards it generically: the rule reads as absent (the structure decides) and
+  is reported once until a later evaluation succeeds, in production as well as dev. `parentId` has its own degrade rule, above.
 - **Silent parent link for other stages (ADR-0028).** `withTree({ parentId })` also contributes a
   total, silent `parentLink` to every pipeline/render stage's context (`ctx.parentOf`) — a throw
   or `undefined` return maps to `null`, same as the tree stage, but this contribution never
@@ -184,7 +185,7 @@ exactly what hides a group header's members, and the walk needs a defined set to
 
 **`hasChildren` follows the filtered view (D9).** The walk reads the pipeline's `rows()`, not
 `data()`, so a parent whose children were all filtered out renders `hasChildren: false` — no
-toggle for a branch with nothing to show. `isExpandable` still overrides it, as for lazy loading.
+toggle for a branch with nothing to show. A declared `expandable` rule still overrides it, as for lazy loading.
 
 **G6 is closed as impossible, not fixed.** `indexById` is built from `data()`, and under the
 real-row contract every tree node is already an entry there — so a nested child at any depth
