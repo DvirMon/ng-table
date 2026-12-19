@@ -394,3 +394,14 @@ describe('createColumns (col() builder) — case 14 (open Q2, probe): spreading 
     });
   });
 });
+
+describe('createColumns (col() builder) — the column input has no visible alias (D23)', () => {
+  it('rejects visible on col() options; hidden is the only flag', () => {
+    typecheckOnly(() => {
+      createColumns(deals, (col) => [col('amount', { hidden: true })]);
+
+      // @ts-expect-error — `visible` was renamed to `hidden` with no alias.
+      createColumns(deals, (col) => [col('amount', { visible: false })]);
+    });
+  });
+});
