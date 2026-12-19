@@ -382,6 +382,18 @@ or directive. It is the same as the "locked" example in D7.
   `hidden` stays built-in in `withRowSchema`.
 - The D17 reasons for a built-in rule stay on record above.
 
+### D21 — A selected row that becomes hidden stays selected (2026-12-19)
+
+The user chose: it stays selected. `hidden` only marks the row
+(D6), and selection is the user's data, so a rule must not clear
+it.
+
+- `selectedIds` still holds the row.
+- Select-all and the header checkbox still ignore hidden rows
+  (D9).
+
+This answers the edge case left open at the end of D9.
+
 ## For the spec
 
 - Verify that a feature rule's path type is only exposed inside
