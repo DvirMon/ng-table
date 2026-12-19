@@ -35,6 +35,7 @@ export const CORE_MEMBER_KEYS = exhaustiveCoreMemberKeys([
   'renderColumns',
   'indexById',
   'focus',
+  'rowAttrKeys',
   '__columnValues',
 ]);
 

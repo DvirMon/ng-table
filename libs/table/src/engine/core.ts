@@ -12,6 +12,7 @@ import { runPipeline, type RowTransform } from './pipeline';
 import { runRenderStages, type RenderNodeTransform } from './render-stages';
 import { buildDefaultRenderNodes, normalizeTrackBy, unionIdSets } from './rows';
 import { createRowRuleState, DEFAULT_ROW_RULE_FIELDS, type OwnedRowRule } from './row-rules/state';
+import type { RowMetaKey } from './row-rules/types';
 import type { ResolvedStage } from './stage-order';
 import type { ParentLink, TableCore, TableEngineConfig } from './types';
 import { createWritableView } from './writable-view';
@@ -42,6 +43,8 @@ export interface TableCoreHandle<TRow> {
   readonly parentLink: { value?: ParentLink<TRow> };
   /** Every contributed row rule, filled by `composeTable()`'s fold before any row is read. */
   readonly rowRules: OwnedRowRule<TRow>[];
+  /** The distinct keys among `rowRules` that opted in to an `attr`, filled with `rowRules`. */
+  readonly rowAttrKeys: RowMetaKey<unknown>[];
 }
 
 /**
@@ -64,6 +67,7 @@ export function createTableCore<TRow>(config: TableEngineConfig<TRow>): TableCor
   const contextSources: Signal<ReadonlySet<RowId>>[] = [];
   const parentLink: TableCoreHandle<TRow>['parentLink'] = {};
   const rowRules: OwnedRowRule<TRow>[] = [];
+  const rowAttrKeys: RowMetaKey<unknown>[] = [];
   // Always runs first, never replaced — the `RenderNode[]` seed every render stage chain
   // starts from.
   const seedRenderNodes = buildDefaultRenderNodes(trackBy);
@@ -188,5 +192,6 @@ export function createTableCore<TRow>(config: TableEngineConfig<TRow>): TableCor
     contextRows: context,
     parentLink,
     rowRules,
+    rowAttrKeys,
   };
 }
