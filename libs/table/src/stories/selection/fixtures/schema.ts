@@ -6,7 +6,7 @@ import type { SelectionRow } from './types';
 // type binds `TRow` for the builder below.
 const selectionData = (): readonly SelectionRow[] | undefined => undefined;
 
-/** `locked` is data, not a column — it drives `enableRowSelection` and a per-row badge, so it
+/** `locked` is data, not a column — it drives the `selectable` rule and a per-row badge, so it
  * never needs its own cell. */
 export const selectionColumns = createColumns(selectionData, (col) => [col('name'), col('dept')]);
 

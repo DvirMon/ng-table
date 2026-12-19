@@ -61,6 +61,7 @@ export type {
   SelectionMembers,
 } from './api/features/with-selection';
 export { selectAllIds } from './api/features/with-selection/utils';
+export { selectable } from './api/features/with-selection/schema';
 export type {
   EditingState,
   EditingUpdater,

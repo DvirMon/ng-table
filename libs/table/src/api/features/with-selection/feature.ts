@@ -3,12 +3,11 @@ import { Subject, type Observable } from 'rxjs';
 import { pruneByIds } from '../../../engine/rows';
 import type { Feature, RowOf, TableFeatureSpec } from '../../../engine/types';
 import { createTableFeature } from '../../create-table-feature';
-import type { RowSchemaFn } from '../../../schema/row-schema';
+import { SELECTABLE } from './schema';
+import { collectRowRules, type RowSchemaFn } from '../../../schema/row-schema';
 import type { DerivedDict, RowId, TableStore } from '../../types';
 
 export interface WithSelectionConfig<TRow> {
-  /** Whether a row may be selected at all. Default: `true`. */
-  enableRowSelection?: boolean | ((row: TRow) => boolean);
   /** Whether a row may be co-selected with others. Default: `true`. */
   enableMultiRowSelection?: boolean | ((row: TRow) => boolean);
   initialSelection?: RowId[];
@@ -38,15 +37,18 @@ export interface SelectionMembers {
   deselect(ids: RowId[], opts?: SelectionWriteOptions): void;
   clearSelection(opts?: SelectionWriteOptions): void;
   selectionStateOf(ids: readonly RowId[]): 'none' | 'some' | 'all';
-  /** The row-selectability gate, read-side — `enableRowSelection` for one id, permissive for
+  /** The row-selectability gate, read-side — the `selectable` rules for one id, permissive for
    *  an unresolvable id. Lets a caller pre-filter its own denominator (e.g. before
-   *  `selectionStateOf()`) against the same predicate `select()` enforces, instead of
-   *  duplicating `enableRowSelection`'s logic at the call site. */
+   *  `selectionStateOf()`) against the same gate `select()` enforces, instead of
+   *  duplicating the rules at the call site. */
   isSelectable(id: RowId): boolean;
 }
 
 /** The slice of the accumulating store this feature reads, row-typed via `RowOf<In>`. */
-type SelectionInput<In> = Pick<TableStore<RowOf<In>>, 'rows' | 'trackBy'>;
+type SelectionInput<In> = Pick<
+  TableStore<RowOf<In>>,
+  'rows' | 'trackBy' | 'indexById' | 'rowRuleFields'
+>;
 
 /** Normalizes an `enable*` config field into a per-row predicate, permissive by default. */
 function toRowPredicate<TRow>(
@@ -61,10 +63,9 @@ function toRowPredicate<TRow>(
  * with the state they guard.
  */
 function buildSelectionSpec<TRow>(
-  input: Pick<TableStore<TRow>, 'rows' | 'trackBy'>,
+  input: Pick<TableStore<TRow>, 'rows' | 'trackBy' | 'indexById' | 'rowRuleFields'>,
   config: WithSelectionConfig<TRow>,
 ): TableFeatureSpec<TRow, SelectionMembers> {
-  const canSelect = toRowPredicate(config.enableRowSelection);
   const canMultiSelect = toRowPredicate(config.enableMultiRowSelection);
 
   const selectedIds = signal(new Set<RowId>());
@@ -78,9 +79,10 @@ function buildSelectionSpec<TRow>(
   }
 
   // Row-selectability gate — contract in docs/1-state/features/selection.md.
+  // An id with no row in `data` is permissive. An unwritten `SELECTABLE` key reads `undefined`.
   function isSelectable(id: RowId): boolean {
-    const row = resolveRow(id);
-    return row === undefined || canSelect(row);
+    const hasRow = input.indexById().has(id);
+    return !hasRow || input.rowRuleFields(id).meta(SELECTABLE)() !== false;
   }
 
   function applyRowSelectionGate(ids: readonly RowId[]): readonly RowId[] {
@@ -174,11 +176,14 @@ function buildSelectionSpec<TRow>(
     return selectedCount === ids.length ? 'all' : 'some';
   }
 
-  // Written directly into the signal, never routed through `select()` (which emits). Still
-  // subject to the row-selection gate and the multi-select truncation rule — a write in
-  // every sense but emission.
-  const seedIds = applyMultiSelectRule(applyRowSelectionGate(config.initialSelection ?? []));
-  selectedIds.set(new Set(seedIds));
+  // Seeded in `setup`, not the factory body: the engine registers this feature's row rules only
+  // after the factory returns. Written directly into the signal, never routed through `select()`
+  // (which emits). Still subject to the row-selection gate and the multi-select truncation
+  // rule — a write in every sense but emission.
+  function seedInitialSelection(): void {
+    const seedIds = applyMultiSelectRule(applyRowSelectionGate(config.initialSelection ?? []));
+    selectedIds.set(new Set(seedIds));
+  }
 
   // Removal reconciliation, not a write verb — prunes silently, no `selectionChanged`.
   function onRowsRemoved(ids: readonly RowId[]): void {
@@ -199,6 +204,8 @@ function buildSelectionSpec<TRow>(
       selectionStateOf,
       isSelectable,
     },
+    rowRules: collectRowRules(config.schema),
+    setup: seedInitialSelection,
     onDestroy: () => selectionChangedSource.complete(),
     onRowsRemoved,
   };
