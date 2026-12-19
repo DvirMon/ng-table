@@ -1,0 +1,74 @@
+/* Layered after story-host.css. */
+
+.row-schema-story__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-block-end: 0.75rem;
+  font-size: 0.85rem;
+}
+
+.row-schema-story__banner {
+  margin-block-end: 0.75rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid #374151;
+  border-radius: 0.35rem;
+  background: #1f2937;
+  font-size: 0.85rem;
+}
+
+.row-schema-story__cell--control {
+  width: 2.5rem;
+  text-align: center;
+}
+
+/* Hidden rows are the consumer's call: the library only writes data-hidden. */
+.row-schema-story__table tr[data-hidden] {
+  display: none;
+}
+
+.row-schema-story__table--reveal tr[data-hidden] {
+  display: table-row;
+  opacity: 0.45;
+  font-style: italic;
+}
+
+/* The custom key's attribute, written by the row directive. */
+.row-schema-story__table tr[data-priority='high'] > :nth-child(2) {
+  box-shadow: inset 3px 0 0 #f87171;
+}
+
+.row-schema-story__table tr[data-priority='normal'] > :nth-child(2) {
+  box-shadow: inset 3px 0 0 #fbbf24;
+}
+
+.row-schema-story__table tr[data-priority='low'] > :nth-child(2) {
+  box-shadow: inset 3px 0 0 #6b7280;
+}
+
+.row-schema-story__row--selected {
+  background: #1e3a8a;
+}
+
+.row-schema-story__toggle[data-expanded] {
+  rotate: 90deg;
+}
+
+/* A row the expandable rule rejects: the toggle is disabled and carries data-expandable="false". */
+.row-schema-story__toggle[data-expandable='false'] {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.row-schema-story__panel {
+  padding: 0.5rem 0.6rem;
+  font-size: 0.85rem;
+  color: #d1d5db;
+}
+
+.row-schema-story__badge {
+  margin-inline-start: 0.4rem;
+  font-size: 0.7rem;
+  color: #9ca3af;
+}

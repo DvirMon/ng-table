@@ -1,0 +1,78 @@
+import type { TicketRow } from './types';
+
+/** `k3` and `k6` are archived (hidden by the rule), so arrow keys and select-all have rows to
+ * skip. `k4` is locked (cannot be selected), `k2` and `k7` are sealed (cannot expand). */
+export const TICKET_ROWS_MOCK: TicketRow[] = [
+  {
+    id: 'k1',
+    name: 'Billing rewrite',
+    status: 'open',
+    locked: false,
+    sealed: false,
+    priority: 'high',
+    detail: 'Move invoicing to the new ledger.',
+  },
+  {
+    id: 'k2',
+    name: 'Invoice export',
+    status: 'open',
+    locked: false,
+    sealed: true,
+    priority: 'normal',
+    detail: 'Sealed: no detail.',
+  },
+  {
+    id: 'k3',
+    name: 'Legacy CSV import',
+    status: 'archived',
+    locked: false,
+    sealed: false,
+    priority: 'low',
+    detail: 'Archived.',
+  },
+  {
+    id: 'k4',
+    name: 'Audit sign-off',
+    status: 'open',
+    locked: true,
+    sealed: false,
+    priority: 'high',
+    detail: 'Locked for the auditors.',
+  },
+  {
+    id: 'k5',
+    name: 'Move queue workers',
+    status: 'open',
+    locked: false,
+    sealed: false,
+    priority: 'normal',
+    detail: 'Drain, then switch hosts.',
+  },
+  {
+    id: 'k6',
+    name: 'Retire cron host',
+    status: 'archived',
+    locked: false,
+    sealed: false,
+    priority: 'low',
+    detail: 'Archived.',
+  },
+  {
+    id: 'k7',
+    name: 'Docs refresh',
+    status: 'open',
+    locked: false,
+    sealed: true,
+    priority: 'low',
+    detail: 'Sealed: no detail.',
+  },
+  {
+    id: 'k8',
+    name: 'Support rota',
+    status: 'open',
+    locked: false,
+    sealed: false,
+    priority: 'high',
+    detail: 'Weekend cover is thin.',
+  },
+];
