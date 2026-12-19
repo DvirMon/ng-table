@@ -444,6 +444,25 @@ describe('wireColumnsSchemaAsync (via a column set’s schema)', () => {
       expect('order' in (captured as object)).toBe(false);
     });
 
+    it('stateOf reads hidden: false for a declared column dropped by setColumns', () => {
+      const store = makeStore({
+        trackBy: 'id',
+        columns: createColumns(
+          signal<Row[]>([]),
+          (col) => [col('name', { hidden: true }), col('status')],
+          (path) => {
+            hidden(path.status, { when: (ctx) => ctx.stateOf(path.name).hidden });
+          },
+        ),
+      });
+
+      expect(store.columns().find((c) => c.id === 'status')?.hidden).toBe(true);
+
+      store.columns.update(setColumns<Row, 'name' | 'status'>([{ id: 'status' }]));
+
+      expect(store.columns().find((c) => c.id === 'status')?.hidden).toBe(false);
+    });
+
     it('naming an undeclared column id throws, naming createColumns and the id', () => {
       const store = makeStore({
         trackBy: 'id',
