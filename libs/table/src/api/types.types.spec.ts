@@ -1,4 +1,5 @@
 import { describe, expectTypeOf, it } from 'vitest';
+import { DEFAULT_ROW_RULE_FIELDS } from '../engine/row-rules/state';
 import type { FocusTarget, RenderRow, RowId } from './types';
 
 /**
@@ -38,6 +39,7 @@ describe('RenderRow.parentId', () => {
         data: { id: 1, name: 'Ada' },
         index: 0,
         cells: {},
+        ...DEFAULT_ROW_RULE_FIELDS,
       };
       expectTypeOf(row).toEqualTypeOf<RenderRow<Row>>();
     });

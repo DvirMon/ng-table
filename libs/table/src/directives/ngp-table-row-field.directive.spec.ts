@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { form, type FieldTree } from '@angular/forms/signals';
 
 import { NgpTableRowFieldDirective } from './ngp-table-row-field.directive';
+import { DEFAULT_ROW_RULE_FIELDS } from '../engine/row-rules/state';
 import type { MockRow } from '../table.mock';
 import type { RenderRow } from '../api/types';
 
@@ -20,6 +21,7 @@ function mockRow(overrides: Partial<RenderRow<MockRow>> = {}): RenderRow<MockRow
     data: { id: 1, name: 'Ada' },
     index: 0,
     cells: {},
+    ...DEFAULT_ROW_RULE_FIELDS,
     ...overrides,
   };
 }
@@ -32,6 +34,7 @@ function mockGroupRow(overrides: Partial<RenderRow<MockRow>> = {}): RenderRow<Mo
     data: null,
     index: 0,
     cells: {},
+    ...DEFAULT_ROW_RULE_FIELDS,
     ...overrides,
   };
 }
