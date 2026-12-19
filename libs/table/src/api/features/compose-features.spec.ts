@@ -10,6 +10,8 @@ import {
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { HIDDEN } from '../../engine/columns';
+import { createRowMetaKey, or } from '../../engine/row-rules/keys';
+import type { RowMetaKey } from '../../engine/row-rules/types';
 import type { Feature, Shape, TableFeatureSpec } from '../../engine/types';
 import { stage } from '../../schema/stage-rules';
 import { stageSchema } from '../../schema/stage-schema';
@@ -665,6 +667,36 @@ describe('composeFeatures', () => {
       ctx.set(new Set([3]));
 
       expect(contextRowIds(store)).toEqual([3]);
+    });
+  });
+
+  describe('rowRules (#297)', () => {
+    function fFlagsRow(
+      key: RowMetaKey<boolean>,
+      id: RowId,
+      displayName: string,
+    ): Feature<Store, NoMembers> {
+      return named(
+        displayName,
+        createTableFeature((): TableFeatureSpec<MockRow, NoMembers> => ({
+          rowRules: [{ key, rule: (ctx) => ctx.value().id === id }],
+        })),
+      );
+    }
+
+    it('forwards row rule slots from every inner feature', () => {
+      const FLAG = createRowMetaKey<boolean>(or());
+      const store = makeStore(
+        signal([...mockRows]),
+        composeFeatures(fFlagsRow(FLAG, 1, 'fFlagA'), fFlagsRow(FLAG, 3, 'fFlagB')),
+      );
+
+      expect(
+        store
+          .renderRows()
+          .filter((row) => row.meta(FLAG)())
+          .map((row) => row.id),
+      ).toEqual([1, 3]);
     });
   });
 

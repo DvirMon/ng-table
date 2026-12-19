@@ -77,6 +77,7 @@ const PIPELINE_BEHAVIOR_KEYS = [
   'expandedRows',
   'contextRows',
   'parentLink',
+  'rowRules',
 ] as const;
 
 /**
@@ -108,6 +109,7 @@ function mergeDerivedSpec<TRow, Out extends object, D extends DerivedDict>(
     expandedRows: spec.expandedRows,
     contextRows: spec.contextRows,
     parentLink: spec.parentLink,
+    rowRules: spec.rowRules,
     setup: chainCallbacks(spec.setup, derivedSpec.setup),
     onDestroy: chainCallbacks(spec.onDestroy, derivedSpec.onDestroy),
     onRowsRemoved: chainCallbacks(spec.onRowsRemoved, derivedSpec.onRowsRemoved),

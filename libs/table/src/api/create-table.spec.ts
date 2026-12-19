@@ -13,6 +13,7 @@ import { columnSchema } from '../columns-schema/schema';
 import { hidden } from '../columns-schema/rules';
 import { reorderColumns, setColumns, toggleColumnHidden } from '../mutations/update-columns';
 import type { ColumnSchema, ColumnsSchemaFn } from '../columns-schema/types';
+import { HIDDEN } from '../engine/row-rules/keys';
 import type { Feature, RowOf, Shape, TableFeatureSpec } from '../engine/types';
 import { stage } from '../schema/stage-rules';
 import { stageSchema } from '../schema/stage-schema';
@@ -362,6 +363,39 @@ describe('createTable', () => {
     );
 
     expect(store.rows().map((row) => row.id)).toEqual(['r2']);
+  });
+
+  it('keeps the feature’s own row rule slot when it has a derive block', () => {
+    const withRulesAndDerive = createTableFeature(
+      (_input: TableStore<Row>): TableFeatureSpec<Row, {}> => ({
+        rowRules: [{ key: HIDDEN, rule: (ctx) => ctx.value().id === 'r2' }],
+      }),
+      () => ({ members: { extra: signal(1).asReadonly() } }),
+    );
+    const withRulingBlock = createTableFeature(
+      () => ({ members: { count: 3 } }),
+      () => ({ rowRules: [] }),
+    );
+
+    const store = TestBed.runInInjectionContext(() =>
+      createTable(
+        signal<Row[]>(makeStatusRows()),
+        { trackBy: 'id', columns: makeColumns() },
+        withRulesAndDerive,
+      ),
+    );
+
+    expect(
+      store
+        .renderRows()
+        .filter((row) => row.hidden())
+        .map((row) => row.id),
+    ).toEqual(['r2']);
+    expect(() =>
+      TestBed.runInInjectionContext(() =>
+        createTable(signal<Row[]>([]), { trackBy: 'id', columns: makeColumns() }, withRulingBlock),
+      ),
+    ).toThrow(/may only contribute members, but it declared rowRules/);
   });
 
   it('rejects a derive block that declares contextRows, naming it', () => {

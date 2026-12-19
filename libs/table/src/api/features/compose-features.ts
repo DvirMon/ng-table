@@ -5,6 +5,7 @@ import type { RenderNodeTransform, RenderStage } from '../../engine/render-stage
 import { unionIdSets } from '../../engine/rows';
 import { describeInnerFeature, SlotRegistry } from '../../engine/slots';
 import type { ParentLink, StageContext, TableFeatureSpec } from '../../engine/types';
+import type { RowRuleEntry } from '../../engine/row-rules/types';
 import type { StageRule } from '../../schema/stage-rules';
 import type { AnyTableFeature, RowId } from '../types';
 import type { ComposeFeaturesOverloads } from './compose-features.overloads';
@@ -78,6 +79,7 @@ function foldInnerFeatures(
   const expandedRowsSignals: Signal<ReadonlySet<RowId>>[] = [];
   const contextRowsSignals: Signal<ReadonlySet<RowId>>[] = [];
   let parentLink: ParentLink<unknown> | undefined;
+  const rowRules: RowRuleEntry<unknown>[] = [];
   const setups: (() => void)[] = [];
   const onDestroys: (() => void)[] = [];
   const onRowsRemoveds: ((ids: readonly RowId[]) => void)[] = [];
@@ -108,6 +110,10 @@ function foldInnerFeatures(
     if (spec.contextRows) {
       contextRowsSignals.push(spec.contextRows);
     }
+    // Accumulates; the outer fold checks single-writer keys against the merged list.
+    if (spec.rowRules) {
+      rowRules.push(...spec.rowRules);
+    }
     // Single-claim (ADR-0028). Claimed here so a second inner contributor throws naming both
     // inner positions — the outer fold only ever sees the merged result.
     if (spec.parentLink) {
@@ -134,6 +140,7 @@ function foldInnerFeatures(
   const hasExpandedRows = expandedRowsSignals.length > 0;
   const hasContextRows = contextRowsSignals.length > 0;
   const hasParentLink = parentLink !== undefined;
+  const hasRowRules = rowRules.length > 0;
   const hasSetup = setups.length > 0;
   const hasOnDestroy = onDestroys.length > 0;
   const hasOnRowsRemoved = onRowsRemoveds.length > 0;
@@ -157,6 +164,7 @@ function foldInnerFeatures(
         }
       : {}),
     ...(hasParentLink ? { parentLink } : {}),
+    ...(hasRowRules ? { rowRules } : {}),
     ...(hasSetup ? { setup: runInOrder(setups) } : {}),
     ...(hasOnDestroy ? { onDestroy: runInOrder(onDestroys) } : {}),
     ...(hasOnRowsRemoved ? { onRowsRemoved: runInOrder(onRowsRemoveds) } : {}),

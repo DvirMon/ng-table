@@ -19,6 +19,7 @@ import { createTableCore, type TableCoreHandle } from './core';
 import { findUnrenderedId, recoverFocus } from './focus';
 import type { PipelineStage, RowTransform } from './pipeline';
 import type { RenderNodeTransform, RenderStage } from './render-stages';
+import { registerRowRules } from './row-rules/state';
 import { diffRemovedIds } from './rows';
 import { describeFeature, describeInternalFeature, SlotRegistry } from './slots';
 import { resolveStageOrder, type LabelledStageRule } from './stage-order';
@@ -212,6 +213,11 @@ function foldFeatures<TRow>(
     // Accumulates rather than single-claims, like `expandedRows`.
     if (spec.contextRows) {
       handle.contextSources.push(spec.contextRows);
+    }
+
+    // Accumulates (ADR-0031); a key without a reducer takes one writer.
+    if (spec.rowRules) {
+      registerRowRules(handle.rowRules, spec.rowRules, label);
     }
 
     // Single-claim (ADR-0028) — a second contribution throws, naming both features.
