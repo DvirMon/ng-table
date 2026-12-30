@@ -36,6 +36,35 @@ interface VirtualScrollState {
 - `estimatedRowHeight` config seeds initial range math; per-row measured height can refine it once rendered (open question below).
 - `scrollToIndex(i)` operates against `renderRows()` indices — a group header and a leaf row are equally addressable positions.
 
+## Focus contract
+
+Fixed by the keyboard model ([ADR-0030](../../adr/0030-table-wide-keyboard-model.md); decisions
+K13 and K13b). `withVirtualScroll()` is not built; its design must meet this.
+
+**Position.** `table.focus()` returns a `FocusTarget` or `null`. It holds ids, never an element, so
+it survives a row being unmounted:
+
+| `area`   | Addresses                                                   | Row the window must keep |
+| -------- | ----------------------------------------------------------- | ------------------------ |
+| `header` | `columnId`                                                  | none                     |
+| `body`   | `rowId` + `columnId` (`null`: row focus or a group header)  | `rowId`                  |
+| `panel`  | `rowId`                                                     | `rowId`, with its panel  |
+
+**Render order.** `table.renderRows()` is the source of truth for row order and
+`table.renderColumns()` for column order. Navigation computes the next target from them, never from
+DOM siblings. "Rendered" in `table.focus.moveTo()` means present in these lists, not mounted in the
+window, so an off-window row is a valid target.
+
+**Keep mounted.** `withVirtualScroll()` reads `table.focus()` and renders that row in addition to the
+window, wherever the user scrolls (mouse wheel, scrollbar). DOM focus never falls to `<body>`, and
+the next arrow key continues from that row and scrolls back to it.
+
+**Scroll, then focus.** When the directive moves DOM focus to a row outside the window, it first
+asks for a scroll with `scrollToIndex(i)`, where `i` is the row's index in `renderRows()`, and calls
+`.focus()` after the render that mounts it. This covers arrow and Page keys, `moveTo(…, {
+focusElement: true })`, and a focused row that moves on sort or live update (K9c). When focus is
+outside the grid and no `focusElement` was asked, nothing scrolls (K9d).
+
 ## Methods (sketch)
 
 | Method                         | Description                                             |
