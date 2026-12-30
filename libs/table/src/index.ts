@@ -141,8 +141,13 @@ export { createWritableView } from './engine/writable-view';
 export type { WritableView } from './engine/writable-view';
 export { pruneByIds, resolveIndex } from './engine/rows';
 export { mapNodes } from './engine/render-stages';
-export type { RenderNode, RenderStageRegistry } from './engine/render-stages';
+export type {
+  RenderNode,
+  RenderNodeTransform,
+  RenderStage,
+  RenderStageRegistry,
+} from './engine/render-stages';
 export type { ColumnRuleEntry, ColumnRuleRegistry } from './engine/columns';
-export type { PipelineStageRegistry } from './engine/pipeline';
+export type { PipelineStage, PipelineStageRegistry, RowTransform } from './engine/pipeline';
 export { stageSchema } from './schema/stage-schema';
 export { stage } from './schema/stage-rules';
