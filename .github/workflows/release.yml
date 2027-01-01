@@ -1,0 +1,99 @@
+# Stages @ngp/table on npm. Manual only; never runs on push or tag.
+#
+# Before dispatching, on a normal PR merged to main:
+#   npx nx release version -p shared-table
+#   npm run table:catalog   (api.json stores the version; CI compares it)
+#   npx nx release changelog <version> -p shared-table
+# Version plans live in .nx/version-plans/.
+#
+# Auth is npm trusted publishing (OIDC): no npm token secret. The trusted
+# publisher on npmjs.com must name this file, and the package must already
+# exist, so the owner publishes the first version by hand.
+#
+# `npm stage publish` does not make the version public. The owner approves it
+# with 2FA (`npm stage approve`), then publishes the draft GitHub release.
+# Pin actions by SHA at install.
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  stage:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      # Staged publishing needs npm 11.15 or later.
+      - run: npm install -g npm@^11.15.0
+
+      - run: npm ci --prefer-offline --no-audit --fund=false
+
+      - run: npx nx run shared-table:typecheck
+
+      - run: npx nx run shared-table:test
+
+      - run: npx ngc -p libs/table/tsconfig.examples.json --noEmit
+
+      - run: npm run table:catalog:check
+
+      - run: npm run table:readme:check
+
+      - run: npx nx run shared-table:build --skip-nx-cache
+
+      - run: node tools/check-package.mjs dist/libs/table
+
+      - name: List tarball contents
+        run: npm pack --dry-run
+        working-directory: dist/libs/table
+
+      - id: version
+        run: echo "version=$(node -p "require('./dist/libs/table/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Stage on npm
+        run: npm stage publish --access public
+        working-directory: dist/libs/table
+
+  github-release:
+    needs: stage
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.stage.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Draft GitHub release
+        run: |
+          # This version's changelog section, up to the next version heading.
+          awk -v v="$VERSION" '
+            /^## / { found = ($2 == v) ; next }
+            found
+          ' libs/table/CHANGELOG.md > notes.md
+          if [ -s notes.md ]; then
+            notes=(--notes-file notes.md)
+          else
+            notes=(--generate-notes)
+          fi
+          gh release create "shared-table@$VERSION" --draft \
+            --target "$GITHUB_SHA" --title "@ngp/table $VERSION" "${notes[@]}"

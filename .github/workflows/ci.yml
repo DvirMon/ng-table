@@ -40,6 +40,15 @@ jobs:
             run: npx nx affected -t test --exclude=ng-table
           - check: build
             run: npx nx affected -t build
+          # The npm package: agent docs match the source, README samples
+          # compile, and the built package holds what it should.
+          - check: package
+            run: |
+              npx ngc -p libs/table/tsconfig.examples.json --noEmit
+              npm run table:catalog:check
+              npm run table:readme:check
+              npx nx run shared-table:build
+              node tools/check-package.mjs dist/libs/table
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -49,6 +58,8 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: 22
+          # Angular needs 22.22.3 or later; the runner's cached 22 can be older.
+          check-latest: true
           cache: 'npm'
 
       - run: npm ci --prefer-offline --no-audit --fund=false
