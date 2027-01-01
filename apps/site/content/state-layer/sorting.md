@@ -43,8 +43,9 @@ withSorting({ multi: true });
 
 ## Server-side sorting
 
-With `manual: true`, the table updates its sort state but does not sort rows itself. React to
-`sortChanged` with your own `effect()`, fetch sorted data, and write it to your `data` signal.
+With `manual: true`, the table updates its sort state but does not sort rows itself. Subscribe to
+`sortChanged` (an RxJS `Observable`), or read `sorting()` in your own `effect()`, then fetch sorted
+data and write it to your `data` signal.
 
 ## Per-column rules
 
