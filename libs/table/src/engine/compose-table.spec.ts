@@ -291,6 +291,8 @@ describe('composeTable', () => {
         index: 0,
         sourceIndex: 0,
         cells: { name: 'Charlie', age: 40 },
+        hidden: expect.any(Function),
+        meta: expect.any(Function),
       },
       {
         id: 'r2',
@@ -301,6 +303,8 @@ describe('composeTable', () => {
         index: 1,
         sourceIndex: 1,
         cells: { name: 'Ann', age: 25 },
+        hidden: expect.any(Function),
+        meta: expect.any(Function),
       },
     ]);
   });
@@ -530,6 +534,8 @@ describe('composeTable', () => {
         index: 0,
         sourceIndex: undefined,
         cells: { touched: true },
+        hidden: expect.any(Function),
+        meta: expect.any(Function),
       },
       {
         id: 'r1',
@@ -541,6 +547,8 @@ describe('composeTable', () => {
         index: 1,
         sourceIndex: 0,
         cells: { name: 'Charlie', age: 40 },
+        hidden: expect.any(Function),
+        meta: expect.any(Function),
       },
       {
         id: 'r2',
@@ -552,6 +560,8 @@ describe('composeTable', () => {
         index: 2,
         sourceIndex: 1,
         cells: { name: 'Ann', age: 25 },
+        hidden: expect.any(Function),
+        meta: expect.any(Function),
       },
     ]);
   });
