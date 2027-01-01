@@ -1,0 +1,4 @@
+- `withFiltering({ schema })`; the schema returns an object.
+- Inputs write `table.filters.<key>().value`.
+- "All" must clear the category filter (`null`), not set `''`. Not checked.
+- Likely mistake: a schema with a block body that returns nothing.
