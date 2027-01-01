@@ -12,7 +12,8 @@ NGP Table separates what a table _knows_ from what it _shows_.
    feature's state as signals.
 2. **Columns layer.** `columnSchema()` declares per-column rules such as visibility.
 3. **UI layer.** Attribute directives like `ngpTable` and `ngpTableCell` connect your own
-   markup to the state. They never insert, remove or reorder DOM.
+   markup to the state. They never insert, remove or reorder DOM;
+   the one exception is the structural `ngpTableRowField` from `@ngp/table/forms`.
 
 ## Features compose as arguments
 

@@ -32,7 +32,7 @@
     "title": "Three layers",
     "section": "0. Getting Started",
     "breadcrumb": "0. Getting Started › Introduction › Three layers",
-    "body": "State layer. createTable() returns a table instance that owns rows, columns and every feature's state as signals. Columns layer. columnSchema() declares per-column rules such as visibility. UI layer. Attribute directives like ngpTable and ngpTableCell connect your own markup to the state. They never insert, remove or reorder DOM.",
+    "body": "State layer. createTable() returns a table instance that owns rows, columns and every feature's state as signals. Columns layer. columnSchema() declares per-column rules such as visibility. UI layer. Attribute directives like ngpTable and ngpTableCell connect your own markup to the state. They never insert, remove or reorder DOM; the one exception is the structural ngpTableRowField from @ngp/table/forms.",
     "entryOrder": 1
   },
   {
@@ -86,7 +86,7 @@
     "title": "Server-side sorting",
     "section": "1. State Layer",
     "breadcrumb": "1. State Layer › Sorting › Server-side sorting",
-    "body": "With manual: true, the table updates its sort state but does not sort rows itself. React to sortChanged with your own effect(), fetch sorted data, and write it to your data signal.",
+    "body": "With manual: true, the table updates its sort state but does not sort rows itself. Subscribe to sortChanged (an RxJS Observable), or read sorting() in your own effect(), then fetch sorted data and write it to your data signal.",
     "entryOrder": 2
   },
   {
