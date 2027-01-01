@@ -43,6 +43,11 @@ export default [
     }
   },
   {
+    // Consumer samples: they import the package by name, as an app would.
+    files: ['**/guide/examples/**/*.ts', '**/evals/**/*.ts'],
+    rules: { '@nx/enforce-module-boundaries': 'off' }
+  },
+  {
     files: ['**/*.html'],
     rules: {}
   }
