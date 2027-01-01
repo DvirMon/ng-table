@@ -5,7 +5,7 @@
   "license": "MIT",
   "private": true,
   "engines": {
-    "node": ">=22.6"
+    "node": "^22.22.3 || ^24.15.0 || >=26"
   },
   "scripts": {
     "prepare": "git config core.hooksPath .githooks",
@@ -19,42 +19,47 @@
     "table:status": "node --experimental-strip-types libs/table/tools/generate-status.ts",
     "table:overloads": "node --experimental-strip-types libs/table/tools/generate-overloads.ts",
     "table:overloads:check": "node --experimental-strip-types libs/table/tools/generate-overloads.ts --check",
+    "table:catalog": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON libs/table/tools/generate-catalog.ts",
+    "table:catalog:check": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON libs/table/tools/generate-catalog.ts --check --examples",
+    "table:readme:check": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON libs/table/tools/check-readme.ts",
     "llms": "node --experimental-strip-types tools/generate-llms-txt.mts",
     "llms:check": "node --experimental-strip-types tools/generate-llms-txt.mts --check",
     "site:content": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON apps/site/tools/generate-content.mts",
     "site:content:check": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON apps/site/tools/generate-content.mts --check"
   },
   "dependencies": {
-    "@angular/common": "22.2.2",
-    "@angular/compiler": "22.2.2",
-    "@angular/core": "22.2.2",
-    "@angular/forms": "22.2.2",
-    "@angular/platform-browser": "22.2.2",
-    "@angular/router": "22.2.2",
+    "@angular/common": "22.3.4",
+    "@angular/compiler": "22.3.4",
+    "@angular/core": "22.3.4",
+    "@angular/forms": "22.3.4",
+    "@angular/platform-browser": "22.3.4",
+    "@angular/router": "22.3.4",
     "@ng-icons/core": "^36.1.0",
     "@ng-icons/lucide": "^36.1.0",
     "ng-primitives": "^0.131.2",
     "rxjs": "~7.8.0"
   },
   "devDependencies": {
-    "@angular-devkit/build-angular": "22.2.2",
-    "@angular-devkit/core": "22.2.2",
-    "@angular-devkit/schematics": "22.2.2",
-    "@angular/build": "22.2.2",
-    "@angular/cli": "22.2.2",
-    "@angular/compiler-cli": "22.2.2",
-    "@angular/language-service": "22.2.2",
+    "@angular-devkit/build-angular": "22.3.2",
+    "@angular-devkit/core": "22.3.2",
+    "@angular-devkit/schematics": "22.3.2",
+    "@angular/build": "22.3.2",
+    "@angular/cli": "22.3.2",
+    "@angular/compiler-cli": "22.3.4",
+    "@angular/language-service": "22.3.4",
     "@eslint/js": "^10.0.1",
-    "@nx/angular": "23.3.0",
-    "@nx/eslint": "23.3.0",
-    "@nx/eslint-plugin": "23.3.0",
-    "@nx/js": "23.3.0",
-    "@nx/storybook": "23.3.0",
-    "@nx/vite": "23.3.0",
-    "@nx/vitest": "23.3.0",
-    "@nx/web": "23.3.0",
-    "@nx/workspace": "23.3.0",
-    "@schematics/angular": "22.2.2",
+    "@modelcontextprotocol/client": "2.4.0",
+    "@modelcontextprotocol/server": "2.4.0",
+    "@nx/angular": "23.3.3",
+    "@nx/eslint": "23.3.3",
+    "@nx/eslint-plugin": "23.3.3",
+    "@nx/js": "23.3.3",
+    "@nx/storybook": "23.3.3",
+    "@nx/vite": "23.3.3",
+    "@nx/vitest": "23.3.3",
+    "@nx/web": "23.3.3",
+    "@nx/workspace": "23.3.3",
+    "@schematics/angular": "22.3.2",
     "@storybook/addon-docs": "10.6.1",
     "@storybook/angular-vite": "10.6.1",
     "@swc-node/register": "1.12.1",
@@ -75,7 +80,7 @@
     "marked": "^18.3.0",
     "msw": "^3.0.3",
     "msw-storybook-addon": "^3.0.0",
-    "nx": "23.3.0",
+    "nx": "23.3.3",
     "playwright": "^1.64.0",
     "prettier": "~3.9.10",
     "shiki": "^4.6.0",
@@ -85,11 +90,17 @@
     "typescript-eslint": "8.71.1",
     "vite": "8.3.4",
     "vitest": "5.0.4",
-    "yaml": "^2.9.0"
+    "yaml": "^2.9.0",
+    "zod": "4.6.7"
   },
   "msw": {
     "workerDirectory": [
       "libs/table/public"
     ]
+  },
+  "overrides": {
+    "@swc/cli": {
+      "chokidar": "^6.0.0"
+    }
   }
 }
