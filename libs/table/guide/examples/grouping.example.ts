@@ -12,7 +12,7 @@ import {
   removeGroupLevel,
   withGrouping,
   withTree,
-} from '@ngp/table';
+} from 'ng-signal-table';
 
 interface Sale {
   id: number;

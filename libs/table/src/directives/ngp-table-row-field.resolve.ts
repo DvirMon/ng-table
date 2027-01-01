@@ -3,7 +3,7 @@ import type { FieldTree } from '@angular/forms/signals';
 // `/forms` code: must import the primary entry point by package name. The rule
 // sees this folder as part of the primary entry.
 // eslint-disable-next-line @nx/enforce-module-boundaries
-import type { RenderRow } from '@ngp/table';
+import type { RenderRow } from 'ng-signal-table';
 
 /**
  * Narrows the result of indexing a Signal Forms array field to `FieldTree<TRow>`, using

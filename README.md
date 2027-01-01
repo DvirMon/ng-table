@@ -1,6 +1,6 @@
 # ng-table
 
-Nx workspace for **`@ngp/table`** — a signal-based, attribute-only data table engine for Angular — and its docs site.
+Nx workspace for **`ng-signal-table`** — a signal-based, attribute-only data table engine for Angular — and its docs site.
 
 | Project        | Path         | What it is                                                                                                                                        |
 | -------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |

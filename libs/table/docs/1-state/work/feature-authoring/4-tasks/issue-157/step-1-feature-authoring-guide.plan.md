@@ -30,7 +30,7 @@ the spec keys: `members`, `stages`, `renderStages`, `setup`,
 `onRowsRemoved`.
 
 **2. The exported surface.** List every symbol an author
-imports from `@ngp/table`: `createTableFeature`,
+imports from `ng-signal-table`: `createTableFeature`,
 `composeFeatures`, `TableFeatureSpec`, `Feature`, `Shape`,
 `RowOf`, `StageContext`, `WritableView`, `createWritableView`,
 `pruneByIds`, `resolveIndex`, `RenderNode`, `mapNodes`,
@@ -50,7 +50,7 @@ renderStages: stageSchema('render', (s) => {
 Register the new key so `s.pin` is a legal handle:
 
 ```ts
-declare module '@ngp/table' {
+declare module 'ng-signal-table' {
   interface RenderStageRegistry {
     pin: true;
   }
@@ -96,7 +96,7 @@ on the rows it produces. Point to
 declared render stage `pin` placed after `'tree'` that hoists
 pinned nodes to the top, `onRowsRemoved` pruning with
 `pruneByIds`, and a `displayName`. Every import comes from
-`@ngp/table`.
+`ng-signal-table`.
 
 ## Watch out
 

@@ -9,7 +9,7 @@ import {
   releaseEdit,
   revertEdit,
   withOptimistic,
-} from '@ngp/table';
+} from 'ng-signal-table';
 import { type Task, TASKS, TasksApi } from './tasks.api';
 
 @Component({

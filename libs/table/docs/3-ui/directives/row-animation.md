@@ -207,7 +207,7 @@ unlayered consumer CSS always wins over it (ADR-0026), and carries a `prefers-re
 reduce` branch for those classes. Reduced motion for the FLIP move is handled in the directive
 (`matchMedia`), not in CSS. The file is not imported by the directive or `index.ts`.
 
-**No package export yet.** The intended published shape is `@ngp/table/row-animation.css`
+**No package export yet.** The intended published shape is `ng-signal-table/row-animation.css`
 (matching the capability name), but `libs/table` has no publishable-library build today —
 `build` uses `@angular/build:application` (an app-style build), not `@nx/angular:package`
 (ng-packagr, the executor that would actually produce a consumable `package.json` with

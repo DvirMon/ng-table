@@ -6,7 +6,7 @@ import {
   NgpTableDirective,
   NgpTableRowDirective,
   withPagination,
-} from '@ngp/table';
+} from 'ng-signal-table';
 import { type LogEntry, LOGS } from './logs';
 
 const PAGE_SIZE = 10;

@@ -6,8 +6,8 @@ import { docsFiles, tempDir, writeFiles } from './content.testing.ts';
 
 function consumer(files: Record<string, string>, version = '1.2.3'): string {
   const cwd = tempDir();
-  const root = join(cwd, 'node_modules', '@ngp', 'table');
-  writeFiles(root, { 'package.json': JSON.stringify({ name: '@ngp/table', version }) });
+  const root = join(cwd, 'node_modules', 'ng-signal-table');
+  writeFiles(root, { 'package.json': JSON.stringify({ name: 'ng-signal-table', version }) });
   writeFiles(join(root, 'docs'), files);
   return cwd;
 }
@@ -75,7 +75,7 @@ describe('loadContent', () => {
     // A junction needs no elevated rights on Windows; other systems ignore the type.
     symlinkSync(
       outside,
-      join(cwd, 'node_modules', '@ngp', 'table', 'docs', 'examples'),
+      join(cwd, 'node_modules', 'ng-signal-table', 'docs', 'examples'),
       'junction',
     );
 

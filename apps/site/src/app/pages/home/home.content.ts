@@ -60,12 +60,12 @@ export const HOME_CONTENT: HomeContent = {
     eyebrow: 'Get Started',
     heading: 'Install and go',
     description: 'Add the package and start composing.',
-    command: 'npm install @ngp/table',
+    command: 'npm install ng-signal-table',
   },
   footerLinks: [
     { label: 'Sponsor', href: '#' },
     { label: 'Discord', href: '#' },
     { label: 'GitHub', href: '#' },
   ],
-  footerCopyright: 'Copyright © 2026 NGP Table',
+  footerCopyright: 'Copyright © 2026 NG Signal Table',
 };

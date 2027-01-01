@@ -9,7 +9,7 @@ export function versionLine(content: ContentStore): string {
     content.source === 'installed'
       ? 'from the installed package'
       : `from the bundled copy (${content.fallbackReason ?? 'installed docs not used'})`;
-  return `@ngp/table ${content.version} docs, ${origin}.`;
+  return `ng-signal-table ${content.version} docs, ${origin}.`;
 }
 
 export function textResult(

@@ -1,8 +1,8 @@
-# NGP Table — core structural directives
+# NG Signal Table — core structural directives
 
 ## Summary
 
-The NGP Table state layer ships (`createTable()`, `withSorting()`, columns schema, `renderRows()`), but no template layer exists — there is no way to render a table from a store. Build the four always-present directives that connect a `createTable()` instance to native `<table>` markup.
+The NG Signal Table state layer ships (`createTable()`, `withSorting()`, columns schema, `renderRows()`), but no template layer exists — there is no way to render a table from a store. Build the four always-present directives that connect a `createTable()` instance to native `<table>` markup.
 
 ## Context
 
@@ -33,4 +33,4 @@ Already written — do not re-derive:
 - `docs/3-ui/directives/core.md` — `ngpTable`, `ngpTableRow`, `ngpTableCell`, store connection pattern, rejected alternatives
 - `docs/3-ui/directives/columns.md` — `ngpTableColumn`, the store-vs-directive override boundary
 - `docs/3-ui/architecture.md` — index, cross-cutting open questions, ordered next steps
-- `docs/overview.md` — the locked constraint that every NGP directive is attribute-only and never inserts or removes DOM
+- `docs/overview.md` — the locked constraint that every NG Signal Table directive is attribute-only and never inserts or removes DOM

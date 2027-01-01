@@ -13,7 +13,7 @@ audience: developers
 
 ## Executive Summary
 
-Always-present, one-per-element directives (`ngpTable`, `ngpTableRow`, `ngpTableCell`) and the store-connection mechanism they all rely on. These exist on every NGP Table instance regardless of which optional features are composed in.
+Always-present, one-per-element directives (`ngpTable`, `ngpTableRow`, `ngpTableCell`) and the store-connection mechanism they all rely on. These exist on every NG Signal Table instance regardless of which optional features are composed in.
 
 **Revised 2026-07-31:** the store connection was reworked for `createTable()` (which returns an instance, not a class), and `ngpTableRow` now carries a `RenderRow` rather than a raw row or a bare `RowId`. Both revisions are recorded in their own sections below.
 
@@ -64,7 +64,7 @@ export class ProductsComponent {
 ```
 
 ```ts
-// Any NGP directive
+// Any NG Signal Table directive
 @Directive({ selector: '...' })
 export class NgpTableXDirective {
   private readonly table = inject(NGP_TABLE_STORE);
@@ -84,7 +84,7 @@ export class NgpTableXDirective {
 
 Structural elements get one coarse directive each, always present. Interactive/optional behaviors (see [`sort.md`](sort.md), future `selection.md`/`resizing.md`/`drag-drop.md`) get one fine-grained directive each, stacked on top only when needed.
 
-No `*`-prefixed (Angular structural) directives anywhere in NGP Table — locked in `overview.md`. "Structural" in this document means _always-present, one-per-element_, unrelated to Angular's DOM-insertion sense of the word.
+No `*`-prefixed (Angular structural) directives anywhere in NG Signal Table — locked in `overview.md`. "Structural" in this document means _always-present, one-per-element_, unrelated to Angular's DOM-insertion sense of the word.
 
 ---
 

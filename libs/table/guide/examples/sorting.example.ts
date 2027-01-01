@@ -9,7 +9,7 @@ import {
   sortable,
   sortNulls,
   withSorting,
-} from '@ngp/table';
+} from 'ng-signal-table';
 
 interface Invoice {
   id: number;

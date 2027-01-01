@@ -6,7 +6,7 @@ import {
   NgpTableDirective,
   NgpTableRowDirective,
   patchRow,
-} from '@ngp/table';
+} from 'ng-signal-table';
 import { type Task, TASKS, TasksApi } from './tasks.api';
 
 @Component({

@@ -24,9 +24,9 @@ export const commonChecks = (componentName) => [
   },
   {
     id: 'uses-library',
-    message: 'createTable() from @ngp/table is not used',
+    message: 'createTable() from ng-signal-table is not used',
     ok: (f) =>
-      f.imports.some((i) => i.from === '@ngp/table' && i.name === 'createTable') &&
+      f.imports.some((i) => i.from === 'ng-signal-table' && i.name === 'createTable') &&
       f.uses('createTable'),
   },
   {
@@ -39,7 +39,7 @@ export const commonChecks = (componentName) => [
   },
   {
     id: 'invented-api',
-    message: 'uses an API that @ngp/table does not have',
+    message: 'uses an API that ng-signal-table does not have',
     ok: (f) =>
       !/\b(useTable|createAngularTable|getRowModel|getCoreRowModel|createColumnHelper|flexRender|withPagination|ngpTableSort|ngpTableColumn)\b/.test(
         f.all,

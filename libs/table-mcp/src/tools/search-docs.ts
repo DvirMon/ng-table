@@ -14,9 +14,9 @@ export const registerSearchDocs: RegisterTool = (server, loaded) => {
   server.registerTool(
     'search_docs',
     {
-      title: 'Search @ngp/table docs',
+      title: 'Search ng-signal-table docs',
       description:
-        'Search the @ngp/table guide pages, complete examples and API symbols. Call this before writing table code. ' +
+        'Search the ng-signal-table guide pages, complete examples and API symbols. Call this before writing table code. ' +
         'Also accepts TanStack Table or AG Grid names and points to the equivalent here. ' +
         'Returns one line per hit with the call that fetches it.',
       inputSchema: z.object({

@@ -9,7 +9,7 @@ import {
   NgpTablePanelToggleDirective,
   NgpTableRowDirective,
   withExpansion,
-} from '@ngp/table';
+} from 'ng-signal-table';
 
 interface Order {
   id: number;

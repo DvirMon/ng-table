@@ -115,7 +115,7 @@ ngp-table` so unlayered consumer rules win without
   `@layer ngp-table` with duration/easing input tokens.
 
 - The library needs a package `exports` entry for its
-  stylesheets; `@ngp/table/row-flip.css`, as documented
+  stylesheets; `ng-signal-table/row-flip.css`, as documented
   today, does not resolve.
 
 - Existing shipped violations (`[style.transform]`, the bound

@@ -9,7 +9,7 @@ import {
   NgpTableTreeToggleDirective,
   removeRow,
   withTree,
-} from '@ngp/table';
+} from 'ng-signal-table';
 
 interface FileNode {
   id: number;

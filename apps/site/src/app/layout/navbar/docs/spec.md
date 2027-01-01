@@ -103,7 +103,7 @@ Full-width bar above the page grid. Sticky to the top of the viewport, sits abov
 <div class="navbar">
   <div class="navbar-left">
     <div class="navbar-logo"></div>
-    <span class="navbar-title">NGP Table</span>
+    <span class="navbar-title">NG Signal Table</span>
   </div>
   <div class="navbar-right">
     <button class="pill-button">Sponsor</button>

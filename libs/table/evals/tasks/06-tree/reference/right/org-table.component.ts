@@ -8,7 +8,7 @@ import {
   NgpTableTreeRowDirective,
   NgpTableTreeToggleDirective,
   withTree,
-} from '@ngp/table';
+} from 'ng-signal-table';
 import { EMPLOYEES, type Employee } from './employees';
 
 @Component({

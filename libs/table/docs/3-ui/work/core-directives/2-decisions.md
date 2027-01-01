@@ -1,4 +1,4 @@
-# Decisions — NGP Table core directives
+# Decisions — NG Signal Table core directives
 
 **Backfilled 2026-08-07.** The grill and spec stages ran as architecture-drilling sessions before this workspace existed, so their decisions live in the domain's own docs rather than here. This file is an index into them plus the backfill's own notes — it is not the primary record.
 

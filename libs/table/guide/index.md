@@ -1,13 +1,13 @@
 ---
 id: index
 title: Guide index
-summary: One line per page of the @ngp/table guide.
+summary: One line per page of the ng-signal-table guide.
 keywords: [index, contents, table of contents, overview]
 symbols: []
 example: null
 ---
 
-# @ngp/table guide
+# ng-signal-table guide
 
 Headless table state for Angular. You write the markup. The library holds
 rows, columns and feature state as signals, and adds grid accessibility

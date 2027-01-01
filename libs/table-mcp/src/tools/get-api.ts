@@ -8,7 +8,7 @@ export const registerGetApi: RegisterTool = (server, loaded) => {
   server.registerTool(
     'get_api',
     {
-      title: 'Look up one @ngp/table symbol',
+      title: 'Look up one ng-signal-table symbol',
       description:
         'Return the import path, signature, documentation and related symbols of one exported function, type or directive.',
       inputSchema: z.object({

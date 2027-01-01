@@ -132,7 +132,7 @@ This keeps D3–D5. It questions D6's `ngp-table-row--flip` class. It reverses
 - No `--ngp-table-*` variable and no `data-sort-direction` exists in `src/`. Both appear only in
   docs [R3][R4]
 - `row-flip.css` is the only shipped sheet, one rule, with no reduced-motion handling [R5]
-- Stories import it by relative path (`../../../row-flip.css`) [R6]. `@ngp/table` is only a
+- Stories import it by relative path (`../../../row-flip.css`) [R6]. `ng-signal-table` is only a
   `tsconfig.base.json` path alias to `index.ts`, and `libs/table` has no `package.json`/`exports`
   [R7][R8]
 
@@ -271,7 +271,7 @@ the same hooks: `data-[row-kind=group]:font-semibold` (styling-tokens.md, still 
 4. `row-animation.md` rejects `[style.--x.px]` as "not reliably applied" [R9]. A static read of
    Angular 22.1.2 and ng-primitives' shipped usage both point the other way [S28][S29][S30].
    See Unverified.
-5. The docs promise `@import '@ngp/table/row-flip.css'` [R9], and nothing publishes it [R7][R8].
+5. The docs promise `@import 'ng-signal-table/row-flip.css'` [R9], and nothing publishes it [R7][R8].
 6. Stale JSDoc in `ngp-table.directive.ts` names a variable and an attribute that do not exist
    [R2].
 7. `row-animation.md`: "border-collapse cannot be shipped". D5's host attribute makes it

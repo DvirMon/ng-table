@@ -9,7 +9,7 @@ import {
   NgpTableDirective,
   NgpTableRowDirective,
   withRowSchema,
-} from '@ngp/table';
+} from 'ng-signal-table';
 
 interface Ticket {
   id: number;

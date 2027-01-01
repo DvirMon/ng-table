@@ -24,31 +24,31 @@ example: null
 
 # Common mistakes
 
-| Wrong                                                    | Right                                                  | Why                                                            |
-| -------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------------------------------- |
-| `useTable(...)`, `getRowModel()`                         | `createTable(...)`, `renderRows()`                     | This is not TanStack Table.                                    |
-| `table.rows.length`                                      | `table.rows().length`                                  | State is signals.                                              |
-| `createTable(rows, ...)` or a `computed`                 | `createTable(signal(rows), ...)`                       | Data must be writable.                                         |
-| `columns: [{ id: 'name' }]`                              | `columns: createColumns(data, (col) => [col('name')])` | `columns` is required, in this form.                           |
-| `createTable()` in a click handler                       | Class field, or pass `injector`                        | Needs an injection context.                                    |
-| `data().push(row)`                                       | `table.value.update(insertRow(row))`                   | Signals need a new array.                                      |
-| `patchRow(id, { name })`                                 | `patchRow<Row>(id, { name })`                          | The row type is inferred from the patch. Same for `patchEdit`. |
-| `(sortChange)="..."`                                     | `table.sortChanged.subscribe(...)`                     | Directives have no outputs.                                    |
-| `effect(() => table.sortChanged)`                        | Subscribe                                              | It is an Observable.                                           |
-| `createTable(d, c, [withSorting(), ...])`                | `createTable(d, c, withSorting(), ...)`                | Features are separate arguments.                               |
-| `withRowEdit(), withOptimistic()`                        | `withRowEdit()`                                        | Both add `editing`. It throws.                                 |
-| `withExpansion()` to collapse groups                     | `withTree()`                                           | Expansion is for detail panels.                                |
-| `<a ngpTableTreeToggle>`                                 | `<button type="button" ngpTableTreeToggle>`            | Selector matches buttons only.                                 |
-| `<tr ngpTableTreeRow>`                                   | `<tr [ngpTableRow]="row" ngpTableTreeRow>`             | Alone it matches nothing, silently.                            |
-| `[ngpTableCell]="column.id"`                             | `[ngpTableCell]="$index"`                              | It takes the column index.                                     |
-| `ngpTableSort`, `ngpTableColumn`, `withPagination`       | Your own button with `toggleSort`                      | These do not exist.                                            |
-| `import { NgpTableRowFieldDirective } from '@ngp/table'` | `from '@ngp/table/forms'`                              | Separate entry point.                                          |
-| `form(data)` with row edit                               | `form(table.draft)`                                    | Otherwise typing changes data before Save.                     |
-| `row.data.name`                                          | `row.data?.name`                                       | `data` is `null` on group rows.                                |
-| `withFiltering()` then `table.filters`                   | Pass a `schema`                                        | No schema, no member.                                          |
-| `schema: (p) => { contains(p.name); }`                   | `schema: (p) => ({ name: contains(p.name) })`          | Rules must be returned.                                        |
-| `row.cells.name` in a template                           | `row.cells['name']`                                    | `cells` is an index type. Strict projects reject the dot.      |
-| Directive used but not in `imports`                      | Add the class to `imports`                             | Standalone directives.                                         |
+| Wrong                                                         | Right                                                  | Why                                                            |
+| ------------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------------------------------- |
+| `useTable(...)`, `getRowModel()`                              | `createTable(...)`, `renderRows()`                     | This is not TanStack Table.                                    |
+| `table.rows.length`                                           | `table.rows().length`                                  | State is signals.                                              |
+| `createTable(rows, ...)` or a `computed`                      | `createTable(signal(rows), ...)`                       | Data must be writable.                                         |
+| `columns: [{ id: 'name' }]`                                   | `columns: createColumns(data, (col) => [col('name')])` | `columns` is required, in this form.                           |
+| `createTable()` in a click handler                            | Class field, or pass `injector`                        | Needs an injection context.                                    |
+| `data().push(row)`                                            | `table.value.update(insertRow(row))`                   | Signals need a new array.                                      |
+| `patchRow(id, { name })`                                      | `patchRow<Row>(id, { name })`                          | The row type is inferred from the patch. Same for `patchEdit`. |
+| `(sortChange)="..."`                                          | `table.sortChanged.subscribe(...)`                     | Directives have no outputs.                                    |
+| `effect(() => table.sortChanged)`                             | Subscribe                                              | It is an Observable.                                           |
+| `createTable(d, c, [withSorting(), ...])`                     | `createTable(d, c, withSorting(), ...)`                | Features are separate arguments.                               |
+| `withRowEdit(), withOptimistic()`                             | `withRowEdit()`                                        | Both add `editing`. It throws.                                 |
+| `withExpansion()` to collapse groups                          | `withTree()`                                           | Expansion is for detail panels.                                |
+| `<a ngpTableTreeToggle>`                                      | `<button type="button" ngpTableTreeToggle>`            | Selector matches buttons only.                                 |
+| `<tr ngpTableTreeRow>`                                        | `<tr [ngpTableRow]="row" ngpTableTreeRow>`             | Alone it matches nothing, silently.                            |
+| `[ngpTableCell]="column.id"`                                  | `[ngpTableCell]="$index"`                              | It takes the column index.                                     |
+| `ngpTableSort`, `ngpTableColumn`, `withPagination`            | Your own button with `toggleSort`                      | These do not exist.                                            |
+| `import { NgpTableRowFieldDirective } from 'ng-signal-table'` | `from 'ng-signal-table/forms'`                         | Separate entry point.                                          |
+| `form(data)` with row edit                                    | `form(table.draft)`                                    | Otherwise typing changes data before Save.                     |
+| `row.data.name`                                               | `row.data?.name`                                       | `data` is `null` on group rows.                                |
+| `withFiltering()` then `table.filters`                        | Pass a `schema`                                        | No schema, no member.                                          |
+| `schema: (p) => { contains(p.name); }`                        | `schema: (p) => ({ name: contains(p.name) })`          | Rules must be returned.                                        |
+| `row.cells.name` in a template                                | `row.cells['name']`                                    | `cells` is an index type. Strict projects reject the dot.      |
+| Directive used but not in `imports`                           | Add the class to `imports`                             | Standalone directives.                                         |
 
 ## Removed names
 
@@ -93,7 +93,7 @@ repeated member name throws.
 
 ## TanStack Table names
 
-| TanStack                                   | @ngp/table                                    |
+| TanStack                                   | ng-signal-table                               |
 | ------------------------------------------ | --------------------------------------------- |
 | `createAngularTable` / `useTable`          | `createTable`                                 |
 | `getRowId`                                 | `trackBy`                                     |

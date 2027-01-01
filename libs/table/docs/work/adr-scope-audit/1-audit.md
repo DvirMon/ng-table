@@ -64,7 +64,7 @@ rather than misfiled.
 - **What it constrains.** Two things at once. (a) The move itself — `src/ui/table/` →
   `libs/shared/table`, alias `@acme/table` — a completed one-time action whose paths are now
   stale: the lib is `libs/table` (`libs/table/project.json:2` still names the Nx project
-  `shared-table`) and the alias is `@ngp/table` (`tsconfig.base.json` `paths`). (b) A residual
+  `shared-table`) and the alias is `ng-signal-table` (`tsconfig.base.json` `paths`). (b) A residual
   namespace claim: the table owns the `ngp` selector prefix and must not share it with
   `ng-primitives`.
 - **Grep evidence, both directions.** The namespace claim has live teeth in this repo —

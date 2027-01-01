@@ -1,5 +1,5 @@
 ---
-title: Architecture & Organization Overview — NGP Table
+title: Architecture & Organization Overview — NG Signal Table
 type: architecture
 version: 0.2
 date: 2026-07-19
@@ -7,11 +7,11 @@ status: draft
 audience: developers
 ---
 
-# Architecture & Organization Overview — NGP Table
+# Architecture & Organization Overview — NG Signal Table
 
 ## Executive Summary
 
-The NGP Table is a composable architecture documented as **three streams**, numbered by dependency order: state layer (1) → columns schema layer (2) → UI layer (3). The UI layer is directive-based — consumers write directives directly on native HTML elements — and the state layer is an abstracted signal-based layer built on the in-house `composeTable()` engine over Angular signals, with zero runtime dependencies outside `@angular/*` and `rxjs` (see ADR-0003). Consumers own the markup and create the store **instance** at the component field level via `createTable(data, config, ...features)` — no DI provider registration, no `inject()`. The engine is an internal implementation detail; the public API is `createTable()`, which returns a live store instance (see ADR-0002).
+The NG Signal Table is a composable architecture documented as **three streams**, numbered by dependency order: state layer (1) → columns schema layer (2) → UI layer (3). The UI layer is directive-based — consumers write directives directly on native HTML elements — and the state layer is an abstracted signal-based layer built on the in-house `composeTable()` engine over Angular signals, with zero runtime dependencies outside `@angular/*` and `rxjs` (see ADR-0003). Consumers own the markup and create the store **instance** at the component field level via `createTable(data, config, ...features)` — no DI provider registration, no `inject()`. The engine is an internal implementation detail; the public API is `createTable()`, which returns a live store instance (see ADR-0002).
 
 ---
 
@@ -37,11 +37,11 @@ The NGP Table is a composable architecture documented as **three streams**, numb
 
 Consumers write native HTML. Directives are applied to HTML elements to enhance them. No monolithic table component exists. This follows Angular Material's composable directive pattern.
 
-**Rendering philosophy — no custom structural directives.** Row iteration and conditional rendering use Angular's native control flow (`@for`, `@if`) directly in the consumer's template, reading store signals. Every NGP Table directive is an **attribute directive only** — it decorates an element that's already in the DOM (via `@for`/`@if`), it never inserts or removes DOM itself. This keeps iteration fully explicit and visible in the consumer's template rather than hidden inside a custom structural directive (e.g. no `*ngpTableRow`-style directive).
+**Rendering philosophy — no custom structural directives.** Row iteration and conditional rendering use Angular's native control flow (`@for`, `@if`) directly in the consumer's template, reading store signals. Every NG Signal Table directive is an **attribute directive only** — it decorates an element that's already in the DOM (via `@for`/`@if`), it never inserts or removes DOM itself. This keeps iteration fully explicit and visible in the consumer's template rather than hidden inside a custom structural directive (e.g. no `*ngpTableRow`-style directive).
 
 Nesting is the one thing the template does **not** recurse over. `renderRows()` is flat by construction — group headers and expanded children are entries in the same list, each stamped with its own `depth`, `parentId` and `isExpanded` — so a consumer writes one `@for` and reads `row.depth` for indentation. Hiding a collapsed row's descendants is the engine's `flattenVisible` walk, not a template condition ([ADR-0023](adr/0023-tree-shaped-render-ir.md)).
 
-> **Scope of "attribute-only" (clarified 2026-08-07).** The rule constrains **DOM structure**, not UI effect. A directive may drive appearance — host classes, `data-*` attributes, CSS custom properties — and may own enter/leave motion on the element it sits on (e.g. `ngpTableExpandable`, see `3-ui/directives/expansion.md`). What it may not do is create, remove, or reorder elements. Angular CDK's `cdkDrag` is the reference model: the directive class itself only toggles classes and drives transforms, while the preview and placeholder DOM come from the `DragRef` engine and from consumer-authored `cdkDragPreview` / `cdkDragPlaceholder` directives — that DOM-creating half is the part NGP Table does not do.
+> **Scope of "attribute-only" (clarified 2026-08-07).** The rule constrains **DOM structure**, not UI effect. A directive may drive appearance — host classes, `data-*` attributes, CSS custom properties — and may own enter/leave motion on the element it sits on (e.g. `ngpTableExpandable`, see `3-ui/directives/expansion.md`). What it may not do is create, remove, or reorder elements. Angular CDK's `cdkDrag` is the reference model: the directive class itself only toggles classes and drives transforms, while the preview and placeholder DOM come from the `DragRef` engine and from consumer-authored `cdkDragPreview` / `cdkDragPlaceholder` directives — that DOM-creating half is the part NG Signal Table does not do.
 
 ```html
 <!-- Consumer owns all markup, including iteration via native control flow -->
@@ -230,7 +230,7 @@ createTable(data, { trackBy: 'id', columns, injector }, withSorting());
 
 ## Open Questions & Next Steps
 
-- [x] **Structural vs. native control flow for rendering** — Resolved 2026-07-19: no custom structural directives; native `@for`/`@if` everywhere, all NGP Table directives are attribute-only. See the UI stream section above.
+- [x] **Structural vs. native control flow for rendering** — Resolved 2026-07-19: no custom structural directives; native `@for`/`@if` everywhere, all NG Signal Table directives are attribute-only. See the UI stream section above.
 - [ ] **Directive-to-store connection pattern** — How directives find the store (directive input vs host-directive parent injection). Owned by the UI-directive spec session (in progress). Note: ADR-0002 makes the store a plain **instance** with no DI token, so directives cannot `inject()` the store class — they receive the instance by input / host-directive, not by providing-and-injecting a token.
 - [x] **Column definitions** — Resolved: `columns` is **core config** on `createTable()` (required, like `trackBy`), not an opt-in `withColumns()` feature. A declarative schema DX layers on top via `createColumns(data, build, schema)`'s optional schema argument — see `2-columns/architecture.md` + `2-columns/reference/`. Behavior fields (`sortFn`/`filterFn`/`accessor`) feed the row pipeline; presentation fields (`visible`/`order`) feed the template.
 - [ ] **Feature-by-feature deep drill** — Each feature needs its own state shape, methods, outputs, and `manual` contract fully specified. Planned for next session.

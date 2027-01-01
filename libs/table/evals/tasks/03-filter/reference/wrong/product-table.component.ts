@@ -8,7 +8,7 @@ import {
   NgpTableDirective,
   NgpTableRowDirective,
   withFiltering,
-} from '@ngp/table';
+} from 'ng-signal-table';
 import { PRODUCTS, type Product } from './products';
 
 @Component({

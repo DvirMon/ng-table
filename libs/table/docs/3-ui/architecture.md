@@ -16,7 +16,7 @@ audience: developers
 
 ## Executive Summary
 
-This document indexes the directive-by-directive design of the NGP Table UI layer, continuing from the top-level decisions locked in `overview.md` (native HTML, attribute-only directives, no custom structural directives) and the state layer contracts in `1-state/architecture.md`. Each directive/concern has its own reference file with full detail: API, host bindings, accessibility wiring, rejected alternatives, and open questions. **This is an architecture/spec document, not an implementation** — it defines the contract a developer builds against.
+This document indexes the directive-by-directive design of the NG Signal Table UI layer, continuing from the top-level decisions locked in `overview.md` (native HTML, attribute-only directives, no custom structural directives) and the state layer contracts in `1-state/architecture.md`. Each directive/concern has its own reference file with full detail: API, host bindings, accessibility wiring, rejected alternatives, and open questions. **This is an architecture/spec document, not an implementation** — it defines the contract a developer builds against.
 
 **Status: core structural directives + store connection + 1 of 5 interactive features fully drilled**, plus both cross-cutting concerns (styling/tokens, accessibility) and virtual scroll integration.
 

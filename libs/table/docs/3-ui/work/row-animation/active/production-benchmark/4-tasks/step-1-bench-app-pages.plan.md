@@ -35,7 +35,7 @@ numbers drift (§ Decision).
 - **The table** mirrors today's bench (`ngp-table-row-animation.bench.spec.ts`): one `name`
   column, `trackBy: 'id'`, `createMockRows(rows)`, `.bench-cell { height: 24px; padding: 0 8px }`,
   `border-collapse: separate; border-spacing: 0`. `animated` adds `ngpTableRowAnimation`; `plain`
-  doesn't. Import `createMockRows` from `@ngp/table`'s mock if exported, else copy the row shape
+  doesn't. Import `createMockRows` from `ng-signal-table`'s mock if exported, else copy the row shape
   and say so in a comment.
 - **One button `#reverse`.** Handler, in this order (Preact `reorder1k` shape, discovery § Proposed
   setup):

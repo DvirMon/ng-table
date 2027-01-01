@@ -1,5 +1,5 @@
 {
-  "name": "@ngp/table",
+  "name": "ng-signal-table",
   "version": "0.1.0",
   "description": "Headless, signal-based data table engine for Angular: composable sorting, filtering, grouping, tree, selection and editing.",
   "keywords": [

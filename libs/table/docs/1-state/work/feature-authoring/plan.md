@@ -12,7 +12,7 @@ done here. Next step: amend ADR-0020 (work item 3), then the compile probe (4) a
 ## Context
 
 Goal: a consumer must be able to author their own `with-*()` feature against the published
-`@ngp/table` surface, without patching the library.
+`ng-signal-table` surface, without patching the library.
 
 **"Third-party feature" means a feature the consumer's own teams write while using the
 library** — e.g. a design-system team and an app team in one company, each shipping features
@@ -25,7 +25,7 @@ Two questions:
 2. Which engine-fixed points (the `RENDER_ORDER` array and its kin) block or constrain a
    third-party feature, and how hard is it to add a feature today?
 
-Audit scope: `ng-table/libs/table/src/` (nx project `shared-table`, alias `@ngp/table`).
+Audit scope: `ng-table/libs/table/src/` (nx project `shared-table`, alias `ng-signal-table`).
 
 ## Finding 1 — export gaps for a feature author
 
@@ -304,7 +304,7 @@ Acceptance: `nx run shared-table:typecheck` clean.
 ### 4. Compile probe (spike, throwaway) — depends on 3 — ✅ done (#153: merging works, no fallback)
 
 A scratch `.ts` in a consumer app doing
-`declare module '@ngp/table' { interface RenderStageRegistry { pin: true } }`; verify `ngc` +
+`declare module 'ng-signal-table' { interface RenderStageRegistry { pin: true } }`; verify `ngc` +
 barrel + `tools/generate-overloads.ts` accept it. Record the result in ADR-0020 (its second open
 item). If merging fails through the barrel, fall back to `name: string`.
 

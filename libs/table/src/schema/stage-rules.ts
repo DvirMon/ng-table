@@ -37,7 +37,7 @@ export interface StageDeclareOpts<TTransform, TName extends string = string> {
  *
  * @example
  * // A new stage name is registered by module augmentation.
- * declare module '@ngp/table' {
+ * declare module 'ng-signal-table' {
  *   interface PipelineStageRegistry {
  *     dedupe: true;
  *   }
