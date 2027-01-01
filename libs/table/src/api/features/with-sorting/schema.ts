@@ -21,9 +21,10 @@ import type {
 function buildSortingPath<TRow, TValues extends ColumnValueMap>(
   recorder: PathRecorder<TRow, AnySortingRule<TRow>>,
 ): SortingPath<TRow, TValues> {
-  return createPathProxy(
-    (id): SortingHandle<TRow> => ({ id, [PATH_RECORDER]: recorder }),
-  ) as SortingPath<TRow, TValues>;
+  return createPathProxy((id): SortingHandle<TRow> => ({
+    id,
+    [PATH_RECORDER]: recorder,
+  })) as SortingPath<TRow, TValues>;
 }
 
 /**
@@ -106,10 +107,12 @@ export function sortable<TRow>(path: SortingHandle<TRow>, opts: SortableOpts): v
  * @example
  * ```ts
  * const money = sortingSchema<Row>((col) => sortNulls(col, { order: 'last' }));
- * schema: (path) => {
- *   money(path.total);
- *   money(path.balance);
- * }
+ * withSorting({
+ *   schema: (path) => {
+ *     money(path.total);
+ *     money(path.balance);
+ *   },
+ * })
  * ```
  */
 export function sortingSchema<TRow>(

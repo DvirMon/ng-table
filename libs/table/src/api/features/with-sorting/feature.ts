@@ -330,7 +330,7 @@ function buildSortingSpec<TRow, TValues extends ColumnValueMap = ColumnValueMap>
  * withSorting({
  *   schema: (path) => {
  *     sortNulls(path.deletedAt, { order: 'last' });
- *     sortFn(path.amount, (a, b) => a - b);
+ *     sortFn(path.amount, (a, b) => a.amount - b.amount);
  *     sortable(path.id, { enable: () => false });
  *   },
  * })

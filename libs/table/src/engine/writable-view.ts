@@ -11,6 +11,10 @@ export interface WritableView<T, Updater> {
   update(updater: Updater): void;
 }
 
+/**
+ * Creates a `WritableView`: a computed signal over `read`, with `update` delegating to
+ * `applyUpdater`.
+ */
 export function createWritableView<T, Updater>(
   read: () => T,
   applyUpdater: (updater: Updater) => void,

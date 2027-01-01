@@ -266,7 +266,8 @@ function buildGroupingSpec<TRow, TValues extends ColumnValueMap>(
  * ```ts
  * withGrouping({
  *   initial: ['region'],
- *   schema: (path) => aggregate(path.amount, sum),
+ *   schema: (path) =>
+ *     aggregate(path.amount, (rows) => rows.reduce((total, row) => total + row.amount, 0)),
  * })
  * ```
  */

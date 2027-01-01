@@ -8,9 +8,10 @@ import type { ColumnIdIn, ColumnValueMap } from '../../types';
 // `FilterHandle`, and `FilterRuleRecord.options` (engine-internal) is typed as `FilterOptions`
 // (this file, public). Both sides must stay `import type`.
 
+// Design: docs/1-state/features/filtering.md
 /**
  * Per-filter override: editable default (`source`), extra/total emptiness
- * (`emptyValue`/`isEmpty`), gating (`when`). See `docs/1-state/features/filtering.md`.
+ * (`emptyValue`/`isEmpty`), gating (`when`).
  */
 export interface FilterOptions<TSource = unknown, TRow = unknown> {
   readonly source?: () => TSource;
@@ -79,9 +80,10 @@ export interface FiltersRoot<TRow, TState extends Record<string, unknown>> {
   matcher(): (row: TRow) => boolean;
 }
 
+// Design: docs/1-state/features/filtering.md, State section
 /**
  * Callable + indexable: calling reads root state, property access reaches a child filter
- * node. See `docs/1-state/features/filtering.md`'s State section.
+ * node.
  */
 export type Filters<TRow, TState extends Record<string, unknown>> = (() => FiltersRoot<
   TRow,
@@ -90,12 +92,13 @@ export type Filters<TRow, TState extends Record<string, unknown>> = (() => Filte
   readonly [K in keyof TState]: () => FilterNode<TState[K]>;
 };
 
+// Design: docs/1-state/features/filtering.md
 /**
  * Structural `path` proxy for a filters schema function — a property access fabricates a
  * `FilterHandle` per declared column id, typed to that column's resolved value. An inline
  * schema (`withFiltering({ schema })`) infers `TValues` from the composed columns; a schema
  * written as its own variable spells it explicitly:
- * `FiltersPath<Row, ColumnValues<Row, typeof set.columns>>`. See `docs/1-state/features/filtering.md`.
+ * `FiltersPath<Row, ColumnValues<Row, typeof set.columns>>`.
  */
 export type FiltersPath<TRow, TValues extends ColumnValueMap> = {
   readonly [K in ColumnIdIn<TValues>]: FilterHandle<TRow, K, TValues[K]>;

@@ -11,7 +11,10 @@ import {
 import type { FieldTree } from '@angular/forms/signals';
 
 import { resolveRowField } from './ngp-table-row-field.resolve';
-import type { RenderRow } from '../api/types';
+// `/forms` code: must import the primary entry point by package name. The rule
+// sees this folder as part of the primary entry.
+// eslint-disable-next-line @nx/enforce-module-boundaries
+import type { RenderRow } from '@ngp/table';
 
 export interface NgpTableRowFieldContext<TRow> {
   // Not readonly: the directive mutates these in place on `sourceIndex` change instead of

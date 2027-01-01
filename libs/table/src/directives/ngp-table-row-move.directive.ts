@@ -52,6 +52,17 @@ function toTransform(offset: number): string {
 
 // Dual-tag selector, matches `ngpTable`'s pattern. Opt-in: without this directive on the host,
 // `ngpTableRow` registers nothing (docs/3-ui/directives/row-animation.md).
+/**
+ * Opt-in row reorder animation. Put it on the same element as `ngpTable`.
+ *
+ * @remarks
+ * Does not animate when the user prefers reduced motion.
+ *
+ * @example
+ * ```html
+ * <table [ngpTable]="table" ngpTableRowMove>...</table>
+ * ```
+ */
 @Directive({
   selector: 'table[ngpTableRowMove], div[ngpTableRowMove]',
   providers: [{ provide: NGP_TABLE_ROW_MOVE, useExisting: NgpTableRowMoveDirective }],

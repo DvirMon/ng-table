@@ -53,10 +53,10 @@ export interface ColumnMetaKey<T> {
   readonly _type?: T;
 }
 
+// VISIBLE-key exemption and full write path: docs/2-columns/reference/column-metadata.md
 /**
- * Consumer-defined side-channel data attached to a column. Single-writer only for consumer
- * keys — see `docs/2-columns/reference/column-metadata.md` for the `VISIBLE`-key exemption and
- * the full write-path.
+ * Consumer-defined side-channel data attached to a column. Single-writer for consumer keys: a
+ * second `metadata()` call for the same column and key throws.
  */
 export interface MetadataRule<TRow, T = unknown> {
   readonly kind: 'metadata';

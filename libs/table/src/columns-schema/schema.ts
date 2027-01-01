@@ -18,9 +18,10 @@ export { createRecorderSession, recorderOf } from '../schema/path-proxy';
 export function buildColumnsPath<TRow, TId extends string, TRule = ColumnRule<TRow>>(
   recorder: PathRecorder<TRow, TRule>,
 ): ColumnsPath<TRow, TId, TRule> {
-  return createPathProxy(
-    (id): ColumnHandle<TRow, string, TRule> => ({ id, [PATH_RECORDER]: recorder }),
-  ) as ColumnsPath<TRow, TId, TRule>;
+  return createPathProxy((id): ColumnHandle<TRow, string, TRule> => ({
+    id,
+    [PATH_RECORDER]: recorder,
+  })) as ColumnsPath<TRow, TId, TRule>;
 }
 
 /**
@@ -46,6 +47,14 @@ export function runColumnsSchemaFn<TRow, TId extends string, TRule = ColumnRule<
  * reactivity at construction (`wireColumnsSchemaAsync`). Does not validate `columnId`s against
  * a `columns` array — that check happens in `createColumns()` once this schema is
  * attached.
+ *
+ * @example
+ * ```ts
+ * const schema = columnSchema<Person, 'salary'>((path) => {
+ *   visible(path.salary, { when: () => showSalary() });
+ * });
+ * const columns = createColumns(data, (col) => [col('name'), col('salary')], schema);
+ * ```
  */
 export function columnSchema<TRow, TId extends string = string>(
   fn: ColumnsSchemaFn<TRow, TId>,

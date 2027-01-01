@@ -24,7 +24,11 @@ import { applyTreeRowKey } from './tree-row-keys';
  * focused group (swapped under RTL), and Enter toggles it.
  *
  * @example
- * <td [ngpTableCell]="0">{{ row.name }}</td>
+ * ```html
+ * @for (column of table.renderColumns(); track column.id) {
+ *   <td [ngpTableCell]="$index">{{ row.cells[column.id] }}</td>
+ * }
+ * ```
  */
 @Directive({
   selector: 'td[ngpTableCell], div[ngpTableCell]',

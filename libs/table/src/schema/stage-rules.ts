@@ -36,6 +36,13 @@ export interface StageDeclareOpts<TTransform, TName extends string = string> {
  * Claims a built-in stage, or declares a new one next to it, inside a `stageSchema()` callback.
  *
  * @example
+ * // A new stage name is registered by module augmentation.
+ * declare module '@ngp/table' {
+ *   interface PipelineStageRegistry {
+ *     dedupe: true;
+ *   }
+ * }
+ *
  * stageSchema('pipeline', (s) => {
  *   stage(s.filter, { name: 'dedupe', placement: 'after', run: dedupeRows });
  * });
