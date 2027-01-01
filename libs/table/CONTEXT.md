@@ -91,10 +91,11 @@ can edit both features, so strict construction throws are acceptable.
 ## Selector prefix: `ng`
 
 All directives use the `ng` prefix (`ngTable`, `ngTableRow`, `ngTableCell`,
-`ngTableHeaderCell`). This is **not** an ng-primitives dependency — this package's only runtime
+`ngTableHeaderCell`). The library does not depend on ng-primitives — this package's only runtime
 dependencies are `@angular/core` and `rxjs`, plus `@angular/forms` for `ng-signal-table/forms` (verified: no `ng-primitives`, `@angular/cdk`, or
-state-management imports anywhere in `src/`). `ng` predates and is unrelated to
-the acme design-system's `acme` prefix convention; do not harmonize the two.
+state-management imports anywhere in `src/`). The prefix changed when the package became
+`ng-signal-table`: the earlier one is the ng-primitives prefix. Do not harmonize it
+with the acme design-system's `acme` prefix.
 
 ## Related
 
