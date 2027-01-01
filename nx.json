@@ -20,6 +20,11 @@
       "dependsOn": ["^build"],
       "inputs": ["production", "^production"]
     },
+    "@angular/build:library": {
+      "cache": true,
+      "dependsOn": ["^build"],
+      "inputs": ["production", "^production"]
+    },
     "@nx/eslint:lint": {
       "cache": true,
       "inputs": [
@@ -85,5 +90,33 @@
       }
     }
   ],
+  "release": {
+    "projects": ["shared-table"],
+    "projectsRelationship": "independent",
+    "releaseTag": {
+      "pattern": "{projectName}@{version}"
+    },
+    "versionPlans": true,
+    "version": {
+      "currentVersionResolver": "disk",
+      "versionActionsOptions": {
+        "skipLockFileUpdate": true
+      },
+      "git": {
+        "commit": false,
+        "tag": false
+      }
+    },
+    "changelog": {
+      "workspaceChangelog": false,
+      "projectChangelogs": {
+        "createRelease": false
+      },
+      "git": {
+        "commit": false,
+        "tag": false
+      }
+    }
+  },
   "analytics": true
 }

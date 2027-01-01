@@ -1,0 +1,20 @@
+{
+  "extends": "./tsconfig.lib.json",
+  "compilerOptions": {
+    "declarationMap": false,
+    "incremental": false
+  },
+  "angularCompilerOptions": {
+    "compilationMode": "partial"
+  },
+  "exclude": [
+    "src/**/*.spec.ts",
+    "src/**/*.test.ts",
+    "src/**/*.stories.ts",
+    "src/stories/**",
+    "src/**/mock.ts",
+    "src/**/*.mock.ts",
+    "src/**/*.testing.ts",
+    "guide/**"
+  ]
+}

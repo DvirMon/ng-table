@@ -26,31 +26,64 @@
       }
     },
     "build": {
-      "executor": "@angular/build:application",
+      "executor": "@angular/build:library",
       "outputs": ["{options.outputPath}"],
       "options": {
         "outputPath": "dist/libs/table",
+        "tsConfig": "libs/table/tsconfig.lib.prod.json",
+        "assets": [
+          {
+            "glob": "**/*",
+            "input": "libs/table/guide",
+            "output": "docs"
+          },
+          {
+            "glob": "**/*",
+            "input": "libs/table/skills",
+            "output": "skills"
+          },
+          {
+            "glob": "row-animation.css",
+            "input": "libs/table/src",
+            "output": "."
+          },
+          {
+            "glob": "CHANGELOG.md",
+            "input": "libs/table",
+            "output": "."
+          }
+        ]
+      }
+    },
+    "nx-release-publish": {
+      "options": {
+        "packageRoot": "dist/libs/table"
+      }
+    },
+    "test-build": {
+      "executor": "@angular/build:application",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/test-build/libs/table",
         "browser": "libs/table/src/index.ts",
         "polyfills": [],
         "tsConfig": "libs/table/tsconfig.lib.json",
         "index": false
       },
+      "defaultConfiguration": "development",
       "configurations": {
-        "production": {
-          "outputHashing": "all"
-        },
         "development": {
           "optimization": false,
           "extractLicenses": false,
           "sourceMap": true
         }
-      },
-      "defaultConfiguration": "development"
+      }
     },
     "test": {
       "executor": "@nx/angular:unit-test",
       "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
       "options": {
+        "buildTarget": "shared-table:test-build:development",
         "watch": false,
         "exclude": ["**/*.bench.spec.ts"]
       },
@@ -64,6 +97,7 @@
       "executor": "@nx/angular:unit-test",
       "cache": false,
       "options": {
+        "buildTarget": "shared-table:test-build:development",
         "watch": false,
         "browsers": ["ChromiumHeadless"],
         "tsConfig": "libs/table/tsconfig.bench.json",
@@ -75,6 +109,7 @@
       "executor": "@nx/angular:unit-test",
       "cache": false,
       "options": {
+        "buildTarget": "shared-table:test-build:development",
         "watch": false,
         "browsers": ["ChromiumHeadless"],
         "tsConfig": "libs/table/tsconfig.bench.json",

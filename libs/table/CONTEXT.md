@@ -84,8 +84,8 @@ can edit both features, so strict construction throws are acceptable.
 ## Selector prefix: `ngp`
 
 All directives use the `ngp` prefix (`ngpTable`, `ngpTableRow`, `ngpTableCell`,
-`ngpTableHeaderCell`). This is **not** an ng-primitives dependency — this package has zero
-runtime dependencies beyond `@angular/core` (verified: no `ng-primitives`, `@angular/cdk`, or
+`ngpTableHeaderCell`). This is **not** an ng-primitives dependency — this package's only runtime
+dependencies are `@angular/core` and `rxjs`, plus `@angular/forms` for `@ngp/table/forms` (verified: no `ng-primitives`, `@angular/cdk`, or
 state-management imports anywhere in `src/`). `ngp` predates and is unrelated to
 the acme design-system's `acme` prefix convention; do not harmonize the two.
 
