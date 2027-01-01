@@ -3,14 +3,14 @@ import { VISIBLE } from '../engine/columns';
 import { metadata, metadataAsync } from './metadata';
 import type { ColumnHandle, ColumnRuleContext } from './types';
 
+// Design: docs/2-columns/reference/column-metadata.md
 /**
  * Reactive show/hide rule. Static visibility never goes through the schema
  * — set `visible` directly on the `columns` array literal instead.
  *
  * Convenience wrapper over `metadata()` writing to the internal `VISIBLE` key
  * (`engine/columns.ts`). Multiple `visible()` calls on the same column AND-combine
- * (`VISIBLE` is exempted from `metadata()`'s single-writer rule — see
- * `docs/2-columns/reference/column-metadata.md`).
+ * (`VISIBLE` is exempted from `metadata()`'s single-writer rule).
  */
 export function visible<TRow, K extends string>(
   path: ColumnHandle<TRow, K>,

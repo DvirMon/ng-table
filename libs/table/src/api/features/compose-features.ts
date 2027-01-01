@@ -173,8 +173,6 @@ function foldInnerFeatures(
  *
  * @example
  * createTable(data, { trackBy: 'id', columns }, composeFeatures(withSelection(), withTree()));
- *
- * @see docs/1-state/architecture.md
  */
 export const composeFeatures = ((...features: readonly AnyTableFeature[]): AnyTableFeature => {
   const composite: AnyTableFeature = (input, ctx) => foldInnerFeatures(features, input, ctx);

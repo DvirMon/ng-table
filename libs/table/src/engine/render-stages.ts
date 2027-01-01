@@ -5,20 +5,20 @@ import type { StageContext } from './types';
 /** Engine-internal render IR, never exported from `index.ts`. A node states structure, never
  *  position: `depth`, `parentId`, `index`, `sourceIndex` and `cells` are stamped later. Other
  *  fields are shared with `RenderRow` by construction. */
-export interface RenderNode<TRow>
-  extends Omit<
-    RenderRow<TRow>,
-    | 'depth'
-    | 'index'
-    | 'isExpanded'
-    | 'sourceIndex'
-    | 'parentId'
-    | 'cells'
-    | 'hasChildren'
-    | 'isContextRow'
-  > {
+export interface RenderNode<TRow> extends Omit<
+  RenderRow<TRow>,
+  | 'depth'
+  | 'index'
+  | 'isExpanded'
+  | 'sourceIndex'
+  | 'parentId'
+  | 'cells'
+  | 'hasChildren'
+  | 'isContextRow'
+> {
+  // Design: ADR-0023
   /** Overrides the walk's `children.length > 0` derivation — set `true` for a lazy row
-   *  whose children haven't loaded yet, so its toggle still renders. See ADR-0023. */
+   *  whose children haven't loaded yet, so its toggle still renders. */
   readonly hasChildren?: boolean;
   readonly children: readonly RenderNode<TRow>[];
 }
@@ -42,12 +42,13 @@ export type RenderNodeTransform<TRow> = (
   ctx: StageContext<TRow>,
 ) => readonly RenderNode<TRow>[];
 
+// Design: ADR-0023
 /**
  * Maps every node post-order, so `fn` sees a node whose `children` are already mapped.
  *
  * @remarks
  * `fn`'s return value is used as-is, never re-descended. The engine owns the recursion so a
- * stage cannot miss nodes nested under another stage's output. See ADR-0023.
+ * stage cannot miss nodes nested under another stage's output.
  */
 export function mapNodes<TRow>(
   nodes: readonly RenderNode<TRow>[],

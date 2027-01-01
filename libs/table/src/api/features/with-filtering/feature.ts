@@ -40,11 +40,20 @@ export interface FilteringMembers<TRow, TState extends Record<string, unknown>> 
   readonly filters: Filters<TRow, TState>;
 }
 
+// Design: docs/1-state/features/filtering.md
 /**
  * Adds filtering to a `createTable()`. With `schema`, builds and owns the filter model,
  * exposing it as `filters`, and its criteria narrow the pipeline's `filter` stage; without
- * `schema`, contributes no member and the stage is a no-op. See
- * `docs/1-state/features/filtering.md`.
+ * `schema`, contributes no member and the stage is a no-op.
+ *
+ * @example
+ * ```ts
+ * const table = createTable(
+ *   data,
+ *   { trackBy: 'id', columns },
+ *   withFiltering({ schema: (path) => ({ name: contains(path.name) }) }),
+ * );
+ * ```
  */
 export function withFiltering<In extends FilteringInput<In>>(
   config?: WithFilteringConfig<RowOf<In>, ColumnValuesOf<In>, {}> & { schema?: undefined },
@@ -56,8 +65,7 @@ export function withFiltering<In extends FilteringInput<In>, S extends Record<st
 ): Feature<In, FilteringMembers<RowOf<In>, StateOf<S>>>;
 export function withFiltering<In extends FilteringInput<In>, D extends DerivedDict>(
   config:
-    | (WithFilteringConfig<RowOf<In>, ColumnValuesOf<In>, {}> & { schema?: undefined })
-    | undefined,
+    (WithFilteringConfig<RowOf<In>, ColumnValuesOf<In>, {}> & { schema?: undefined }) | undefined,
   derive: Feature<NoInfer<In>, D>,
 ): Feature<In, D>;
 export function withFiltering<

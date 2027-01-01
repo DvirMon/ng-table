@@ -16,6 +16,11 @@ function clampSpliceIndex(at: number | undefined, length: number): number {
  * @remarks
  * Note: assumes `TRow` is never itself an array type — a table row is always a record in this
  * library's usage, so `Array.isArray` is a safe discriminant in practice.
+ *
+ * @example
+ * ```ts
+ * table.value.update(insertRow({ id: 'r9', name: 'Ada' }, { at: 0 }));
+ * ```
  */
 export function insertRow<TRow>(row: NoInfer<TRow>, opts?: { at?: number }): RowUpdater<TRow>;
 export function insertRow<TRow>(rows: NoInfer<TRow>[], opts?: { at?: number }): RowUpdater<TRow>;
@@ -58,6 +63,14 @@ export function removeRow<TRow>(idOrIds: RowId | RowId[]): RowUpdater<TRow> {
   };
 }
 
+/**
+ * Shallow-merges `partial` into the row with `id`. An unknown id is a no-op.
+ *
+ * @example
+ * ```ts
+ * table.value.update(patchRow<Person>('r1', { name: 'Ada' }));
+ * ```
+ */
 export function patchRow<TRow>(id: RowId, partial: Partial<TRow>): RowUpdater<TRow> {
   return (rows, { trackBy, indexById }) => {
     const at = resolveIndex(rows, id, { trackBy, indexById });

@@ -4,19 +4,20 @@ import { wireColumnsSchemaAsync } from '../engine/columns-schema';
 import type { CreateTableOverloads } from './create-table.overloads';
 import type { AnyTableFeature, TableConfig, TableDataInput, TableStore } from './types';
 
+// Design: docs/adr/0002-table-store-instance-factory.md
 /**
  * Creates the table's state layer and returns a live store instance.
  *
  * @remarks
  * Must run in an Angular injection context, or pass `config.injector` (services, tests).
  * `config` is read once at construction; only `data` is reactive. Writes go through
- * `table.value.update(...)`. See docs/adr/0002-table-store-instance-factory.md.
+ * `table.value.update(...)`.
  *
  * @example
  * ```ts
  * protected readonly data    = signal(people);
  * protected readonly columns = createColumns(this.data, (col) => [col('id'), col('name')]);
- * protected readonly table   = createTable(this.data, { trackBy: 'id', columns }, withSorting());
+ * protected readonly table   = createTable(this.data, { trackBy: 'id', columns: this.columns }, withSorting());
  * ```
  */
 export const createTable = (<TRow>(

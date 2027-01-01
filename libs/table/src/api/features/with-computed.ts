@@ -59,6 +59,15 @@ function wrapDerivedMembers(declared: DerivedDict): DerivedDict {
  * declared before it; as a feature's trailing derive-block argument it sees core plus that
  * feature's own members. The store handed to `factory` is read-only; `factory` must return
  * signals only.
+ *
+ * @example
+ * ```ts
+ * const table = createTable(
+ *   data,
+ *   { trackBy: 'id', columns },
+ *   withComputed((store) => ({ rowCount: computed(() => store.rows().length) })),
+ * );
+ * ```
  */
 export function withComputed<In extends Shape, D extends DerivedDict>(
   factory: (store: ReadonlyStore<In>) => D,

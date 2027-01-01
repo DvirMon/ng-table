@@ -205,6 +205,13 @@ function buildSelectionSpec<TRow>(
  * Adds single/multi row selection to a `createTable()`. Standalone — reads `rows`/`trackBy`
  * off the store handed in, row type recovered from the data slot. Never stamps a `RenderRow`
  * field or claims a render stage: selection is read from `selectedRows` only.
+ *
+ * @example
+ * ```ts
+ * const table = createTable(data, { trackBy: 'id', columns }, withSelection());
+ * table.toggle('r1');
+ * table.selectedRows(); // ReadonlySet<RowId>
+ * ```
  */
 export function withSelection<In extends SelectionInput<In>, D extends DerivedDict>(
   derive: Feature<NoInfer<In> & SelectionMembers, D>,

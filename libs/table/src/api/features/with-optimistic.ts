@@ -53,6 +53,14 @@ type OptimisticInput<In> = EditingStoreInput<RowOf<In>> & Shape;
  * as a value, so `revertEdit` can re-insert a row `removeEdit` took out of `data`. A moved row's
  * position is still not part of a snapshot — covering move needs an inverse-operation
  * representation this library does not have.
+ *
+ * @example
+ * ```ts
+ * const table = createTable(data, { trackBy: 'id', columns }, withOptimistic());
+ * table.editing.update(captureEdit('r1'));
+ * table.value.update(patchRow<Person>('r1', { name: 'Ada' }));
+ * table.editing.update(releaseEdit('r1')); // or revertEdit('r1') on failure
+ * ```
  */
 export function withOptimistic<In extends OptimisticInput<In>>(): Feature<
   In,

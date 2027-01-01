@@ -123,6 +123,12 @@ function buildRowEditSpec<TRow>(
  * can never discard a live restore point. Pessimistic save (row stays open through the round
  * trip) is unsupported under `multiple: true` for exactly that reason: a bulk close while an
  * open row is mid-save would silently drop its restore point.
+ *
+ * @example
+ * ```ts
+ * const table = createTable(data, { trackBy: 'id', columns }, withRowEdit());
+ * table.editing.update(beginEdit('r1'));
+ * ```
  */
 export function withRowEdit<In extends RowEditInput<In>, D extends DerivedDict>(
   derive: Feature<NoInfer<In> & RowEditMembers<RowOf<In>>, D>,

@@ -287,7 +287,14 @@ function buildTreeSpec<TRow>(
  * `revealContextRow`, without writing the open set.
  *
  * @example
- * createTable(data, { trackBy: 'id' }, withTree({ parentId: (row) => row.parentId }));
+ * ```ts
+ * const columns = createColumns(data, (col) => [col('name')]);
+ * const table = createTable(
+ *   data,
+ *   { trackBy: 'id', columns },
+ *   withTree({ parentId: (row) => row.parentId }),
+ * );
+ * ```
  */
 export function withTree<In extends TreeInput<In>, D extends DerivedDict>(
   derive: Feature<NoInfer<In> & TreeMembers, D>,

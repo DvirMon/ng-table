@@ -24,6 +24,17 @@ type NormalizeDerived<D> = IsAny<D> extends true ? {} : D;
  * A member key repeated between the feature and its derive block throws here (see
  * `mergeMembers`). A key repeated across two different *features* is not this helper's
  * concern — the fold's `SlotRegistry` is the single collision authority.
+ *
+ * @example
+ * ```ts
+ * const table = createTable(
+ *   data,
+ *   { trackBy: 'id', columns },
+ *   createTableFeature((store: Pick<TableStore<Person>, 'rows'>) => ({
+ *     members: { rowCount: computed(() => store.rows().length) },
+ *   })),
+ * );
+ * ```
  */
 export function createTableFeature<In extends Shape, Out extends object>(
   factory: (input: In, ctx: StageContext<RowOf<In>>) => TableFeatureSpec<RowOf<In>, Out>,

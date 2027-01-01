@@ -3,10 +3,10 @@ import { recorderOf } from '../schema/path-proxy';
 import type { ColumnHandle, ColumnMetaKey, ColumnRuleContext } from './types';
 import type { ColumnDef } from '../api/types';
 
+// Design: docs/2-columns/reference/column-metadata.md
 /**
  * Consumer-defined, non-participating side channel for column data — nothing here is consumed
- * by the table engine; it exists purely to be read back by the consumer's own code. See
- * `docs/2-columns/reference/column-metadata.md`.
+ * by the table engine; it exists purely to be read back by the consumer's own code.
  */
 
 /**
@@ -42,12 +42,12 @@ export function metadata<TRow, K extends string, T>(
   });
 }
 
+// Design: docs/2-columns/reference/column-metadata.md
 /**
  * Resource-backed counterpart to `metadata()` — records a `MetadataAsyncRule` instead of a
  * plain `MetadataRule`. Not exported from `index.ts`: consumer metadata has no async story
- * yet (see `docs/2-columns/reference/column-metadata.md`), this exists solely so
- * `visibleAsync()` (`columns-schema/rules.ts`) can write to the internal `VISIBLE` key
- * through the same recorder `metadata()` uses.
+ * yet, this exists solely so `visibleAsync()` (`columns-schema/rules.ts`) can write to the
+ * internal `VISIBLE` key through the same recorder `metadata()` uses.
  * @internal
  */
 export function metadataAsync<TRow, K extends string, TParams, TResult, T>(

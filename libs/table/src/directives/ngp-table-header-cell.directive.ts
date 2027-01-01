@@ -17,6 +17,20 @@ import { NGP_TABLE_STORE } from './table.tokens';
 // never on the data-cell directive's public API. `aria-sort` itself stays owned by the sort
 // feature directive (`docs/3-ui/cross-cutting/accessibility.md`), not set by this base
 // directive.
+/**
+ * Marks a `<th>` or `<div>` as a column header cell and a roving-tabindex stop.
+ *
+ * @remarks
+ * Takes the 0-based column position. Sets `role="columnheader"` and `aria-colindex`; does not
+ * set `aria-sort`.
+ *
+ * @example
+ * ```html
+ * @for (column of table.renderColumns(); track column.id) {
+ *   <th [ngpTableHeaderCell]="$index">{{ column.label }}</th>
+ * }
+ * ```
+ */
 @Directive({
   selector: 'th[ngpTableHeaderCell], div[ngpTableHeaderCell]',
   host: {
