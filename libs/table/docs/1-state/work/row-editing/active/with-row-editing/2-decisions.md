@@ -856,7 +856,7 @@ existed; both were renumbered here, leaving the mutation decisions untouched:
 | Was                                     | Now     | Why this side moved                                                                                                                                                |
 | --------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | D30 — `rebaseEdit` (this folder)        | **D34** | D30 in the mutation decisions is the `WritableView` write pattern, cited by the engine `CLAUDE.md` and `row-mutations.md` — the cross-cutting one keeps the number |
-| D31 — `*ngpTableRowField` (this folder) | **D33** | D31 in this folder is optimistic save, with D31.1–D31.5 sub-decisions hanging off it; the directive decision has none                                              |
+| D31 — `*ngTableRowField` (this folder) | **D33** | D31 in this folder is optimistic save, with D31.1–D31.5 sub-decisions hanging off it; the directive decision has none                                              |
 
 ## D34 — The restore point is writable; the library never watches `data` for staleness (2026-08-19)
 
@@ -892,12 +892,12 @@ captured at `beginEdit`. No machinery watches `data`, and no per-row subscriptio
   that `beginEdit`/`revertEdit` already own.
 - Ships with **E4**, not E3 — nothing reads snapshots until `revertEdit` exists.
 
-## D33 — `*ngpTableRowField`, behind a secondary entry point (2026-08-19)
+## D33 — `*ngTableRowField`, behind a secondary entry point (2026-08-19)
 
 **Renumbered from D31 on 2026-08-25** — see the collision table above.
 
 **Decision:** Supersedes D23's one-line rejection of a field-resolving directive. Ships
-`*ngpTableRowField`, a structural directive that folds the E2 pattern —
+`*ngTableRowField`, a structural directive that folds the E2 pattern —
 `@if (row.sourceIndex !== undefined) { @let field = rows[row.sourceIndex]; }` — into one
 template line, guard and bind together. Exported from a **secondary entry point**,
 `ng-signal-table/forms`, not the root barrel — `src/index.ts` stays forms-free even at type level,
@@ -1006,7 +1006,7 @@ build target, no `project.json` change.
   commit boundary is one call rather than per-column discipline? Lowers misconfiguration risk;
   imports Signal Forms types into our lib, which is the coupling D23 rejected — though as an opt-in
   export rather than a type in the core API. **Not resolved by D31** — the schema fragment and the
-  `*ngpTableRowField` directive are independent slices; D31 only settles the directive.
+  `*ngTableRowField` directive are independent slices; D31 only settles the directive.
 - **O17** _(new, from D22)_ `applyEach` validates rows the user cannot see (filtered out, other
   pages), so `valid()` can be false because of row 4,000. How are submit and "save all" scoped?
 - **O18** ~~_(from D20 + D22, surfaced while costing D23)_~~ **Closed by D24** — with

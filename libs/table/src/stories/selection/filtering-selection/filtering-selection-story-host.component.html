@@ -5,7 +5,7 @@
     changes the selection; deleting a row does.
   </p>
 
-  <ngp-filtering-selection-toolbar
+  <ng-filtering-selection-toolbar
     [statusField]="filterForm.status"
     [customerField]="filterForm.customer"
     [filters]="filters"
@@ -33,7 +33,7 @@
     </p>
   }
 
-  <table class="story-host__table" [ngpTable]="table">
+  <table class="story-host__table" [ngTable]="table">
     <thead>
       <tr>
         <th class="story-host__cell">
@@ -78,7 +78,7 @@
           @let isRowSelected = table.selectedRows().has(row.id);
 
           <tr
-            [ngpTableRow]="row"
+            [ngTableRow]="row"
             [class.is-selected]="isRowSelected"
             [attr.aria-selected]="isRowSelected"
           >

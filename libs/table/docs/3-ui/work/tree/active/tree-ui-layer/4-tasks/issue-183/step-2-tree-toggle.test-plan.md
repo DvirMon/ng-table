@@ -1,16 +1,16 @@
 # Step 2 test plan — tree toggle
 
 Step: [step-2-tree-toggle.plan.md](step-2-tree-toggle.plan.md)
-Spec file: `libs/table/src/directives/ngp-table-tree-toggle.directive.spec.ts`
+Spec file: `libs/table/src/directives/ng-table-tree-toggle.directive.spec.ts`
 
 ## Stubs (red phase)
 
-- `@Directive({ selector: 'button[ngpTableTreeToggle]' }) export class NgpTableTreeToggleDirective { constructor() { throw new Error('not implemented: NgpTableTreeToggleDirective'); } }`
-  in `libs/table/src/directives/ngp-table-tree-toggle.directive.ts`.
+- `@Directive({ selector: 'button[ngTableTreeToggle]' }) export class NgTableTreeToggleDirective { constructor() { throw new Error('not implemented: NgTableTreeToggleDirective'); } }`
+  in `libs/table/src/directives/ng-table-tree-toggle.directive.ts`.
   The class has no inputs, so this is the full public signature.
   The selector is set in the stub so the host template compiles
   against the real one.
-- `libs/table/src/index.ts`: `export * from './directives/ngp-table-tree-toggle.directive';`,
+- `libs/table/src/index.ts`: `export * from './directives/ng-table-tree-toggle.directive';`,
   placed beside the tree-row export. The spec imports the
   directive file directly, so this export only needs to
   typecheck.
@@ -25,7 +25,7 @@ Spec file: `libs/table/src/directives/ngp-table-tree-toggle.directive.spec.ts`
   written locally in the spec, following the sibling specs.
 - Two host components, one per table, sharing one template
   constant. Keep the constant a plain identifier in
-  `template:`, as in `ngp-table-row-animation.bench.spec.ts`,
+  `template:`, as in `ng-table-row-animation.bench.spec.ts`,
   to avoid the angular-eslint ICU issue:
   - `TreeHost`:
     `createTable(signal(mockTaskTreeRows), { trackBy: 'id', columns }, withTree({ parentId: (r) => r.parentId }))`
@@ -35,7 +35,7 @@ Spec file: `libs/table/src/directives/ngp-table-tree-toggle.directive.spec.ts`
     `with-grouping/feature.spec.ts` "rowsOf() on a collapsed
     group".
 - Template:
-  `<table [ngpTable]="table"><tbody>@for (row of table.renderRows(); track row.id) { <tr [ngpTableRow]="row" (click)="rowClicks.push($event)"> <td><button ngpTableTreeToggle [attr.aria-label]="'Toggle ' + row.id"></button></td> <td>{{ row.id }}</td> </tr> }</tbody></table>`
+  `<table [ngTable]="table"><tbody>@for (row of table.renderRows(); track row.id) { <tr [ngTableRow]="row" (click)="rowClicks.push($event)"> <td><button ngTableTreeToggle [attr.aria-label]="'Toggle ' + row.id"></button></td> <td>{{ row.id }}</td> </tr> }</tbody></table>`
 - The `aria-label` keeps every button named, so step 3's
   nameless-button warning never fires here. It also gives each
   toggle a label to query by:

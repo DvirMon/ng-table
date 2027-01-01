@@ -1,7 +1,7 @@
 # Step 6 test plan — Header widgets (provisional)
 
 Step: [step-6-header-widgets.plan.md](step-6-header-widgets.plan.md)
-Spec file: `libs/table/src/directives/ngp-table.directive.spec.ts` (new `describe('NgpTableDirective header widgets', …)` block with its own host and setup helper)
+Spec file: `libs/table/src/directives/ng-table.directive.spec.ts` (new `describe('NgTableDirective header widgets', …)` block with its own host and setup helper)
 
 Provisional: written before #237 exists on `main`. Re-check each seam against #237's tests after the rebase (see the step file's Watch out).
 
@@ -29,7 +29,7 @@ None. This step creates no exported symbol. The glue goes into existing directiv
 Fixture notes for the red phase:
 
 - Add a new host, `HeaderWidgetsHost`, and a new setup helper. `setupGrid` is generic over `GridHost | ReversedRowsHost`; widening it would edit existing test code.
-- Template: the same `<thead><tr>` as the step 4 header host, with `@for (column of table.renderColumns(); …; let i = $index)` `<th [ngpTableHeaderCell]="i">`. Column `id` holds `<input aria-label="Filter id">`. Column `name` holds `<button type="button">Sort name</button>` — a plain button, because `ngpTableSort` has no code. Body: `GRID_ROW` with `createGridTable`.
+- Template: the same `<thead><tr>` as the step 4 header host, with `@for (column of table.renderColumns(); …; let i = $index)` `<th [ngTableHeaderCell]="i">`. Column `id` holds `<input aria-label="Filter id">`. Column `name` holds `<button type="button">Sort name</button>` — a plain button, because `ngTableSort` has no code. Body: `GRID_ROW` with `createGridTable`.
 - Find header cells with `[role="columnheader"][aria-colindex="N"]`; find widgets by `aria-label` or visible text.
 - Same `press`/`flush` shape as the existing block; append the root to `document.body`, `replaceChildren()` in `afterEach`.
 
@@ -39,7 +39,7 @@ Fixture notes for the red phase:
 - Asserts: after `cell(1,'name').focus()` and ArrowUp, `document.activeElement` is the "Sort name" button. `table.focus()` equals `{ area: 'header', columnId: 'name' }`. `event.defaultPrevented` is `true`. The set of `tabindex="0"` elements is the one element #237 makes the stop for a single-widget cell (th or button; confirm after the rebase).
 - Covers: AC7
 - Risk: damage high, likelihood high
-- Why this seam: catches a widget redirect that exists only for body cells — detection in `ngpTableCell`, or step 4's header branch of the sync effect calling `.focus()` on the `th` directly and skipping #237's "focus the single widget" step. Focus then lands on the `th` and the sort button needs an extra Tab.
+- Why this seam: catches a widget redirect that exists only for body cells — detection in `ngTableCell`, or step 4's header branch of the sync effect calling `.focus()` on the `th` directly and skipping #237's "focus the single widget" step. Focus then lands on the `th` and the sort button needs an extra Tab.
 - Order reason: independent. Base case for the button header.
 
 ### B. Enter / Space pressed on the focused header button → not handled by the grid
@@ -84,7 +84,7 @@ Fixture notes for the red phase:
 - Asserts: after `cell(1,'id').focus()`, the "Filter id" input and the "Sort name" button both have `tabindex="-1"`, and `tabStops()` equals `[cell(1,'id')]`.
 - Covers: K6aT
 - Risk: damage high, likelihood high
-- Why this seam: if #237 sets `tabindex="-1"` on descendants from `ngpTableCell` only, the native input and button in a header stay in the Tab order — one extra Tab stop per header widget, breaking K3.
+- Why this seam: if #237 sets `tabindex="-1"` on descendants from `ngTableCell` only, the native input and button in a header stay in the Tab order — one extra Tab stop per header widget, breaking K3.
 - Order reason: independent. Last because it does not feed A–E.
 
 ## Types phase (after green)
@@ -94,7 +94,7 @@ None — no public type surface in this step.
 ## Not tested
 
 - S30: a consumer's Esc handler with `preventDefault()` keeps focus in the input. K6b skips prevented events before any target is resolved, so there is no header branch. Covered by the existing 'ignores a key event a consumer already prevented' and by #237's Esc test (name to confirm after the rebase).
-- S35s: Enter/Space actually sorts. `ngpTableSort` has no code; the grid's only job here is not to take the key (B).
+- S35s: Enter/Space actually sorts. `ngTableSort` has no code; the grid's only job here is not to take the key (B).
 - Arrowing away from a focused header button: the current target comes from `activeTarget()`, not the event target. Expected to be covered by #237's single-widget body test plus step 4 seams B and C. Bring it back if #237 has no such test.
 - B: Enter/Space on a header sort button stay native. Passed in red with no step 6 change; the same key rule is covered by #237's body-cell button test (no header branch).
 - D: Esc in a header filter input returns focus to the header cell. Passed in red; `exitCell` and `handleCompositeCellKey` have no header branch and #237 tests Esc on body cells.

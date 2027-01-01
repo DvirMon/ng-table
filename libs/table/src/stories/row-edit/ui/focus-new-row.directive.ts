@@ -7,17 +7,17 @@ import type { RowId } from '../../../api/types';
  * for their own flow — the table itself never assumes a newly-inserted row should grab focus.
  */
 @Directive({
-  selector: '[ngpFocusNewRow]',
+  selector: '[ngFocusNewRow]',
 })
 export class FocusNewRowDirective {
-  readonly ngpFocusNewRow = input<RowId | null>(null);
+  readonly ngFocusNewRow = input<RowId | null>(null);
 
   private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
 
   constructor() {
     afterRenderEffect({
       write: () => {
-        const id = this.ngpFocusNewRow();
+        const id = this.ngFocusNewRow();
         if (id === null) return;
         this.elementRef.nativeElement
           .querySelector<HTMLInputElement>(`tr[data-row-new="${id}"] input`)

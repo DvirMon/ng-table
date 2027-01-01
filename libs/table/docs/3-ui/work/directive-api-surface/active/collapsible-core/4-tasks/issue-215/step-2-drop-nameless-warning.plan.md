@@ -4,8 +4,8 @@ type: code
 commit: ref
 depends_on: []
 files:
-  - libs/table/src/directives/ngp-table-tree-toggle.directive.ts
-  - libs/table/src/directives/ngp-table-tree-toggle.directive.spec.ts
+  - libs/table/src/directives/ng-table-tree-toggle.directive.ts
+  - libs/table/src/directives/ng-table-tree-toggle.directive.spec.ts
 ---
 
 # Step 2 — Drop the nameless-toggle warning

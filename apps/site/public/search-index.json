@@ -32,7 +32,7 @@
     "title": "Three layers",
     "section": "0. Getting Started",
     "breadcrumb": "0. Getting Started › Introduction › Three layers",
-    "body": "State layer. createTable() returns a table instance that owns rows, columns and every feature's state as signals. Columns layer. columnSchema() declares per-column rules such as visibility. UI layer. Attribute directives like ngpTable and ngpTableCell connect your own markup to the state. They never insert, remove or reorder DOM; the one exception is the structural ngpTableRowField from ng-signal-table/forms.",
+    "body": "State layer. createTable() returns a table instance that owns rows, columns and every feature's state as signals. Columns layer. columnSchema() declares per-column rules such as visibility. UI layer. Attribute directives like ngTable and ngTableCell connect your own markup to the state. They never insert, remove or reorder DOM; the one exception is the structural ngTableRowField from ng-signal-table/forms.",
     "entryOrder": 1
   },
   {

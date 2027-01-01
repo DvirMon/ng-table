@@ -4,9 +4,9 @@ import {
   createTable,
   createTableFeature,
   type Feature,
-  NgpTableCellDirective,
-  NgpTableDirective,
-  NgpTableRowDirective,
+  NgTableCellDirective,
+  NgTableDirective,
+  NgTableRowDirective,
   type RowOf,
   type Shape,
   stage,
@@ -65,13 +65,13 @@ interface City {
 @Component({
   selector: 'app-custom-feature',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgpTableDirective, NgpTableRowDirective, NgpTableCellDirective],
+  imports: [NgTableDirective, NgTableRowDirective, NgTableCellDirective],
   template: `
-    <table [ngpTable]="table" aria-label="Cities">
+    <table [ngTable]="table" aria-label="Cities">
       <tbody>
         @for (row of table.renderRows(); track row.id) {
-          <tr [ngpTableRow]="row">
-            <td [ngpTableCell]="0">{{ row.data?.name }}</td>
+          <tr [ngTableRow]="row">
+            <td [ngTableCell]="0">{{ row.data?.name }}</td>
           </tr>
         }
       </tbody>

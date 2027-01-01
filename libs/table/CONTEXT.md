@@ -88,12 +88,12 @@ design-system team and an app team in one company). Not an outside publisher shi
 into the library. Frame extensibility scenarios as in-house: whoever hits a composition error
 can edit both features, so strict construction throws are acceptable.
 
-## Selector prefix: `ngp`
+## Selector prefix: `ng`
 
-All directives use the `ngp` prefix (`ngpTable`, `ngpTableRow`, `ngpTableCell`,
-`ngpTableHeaderCell`). This is **not** an ng-primitives dependency — this package's only runtime
+All directives use the `ng` prefix (`ngTable`, `ngTableRow`, `ngTableCell`,
+`ngTableHeaderCell`). This is **not** an ng-primitives dependency — this package's only runtime
 dependencies are `@angular/core` and `rxjs`, plus `@angular/forms` for `ng-signal-table/forms` (verified: no `ng-primitives`, `@angular/cdk`, or
-state-management imports anywhere in `src/`). `ngp` predates and is unrelated to
+state-management imports anywhere in `src/`). `ng` predates and is unrelated to
 the acme design-system's `acme` prefix convention; do not harmonize the two.
 
 ## Related

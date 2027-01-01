@@ -4,7 +4,7 @@ type: code
 commit: feat
 depends_on: [2]
 files:
-  - libs/table/src/directives/ngp-table-row.directive.ts
+  - libs/table/src/directives/ng-table-row.directive.ts
   - libs/table/src/engine/row-rules/
 ---
 # Step 4 — Row directive writes data-* attributes

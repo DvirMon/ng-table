@@ -4,9 +4,9 @@ type: code
 commit: feat
 depends_on: [1, 2]
 files:
-  - libs/table/src/directives/ngp-table-tree-row.directive.ts
-  - libs/table/src/directives/ngp-table.directive.ts
-  - libs/table/src/directives/ngp-table-tree-row.directive.spec.ts
+  - libs/table/src/directives/ng-table-tree-row.directive.ts
+  - libs/table/src/directives/ng-table.directive.ts
+  - libs/table/src/directives/ng-table-tree-row.directive.spec.ts
 ---
 
 # Step 3 — Tree row ARIA and keys
@@ -20,7 +20,7 @@ Decisions: K5, K5b, K5c, K14b
 
 All source paths are under `libs/table/src/directives/`.
 
-In `ngp-table-tree-row.directive.ts`:
+In `ng-table-tree-row.directive.ts`:
 
 - Bind `aria-level` = `depth + 1` always, like the `data-*` bindings.
 - Bind `aria-expanded` = `"true"` / `"false"` only when the row has children. A leaf has no `aria-expanded`.
@@ -31,13 +31,13 @@ In `ngp-table-tree-row.directive.ts`:
   - Each calls `table.tree.expand` / `collapse` / `toggle` and `event.preventDefault()`.
   - RTL swaps → and ←.
 - Other keys and other targets are left alone.
-- Inject `NGP_TABLE_STORE` with `{ optional: true }`. With no store the keys do nothing (the 10 existing specs have no `ngpTable`).
+- Inject `NG_TABLE_STORE` with `{ optional: true }`. With no store the keys do nothing (the 10 existing specs have no `ngTable`).
 
-In `ngp-table.directive.ts`, expose a small reader for RTL (for example `isRtl()`, using `isRtlAt(host)`) instead of reading the private host. The tree row reads it through the store token.
+In `ng-table.directive.ts`, expose a small reader for RTL (for example `isRtl()`, using `isRtlAt(host)`) instead of reading the private host. The tree row reads it through the store token.
 
 ## Watch out
 
-- Do not touch `aria-level` or `aria-expanded` on the core `ngpTableRow` (K5c).
+- Do not touch `aria-level` or `aria-expanded` on the core `ngTableRow` (K5c).
 - The existing tree-row specs are read-only.
 
 ## Out of scope

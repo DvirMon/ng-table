@@ -11,7 +11,7 @@ import type { SelectionCriteria } from './filtering-selection.filters';
  * — it lives inside the `<table>`, not the toolbar.
  */
 @Component({
-  selector: 'ngp-filtering-selection-toolbar',
+  selector: 'ng-filtering-selection-toolbar',
   imports: [FormField],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './filtering-selection-toolbar.component.html',

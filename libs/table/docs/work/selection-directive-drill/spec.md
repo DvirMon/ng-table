@@ -27,11 +27,11 @@ Build work the drill unlocked:
 - [ ] 5e. Multi-select off: `selectRange` acts as a plain select of `toId`. [D9](decisions.md#d9) [D13](decisions.md#d13)
 - [ ] 5f. One `selectRange` call emits exactly one `selectionChanged` delta and honours `{ emitEvent }`. [D13](decisions.md#d13)
 - [ ] 5g. A range covers only rows the table holds; it never invents ids. Rows removed from the last run are pruned silently. [D13](decisions.md#d13)
-- [ ] 6. `ngpTableRow` binds `aria-selected="true|false"` whenever `withSelection()` is composed; the attribute is absent on rows where `isSelectable(id)` is false; no dependency on a checkbox directive. [D2](decisions.md#d2)
-- [ ] 7. `ngpTable` binds `aria-multiselectable="true"` when `withSelection()` is composed and `enableMultiRowSelection` is not the literal `false`; absent otherwise. A per-row function counts as multi and is never evaluated for this. [D3](decisions.md#d3)
-- [ ] 8. `ngpTableSelectionCheckbox` exposes `checked()`, `indeterminate()`, `disabled()`, `toggle()` through `exportAs`. [D5](decisions.md#d5)
+- [ ] 6. `ngTableRow` binds `aria-selected="true|false"` whenever `withSelection()` is composed; the attribute is absent on rows where `isSelectable(id)` is false; no dependency on a checkbox directive. [D2](decisions.md#d2)
+- [ ] 7. `ngTable` binds `aria-multiselectable="true"` when `withSelection()` is composed and `enableMultiRowSelection` is not the literal `false`; absent otherwise. A per-row function counts as multi and is never evaluated for this. [D3](decisions.md#d3)
+- [ ] 8. `ngTableSelectionCheckbox` exposes `checked()`, `indeterminate()`, `disabled()`, `toggle()` through `exportAs`. [D5](decisions.md#d5)
 - [ ] 8a. On a native `<input type="checkbox">` it also wires `checked`/`indeterminate`/`disabled`/`change` itself. [D5](decisions.md#d5)
-- [ ] 9. `[ngpTableSelectAllFor]="ids"` exposes the same four members through `exportAs`, filtering `ids` through `isSelectable` before computing state and before writing. [D4](decisions.md#d4) [D5](decisions.md#d5)
+- [ ] 9. `[ngTableSelectAllFor]="ids"` exposes the same four members through `exportAs`, filtering `ids` through `isSelectable` before computing state and before writing. [D4](decisions.md#d4) [D5](decisions.md#d5)
 - [ ] 9a. All selectable ids selected: checked; some: indeterminate; none: unchecked. Click when checked deselects the selectable ids; otherwise selects them. [D4](decisions.md#d4)
 - [ ] 9b. Single mode: `disabled()` is true, `toggle()` does nothing, dev mode warns once, nothing throws. [D6](decisions.md#d6)
 - [ ] 10. The selection key handler is a bubble-phase handler that calls `preventDefault()` (ADR-0030 plug-in point). [D11](decisions.md#d11)
@@ -48,7 +48,7 @@ Build work the drill unlocked:
 
 ## Implementation Decisions
 
-- Modules touched: `withSelection()` (store), `ngpTableRow`, `ngpTable`, two new directives (`ngpTableSelectionCheckbox`, `[ngpTableSelectAllFor]`), and a selection key handler. All are library code; the consumer keeps writing its own checkbox markup.
+- Modules touched: `withSelection()` (store), `ngTableRow`, `ngTable`, two new directives (`ngTableSelectionCheckbox`, `[ngTableSelectAllFor]`), and a selection key handler. All are library code; the consumer keeps writing its own checkbox markup.
 - The store owns the anchor and the last run. A directive never stores a fact (state-layer rule SE3): it calls store verbs and reflects signals. This overrides the product doc's directive-layer anchor (SE30).
 - `selectionStateOf` is unchanged; select-all filtering lives in the directive (SE27).
 - The two checkbox directives supersede the native-only recipe of SE6 (SE28). Any checkbox binds the exposed members with public Angular API only.
@@ -59,9 +59,9 @@ Build work the drill unlocked:
 ## Testing Decisions
 
 - A good test checks external behaviour only: the ARIA attributes in the DOM, the checkbox members, the selection set and the `selectionChanged` deltas. It never reads private state or counts internal calls.
-- Two seams. (1) Store seam: the existing `withSelection()` spec, for `anchor()`, `selectRange()`, last-run replacement, anchor clearing, multi-off and one-delta-per-call. (2) Directive seam: one spec that renders a real table with `ngpTable`, `ngpTableRow`, both checkbox directives and the key handler, covering ARIA, checkbox state and keys with real DOM and a real native checkbox.
+- Two seams. (1) Store seam: the existing `withSelection()` spec, for `anchor()`, `selectRange()`, last-run replacement, anchor clearing, multi-off and one-delta-per-call. (2) Directive seam: one spec that renders a real table with `ngTable`, `ngTableRow`, both checkbox directives and the key handler, covering ARIA, checkbox state and keys with real DOM and a real native checkbox.
 - The real-checkbox test is what settles the `Shift+Space` keydown-versus-keyup question (item 10f).
-- Prior art: the existing `with-selection` spec for the store seam; `keyboard-nav.*.spec.ts` and `ngp-table-panel-toggle.directive.spec.ts` for rendered-directive specs.
+- Prior art: the existing `with-selection` spec for the store seam; `keyboard-nav.*.spec.ts` and `ng-table-panel-toggle.directive.spec.ts` for rendered-directive specs.
 - Announcement delivery has no seam of its own until #286 ships.
 
 ## Out of Scope

@@ -3,9 +3,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   createColumns,
   createTable,
-  NgpTableCellDirective,
-  NgpTableDirective,
-  NgpTableRowDirective,
+  NgTableCellDirective,
+  NgTableDirective,
+  NgTableRowDirective,
   patchEdit,
   releaseEdit,
   removeEdit,
@@ -24,19 +24,19 @@ interface Task {
 @Component({
   selector: 'app-optimistic',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgpTableDirective, NgpTableRowDirective, NgpTableCellDirective],
+  imports: [NgTableDirective, NgTableRowDirective, NgTableCellDirective],
   template: `
     <label>
       <input #fail type="checkbox" (change)="shouldFail.set(fail.checked)" />
       Make the server fail
     </label>
 
-    <table [ngpTable]="table" aria-label="Tasks">
+    <table [ngTable]="table" aria-label="Tasks">
       <tbody>
         @for (row of table.renderRows(); track row.id) {
           @let isPending = table.pending().has(row.id);
-          <tr [ngpTableRow]="row" [attr.aria-busy]="isPending">
-            <td [ngpTableCell]="0">
+          <tr [ngTableRow]="row" [attr.aria-busy]="isPending">
+            <td [ngTableCell]="0">
               <input
                 type="checkbox"
                 [checked]="row.data?.done"
@@ -46,7 +46,7 @@ interface Task {
               />
               {{ row.data?.title }}
             </td>
-            <td [ngpTableCell]="1">
+            <td [ngTableCell]="1">
               <button type="button" [disabled]="isPending" (click)="remove(row.id)">Delete</button>
             </td>
           </tr>

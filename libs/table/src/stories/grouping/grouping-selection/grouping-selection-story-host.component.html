@@ -6,7 +6,7 @@
     call. Filter by rep first: a group's checkbox and its count are the same set of rows, always.
   </p>
 
-  <ngp-grouping-selection-toolbar
+  <ng-grouping-selection-toolbar
     [repFilter]="repFilter()"
     [isGrouped]="isGrouped()"
     [selectionReadout]="selectionReadout()"
@@ -43,7 +43,7 @@
     ever in it to dangle.
   </p>
 
-  <table [ngpTable]="table" class="story-host__table grouping-story__table">
+  <table [ngTable]="table" class="story-host__table grouping-story__table">
     <thead>
       <tr>
         <th class="story-host__cell"><span class="sr-only">select</span></th>
@@ -54,7 +54,7 @@
     </thead>
     <tbody>
       @for (row of table.renderRows(); track row.id) {
-        <tr [ngpTableRow]="row">
+        <tr [ngTableRow]="row">
           @if (row.kind === 'group') {
             <td class="story-host__cell">
               <input
@@ -74,7 +74,7 @@
             </td>
             <td
               class="story-host__cell grouping-story__cell--label"
-              [ngpTableCell]="0"
+              [ngTableCell]="0"
               [attr.colspan]="table.renderColumns().length"
             >
               @if (row.groupKey?.value | isBlankGroup) {

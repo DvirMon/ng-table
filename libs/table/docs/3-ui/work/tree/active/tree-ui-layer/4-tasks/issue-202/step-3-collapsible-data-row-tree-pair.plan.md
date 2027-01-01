@@ -11,7 +11,7 @@ files:
 
 # Step 3 — Collapsible data rows use the tree pair
 
-Data rows open through `ngpTableTreeRow` and `ngpTableTreeToggle`, like group headers, and the host styles both from the tree recipe.
+Data rows open through `ngTableTreeRow` and `ngTableTreeToggle`, like group headers, and the host styles both from the tree recipe.
 Step 4 removes the shared chevron and per-depth CSS.
 
 Decisions: [TR38, TR43](../../../../../../../decisions/tree.md) | [G80](../../../../../../../decisions/grouping.md) | [D11](../../1-decisions.md)
@@ -19,17 +19,17 @@ Decisions: [TR38, TR43](../../../../../../../decisions/tree.md) | [G80](../../..
 ## Do
 
 ```html
-<tr [ngpTableRow]="row" ngpTableTreeRow>
+<tr [ngTableRow]="row" ngTableTreeRow>
   <td class="story-host__cell" [class.grouping-story__cell--numeric]="column.id === 'amount'">
     @if (isFirst) {
-    <button ngpTableTreeToggle [attr.aria-label]="'Line items on ' + <deal name>">▸</button>
+    <button ngTableTreeToggle [attr.aria-label]="'Line items on ' + <deal name>">▸</button>
     }
   </td>
 </tr>
 ```
 
-- Data rows get `ngpTableTreeRow`.
-- Every data row renders `ngpTableTreeToggle` in its first cell. Drop the `@if (row.hasChildren)` condition. The directive disables and hides the toggle on a leaf.
+- Data rows get `ngTableTreeRow`.
+- Every data row renders `ngTableTreeToggle` in its first cell. Drop the `@if (row.hasChildren)` condition. The directive disables and hides the toggle on a leaf.
 - Remove the data row's hand-written `type`, `[attr.aria-expanded]` and `(click)`.
 - The aria-label carries no state words ("Show", "Hide", "Expand").
 - Group-header and data-row toggles drop `class="grouping-story__chevron"` and render `▸` as content, like `stories/tree/tree-basic`.
@@ -56,7 +56,7 @@ Decisions: [TR38, TR43](../../../../../../../decisions/tree.md) | [G80](../../..
 ## Done when
 
 - [ ] No `aria-expanded` or `(click)` on any toggle in the host template.
-- [ ] Every body `<tr>` carries `ngpTableTreeRow`.
+- [ ] Every body `<tr>` carries `ngTableTreeRow`.
 - [ ] No `grouping-story__chevron` or `grouping-story__cell--label` in this host or in the collapsible `.mdx` snippets.
 - [ ] The host's `styleUrls` includes `tree-story.css`.
 

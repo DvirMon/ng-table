@@ -3,9 +3,9 @@ import type { HttpResourceRef } from '@angular/common/http';
 import {
   createTable,
   groupingAsync,
-  NgpTableDirective,
-  NgpTableCellDirective,
-  NgpTableRowDirective,
+  NgTableDirective,
+  NgTableCellDirective,
+  NgTableRowDirective,
   withGrouping,
 } from '../../../index';
 import { GROUPING_ROWS_MOCK } from '../fixtures/mock';
@@ -25,15 +25,10 @@ import { GROUPING_STORY_PIPES } from '../grouping-story.pipes';
  * to no answer yet.
  */
 @Component({
-  selector: 'ngp-grouping-async-rule-story-host',
+  selector: 'ng-grouping-async-rule-story-host',
   templateUrl: './grouping-async-rule-story-host.component.html',
   styleUrls: ['../../styles/story-host.css', '../grouping-story.css'],
-  imports: [
-    NgpTableDirective,
-    NgpTableRowDirective,
-    NgpTableCellDirective,
-    ...GROUPING_STORY_PIPES,
-  ],
+  imports: [NgTableDirective, NgTableRowDirective, NgTableCellDirective, ...GROUPING_STORY_PIPES],
 })
 export class GroupingAsyncRuleStoryHostComponent {
   readonly forceFailure = input(false);

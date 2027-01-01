@@ -6,7 +6,7 @@
 
 **The question assumes the directive can start the transition. It can't.** A view transition has
 to be started _before_ the state write, because the browser captures the old state at the next
-rendering update [S6][S7]. `ngpTableRowAnimation` only watches `renderRows()` and reacts after
+rendering update [S6][S7]. `ngTableRowAnimation` only watches `renderRows()` and reacts after
 Angular has already changed the DOM [R1]. And the writes come from many places the library does not
 own: sort toggles, grouping, row edits, and the consumer's own `data` signal [R3]. So the only way
 to use View Transitions is for every write site to wrap its own write. That breaks the spec's rule
@@ -136,7 +136,7 @@ with `getBoundingClientRect()` so the interruption jump goes away [S21][R1].
 - The current FLIP takes timing from JS (`flipTiming: KeyframeAnimationOptions`, passed to
   `animate()`). ADR-0026's amendment records that as an explicit exception to "values as CSS
   custom properties" [R1][R2]
-- The shipped sheet today is `@layer ngp-table`, holds only the enter/leave classes, and has a
+- The shipped sheet today is `@layer ng-table`, holds only the enter/leave classes, and has a
   `prefers-reduced-motion` branch [R8]
 - Rows already carry `data-row-kind`, and the host carries `data-row-animation` [R1][R9]
 - React does **not** honour reduced motion for view transitions by itself; the author has to
@@ -182,7 +182,7 @@ with `getBoundingClientRect()` so the interruption jump goes away [S21][R1].
 
 - **The trigger decides this.** FLIP _observes_ a finished result, and view transitions _wrap_ a
   mutation. React can use view transitions because React owns the commit [S16]. The Angular router
-  can because it owns navigation [R5]. ngpTable owns neither: its directives are attribute-only
+  can because it owns navigation [R5]. ngTable owns neither: its directives are attribute-only
   observers, and the consumer owns `data` [R1][R3]. Angular's own team gave the same answer for
   lists: there is no framework hook, so wrap your own write [S18]. Every other row in the table
   matters only if the trigger problem is solved first.
@@ -193,7 +193,7 @@ with `getBoundingClientRect()` so the interruption jump goes away [S21][R1].
 - **Leave interplay goes from a limitation to a hazard.** Today a leaving row is a cosmetic D2
   snap [R3]. Under view transitions, a named leaving row that Angular removes after its 200 ms leave,
   inside a 300 ms transition, cancels every row's glide [S10][S19]. The mitigation would be
-  `.ngp-table-row--leave { view-transition-name: none }`, so the row drops into the live root layer.
+  `.ng-table-row--leave { view-transition-name: none }`, so the row drops into the live root layer.
   That rests on inference, not a run.
 - **Live group tracking is the one real gain.** Groups follow the _live_ new box every frame
   [S10], so rows below a collapsing leave row would glide as it shrinks, and the stale-baseline
@@ -202,10 +202,10 @@ with `getBoundingClientRect()` so the interruption jump goes away [S21][R1].
 - **Styling favours view transitions, and that is the ADR's own preference.** ADR-0026's amendment
   took the JS-timing exception _only because_ WAAPI takes timing in JS [R2]. With view
   transitions, a shipped `row-animation.css` could hold the FLIP-equivalent rules under
-  `@layer ngp-table`:
+  `@layer ng-table`:
   - `[data-row-animation] [data-row-kind] { view-transition-name: match-element;
-view-transition-class: ngp-table-row }`
-  - `::view-transition-group(.ngp-table-row) { animation-duration: var(--…, 300ms) }`
+view-transition-class: ng-table-row }`
+  - `::view-transition-group(.ng-table-row) { animation-duration: var(--…, 300ms) }`
 
   That returns to Decision 5 in full [R2][S12][S15]. A document-scoped pseudo-element hangs off
   `:root`, so two tables cannot get different timing unless they use different classes (inference
@@ -218,7 +218,7 @@ view-transition-class: ngp-table-row }`
 - **Do not layer them.** If a consumer wraps a write in `startViewTransition` while FLIP is on, the
   group follows the row's "current visual position" [S10], which includes FLIP's live transform.
   Both animations would then play (inference). A recipe for consumers would have to say "remove
-  `ngpTableRowAnimation`".
+  `ngTableRowAnimation`".
 
 ## Against
 
@@ -290,7 +290,7 @@ view-transition-class: ngp-table-row }`
 | S21 | https://unpkg.com/@formkit/auto-animate@0.10.0/index.mjs — `remain()`, `getCoords()`                                                                                      | 0.10.0                  | yes — published source read                                                                                                                                                                                                                                                                                 |
 | S22 | https://vuejs.org/guide/built-ins/transition-group                                                                                                                        | —                       | yes — read; "Move Transitions" section                                                                                                                                                                                                                                                                      |
 | S23 | [discovery-ag-grid-group-animation.md](discovery-ag-grid-group-animation.md)                                                                                              | b36.2.0                 | yes — read; carried over                                                                                                                                                                                                                                                                                    |
-| R1  | `libs/table/src/directives/ngp-table-row-animation.directive.ts:37-106`                                                                                                   | —                       | yes — read                                                                                                                                                                                                                                                                                                  |
+| R1  | `libs/table/src/directives/ng-table-row-animation.directive.ts:37-106`                                                                                                   | —                       | yes — read                                                                                                                                                                                                                                                                                                  |
 | R2  | `libs/table/docs/adr/0026-headless-styling-contract.md` — Decision 4, 5; Amendment 2026-09-23                                                                             | —                       | yes — read                                                                                                                                                                                                                                                                                                  |
 | R3  | `libs/table/docs/3-ui/directives/row-animation.md` — Mechanism, Enter and exit (D2), Open Questions                                                                       | —                       | yes — read                                                                                                                                                                                                                                                                                                  |
 | R4  | `node_modules/@angular/core/fesm2022/` — grep `startViewTransition\|viewTransition`                                                                                       | 22.1.2                  | yes — 0 matches                                                                                                                                                                                                                                                                                             |
@@ -299,4 +299,4 @@ view-transition-class: ngp-table-row }`
 | R6  | `node_modules/@angular/router/types/router.d.ts:861-864` (`withViewTransitions`)                                                                                          | 22.1.2                  | yes — installed package read                                                                                                                                                                                                                                                                                |
 | R7  | `node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:12855-12947` (`tick`, `tickImpl`, `synchronizeOnce`)                                                           | 22.1.2                  | yes — installed package read                                                                                                                                                                                                                                                                                |
 | R8  | `libs/table/src/row-animation.css:7-49`                                                                                                                                   | —                       | yes — read                                                                                                                                                                                                                                                                                                  |
-| R9  | `libs/table/src/directives/ngp-table-row.directive.ts:22-29`                                                                                                              | —                       | yes — read                                                                                                                                                                                                                                                                                                  |
+| R9  | `libs/table/src/directives/ng-table-row.directive.ts:22-29`                                                                                                              | —                       | yes — read                                                                                                                                                                                                                                                                                                  |

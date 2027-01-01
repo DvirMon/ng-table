@@ -14,8 +14,8 @@ export const FEATURE_RELATIONS: Record<string, readonly string[]> = {
     'ExpansionMembers',
     'ExpansionChange',
     'ExpansionWriteOptions',
-    'NgpTablePanelDirective',
-    'NgpTablePanelToggleDirective',
+    'NgTablePanelDirective',
+    'NgTablePanelToggleDirective',
   ],
   withFiltering: [
     'Filters',
@@ -83,8 +83,8 @@ export const FEATURE_RELATIONS: Record<string, readonly string[]> = {
     'createRow',
     'endEdit',
     'clearEdit',
-    'NgpTableRowFieldDirective',
-    'NgpTableRowFieldContext',
+    'NgTableRowFieldDirective',
+    'NgTableRowFieldContext',
   ],
   withRowSchema: [
     'hidden',
@@ -128,8 +128,8 @@ export const FEATURE_RELATIONS: Record<string, readonly string[]> = {
     'expandable',
     'ExpansionChange',
     'ParentLink',
-    'NgpTableTreeRowDirective',
-    'NgpTableTreeToggleDirective',
+    'NgTableTreeRowDirective',
+    'NgTableTreeToggleDirective',
   ],
 };
 

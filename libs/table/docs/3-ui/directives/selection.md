@@ -1,5 +1,5 @@
 ---
-title: UI Layer — Selection (ngpTableSelectionCheckbox, ngpTableSelectAllFor)
+title: UI Layer — Selection (ngTableSelectionCheckbox, ngTableSelectAllFor)
 type: architecture
 version: 1.0
 date: 2026-12-05
@@ -17,10 +17,10 @@ Decisions: [`../../decisions/selection.md`](../../decisions/selection.md) SE24�
 
 | Piece                          | Host                           | Owns                                                                      |
 | ------------------------------ | ------------------------------ | ------------------------------------------------------------------------- |
-| `ngpTableRow` (existing)       | each row                       | `aria-selected="true\|false"` (D2)                                        |
-| `ngpTable` (existing)          | the table host                 | `aria-multiselectable` (D3)                                               |
-| `ngpTableSelectionCheckbox`    | the row's checkbox             | `checked()`, `indeterminate()`, `disabled()`, `toggle()` for one row (D5) |
-| `[ngpTableSelectAllFor]="ids"` | the header's checkbox          | the same four members for an id set (D4, D5)                              |
+| `ngTableRow` (existing)       | each row                       | `aria-selected="true\|false"` (D2)                                        |
+| `ngTable` (existing)          | the table host                 | `aria-multiselectable` (D3)                                               |
+| `ngTableSelectionCheckbox`    | the row's checkbox             | `checked()`, `indeterminate()`, `disabled()`, `toggle()` for one row (D5) |
+| `[ngTableSelectAllFor]="ids"` | the header's checkbox          | the same four members for an id set (D4, D5)                              |
 | selection key handler          | the selection directive's host | Shift+Space, Shift+Arrow, Ctrl/Cmd+A (D11)                                |
 
 ## Store verbs this spec needs
@@ -38,25 +38,25 @@ Code (a toolbar button, a test) can call `selectRange` with no directive present
 
 ### `aria-selected` on the row (D2)
 
-`ngpTableRow` binds `aria-selected="true|false"` whenever `withSelection()` is composed. The attribute is absent on rows where `isSelectable(id)` is false (the `selectable` rule, written in `withSelection({ schema })`). It does not depend on either checkbox directive: a table selected by row click alone still gets it.
+`ngTableRow` binds `aria-selected="true|false"` whenever `withSelection()` is composed. The attribute is absent on rows where `isSelectable(id)` is false (the `selectable` rule, written in `withSelection({ schema })`). It does not depend on either checkbox directive: a table selected by row click alone still gets it.
 
 ### `aria-multiselectable` on the host (D3)
 
-`ngpTable` binds `aria-multiselectable="true"` whenever `withSelection()` is composed and `enableMultiRowSelection` is anything but the literal `false`. A per-row function counts as multi. The function is never evaluated to decide the attribute, so it never flips at runtime. Absent when `enableMultiRowSelection: false`.
+`ngTable` binds `aria-multiselectable="true"` whenever `withSelection()` is composed and `enableMultiRowSelection` is anything but the literal `false`. A per-row function counts as multi. The function is never evaluated to decide the attribute, so it never flips at runtime. Absent when `enableMultiRowSelection: false`.
 
 ---
 
 ## Checkbox directives (D5)
 
-`ngpTableSelectionCheckbox` (one row) and `[ngpTableSelectAllFor]` (an id set) both ship. Each exposes `checked()`, `indeterminate()`, `disabled()` and `toggle()` through `exportAs` (`ngpTableSelectionCheckbox`, `ngpTableSelectAll`).
+`ngTableSelectionCheckbox` (one row) and `[ngTableSelectAllFor]` (an id set) both ship. Each exposes `checked()`, `indeterminate()`, `disabled()` and `toggle()` through `exportAs` (`ngTableSelectionCheckbox`, `ngTableSelectAll`).
 
 ```html
-<input type="checkbox" ngpTableSelectionCheckbox aria-label="Select {{ row.data.name }}" />
+<input type="checkbox" ngTableSelectionCheckbox aria-label="Select {{ row.data.name }}" />
 
 <!-- a design-system or Material checkbox: bind the exposed state -->
 <my-checkbox
-  ngpTableSelectionCheckbox
-  #sel="ngpTableSelectionCheckbox"
+  ngTableSelectionCheckbox
+  #sel="ngTableSelectionCheckbox"
   [checked]="sel.checked()"
   [disabled]="sel.disabled()"
   (change)="sel.toggle()"
@@ -71,7 +71,7 @@ Code (a toolbar button, a test) can call `selectRange` with no directive present
 
 ### Select-all (D4, D6)
 
-`[ngpTableSelectAllFor]="ids"` filters `ids` through `isSelectable` before it computes state and before it writes.
+`[ngTableSelectAllFor]="ids"` filters `ids` through `isSelectable` before it computes state and before it writes.
 
 | Selectable ids selected | `checked` | `indeterminate` |
 | ----------------------- | --------- | --------------- |

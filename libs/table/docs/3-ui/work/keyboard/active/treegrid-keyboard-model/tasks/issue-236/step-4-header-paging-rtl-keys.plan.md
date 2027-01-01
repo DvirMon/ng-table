@@ -4,8 +4,8 @@ type: code
 commit: feat
 depends_on: [1, 2, 3]
 files:
-  - libs/table/src/directives/ngp-table.directive.ts
-  - libs/table/src/directives/ngp-table.directive.spec.ts
+  - libs/table/src/directives/ng-table.directive.ts
+  - libs/table/src/directives/ng-table.directive.spec.ts
 ---
 
 # Step 4 — Keys and DOM focus for header, paging and RTL
@@ -31,7 +31,7 @@ The sync effect also focuses header elements. The existing rule is unchanged: DO
 
 Read direction and page step inside the handler. Never in a `computed` or at construction.
 
-Add new `describe` blocks and hosts in `ngp-table.directive.spec.ts`; the existing `setupGrid` helper and its tests stay as they are.
+Add new `describe` blocks and hosts in `ng-table.directive.spec.ts`; the existing `setupGrid` helper and its tests stay as they are.
 
 #237's editable-target skip has to guard this handler once #237 merges. Step 6 checks it.
 
@@ -44,4 +44,4 @@ Add new `describe` blocks and hosts in `ngp-table.directive.spec.ts`; the existi
 
 - `nx run shared-table:typecheck` clean.
 - `nx run shared-table:typecheck-spec` clean.
-- `ngp-table.directive.spec.ts` passes.
+- `ng-table.directive.spec.ts` passes.

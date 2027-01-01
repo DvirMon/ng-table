@@ -4,8 +4,8 @@ type: code
 commit: feat
 depends_on: [2]
 files:
-  - libs/table/src/directives/ngp-table-tree-toggle.directive.ts
-  - libs/table/src/directives/ngp-table-tree-toggle.directive.spec.ts
+  - libs/table/src/directives/ng-table-tree-toggle.directive.ts
+  - libs/table/src/directives/ng-table-tree-toggle.directive.spec.ts
 ---
 
 # Step 3 — Toggle dev-mode checks
@@ -19,7 +19,7 @@ Decisions: [D7, D8](../../1-decisions.md)
 ## Do
 
 - Wiring check: on first render, a table with no `tree` member throws.
-- The message names `ngpTableTreeToggle` and `withTree()`.
+- The message names `ngTableTreeToggle` and `withTree()`.
 - Name check: after first render (`afterNextRender`), warn once through `console.warn`.
 - Warn when the button has no `aria-label`, no `aria-labelledby` and no trimmed text.
 - Skip the name check on a leaf (disabled) toggle.
@@ -28,7 +28,7 @@ Decisions: [D7, D8](../../1-decisions.md)
 
 - Gate each check with `ngDevMode` inside its own body.
 - Whitespace-only text counts as no name.
-- A missing `ngpTableTreeRow` on the row is not an error.
+- A missing `ngTableTreeRow` on the row is not an error.
 - The implementer chooses where the throw fires (constructor, first computed read, or `afterNextRender`).
 - The spec asserts only that setup throws.
 
@@ -39,7 +39,7 @@ Decisions: [D7, D8](../../1-decisions.md)
 
 ## Done when
 
-- [ ] The throw message contains both `ngpTableTreeToggle` and `withTree()`.
+- [ ] The throw message contains both `ngTableTreeToggle` and `withTree()`.
 - [ ] Each nameless parent toggle warns exactly once.
 
 ---

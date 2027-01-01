@@ -6,9 +6,9 @@ depends_on: [1]
 files:
   - libs/table/src/directives/keyboard-nav.ts
   - libs/table/src/directives/keyboard-nav.types.ts
-  - libs/table/src/directives/ngp-table.directive.ts
+  - libs/table/src/directives/ng-table.directive.ts
   - libs/table/src/directives/keyboard-nav.tree.spec.ts (new)
-  - libs/table/src/directives/ngp-table.directive.spec.ts
+  - libs/table/src/directives/ng-table.directive.spec.ts
 ---
 
 # Step 2 — Treegrid key map
@@ -60,7 +60,7 @@ Other current targets:
 Under RTL, ← and → swap for every row and cell move.
 Alt / Shift combinations, Ctrl+Arrow, Enter, Tab and Space return `null`.
 
-In the `ngpTable` keydown handler, when the role is `treegrid`:
+In the `ngTable` keydown handler, when the role is `treegrid`:
 
 - Build the order from the `renderRows()` data rows (`kind !== 'group'`), with `rowDepths` from `row.depth`.
 - Call `nextTreegridTarget`, then `moveTo`, and `preventDefault` on a non-null result.

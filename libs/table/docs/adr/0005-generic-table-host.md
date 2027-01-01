@@ -17,8 +17,8 @@ tag, matching Angular CDK Table's own implementation.
 ## Decision
 
 1. **Drop the "Native `<table>` only" invariant.** Directive selectors become dual-tag:
-   `table[ngpTable], div[ngpTable]`; `tr[ngpTableRow], div[ngpTableRow]`;
-   `th[ngpTableHeaderCell], div[ngpTableHeaderCell]` (**new**); `td[ngpTableCell], div[ngpTableCell]` (**new**).
+   `table[ngTable], div[ngTable]`; `tr[ngTableRow], div[ngTableRow]`;
+   `th[ngTableHeaderCell], div[ngTableHeaderCell]` (**new**); `td[ngTableCell], div[ngTableCell]` (**new**).
 2. **No native-vs-div tag detection for accessibility.** Roles (`table`/`row`/`columnheader`/`cell`)
    are static host metadata, applied unconditionally — a redundant role on a native element is a
    WAI-ARIA no-op, not a duplicate announcement.

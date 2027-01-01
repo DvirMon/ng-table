@@ -3,9 +3,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   createColumns,
   createTable,
-  NgpTableCellDirective,
-  NgpTableDirective,
-  NgpTableRowDirective,
+  NgTableCellDirective,
+  NgTableDirective,
+  NgTableRowDirective,
   selectable,
   selectAllIds,
   withSelection,
@@ -20,7 +20,7 @@ interface User {
 @Component({
   selector: 'app-selection',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgpTableDirective, NgpTableRowDirective, NgpTableCellDirective],
+  imports: [NgTableDirective, NgTableRowDirective, NgTableCellDirective],
   template: `
     <label>
       <input
@@ -33,12 +33,12 @@ interface User {
     </label>
     <p>{{ table.selectedRows().size }} selected. Last change: {{ lastChange() }}</p>
 
-    <table [ngpTable]="table" aria-label="Users" aria-multiselectable="true">
+    <table [ngTable]="table" aria-label="Users" aria-multiselectable="true">
       <tbody>
         @for (row of table.renderRows(); track row.id) {
           @let isSelected = table.selectedRows().has(row.id);
-          <tr [ngpTableRow]="row" [attr.aria-selected]="isSelected">
-            <td [ngpTableCell]="0">
+          <tr [ngTableRow]="row" [attr.aria-selected]="isSelected">
+            <td [ngTableCell]="0">
               <input
                 type="checkbox"
                 [checked]="isSelected"
@@ -47,7 +47,7 @@ interface User {
                 (change)="table.toggle(row.id)"
               />
             </td>
-            <td [ngpTableCell]="1">{{ row.data?.name }}</td>
+            <td [ngTableCell]="1">{{ row.data?.name }}</td>
           </tr>
         }
       </tbody>
@@ -61,7 +61,7 @@ export class SelectionExample {
     { id: 3, name: 'Root', locked: true },
   ]);
 
-  // Two columns: the checkbox column needs an id too, so `ngpTableCell` indexes line up.
+  // Two columns: the checkbox column needs an id too, so `ngTableCell` indexes line up.
   protected readonly columns = createColumns(this.data, (col) => [
     col('select', { label: '' }),
     col('name'),

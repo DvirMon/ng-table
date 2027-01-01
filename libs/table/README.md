@@ -61,22 +61,22 @@ A complete component. Paste it in and render `<app-people />`.
 <!-- prettier-ignore -->
 ```ts
 import { Component, signal } from '@angular/core';
-import { createColumns, createTable, NgpTableCellDirective, NgpTableDirective,
-  NgpTableHeaderCellDirective, NgpTableRowDirective } from 'ng-signal-table';
+import { createColumns, createTable, NgTableCellDirective, NgTableDirective,
+  NgTableHeaderCellDirective, NgTableRowDirective } from 'ng-signal-table';
 
 @Component({
   selector: 'app-people',
-  imports: [NgpTableDirective, NgpTableRowDirective, NgpTableCellDirective, NgpTableHeaderCellDirective],
+  imports: [NgTableDirective, NgTableRowDirective, NgTableCellDirective, NgTableHeaderCellDirective],
   template: `
     @let cols = table.renderColumns();
-    <table [ngpTable]="table" aria-label="People">
+    <table [ngTable]="table" aria-label="People">
       <thead><tr>
-        @for (col of cols; track col.id) { <th [ngpTableHeaderCell]="$index">{{ col.label }}</th> }
+        @for (col of cols; track col.id) { <th [ngTableHeaderCell]="$index">{{ col.label }}</th> }
       </tr></thead>
       <tbody>
         @for (row of table.renderRows(); track row.id) {
-          <tr [ngpTableRow]="row">
-            @for (col of cols; track col.id) { <td [ngpTableCell]="$index">{{ row.cells[col.id] }}</td> }
+          <tr [ngTableRow]="row">
+            @for (col of cols; track col.id) { <td [ngTableCell]="$index">{{ row.cells[col.id] }}</td> }
           </tr>
         }
       </tbody>
@@ -99,22 +99,22 @@ The same table, now sortable, filterable and selectable. Three more arguments to
 <!-- prettier-ignore -->
 ```ts
 import { Component, signal } from '@angular/core';
-import { contains, createColumns, createTable, NgpTableCellDirective, NgpTableDirective,
-  NgpTableHeaderCellDirective, NgpTableRowDirective, withFiltering, withSelection, withSorting } from 'ng-signal-table';
+import { contains, createColumns, createTable, NgTableCellDirective, NgTableDirective,
+  NgTableHeaderCellDirective, NgTableRowDirective, withFiltering, withSelection, withSorting } from 'ng-signal-table';
 
 @Component({
   selector: 'app-people',
-  imports: [NgpTableDirective, NgpTableRowDirective, NgpTableCellDirective, NgpTableHeaderCellDirective],
+  imports: [NgTableDirective, NgTableRowDirective, NgTableCellDirective, NgTableHeaderCellDirective],
   template: `
     @let name = table.filters.name().value;
     <input #search [value]="name()" (input)="name.set(search.value)" aria-label="Filter by name" />
     <p>{{ table.selectedRows().size }} selected</p>
 
-    <table [ngpTable]="table" aria-label="People" aria-multiselectable="true">
+    <table [ngTable]="table" aria-label="People" aria-multiselectable="true">
       <thead><tr>
         @for (col of table.renderColumns(); track col.id) {
           @let sort = table.sortDirections().get(col.id);
-          <th [ngpTableHeaderCell]="$index"
+          <th [ngTableHeaderCell]="$index"
               [attr.aria-sort]="sort ? (sort === 'asc' ? 'ascending' : 'descending') : null">
             <button type="button" (click)="table.toggleSort(col.id)">{{ col.label }}</button>
           </th>
@@ -123,14 +123,14 @@ import { contains, createColumns, createTable, NgpTableCellDirective, NgpTableDi
       <tbody>
         @for (row of table.renderRows(); track row.id) {
           @let selected = table.selectedRows().has(row.id);
-          <tr [ngpTableRow]="row" [attr.aria-selected]="selected">
-            <td [ngpTableCell]="0">
+          <tr [ngTableRow]="row" [attr.aria-selected]="selected">
+            <td [ngTableCell]="0">
               <label>
                 <input type="checkbox" [checked]="selected" (change)="table.toggle(row.id)" />
                 {{ row.data?.name }}
               </label>
             </td>
-            <td [ngpTableCell]="1">{{ row.data?.age }}</td>
+            <td [ngTableCell]="1">{{ row.data?.age }}</td>
           </tr>
         }
       </tbody>
@@ -176,7 +176,7 @@ Most features combine freely. The few that do not are in the [compatibility tabl
 **`ng-signal-table/forms`** connects row editing to Angular Signal Forms. It is separate, so tables without forms never import `@angular/forms`.
 
 ```ts
-import { NgpTableRowFieldDirective } from 'ng-signal-table/forms';
+import { NgTableRowFieldDirective } from 'ng-signal-table/forms';
 ```
 
 See the complete [row editing example](https://github.com/DvirMon/ng-table/blob/main/libs/table/guide/examples/row-edit.example.ts).
@@ -187,7 +187,7 @@ See the complete [row editing example](https://github.com/DvirMon/ng-table/blob/
 @import 'ng-signal-table/row-animation.css';
 ```
 
-The classes are `ngp-table-row--enter` and `ngp-table-row--leave`. To animate rows that change position, add `ngpTableRowMove` next to `ngpTable`; that needs no stylesheet. Both respect `prefers-reduced-motion`.
+The classes are `ng-table-row--enter` and `ng-table-row--leave`. To animate rows that change position, add `ngTableRowMove` next to `ngTable`; that needs no stylesheet. Both respect `prefers-reduced-motion`.
 
 ## Is it a good fit?
 

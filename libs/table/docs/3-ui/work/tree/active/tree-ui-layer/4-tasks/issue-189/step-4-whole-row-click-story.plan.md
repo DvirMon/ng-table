@@ -22,18 +22,18 @@ Decisions: [TR36, TR44](../../../../../../../decisions/tree.md)
 Host shape and handler: see [story-plan.md](story-plan.md) §3 "RowClick".
 
 ```html
-<tr [ngpTableRow]="row" ngpTableTreeRow (click)="toggleFromRowClick(row, $event)"></tr>
+<tr [ngTableRow]="row" ngTableTreeRow (click)="toggleFromRowClick(row, $event)"></tr>
 ```
 
 ```css
-[ngpTableTreeRow][data-expandable] {
+[ngTableTreeRow][data-expandable] {
   cursor: pointer;
 }
 ```
 
 - `withTree({ parentId })` only. No toolbar.
 - `toggleFromRowClick(row, event)` uses named booleans and does three things:
-  - returns when the target is inside `[ngpTableTreeToggle]` (an `instanceof Element` guard, no `as`);
+  - returns when the target is inside `[ngTableTreeToggle]` (an `instanceof Element` guard, no `as`);
   - returns when the row has no children;
   - otherwise calls `table.tree.toggle(row.id)`.
 - The CSS rule above goes in `tree-row-click.css`.
@@ -45,7 +45,7 @@ Host shape and handler: see [story-plan.md](story-plan.md) §3 "RowClick".
 - The toggle name is `'Children of ' + row.data.name`, with no level.
 - The toggle sits on every row in the `name` cell, keyed by `column.id === 'name'`.
   No `@if (row.hasChildren)` around it.
-- `<tr [ngpTableRow]="row" ngpTableTreeRow ...>`, with no bare `ngpTableRow` attribute beside the binding.
+- `<tr [ngTableRow]="row" ngTableTreeRow ...>`, with no bare `ngTableRow` attribute beside the binding.
 - Do not call `stopPropagation` on the toggle. Skipping the toggle's click is the row handler's job.
 
 ## Out of scope

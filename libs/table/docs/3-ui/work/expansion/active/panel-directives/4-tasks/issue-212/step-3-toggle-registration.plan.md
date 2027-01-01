@@ -4,8 +4,8 @@ type: code
 commit: feat
 depends_on: [2]
 files:
-  - libs/table/src/directives/ngp-table-panel-toggle.directive.ts
-  - libs/table/src/directives/ngp-table-panel.directive.spec.ts
+  - libs/table/src/directives/ng-table-panel-toggle.directive.ts
+  - libs/table/src/directives/ng-table-panel.directive.spec.ts
 ---
 
 # Step 3 — Toggle registers with the panel registry
@@ -18,7 +18,7 @@ Decisions: [D5, D8](../../1-decisions.md) · [E48, E51](../../../../../../../dec
 
 - Call `registry.registerToggle(rowId, host)` once the row id is known.
 - Call `registry.unregisterToggle(rowId, host)` when the toggle is destroyed.
-- When the row id changes, move the registration to the new id. The row id arrives through `NGP_TABLE_ROW`, so there is no `ngOnChanges`.
+- When the row id changes, move the registration to the new id. The row id arrives through `NG_TABLE_ROW`, so there is no `ngOnChanges`.
 
 ```ts
 registerToggle(id: RowId, host: HTMLElement): void
@@ -34,7 +34,7 @@ unregisterToggle(id: RowId, host: HTMLElement): void
 ## Out of scope
 
 - Destroy-path focus tests (step 4).
-- Any change to `ngp-table-panel.directive.ts`.
+- Any change to `ng-table-panel.directive.ts`.
 
 ## Done when
 

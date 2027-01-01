@@ -25,7 +25,7 @@ Teams building data-heavy screens across the product each hand-roll their own ta
 
 Provide `createTable()` — a signal-based, tree-shakeable table state layer in the shared design system. Consumers compose only the features they need (`withSorting()`, `withGrouping()`, `withExpansion()`, `withFiltering()`) alongside required core config (`trackBy`, `columns`). The internal implementation is an in-house composer over Angular signals (`composeTable()`, ADR-0003; originally `@ngrx/signals`, replaced 2026-08-11), but this is never exposed — consumers only ever interact with the `createTable()` public API, so the internal state-management implementation can change without a breaking change. Each feature supports an independent `manual` flag so client-side and server-side processing can be mixed per concern (e.g. server-side filtering with client-side sort).
 
-This PRD covers the **state layer only** — the four already-drilled features (`withSorting`, `withGrouping`, `withExpansion`, `withFiltering`) plus the required `columns` core config. The companion UI/directive layer (Layer 1, native-HTML attribute directives like `ngpTable`/`ngpTableColumn`) and four additional features (`withSelection`, `withPagination`, `withInfiniteScroll`, `withDragDrop`) are explicitly out of scope — see "Out of Scope."
+This PRD covers the **state layer only** — the four already-drilled features (`withSorting`, `withGrouping`, `withExpansion`, `withFiltering`) plus the required `columns` core config. The companion UI/directive layer (Layer 1, native-HTML attribute directives like `ngTable`/`ngTableColumn`) and four additional features (`withSelection`, `withPagination`, `withInfiniteScroll`, `withDragDrop`) are explicitly out of scope — see "Out of Scope."
 
 ## User Stories
 
@@ -114,7 +114,7 @@ This PRD covers the **state layer only** — the four already-drilled features (
 
 ## Out of Scope
 
-- **Layer 1 — UI/directive layer** (`ngpTable`, `ngpTableColumn`, `ngpTableRow`, `ngpTableSort`, etc.): rendering philosophy (native `@for`/`@if`, attribute-only directives) is decided, but the directive-to-store connection pattern is not, and no directive API surface (inputs/outputs/host bindings) has been specced. Follow-up PRD once that's decided.
+- **Layer 1 — UI/directive layer** (`ngTable`, `ngTableColumn`, `ngTableRow`, `ngTableSort`, etc.): rendering philosophy (native `@for`/`@if`, attribute-only directives) is decided, but the directive-to-store connection pattern is not, and no directive API surface (inputs/outputs/host bindings) has been specced. Follow-up PRD once that's decided.
 - **`withSelection()`, `withPagination()`, `withInfiniteScroll()`, `withDragDrop()`:** not yet drilled — only rough state-shape sketches exist. Each has an unresolved cross-cutting open question (selection "select all" scope vs. pagination/filtering; pagination vs. infinite-scroll mutual exclusivity — hard compile-time conflict or convention only; drag-drop behavior while a sort is active). To be specced in follow-up sessions once resolved.
 - Styling / CSS token spec for any layer — not started.
 - Accessibility / keyboard navigation contract — depends on the not-yet-specced UI/directive layer.

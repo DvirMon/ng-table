@@ -3,11 +3,11 @@ import {
   createColumns,
   createTable,
   expandable,
-  NgpTableCellDirective,
-  NgpTableDirective,
-  NgpTablePanelDirective,
-  NgpTablePanelToggleDirective,
-  NgpTableRowDirective,
+  NgTableCellDirective,
+  NgTableDirective,
+  NgTablePanelDirective,
+  NgTablePanelToggleDirective,
+  NgTableRowDirective,
   withExpansion,
 } from 'ng-signal-table';
 
@@ -21,35 +21,35 @@ interface Order {
   selector: 'app-detail-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    NgpTableDirective,
-    NgpTableRowDirective,
-    NgpTableCellDirective,
-    NgpTablePanelDirective,
-    NgpTablePanelToggleDirective,
+    NgTableDirective,
+    NgTableRowDirective,
+    NgTableCellDirective,
+    NgTablePanelDirective,
+    NgTablePanelToggleDirective,
   ],
   template: `
     <button type="button" (click)="table.expansion.collapse()">Close all</button>
 
-    <table [ngpTable]="table" aria-label="Orders">
+    <table [ngTable]="table" aria-label="Orders">
       <tbody>
         @for (row of table.renderRows(); track row.id) {
-          <tr [ngpTableRow]="row">
-            <td [ngpTableCell]="0">
+          <tr [ngTableRow]="row">
+            <td [ngTableCell]="0">
               <button
                 type="button"
-                ngpTablePanelToggle
+                ngTablePanelToggle
                 [attr.aria-label]="'Details of order ' + row.id"
               >
                 +
               </button>
             </td>
-            <td [ngpTableCell]="1">{{ row.data?.customer }}</td>
+            <td [ngTableCell]="1">{{ row.data?.customer }}</td>
           </tr>
           <!-- Mount on first open, then hide. Form input and scroll state survive closing. -->
           @if (table.expansion.everExpanded().has(row.id)) {
             <tr [hidden]="!table.expansion().has(row.id)">
               <td [attr.colspan]="table.renderColumns().length">
-                <div [ngpTablePanel]="row.id" role="region" aria-label="Order details">
+                <div [ngTablePanel]="row.id" role="region" aria-label="Order details">
                   {{ row.data?.note }}
                   <input aria-label="Comment" />
                 </div>

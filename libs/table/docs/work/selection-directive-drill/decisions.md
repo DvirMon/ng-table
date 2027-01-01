@@ -39,7 +39,7 @@ The drill covers all nine ADR-0029 categories for selection, range select includ
 <a id="d2"></a>
 ### [D2](#d2) — The row directive binds `aria-selected` (grill, 2026-11-28)
 
-`ngpTableRow` binds `aria-selected="true|false"` automatically whenever `withSelection()` is composed. The attribute is absent on rows where `isSelectable(id)` is false. No separate row directive and no dependency on a checkbox directive: a table selected by row click alone still gets `aria-selected`. Aspect 1.
+`ngTableRow` binds `aria-selected="true|false"` automatically whenever `withSelection()` is composed. The attribute is absent on rows where `isSelectable(id)` is false. No separate row directive and no dependency on a checkbox directive: a table selected by row click alone still gets `aria-selected`. Aspect 1.
 
 <a id="d3"></a>
 ### [D3](#d3) — `aria-multiselectable` unless multi-select is literally off (grill, 2026-11-28)
@@ -49,26 +49,26 @@ The table host binds `aria-multiselectable="true"` whenever `withSelection()` is
 <a id="d4"></a>
 ### [D4](#d4) — Select-all counts selectable ids only (grill, 2026-11-28)
 
-`[ngpTableSelectAllFor]="ids"` filters `ids` through `isSelectable` before it computes `checked`/`indeterminate` and before it writes. All selectable ids selected → checked; some → indeterminate; none → unchecked. Click when checked → `deselect(selectable)`; otherwise → `select(selectable)`. `selectionStateOf` is unchanged; the filtering lives in the directive. Aspect 1.
+`[ngTableSelectAllFor]="ids"` filters `ids` through `isSelectable` before it computes `checked`/`indeterminate` and before it writes. All selectable ids selected → checked; some → indeterminate; none → unchecked. Click when checked → `deselect(selectable)`; otherwise → `select(selectable)`. `selectionStateOf` is unchanged; the filtering lives in the directive. Aspect 1.
 
 <a id="d5"></a>
 ### [D5](#d5) — Selection directives expose state; any checkbox binds it (grill, 2026-11-28)
 
-`ngpTableSelectionCheckbox` (one row) and `[ngpTableSelectAllFor]` (an id set) both ship. Each exposes `checked()`, `indeterminate()`, `disabled()` and `toggle()` through `exportAs` (`ngpTableSelectionCheckbox`, `ngpTableSelectAll`). Any checkbox (a design-system component, Material, PrimeNG, `model()`-only components, plain markup) binds those in the template, using public Angular API only. On a native `<input type="checkbox">` the directive also binds `checked`/`indeterminate`/`disabled`/`change` itself, so it needs zero bindings; that is a convenience, not the contract.
+`ngTableSelectionCheckbox` (one row) and `[ngTableSelectAllFor]` (an id set) both ship. Each exposes `checked()`, `indeterminate()`, `disabled()` and `toggle()` through `exportAs` (`ngTableSelectionCheckbox`, `ngTableSelectAll`). Any checkbox (a design-system component, Material, PrimeNG, `model()`-only components, plain markup) binds those in the template, using public Angular API only. On a native `<input type="checkbox">` the directive also binds `checked`/`indeterminate`/`disabled`/`change` itself, so it needs zero bindings; that is a convenience, not the contract.
 
 Supersedes state-layer [D6](#d6) (`1-state/work/selection/archive/with-selection/2-decisions.md:73`, native-only plus a hand-written directive recipe). Rejected: keeping the [D6](#d6) recipe (one-off code per design system, nothing warns); auto-wiring through `NG_VALUE_ACCESSOR` (misses `model()`-only components, has no `indeterminate`). The row's `aria-selected` ([D2](#d2)) does not depend on either directive. Aspect 1. → capability-log row pending: selection has no capability decisions log yet.
 
 <a id="d6"></a>
 ### [D6](#d6) — Select-all in single mode is harmless, with a dev warning (grill, 2026-11-28)
 
-The consumer builds the UI (ADR-0026) and normally renders no select-all when `enableMultiRowSelection: false`. If they do anyway, `[ngpTableSelectAllFor]` returns `disabled() === true`, `toggle()` does nothing (so `select()` never throws), and dev mode warns once that select-all does nothing in single mode. No throw at construction. Aspect 1.
+The consumer builds the UI (ADR-0026) and normally renders no select-all when `enableMultiRowSelection: false`. If they do anyway, `[ngTableSelectAllFor]` returns `disabled() === true`, `toggle()` does nothing (so `select()` never throws), and dev mode warns once that select-all does nothing in single mode. No throw at construction. Aspect 1.
 
 <a id="d7"></a>
 ### [D7](#d7) — The range anchor lives in the selection store (grill, 2026-11-28)
 
 `withSelection()` holds the anchor: `anchor(): RowId | null`, the last row toggled or selected on its own. A new verb `selectRange(toId)` writes every row between the anchor and `toId`. Directives only call it on Shift-click / Shift+Arrow. The engine clears the anchor when its row is removed. Code (a toolbar button, a test) can call `selectRange` without any directive, and tables rendered without directives get ranges too.
 
-Overrides the product doc's OQ-5 recommendation (anchor in the directive layer, `0-product/selection.md:685`). Grounds: state-layer [D3](#d3) (a directive never stores a fact) and ADR-0030 (focused position held in the store). Rejected: anchor held privately by `ngpTable` (breaks [D3](#d3), goes stale on row removal, no programmatic range); anchor tracked by the consumer (already rejected in `3-ui/work/selection-stories/1-gap-analysis.md:383` — ships the pattern the directive replaces). Aspect 2. → capability-log row pending: selection has no capability decisions log yet.
+Overrides the product doc's OQ-5 recommendation (anchor in the directive layer, `0-product/selection.md:685`). Grounds: state-layer [D3](#d3) (a directive never stores a fact) and ADR-0030 (focused position held in the store). Rejected: anchor held privately by `ngTable` (breaks [D3](#d3), goes stale on row removal, no programmatic range); anchor tracked by the consumer (already rejected in `3-ui/work/selection-stories/1-gap-analysis.md:383` — ships the pattern the directive replaces). Aspect 2. → capability-log row pending: selection has no capability decisions log yet.
 
 <a id="d8"></a>
 ### [D8](#d8) — The shared announcer is its own issue; selection states only its messages (grill, 2026-11-28)

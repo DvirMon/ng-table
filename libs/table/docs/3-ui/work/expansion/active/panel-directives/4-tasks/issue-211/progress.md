@@ -1,4 +1,4 @@
-# Implementation Progress — Table: ngpTablePanel directive and panel registry
+# Implementation Progress — Table: ngTablePanel directive and panel registry
 
 **Issue:** #211
 **Branch:** feat/211-panel-content
@@ -18,5 +18,5 @@ Parallel-safe: none · Dependency: 1 → 2 → 3
 | Step | Title                                            | Status  |
 | ---- | ------------------------------------------------ | ------- |
 | 1    | Panel registry and its provider                  | ✅ done |
-| 2    | ngpTablePanel: identity, inert and wiring errors | ✅ done |
-| 3    | ngpTablePanel: close paths and focus return      | ✅ done |
+| 2    | ngTablePanel: identity, inert and wiring errors | ✅ done |
+| 3    | ngTablePanel: close paths and focus return      | ✅ done |

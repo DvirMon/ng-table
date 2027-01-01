@@ -16,7 +16,7 @@ export default {
       id: 'dynamic-index',
       message: 'cells use fixed column indexes',
       ok: (f) =>
-        f.elements.every((e) => !/^\s*\d+\s*$/.test(e.attributes.get('ngpTableCell') ?? '')),
+        f.elements.every((e) => !/^\s*\d+\s*$/.test(e.attributes.get('ngTableCell') ?? '')),
     },
   ],
 };

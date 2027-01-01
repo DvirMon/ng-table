@@ -25,7 +25,7 @@ Decisions: K15, K16
 
 `3-architecture.md`:
 
-- Replace the "one-shot flag … open question 1" paragraph after § Types with the counter. `focusRequests` goes up by 1 per accepted `focusElement: true` write, and `ngpTable`'s sync effect reads it.
+- Replace the "one-shot flag … open question 1" paragraph after § Types with the counter. `focusRequests` goes up by 1 per accepted `focusElement: true` write, and `ngTable`'s sync effect reads it.
 - Add `focusRequests` to the `TableFocus` snippet.
 - Mark open question 1 resolved, with a link to K15.
 

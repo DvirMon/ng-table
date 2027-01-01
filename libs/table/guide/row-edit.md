@@ -13,7 +13,7 @@ symbols:
     revertEdit,
     releaseEdit,
     discardEdit,
-    NgpTableRowFieldDirective,
+    NgTableRowFieldDirective,
   ]
 example: examples/row-edit.example.ts
 ---
@@ -56,10 +56,10 @@ In single mode, opening a second row closes the first and drops its draft.
 
 ## Forms
 
-`NgpTableRowFieldDirective` comes from `ng-signal-table/forms`:
+`NgTableRowFieldDirective` comes from `ng-signal-table/forms`:
 
 ```html
-<ng-container *ngpTableRowField="row; from: fields; let field">
+<ng-container *ngTableRowField="row; from: fields; let field">
   <input [formField]="field.name" />
 </ng-container>
 ```

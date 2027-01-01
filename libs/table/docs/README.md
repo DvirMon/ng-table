@@ -53,8 +53,8 @@ Directives, templates, rendering pipeline, and cross-cutting concerns.
 
 - **[Architecture](3-ui/architecture.md)** — Component hierarchy, primitive wiring, rendering flow
 - **Directives** `[3-ui/directives/](3-ui/directives/)` — Template API and lifecycle:
-  - [Core](3-ui/directives/core.md) — `ngpTable`, `ngpTableRow`, `ngpTableCell`
-  - [Columns](3-ui/directives/columns.md) — `ngpTableColumn` (not available)
+  - [Core](3-ui/directives/core.md) — `ngTable`, `ngTableRow`, `ngTableCell`
+  - [Columns](3-ui/directives/columns.md) — `ngTableColumn` (not available)
   - [Sort control](3-ui/directives/sort.md) (not available)
   - [Expansion control](3-ui/directives/expansion.md)
   - [Grouping](3-ui/directives/grouping.md)

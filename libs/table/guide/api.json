@@ -1029,47 +1029,47 @@
       "summary": ""
     },
     {
-      "name": "NGP_TABLE_ROW",
+      "name": "NG_TABLE_ROW",
       "kind": "token",
       "area": "directive",
       "importPath": "ng-signal-table",
-      "signature": "const NGP_TABLE_ROW: InjectionToken<NgpTableRowDirective<unknown>>",
-      "summary": "Injects the ancestor `ngpTableRow` directive."
+      "signature": "const NG_TABLE_ROW: InjectionToken<NgTableRowDirective<unknown>>",
+      "summary": "Injects the ancestor `ngTableRow` directive."
     },
     {
-      "name": "NGP_TABLE_ROW_MOVE",
+      "name": "NG_TABLE_ROW_MOVE",
       "kind": "token",
       "area": "directive",
       "importPath": "ng-signal-table",
-      "signature": "const NGP_TABLE_ROW_MOVE: InjectionToken<NgpTableRowMoveDirective<unknown>>",
-      "summary": "Injects the `ngpTableRowMove` directive, when the table opts into row animation."
+      "signature": "const NG_TABLE_ROW_MOVE: InjectionToken<NgTableRowMoveDirective<unknown>>",
+      "summary": "Injects the `ngTableRowMove` directive, when the table opts into row animation."
     },
     {
-      "name": "NGP_TABLE_STORE",
+      "name": "NG_TABLE_STORE",
       "kind": "token",
       "area": "directive",
       "importPath": "ng-signal-table",
-      "signature": "const NGP_TABLE_STORE: InjectionToken<NgpTableDirective<unknown, ColumnValueMap>>",
-      "summary": "Injects the ancestor `ngpTable` directive."
+      "signature": "const NG_TABLE_STORE: InjectionToken<NgTableDirective<unknown, ColumnValueMap>>",
+      "summary": "Injects the ancestor `ngTable` directive."
     },
     {
-      "name": "NgpTableCellDirective",
+      "name": "NgTableCellDirective",
       "kind": "directive",
       "area": "directive",
       "importPath": "ng-signal-table",
-      "signature": "class NgpTableCellDirective",
+      "signature": "class NgTableCellDirective",
       "summary": "Marks a `<td>` or `<div>` as a grid body cell and makes it a roving-tabindex stop.",
       "remarks": "Sets `role=\"gridcell\"` and `aria-colindex`. Only the active cell is a Tab stop. In a group\nheader row, put it on the one full-width cell (`colspan`); that cell is the group's stop.\nIn a treegrid, the group cell carries `aria-expanded`, and → expands and ← collapses the\nfocused group (swapped under RTL), and Enter toggles it.",
       "examples": [
         {
           "lang": "html",
-          "code": "@for (column of table.renderColumns(); track column.id) {\n  <td [ngpTableCell]=\"$index\">{{ row.cells[column.id] }}</td>\n}"
+          "code": "@for (column of table.renderColumns(); track column.id) {\n  <td [ngTableCell]=\"$index\">{{ row.cells[column.id] }}</td>\n}"
         }
       ],
-      "selector": "td[ngpTableCell], div[ngpTableCell]",
+      "selector": "td[ngTableCell], div[ngTableCell]",
       "inputs": [
         {
-          "name": "ngpTableCell",
+          "name": "ngTableCell",
           "type": "number",
           "required": true,
           "doc": "The 0-based column position of this cell, bound as the 1-based `aria-colindex`."
@@ -1079,23 +1079,23 @@
       "members": []
     },
     {
-      "name": "NgpTableDirective",
+      "name": "NgTableDirective",
       "kind": "directive",
       "area": "directive",
       "importPath": "ng-signal-table",
-      "signature": "class NgpTableDirective<TRow = unknown, TValues extends ColumnValueMap = ColumnValueMap>",
+      "signature": "class NgTableDirective<TRow = unknown, TValues extends ColumnValueMap = ColumnValueMap>",
       "summary": "Binds a `createTable()` store to a native `<table>` or `<div>` grid host.",
       "remarks": "Provides the store, a panel registry and a focus registry to the row, cell and panel\ndirectives inside it. Sets `role=\"grid\"` (`treegrid` when the store composes `withTree()`),\n`aria-rowcount` and `aria-colcount`, and moves focus with the arrow, Home, End and page keys.\nIn a treegrid a whole row is a focus target.",
       "examples": [
         {
           "lang": "html",
-          "code": "<table [ngpTable]=\"table\"></table>"
+          "code": "<table [ngTable]=\"table\"></table>"
         }
       ],
-      "selector": "table[ngpTable], div[ngpTable]",
+      "selector": "table[ngTable], div[ngTable]",
       "inputs": [
         {
-          "name": "ngpTable",
+          "name": "ngTable",
           "type": "TableStore<TRow, TValues>",
           "required": true,
           "doc": "The table store this host renders."
@@ -1136,23 +1136,23 @@
       ]
     },
     {
-      "name": "NgpTableHeaderCellDirective",
+      "name": "NgTableHeaderCellDirective",
       "kind": "directive",
       "area": "directive",
       "importPath": "ng-signal-table",
-      "signature": "class NgpTableHeaderCellDirective",
+      "signature": "class NgTableHeaderCellDirective",
       "summary": "Marks a `<th>` or `<div>` as a column header cell and a roving-tabindex stop.",
       "remarks": "Takes the 0-based column position. Sets `role=\"columnheader\"` and `aria-colindex`; does not\nset `aria-sort`.",
       "examples": [
         {
           "lang": "html",
-          "code": "@for (column of table.renderColumns(); track column.id) {\n  <th [ngpTableHeaderCell]=\"$index\">{{ column.label }}</th>\n}"
+          "code": "@for (column of table.renderColumns(); track column.id) {\n  <th [ngTableHeaderCell]=\"$index\">{{ column.label }}</th>\n}"
         }
       ],
-      "selector": "th[ngpTableHeaderCell], div[ngpTableHeaderCell]",
+      "selector": "th[ngTableHeaderCell], div[ngTableHeaderCell]",
       "inputs": [
         {
-          "name": "ngpTableHeaderCell",
+          "name": "ngTableHeaderCell",
           "type": "number",
           "required": true,
           "doc": ""
@@ -1162,24 +1162,24 @@
       "members": []
     },
     {
-      "name": "NgpTablePanelDirective",
+      "name": "NgTablePanelDirective",
       "kind": "directive",
       "area": "directive",
       "importPath": "ng-signal-table",
-      "signature": "class NgpTablePanelDirective",
+      "signature": "class NgTablePanelDirective",
       "summary": "Marks an element as the detail panel of one row.",
       "remarks": "Mints a table-scoped `id` that stays the same across close and reopen, and sets the\n`inert` attribute while the row is closed. Escape inside the panel calls `close()`\nunless the event was already handled. Note: throws in dev mode unless the table\ncomposes `withExpansion()`, and when a second panel registers for the same row.",
       "examples": [
         {
           "lang": "html",
-          "code": "<div [ngpTablePanel]=\"row.id\" role=\"region\"></div>"
+          "code": "<div [ngTablePanel]=\"row.id\" role=\"region\"></div>"
         }
       ],
-      "selector": "[ngpTablePanel]",
-      "exportAs": "ngpTablePanel",
+      "selector": "[ngTablePanel]",
+      "exportAs": "ngTablePanel",
       "inputs": [
         {
-          "name": "ngpTablePanel",
+          "name": "ngTablePanel",
           "type": "RowId",
           "required": true,
           "doc": "Id of the row this element is the detail panel for."
@@ -1197,43 +1197,43 @@
       "related": ["withExpansion"]
     },
     {
-      "name": "NgpTablePanelToggleDirective",
+      "name": "NgTablePanelToggleDirective",
       "kind": "directive",
       "area": "directive",
       "importPath": "ng-signal-table",
-      "signature": "class NgpTablePanelToggleDirective",
+      "signature": "class NgTablePanelToggleDirective",
       "summary": "Opens and closes its row's detail panel through `table.expansion.toggle()`.",
       "remarks": "The type is always `button`. Sets `aria-expanded` and `data-expanded` from the table's\nexpansion state, so the button follows a row opened by any other path. On a row the\n`expandable` rule rejects it is `disabled`, writes `data-expandable=\"false\"` and does nothing\non click. Note: throws in dev mode unless the table composes `withExpansion()`.",
       "examples": [
         {
           "lang": "html",
-          "code": "<button ngpTablePanelToggle\n  [attr.aria-label]=\"'Details of ' + row.id\">▸</button>"
+          "code": "<button ngTablePanelToggle\n  [attr.aria-label]=\"'Details of ' + row.id\">▸</button>"
         }
       ],
-      "selector": "button[ngpTablePanelToggle]",
+      "selector": "button[ngTablePanelToggle]",
       "inputs": [],
       "outputs": [],
       "members": [],
       "related": ["withExpansion"]
     },
     {
-      "name": "NgpTableRowDirective",
+      "name": "NgTableRowDirective",
       "kind": "directive",
       "area": "directive",
       "importPath": "ng-signal-table",
-      "signature": "class NgpTableRowDirective<TRow = unknown>",
+      "signature": "class NgTableRowDirective<TRow = unknown>",
       "summary": "Marks a `<tr>` or `<div>` as a table row and binds its kind, depth, `aria-rowindex`,\n`data-hidden` and the `data-<attr>` of every row rule key that opted in to an `attr`.",
-      "remarks": "Sets `role=\"row\"` on either host tag. Under a treegrid the row is also a focus target and\ncarries the roving `tabindex`; group rows are not. Registers its element with\n`ngpTableRowMove` when the host table has one.",
+      "remarks": "Sets `role=\"row\"` on either host tag. Under a treegrid the row is also a focus target and\ncarries the roving `tabindex`; group rows are not. Registers its element with\n`ngTableRowMove` when the host table has one.",
       "examples": [
         {
           "lang": "html",
-          "code": "<tr [ngpTableRow]=\"row\">…</tr>"
+          "code": "<tr [ngTableRow]=\"row\">…</tr>"
         }
       ],
-      "selector": "tr[ngpTableRow], div[ngpTableRow]",
+      "selector": "tr[ngTableRow], div[ngTableRow]",
       "inputs": [
         {
-          "name": "ngpTableRow",
+          "name": "ngTableRow",
           "type": "RenderRow<TRow>",
           "required": true,
           "doc": "The render row this element shows."
@@ -1256,20 +1256,20 @@
       ]
     },
     {
-      "name": "NgpTableRowMoveDirective",
+      "name": "NgTableRowMoveDirective",
       "kind": "directive",
       "area": "directive",
       "importPath": "ng-signal-table",
-      "signature": "class NgpTableRowMoveDirective<TRow = unknown>",
-      "summary": "Opt-in row reorder animation. Put it on the same element as `ngpTable`.",
+      "signature": "class NgTableRowMoveDirective<TRow = unknown>",
+      "summary": "Opt-in row reorder animation. Put it on the same element as `ngTable`.",
       "remarks": "Does not animate when the user prefers reduced motion.",
       "examples": [
         {
           "lang": "html",
-          "code": "<table [ngpTable]=\"table\" ngpTableRowMove>...</table>"
+          "code": "<table [ngTable]=\"table\" ngTableRowMove>...</table>"
         }
       ],
-      "selector": "table[ngpTableRowMove], div[ngpTableRowMove]",
+      "selector": "table[ngTableRowMove], div[ngTableRowMove]",
       "inputs": [
         {
           "name": "flipTiming",
@@ -1295,40 +1295,40 @@
       ]
     },
     {
-      "name": "NgpTableTreeRowDirective",
+      "name": "NgTableTreeRowDirective",
       "kind": "directive",
       "area": "directive",
       "importPath": "ng-signal-table",
-      "signature": "class NgpTableTreeRowDirective",
+      "signature": "class NgTableTreeRowDirective",
       "summary": "Marks a tree row with presence-only `data-context-row` (ancestor kept for a filter match),\n`data-expandable` (has children) and `data-expanded` (currently open).",
       "remarks": "Also sets `aria-level` (depth + 1) and, on an expandable non-group row, `aria-expanded` (a\ngroup header's sits on its group cell). With the\nrow itself focused, → expands, ← collapses (swapped under RTL) and Enter toggles an expandable\nrow. Keys from a cell or widget inside the row are left alone.",
       "examples": [
         {
           "lang": "html",
-          "code": "<tr [ngpTableRow]=\"row\" ngpTableTreeRow>…</tr>"
+          "code": "<tr [ngTableRow]=\"row\" ngTableTreeRow>…</tr>"
         }
       ],
-      "selector": "tr[ngpTableRow][ngpTableTreeRow], div[ngpTableRow][ngpTableTreeRow]",
+      "selector": "tr[ngTableRow][ngTableTreeRow], div[ngTableRow][ngTableTreeRow]",
       "inputs": [],
       "outputs": [],
       "members": [],
       "related": ["withTree"]
     },
     {
-      "name": "NgpTableTreeToggleDirective",
+      "name": "NgTableTreeToggleDirective",
       "kind": "directive",
       "area": "directive",
       "importPath": "ng-signal-table",
-      "signature": "class NgpTableTreeToggleDirective",
+      "signature": "class NgTableTreeToggleDirective",
       "summary": "Toggles its row's children open or closed through `table.tree.toggle()`.",
-      "remarks": "The type is always `button`, out of the Tab order (`tabindex=\"-1\"`) and hidden from assistive\ntechnology (`aria-hidden=\"true\"`); the row carries `aria-expanded`. Sets `data-expanded`; on a\nleaf row the button is also disabled. Pointer-only: keyboard users expand and collapse through\nthe row. A click toggles the row and moves focus to it, except on a group header with no\n`ngpTableCell`, which has no focus stop. Note: throws in dev mode unless the table composes `withTree()`.",
+      "remarks": "The type is always `button`, out of the Tab order (`tabindex=\"-1\"`) and hidden from assistive\ntechnology (`aria-hidden=\"true\"`); the row carries `aria-expanded`. Sets `data-expanded`; on a\nleaf row the button is also disabled. Pointer-only: keyboard users expand and collapse through\nthe row. A click toggles the row and moves focus to it, except on a group header with no\n`ngTableCell`, which has no focus stop. Note: throws in dev mode unless the table composes `withTree()`.",
       "examples": [
         {
           "lang": "html",
-          "code": "<button ngpTableTreeToggle>▸</button>"
+          "code": "<button ngTableTreeToggle>▸</button>"
         }
       ],
-      "selector": "button[ngpTableTreeToggle]",
+      "selector": "button[ngTableTreeToggle]",
       "inputs": [],
       "outputs": [],
       "members": [],
@@ -1550,7 +1550,7 @@
           "name": "index",
           "type": "number",
           "optional": false,
-          "doc": "Position in the final `renderRows()` array, assigned once the whole render-stage chain\nruns. Feeds `aria-rowindex` on `ngpTableRow`."
+          "doc": "Position in the final `renderRows()` array, assigned once the whole render-stage chain\nruns. Feeds `aria-rowindex` on `ngTableRow`."
         },
         {
           "name": "groupKey",
@@ -2357,7 +2357,7 @@
           "name": "totalRowCount",
           "type": "Signal<number>",
           "optional": false,
-          "doc": "Row count feeding `aria-rowcount` on `ngpTable`; distinct from `renderRows().length`\nunder virtualization/pagination. Equals `rows().length` until a virtualization feature\noverrides it."
+          "doc": "Row count feeding `aria-rowcount` on `ngTable`; distinct from `renderRows().length`\nunder virtualization/pagination. Equals `rows().length` until a virtualization feature\noverrides it."
         },
         {
           "name": "rowAttrKeys",
@@ -4238,8 +4238,8 @@
         "ExpansionChange",
         "ExpansionMembers",
         "ExpansionWriteOptions",
-        "NgpTablePanelDirective",
-        "NgpTablePanelToggleDirective",
+        "NgTablePanelDirective",
+        "NgTablePanelToggleDirective",
         "WithExpansionConfig",
         "expandable"
       ]
@@ -4410,8 +4410,8 @@
       ],
       "related": [
         "BeginEditOptions",
-        "NgpTableRowFieldContext",
-        "NgpTableRowFieldDirective",
+        "NgTableRowFieldContext",
+        "NgTableRowFieldDirective",
         "RowEditMembers",
         "WithRowEditConfig",
         "beginEdit",
@@ -4565,8 +4565,8 @@
       ],
       "related": [
         "ExpansionChange",
-        "NgpTableTreeRowDirective",
-        "NgpTableTreeToggleDirective",
+        "NgTableTreeRowDirective",
+        "NgTableTreeToggleDirective",
         "ParentLink",
         "TreeMembers",
         "TreeWriteOptions",
@@ -4575,11 +4575,11 @@
       ]
     },
     {
-      "name": "NgpTableRowFieldContext",
+      "name": "NgTableRowFieldContext",
       "kind": "interface",
       "area": "directive",
       "importPath": "ng-signal-table/forms",
-      "signature": "export interface NgpTableRowFieldContext<TRow> {\n    $implicit: FieldTree<TRow>;\n    ngpTableRowField: FieldTree<TRow>;\n}",
+      "signature": "export interface NgTableRowFieldContext<TRow> {\n    $implicit: FieldTree<TRow>;\n    ngTableRowField: FieldTree<TRow>;\n}",
       "summary": "",
       "members": [
         {
@@ -4589,7 +4589,7 @@
           "doc": ""
         },
         {
-          "name": "ngpTableRowField",
+          "name": "ngTableRowField",
           "type": "FieldTree<TRow>",
           "optional": false,
           "doc": ""
@@ -4598,22 +4598,22 @@
       "related": ["withRowEdit"]
     },
     {
-      "name": "NgpTableRowFieldDirective",
+      "name": "NgTableRowFieldDirective",
       "kind": "directive",
       "area": "directive",
       "importPath": "ng-signal-table/forms",
-      "signature": "class NgpTableRowFieldDirective<TRow>",
+      "signature": "class NgTableRowFieldDirective<TRow>",
       "summary": "Structural directive folding `@if (row.sourceIndex !== undefined) { @let field =\nrows[row.sourceIndex]; }` into one template line. Exported from the `ng-signal-table/forms`\nsecondary entry point, not the root barrel — the root stays forms-free even at type level.",
-      "selector": "[ngpTableRowField]",
+      "selector": "[ngTableRowField]",
       "inputs": [
         {
-          "name": "ngpTableRowField",
+          "name": "ngTableRowField",
           "type": "RenderRow<TRow>",
           "required": true,
           "doc": ""
         },
         {
-          "name": "ngpTableRowFieldFrom",
+          "name": "ngTableRowFieldFrom",
           "type": "FieldTree<TRow[]>",
           "required": true,
           "doc": ""

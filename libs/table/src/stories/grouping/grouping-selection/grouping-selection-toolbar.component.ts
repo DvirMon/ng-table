@@ -5,7 +5,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
  * and the selection readouts.
  */
 @Component({
-  selector: 'ngp-grouping-selection-toolbar',
+  selector: 'ng-grouping-selection-toolbar',
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './grouping-selection-toolbar.component.html',
   styleUrls: ['../../styles/story-host.css'],

@@ -5,7 +5,7 @@ capability: sorting
 status: >
   5 of 14 §1–§4 stories ✅, 3 🟡, 6 ❌. The state layer is genuinely strong — null/blank placement
   (3.1) is ahead of every surveyed competitor, an 11-year-old unmet category request. But there is
-  no sorting UI layer (`ngpTableSort` is `spec: drafted, code: none`) and no dedicated sorting
+  no sorting UI layer (`ngTableSort` is `spec: drafted, code: none`) and no dedicated sorting
   story: every demo of sorting is filed under another feature's Storybook title (Grouping, Row
   Editing, Selection), and five shipped capabilities — `multi: true`, `manual: true`, a custom
   `sortFn`, `sortable({ enable: () => false })`, any `sortNulls()` override — are demonstrated
@@ -217,7 +217,7 @@ scratch** — no directive ships this, so every consumer rebuilds the same glyph
 logic by hand.
 
 **Design status — gap.** `sortDirections` (a derived `columnId → direction` map) already exists as
-a store member; nothing renders it. `ngpTableSort` — the directive specced to own exactly this — is
+a store member; nothing renders it. `ngTableSort` — the directive specced to own exactly this — is
 `spec: drafted, code: none`
 ([`3-ui/directives/sort.md`](../3-ui/directives/sort.md)). **OQ-sort-1.**
 
@@ -368,7 +368,7 @@ every sortable-looking
 header across all four sorting stories genuinely is sortable.
 
 **Design status:** shipped (D-S5), unit-tested only (`with-sorting.spec.ts:140`), never
-demonstrated. Structurally compounding this: since no `ngpTableSort` directive ships yet, there is
+demonstrated. Structurally compounding this: since no `ngTableSort` directive ships yet, there is
 no shared convention for what a sortable header _looks like_ either — every consumer draws their
 own from scratch (§2.1), so there is nothing shared to get wrong or right about a _non_-sortable one
 either. Once a directive exists, this is exactly the failure mode the community research flags most
@@ -540,7 +540,7 @@ reinvented the same fifteen lines.
 
 **OQ-sort-2 — Is multi-column sort a construction-time mode or a per-click gesture? — open, and the
 sharpest one in this document.**
-_Recommendation:_ resolve this before building `ngpTableSort`, not while building it. §6 lays out
+_Recommendation:_ resolve this before building `ngTableSort`, not while building it. §6 lays out
 both positions; the market split (three of four now ship _both_ a gesture and a no-modifier mode) is
 evidence that a person-facing multi-sort table probably wants both eventually, but the shipped state
 layer (`multi: true`, construction-time only) and the specced UI layer (`toggleSort(id, {
@@ -548,7 +548,7 @@ accumulate })`, per-click) currently answer two different questions without sayi
 _To decide:_ whether `toggleSort()` grows a per-call options argument (the state-layer change
 `3-ui/architecture.md` already names as open and unticketed), or whether `sort.md` is revised to
 build against the shipped `multi` flag instead.
-_Sequencing:_ blocks `ngpTableSort` and, transitively, OQ-sort-1 and OQ-sort-3 — a directive can't be
+_Sequencing:_ blocks `ngTableSort` and, transitively, OQ-sort-1 and OQ-sort-3 — a directive can't be
 built against a signature that doesn't exist.
 
 **OQ-sort-3 — Multi-sort priority indicator: shape and timing — open, elevated.**
@@ -632,7 +632,7 @@ story.
 
 | #   | Gap                                                                                           | Story        | Note                                                                                                                                                                                                                                                                                   |
 | --- | --------------------------------------------------------------------------------------------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| U1  | `ngpTableSort` doesn't exist                                                                  | 2.1, 3.4, §6 | `spec: drafted, code: none`. Every affordance below is hand-rolled per consumer today. Blocked on **OQ-sort-2**.                                                                                                                                                                       |
+| U1  | `ngTableSort` doesn't exist                                                                  | 2.1, 3.4, §6 | `spec: drafted, code: none`. Every affordance below is hand-rolled per consumer today. Blocked on **OQ-sort-2**.                                                                                                                                                                       |
 | U2  | No dedicated sorting story exists anywhere                                                    | all of §1–4  | Every sorting demo is filed under Grouping, Row Editing, or Selection's Storybook title. Five shipped capabilities (`multi`, `manual`, custom `sortFn`, `sortable({ enable: () => false })`, any `sortNulls()` override) are demonstrated in none of them.                             |
 | U3  | No multi-sort priority indicator, component or recipe                                         | 2.2          | Elevated from "low stakes" to load-bearing in three docs — once accumulation requires a deliberate gesture, the badge is the only confirmation it registered. **OQ-sort-3**                                                                                                            |
 | U4  | No active-sort visibility convention (glyph, `aria-sort` wiring)                              | 2.1          | Recipe exists ad hoc in two stories; no shared component or documented pattern. **OQ-sort-1**                                                                                                                                                                                          |

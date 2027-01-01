@@ -3,7 +3,7 @@ id: tree
 title: Tree rows
 summary: Nested rows from flat data with a parentId function.
 keywords: [tree, treegrid, nested, children, hierarchy, sub rows, collapse, lazy]
-symbols: [withTree, expandable, NgpTableTreeRowDirective, NgpTableTreeToggleDirective, removeRow]
+symbols: [withTree, expandable, NgTableTreeRowDirective, NgTableTreeToggleDirective, removeRow]
 example: examples/tree.example.ts
 ---
 
@@ -38,12 +38,12 @@ Example: [tree.example.ts](examples/tree.example.ts)
 
 ## Directives
 
-- `tr[ngpTableRow][ngpTableTreeRow]`: `aria-level`, `aria-expanded`, arrow
+- `tr[ngTableRow][ngTableTreeRow]`: `aria-level`, `aria-expanded`, arrow
   and Enter keys. Sets `data-expanded`, `data-expandable`, `data-context-row`.
-- `button[ngpTableTreeToggle]`: mouse toggle inside a row. Disabled on leaf
+- `button[ngTableTreeToggle]`: mouse toggle inside a row. Disabled on leaf
   rows. Hidden from assistive technology, because the row is the control.
 
-Indent with the CSS variable `--ngp-table-row-depth`.
+Indent with the CSS variable `--ng-table-row-depth`.
 
 ## Which rows can open
 

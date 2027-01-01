@@ -8,7 +8,7 @@ import {
   swapRowId,
 } from '../../../mutations/optimistic-mutations';
 import { patchRow } from '../../../mutations/row-mutations';
-import { NgpTableRowFieldDirective } from '../../../directives/ngp-table-row-field.directive';
+import { NgTableRowFieldDirective } from '../../../directives/ng-table-row-field.directive';
 import type { RowId } from '../../../api/types';
 import { DEPT_OPTIONS, EDIT_ROWS_MOCK } from '../fixtures/mock';
 import { createTable } from '../../../api/create-table';
@@ -31,8 +31,8 @@ import type { AddBulkRowsPayload } from './gated-bulk-optimistic.types';
  * All, which is N independent requests with N independent rollback units.
  */
 @Component({
-  selector: 'ngp-gated-bulk-optimistic-story-host',
-  imports: [FormField, NgpTableRowFieldDirective, GatedBulkOptimisticToolbarComponent],
+  selector: 'ng-gated-bulk-optimistic-story-host',
+  imports: [FormField, NgTableRowFieldDirective, GatedBulkOptimisticToolbarComponent],
   templateUrl: './gated-bulk-optimistic-story-host.component.html',
   styleUrl: '../../styles/story-host.css',
 })

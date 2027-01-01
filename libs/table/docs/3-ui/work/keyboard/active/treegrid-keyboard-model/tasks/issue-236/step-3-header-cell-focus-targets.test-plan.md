@@ -1,7 +1,7 @@
 # Step 3 test plan — Header cells as focus targets
 
 Step: [step-3-header-cell-focus-targets.plan.md](step-3-header-cell-focus-targets.plan.md)
-Spec file: `libs/table/src/directives/ngp-table.directive.spec.ts` (new `describe('NgpTableDirective header cells', …)` block, new host components); `libs/table/src/directives/focus-registry.spec.ts` (new file, seam A only)
+Spec file: `libs/table/src/directives/ng-table.directive.spec.ts` (new `describe('NgTableDirective header cells', …)` block, new host components); `libs/table/src/directives/focus-registry.spec.ts` (new file, seam A only)
 
 ## Behaviour coverage
 
@@ -36,7 +36,7 @@ Spec file: `libs/table/src/directives/ngp-table.directive.spec.ts` (new `describ
 ### B. Body cell `(1, 'name')` active → the `name` header cell is `tabindex="-1"`, and the only stop is the body cell
 
 - Test: `it('keeps header cells out of the tab order while a body cell of the same column is active')`
-- Asserts: on a host with a `<thead>` row of `[ngpTableHeaderCell]="i"` cells, after `focus.moveTo({area:'body', rowId:1, columnId:'name'})`, every header cell has `tabindex="-1"` and `tabStops()` equals `[cell(1,'name')]`. A second assertion with nothing focused: `tabStops()` is still only the first data row's first cell, and header cells are `-1` (K3).
+- Asserts: on a host with a `<thead>` row of `[ngTableHeaderCell]="i"` cells, after `focus.moveTo({area:'body', rowId:1, columnId:'name'})`, every header cell has `tabindex="-1"` and `tabStops()` equals `[cell(1,'name')]`. A second assertion with nothing focused: `tabStops()` is still only the first data row's first cell, and header cells are `-1` (K3).
 - Covers: S2/K3, DW2
 - Risk: damage high, likelihood high
 - Why this seam: a tabindex computed that compares `columnId` only, without `area === 'header'`, gives two Tab stops (header + body). The first Tab could also land on the header, which breaks K3.
@@ -82,4 +82,4 @@ None — no public type surface. `FocusRegistry` and `HeaderCell` are internal (
 - `role="columnheader"` / `aria-colindex` on header cells: existing behaviour, unchanged.
 - Div-grid header parity: the binding is the same on both host tags (#238).
 - DOM `.focus()` on a header target: step 4.
-- A header cell rendered outside `ngpTable`: the store inject is required (K41); nothing renders one that way.
+- A header cell rendered outside `ngTable`: the store inject is required (K41); nothing renders one that way.

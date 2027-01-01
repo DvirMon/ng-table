@@ -75,11 +75,11 @@ row is needed.
 - The seed reads `handle.renderRows()` and `handle.renderColumns()` (`compose-table.ts:320-321`). Both read `columns()` (`core.ts:119`, `:56`).
 - `columns()` folds the visibility rule, whose `when` calls `ctx.stateOf({id:'nope'})`, and that throws inside `makeStore` (`wire-columns-schema.spec.ts:42` → `createTable`).
 
-### Directive "still moves DOM focus after the focused cell was removed" (`ngp-table.directive.spec.ts:493`)
+### Directive "still moves DOM focus after the focused cell was removed" (`ng-table.directive.spec.ts:493`)
 
 - HEAD and `main` both assert `expect(document.activeElement).toBe(document.body)` after removing row 2 (WebFetch of 1a44bd19 and of `main`).
 - On HEAD, the recovery effect re-seats the target to the row at the old index, row 3 (`focus.ts:165-169`, `compose-table.ts:339-341`).
-- The directive's sync effect tracks `table.focus()` (`ngp-table.directive.ts:89`). `hasFocusWithin` is still `true`, because focus lost to `<body>` counts as inside (`:103-104`). So it focuses the row-3 cell (`:106-111`), and `activeElement` is a gridcell.
+- The directive's sync effect tracks `table.focus()` (`ng-table.directive.ts:89`). `hasFocusWithin` is still `true`, because focus lost to `<body>` counts as inside (`:103-104`). So it focuses the row-3 cell (`:106-111`), and `activeElement` is a gridcell.
 - On `main` there was no recovery, `focus()` did not change, the effect did not re-run, and focus stayed on `<body>`.
 
 ## Latent vs introduced
@@ -207,7 +207,7 @@ There is no `docs/decisions/keyboard.md`. `1-decisions.md:4-5` states this on pu
 | R9  | libs/table/src/api/features/with-grouping/feature.ts:217-238                                                                   | HEAD              | yes — read                                                        |
 | R10 | libs/table/src/engine/grouping/render.ts:31-112                                                                                | HEAD              | yes — read; corrected "dedup in one place" (two separate sets)    |
 | R11 | libs/table/src/engine/grouping/clusters.ts:98-146                                                                              | HEAD              | yes — read                                                        |
-| R12 | libs/table/src/directives/ngp-table.directive.ts:84-113                                                                        | HEAD              | yes — read                                                        |
+| R12 | libs/table/src/directives/ng-table.directive.ts:84-113                                                                        | HEAD              | yes — read                                                        |
 | R13 | libs/table/src/api/features/with-sorting/feature.ts:202-204                                                                    | HEAD              | yes — read                                                        |
 | R14 | libs/table/src/api/create-table.spec.ts:1421-1647                                                                              | HEAD (unmodified) | yes — read                                                        |
 | R15 | libs/table/src/engine/columns-schema/wire-columns-schema.spec.ts:39-43                                                         | local             | yes — read                                                        |
@@ -222,5 +222,5 @@ There is no `docs/decisions/keyboard.md`. `1-decisions.md:4-5` states this on pu
 | S3  | https://raw.githubusercontent.com/DvirMon/ng-table/1a44bd19/libs/table/src/api/features/with-grouping/feature.spec.ts          | 1a44bd19          | yes — WebFetch; spy after construction, so the seed was ruled out |
 | S4  | https://raw.githubusercontent.com/DvirMon/ng-table/1a44bd19/libs/table/src/engine/columns-schema/wire-columns-schema.spec.ts   | 1a44bd19          | yes — WebFetch                                                    |
 | S5  | https://raw.githubusercontent.com/DvirMon/ng-table/1a44bd19/libs/table/src/directives/ngp-table.directive.spec.ts              | 1a44bd19          | yes — WebFetch                                                    |
-| S6  | https://raw.githubusercontent.com/DvirMon/ng-table/main/libs/table/src/directives/ngp-table.directive.spec.ts                  | main @ 2026-10-29 | yes — WebFetch; the test exists on main and expects body          |
+| S6  | https://raw.githubusercontent.com/DvirMon/ng-table/main/libs/table/src/directives/ng-table.directive.spec.ts                  | main @ 2026-10-29 | yes — WebFetch; the test exists on main and expects body          |
 | S7  | https://raw.githubusercontent.com/DvirMon/ng-table/main/libs/table/src/engine/compose-table.ts                                 | main @ 2026-10-29 | yes — WebFetch; no recovery effect or seed on main                |

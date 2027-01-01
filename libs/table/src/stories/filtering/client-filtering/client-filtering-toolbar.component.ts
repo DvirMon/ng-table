@@ -17,7 +17,7 @@ import type { ClientCriteria } from './client-filtering.filters';
  * on the host.
  */
 @Component({
-  selector: 'ngp-client-filtering-toolbar',
+  selector: 'ng-client-filtering-toolbar',
   imports: [FormField],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './client-filtering-toolbar.component.html',

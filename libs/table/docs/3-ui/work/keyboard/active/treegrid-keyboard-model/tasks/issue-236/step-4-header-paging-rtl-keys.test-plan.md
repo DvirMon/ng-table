@@ -1,7 +1,7 @@
 # Step 4 test plan — Header, paging and RTL keys
 
 Step: [step-4-header-paging-rtl-keys.plan.md](step-4-header-paging-rtl-keys.plan.md)
-Spec file: `libs/table/src/directives/ngp-table.directive.spec.ts`
+Spec file: `libs/table/src/directives/ng-table.directive.spec.ts`
 
 ## Behaviour coverage
 
@@ -28,7 +28,7 @@ None. This step creates no exported symbol. `nextGridTarget`, `pageStepOf` and `
 Fixture notes for the red phase:
 
 - Add new hosts and a new `describe` block with its own setup helper. The existing `setupGrid` generic is constrained to `GridHost | ReversedRowsHost`; widening it edits existing test code, which is read-only.
-- Header host template: `<thead><tr>` with `@for (column of table.renderColumns(); …; let i = $index)` `<th [ngpTableHeaderCell]="i">`. Add `NgpTableHeaderCellDirective` to the imports. The header `<tr>` gets no `ngpTableRow` (core.md). Body as in `GRID_TEMPLATE`, with columns `id` and `name` from `createGridTable`.
+- Header host template: `<thead><tr>` with `@for (column of table.renderColumns(); …; let i = $index)` `<th [ngTableHeaderCell]="i">`. Add `NgTableHeaderCellDirective` to the imports. The header `<tr>` gets no `ngTableRow` (core.md). Body as in `GRID_TEMPLATE`, with columns `id` and `name` from `createGridTable`.
 - Find a header cell with `[role="columnheader"][aria-colindex="N"]`.
 - Paging host: `createMockRows(25)` (ids 0-24). Body cells sit at `aria-rowindex` = render position + 1, not at id + 1.
 - Same `press`/`flush` shape as the existing block: append the root to `document.body`, `TestBed.tick()` + `detectChanges()`, and `replaceChildren()` in `afterEach`.

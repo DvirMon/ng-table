@@ -1,7 +1,7 @@
 # Step 2 test plan — Roles + roving tabindex
 
 Step: [step-2-roles-roving-tabindex.plan.md](step-2-roles-roving-tabindex.plan.md)
-Spec file: `libs/table/src/directives/ngp-table.directive.spec.ts` (new; step 3 adds its own describe block)
+Spec file: `libs/table/src/directives/ng-table.directive.spec.ts` (new; step 3 adds its own describe block)
 
 ## Behaviour coverage
 
@@ -12,14 +12,14 @@ Spec file: `libs/table/src/directives/ngp-table.directive.spec.ts` (new; step 3 
 | AC2b | The only `tabindex="0"` is the last focused cell and follows `focus.moveTo` | issue #235 AC2; spec US3 (store half); Done when | E                          |
 | US1  | The whole table is one Tab stop (exactly one `tabindex="0"`)                | spec US1                                         | B, E                       |
 | US57 | A div host gets the same roles as a native table                            | spec US57; Testing Decisions S2 (div parity)     | A                          |
-| DW1  | A cell outside `ngpTableRow` does not throw and gets no tabindex            | outline Do                                       | G                          |
+| DW1  | A cell outside `ngTableRow` does not throw and gets no tabindex            | outline Do                                       | G                          |
 | DW2  | Group-header cells get no tabindex in this slice                            | outline Do                                       | F                          |
 | DW3  | `activeTarget` is null when there are no data rows or no render columns     | outline Do                                       | H                          |
 | SR   | `treegrid` when `withTree()` is composed                                    | spec § Role and ARIA                             | Not tested (owned by #239) |
 
 ## Stubs (red phase)
 
-- `NgpTableDirective.activeTarget: Signal<FocusTarget | null>`: a `computed(() => { throw new Error('not implemented: activeTarget'); })`.
+- `NgTableDirective.activeTarget: Signal<FocusTarget | null>`: a `computed(() => { throw new Error('not implemented: activeTarget'); })`.
   - Seam H reads it directly.
   - The other seams go red on assertions, because the role is still `table`/`cell` and no tabindex is bound yet.
 
@@ -29,8 +29,8 @@ Spec file: `libs/table/src/directives/ngp-table.directive.spec.ts` (new; step 3 
 
 - Test: `it.each(['native table', 'div grid'])('sets role="grid" on the %s host and role="gridcell" on its cells')`
 - Asserts:
-  - the `[ngpTable]` element has `role === 'grid'`
-  - every `[ngpTableCell]` element has `role === 'gridcell'`
+  - the `[ngTable]` element has `role === 'grid'`
+  - every `[ngTableCell]` element has `role === 'gridcell'`
   - no element has `role="table"` or `role="cell"`
 - Covers: AC1, US57
 - Risk: damage low, likelihood low
@@ -60,7 +60,7 @@ Spec file: `libs/table/src/directives/ngp-table.directive.spec.ts` (new; step 3 
 - Test: `it('resolves a cell\'s column through renderColumns() when the first declared column is hidden')`
 - Asserts:
   - Host columns: `col('region', { visible: false }), col('category'), col('amount')`.
-  - The single `tabindex="0"` cell is the row-1 cell bound `[ngpTableCell]="0"`, which shows `category`.
+  - The single `tabindex="0"` cell is the row-1 cell bound `[ngTableCell]="0"`, which shows `category`.
 - Covers: AC2a
 - Risk: damage high, likelihood low
 - Why this seam:
@@ -113,9 +113,9 @@ Spec file: `libs/table/src/directives/ngp-table.directive.spec.ts` (new; step 3 
   - Testing only the default state cannot fail, because the default never names a group row.
 - Order reason: builds on D (grouped host) and E (`moveTo` path)
 
-### G. A cell inside a plain `<tr>` with no `ngpTableRow` → renders without throwing, no tabindex
+### G. A cell inside a plain `<tr>` with no `ngTableRow` → renders without throwing, no tabindex
 
-- Test: `it('renders a cell outside ngpTableRow without throwing and without a tabindex')`
+- Test: `it('renders a cell outside ngTableRow without throwing and without a tabindex')`
 - Asserts:
   - `TestBed.createComponent(...)` + `detectChanges()` does not throw
   - the cell has `role="gridcell"`
@@ -130,7 +130,7 @@ Spec file: `libs/table/src/directives/ngp-table.directive.spec.ts` (new; step 3 
 ### H. Empty data, or every column hidden → `activeTarget()` is null, no throw
 
 - Test: `it.each(['no data rows', 'every column hidden'])('reports a null activeTarget when the table has %s')`
-- Asserts: on the flat host with `data = []`, and on the flat host with every column `visible: false`, the directive instance (via `By.directive(NgpTableDirective)`) has `activeTarget() === null`.
+- Asserts: on the flat host with `data = []`, and on the flat host with every column `visible: false`, the directive instance (via `By.directive(NgTableDirective)`) has `activeTarget() === null`.
 - Covers: DW3
 - Risk: damage low, likelihood low
 - Why this seam:
@@ -146,7 +146,7 @@ None — no public type surface in this step. `activeTarget` is a plain `Signal<
 ## Not tested
 
 - `role="treegrid"` under `withTree()`: owned by #239.
-- Header cells (`ngpTableHeaderCell`) role and tabindex: unchanged in this slice; owned by #236.
+- Header cells (`ngTableHeaderCell`) role and tabindex: unchanged in this slice; owned by #236.
 - Group headers as arrow stops / full-width group cell focus: #240.
 - Keyboard, `focusin`, DOM `.focus()`, the `focusElement` sync: step 3.
 - `moveTo` rejecting unrendered ids: covered by `libs/table/src/api/create-table.spec.ts`, `describe('focus.focusRequests (#232)')`, `'does not increment focusRequests when moveTo rejects the target'` and the sibling `focus` specs.
@@ -160,7 +160,7 @@ None — no public type surface in this step. `activeTarget` is a plain `Signal<
 - Reuse `mockGroupingRows` / `mockGroupingTrackBy` from `libs/table/src/table.mock.ts`, with columns `region`, `category`, `amount`.
   - Flat host: no features.
   - Grouped host: `withGrouping({ initial: ['region'] })`. No `withTree`, so every row renders.
-- Host and `setup()` pattern follows `libs/table/src/directives/ngp-table-tree-toggle.directive.spec.ts`.
+- Host and `setup()` pattern follows `libs/table/src/directives/ng-table-tree-toggle.directive.spec.ts`.
 
 ## Resolved
 

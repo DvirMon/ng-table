@@ -39,7 +39,7 @@ chrome-devtools MCP performance trace tools.
 - `t0`: select set to `""`.
 - **+231ms**: the _original_ header `<tr>` node is removed
   from the DOM (`sameNodeAsInitial: true`), carrying classes
-  `ngp-table-row--flip row-leave` at removal time. Matches
+  `ng-table-row--flip row-leave` at removal time. Matches
   `grouping-editing-flip.css`'s 200ms opacity/padding/
   border/font-size transition — `animate.leave` keeps the node
   mounted until the transition ends, then Angular tears it
@@ -49,7 +49,7 @@ chrome-devtools MCP performance trace tools.
 - `t1`: select set back to `Services`.
 - **+5.5ms**: a header `<tr>` reappears, but it is a **new DOM
   node** (`sameNodeAsInitial: false`), carrying `row-enter`,
-  settling to `ngp-table-row--flip` by the next check.
+  settling to `ng-table-row--flip` by the next check.
 - Chrome's trace reported CLS: 0.00 for the interaction, despite
   the documented snap of rows below the header once it's
   removed.

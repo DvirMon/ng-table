@@ -3,9 +3,9 @@ import {
   addGroupLevel,
   createTable,
   groupOrder,
-  NgpTableDirective,
-  NgpTableCellDirective,
-  NgpTableRowDirective,
+  NgTableDirective,
+  NgTableCellDirective,
+  NgTableRowDirective,
   removeGroupLevel,
   setGroupLevels,
   withGrouping,
@@ -42,15 +42,10 @@ function externalRank(key: unknown): number {
  * level it is a silent no-op. That is the split from `grouping`.
  */
 @Component({
-  selector: 'ngp-grouping-order-story-host',
+  selector: 'ng-grouping-order-story-host',
   templateUrl: './grouping-order-story-host.component.html',
   styleUrls: ['../../styles/story-host.css', '../grouping-story.css'],
-  imports: [
-    NgpTableDirective,
-    NgpTableRowDirective,
-    NgpTableCellDirective,
-    ...GROUPING_STORY_PIPES,
-  ],
+  imports: [NgTableDirective, NgTableRowDirective, NgTableCellDirective, ...GROUPING_STORY_PIPES],
 })
 export class GroupingOrderStoryHostComponent {
   readonly groupOrder = input<GroupOrderMode>('first-occurrence');

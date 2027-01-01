@@ -7,7 +7,7 @@ import { Component, output } from '@angular/core';
  * routes them to `table.tree.expand()` and `table.tree.collapse()`.
  */
 @Component({
-  selector: 'ngp-tree-basic-toolbar',
+  selector: 'ng-tree-basic-toolbar',
   templateUrl: './tree-basic-toolbar.component.html',
 })
 export class TreeBasicToolbarComponent {

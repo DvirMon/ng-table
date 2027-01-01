@@ -31,7 +31,7 @@ const REPO_LINK =
   /https:\/\/(?:github\.com\/DvirMon\/ng-table\/(?:blob|tree)|raw\.githubusercontent\.com\/DvirMon\/ng-table)\/main\/([^\s"')#?]+)/g;
 const LINK_TARGET = /\]\(([^)\s]+)\)|(?:href|src)="([^"]+)"/g;
 // The library's own naming patterns. Anything else in inline code is not checked.
-const LIBRARY_SYMBOL = /\b(?:with[A-Z]\w*|create[A-Z]\w*|Ngp\w+)\b/g;
+const LIBRARY_SYMBOL = /\b(?:with[A-Z]\w*|create[A-Z]\w*|NgTable\w+)\b/g;
 
 interface Fence {
   lang: string;

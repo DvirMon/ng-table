@@ -14,14 +14,14 @@
 
   <div class="sr-only" aria-live="polite">{{ announcement() }}</div>
 
-  <ngp-live-table-toolbar
+  <ng-live-table-toolbar
     [undoLabel]="undoLabel()"
     (insertRow)="insertRow($event)"
     (undoLastAction)="undoLastAction()"
   />
-  <ngp-commit-counter [data]="data()" />
+  <ng-commit-counter [data]="data()" />
 
-  <table class="story-host__table" [ngpFocusNewRow]="newRowId()">
+  <table class="story-host__table" [ngFocusNewRow]="newRowId()">
     <thead>
       <tr>
         <th class="story-host__cell" [attr.aria-sort]="nameSortAria()">

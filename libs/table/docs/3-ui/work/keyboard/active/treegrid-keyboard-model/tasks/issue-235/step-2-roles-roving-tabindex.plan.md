@@ -4,9 +4,9 @@ type: code
 commit: feat
 depends_on: []
 files:
-  - libs/table/src/directives/ngp-table.directive.ts
-  - libs/table/src/directives/ngp-table-cell.directive.ts
-  - libs/table/src/directives/ngp-table.directive.spec.ts (new)
+  - libs/table/src/directives/ng-table.directive.ts
+  - libs/table/src/directives/ng-table-cell.directive.ts
+  - libs/table/src/directives/ng-table.directive.spec.ts (new)
 ---
 
 # Step 2 — Roles + roving tabindex
@@ -18,9 +18,9 @@ Decisions: K1, K3, K21, K23
 
 ## Do
 
-`ngpTable`: host role becomes `grid` on every table. Update its JSDoc (it says `role="table"`).
+`ngTable`: host role becomes `grid` on every table. Update its JSDoc (it says `role="table"`).
 
-`ngpTable` exposes the position the Tab stop sits on.
+`ngTable` exposes the position the Tab stop sits on.
 
 ```ts
 readonly activeTarget: Signal<FocusTarget | null>;
@@ -30,15 +30,15 @@ readonly activeTarget: Signal<FocusTarget | null>;
 - Otherwise the first non-group render row's first render column: `{ area: 'body', rowId, columnId }`.
 - `null` when there are no non-group rows or no render columns.
 
-`ngpTableCell`:
+`ngTableCell`:
 
 - role `gridcell`.
-- Inject `NGP_TABLE_ROW` with `{ optional: true }` and `NGP_TABLE_STORE`.
-- Column id is `renderColumns()[ngpTableCell()].id`.
+- Inject `NG_TABLE_ROW` with `{ optional: true }` and `NG_TABLE_STORE`.
+- Column id is `renderColumns()[ngTableCell()].id`.
 - Bind `[attr.tabindex]`: `0` when it matches `activeTarget` (body area, same `rowId` and `columnId`), else `-1`.
 - No row, or row kind `'group'`: bind `null` (no attribute).
 
-This step creates `ngp-table.directive.spec.ts`.
+This step creates `ng-table.directive.spec.ts`.
 
 ## Watch out
 
@@ -57,4 +57,4 @@ Stale specs under `libs/table/docs/3-ui/directives/*.spec.ts` assert `role="tabl
 
 - `nx run shared-table:typecheck` clean.
 - `nx run shared-table:typecheck-spec` clean.
-- `ngp-table.directive.spec.ts` passes.
+- `ng-table.directive.spec.ts` passes.

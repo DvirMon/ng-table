@@ -36,7 +36,7 @@ Page outline and code tabs: see [story-plan.md](story-plan.md) §3 "`tree.mdx`".
 
 ## Watch out
 
-- Any row snippet uses `<tr [ngpTableRow]="row" ngpTableTreeRow>`, with no bare `ngpTableRow` attribute
+- Any row snippet uses `<tr [ngTableRow]="row" ngTableTreeRow>`, with no bare `ngTableRow` attribute
   beside the binding.
 - The page says the toggle name is `'Children of ' + name`, with no level.
 - Reduced motion is described as an OS setting with no control.

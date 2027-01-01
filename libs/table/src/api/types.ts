@@ -38,7 +38,7 @@ export interface RenderRow<TRow> {
   readonly data: TRow | null;
 
   /** Position in the final `renderRows()` array, assigned once the whole render-stage chain
-   * runs. Feeds `aria-rowindex` on `ngpTableRow`. */
+   * runs. Feeds `aria-rowindex` on `ngTableRow`. */
   readonly index: number;
 
   /** The field, value and resolved label a `group` row was clustered on, so a header can
@@ -285,7 +285,7 @@ export interface TableStore<TRow, TValues extends ColumnValueMap = ColumnValueMa
    * and editing features. */
   readonly indexById: Signal<ReadonlyMap<RowId, number>>;
 
-  /** Row count feeding `aria-rowcount` on `ngpTable`; distinct from `renderRows().length`
+  /** Row count feeding `aria-rowcount` on `ngTable`; distinct from `renderRows().length`
    * under virtualization/pagination. Equals `rows().length` until a virtualization feature
    * overrides it. */
   readonly totalRowCount: Signal<number>;

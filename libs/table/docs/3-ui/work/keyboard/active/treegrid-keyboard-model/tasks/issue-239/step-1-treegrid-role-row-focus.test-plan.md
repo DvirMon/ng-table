@@ -1,7 +1,7 @@
 # Step 1 test plan — Treegrid role and row focus targets
 
 Step: [step-1-treegrid-role-row-focus.plan.md](step-1-treegrid-role-row-focus.plan.md)
-Spec file: `libs/table/src/directives/ngp-table.treegrid.spec.ts` (new; `ngp-table.directive.spec.ts` is already ~2000 lines, and the split follows `keyboard-nav.grid.spec.ts`)
+Spec file: `libs/table/src/directives/ng-table.treegrid.spec.ts` (new; `ng-table.directive.spec.ts` is already ~2000 lines, and the split follows `keyboard-nav.grid.spec.ts`)
 
 ## Behaviour coverage
 | Id | Behaviour | Source | Tested by |
@@ -13,12 +13,12 @@ Spec file: `libs/table/src/directives/ngp-table.treegrid.spec.ts` (new; `ngp-tab
 | US13 | A whole row is a focus target in a treegrid | spec US 13; spec §Store contract (`columnId: null`) | D, E, H |
 | US5 | Focus landing on a row or cell (click, Tab) moves the stored position there | spec US 5; arch §focusin | F, G |
 | GRID | A grid row is not a focus target and writes no row target | decision: rows register only under `treegrid` | I |
-| SWAP | Role follows the current store, including a swapped `ngpTable` input | decision: role read from the current store | J |
+| SWAP | Role follows the current store, including a swapped `ngTable` input | decision: role read from the current store | J |
 | KEY | A row and a column with id `'null'` stay distinct in the registry | decision: `row|` registry key | K |
 | OOS | Group rows and panels stay out of row focus | outline Out of scope (#240/#241) | Not tested |
 
 ## Stubs (red phase)
-- None. The tests drive existing public symbols only: `NgpTableDirective`, `NgpTableRowDirective`, `NgpTableCellDirective`, `createTable`, `withTree`, `withExpansion`. This step adds no new symbol for a test to import. The red phase fails on assertions.
+- None. The tests drive existing public symbols only: `NgTableDirective`, `NgTableRowDirective`, `NgTableCellDirective`, `createTable`, `withTree`, `withExpansion`. This step adds no new symbol for a test to import. The red phase fails on assertions.
 
 ## Seams — in red-green order
 ### A. `withTree()` composed, every row a leaf → host `role="treegrid"`
@@ -98,9 +98,9 @@ Spec file: `libs/table/src/directives/ngp-table.treegrid.spec.ts` (new; `ngp-tab
 - Why this seam: catches a row that registers and binds tabindex without checking the role. In a grid, a `columnId: null` target means a group-header cell, so a click on row padding would write a position the grid cannot show.
 - Order reason: builds on A and B (the role branch decides whether rows register).
 
-### J. Role follows the store: swapping the `ngpTable` input flips treegrid to grid
-- Test: `it('switches role from treegrid to grid when the ngpTable input is swapped to a store without withTree()')`
-- Asserts: start with a `withTree()` store: `role="treegrid"`. Swap the `ngpTable` input to a plain store: `role="grid"`, and rows no longer bind `tabindex`.
+### J. Role follows the store: swapping the `ngTable` input flips treegrid to grid
+- Test: `it('switches role from treegrid to grid when the ngTable input is swapped to a store without withTree()')`
+- Asserts: start with a `withTree()` store: `role="treegrid"`. Swap the `ngTable` input to a plain store: `role="grid"`, and rows no longer bind `tabindex`.
 - Covers: AC1
 - Risk: damage low, likelihood low
 - Why this seam: catches a role read once at construction. The role is read from the current store, so a swapped input must change it.
@@ -118,8 +118,8 @@ Spec file: `libs/table/src/directives/ngp-table.treegrid.spec.ts` (new; `ngp-tab
 None — no public type surface in this step. (`FocusTarget` already allows `columnId: null`.)
 
 ## Not tested
-- Core row keeps `role`, `aria-rowindex`, `data-row-kind` — covered by `ngp-table.directive.spec.ts` — 'puts the only tabindex="0" on the first data row\'s first cell when nothing is focused yet' (reads `aria-rowindex` through `[role="row"]`) and 'skips group header rows when choosing the first-entry cell' (`data-row-kind`). Adding tabindex is a new host binding with no branch over these.
-- Grid (no tree) first-entry default still on the first cell — covered by `ngp-table.directive.spec.ts` — 'puts the only tabindex="0" on the first data row\'s first cell when nothing is focused yet'.
+- Core row keeps `role`, `aria-rowindex`, `data-row-kind` — covered by `ng-table.directive.spec.ts` — 'puts the only tabindex="0" on the first data row\'s first cell when nothing is focused yet' (reads `aria-rowindex` through `[role="row"]`) and 'skips group header rows when choosing the first-entry cell' (`data-row-kind`). Adding tabindex is a new host binding with no branch over these.
+- Grid (no tree) first-entry default still on the first cell — covered by `ng-table.directive.spec.ts` — 'puts the only tabindex="0" on the first data row\'s first cell when nothing is focused yet'.
 - `role="treegrid"` on the div host — the same host binding, no branch on the host tag. The grid parity is covered by 'sets role="grid" on the %s host and role="gridcell" on its cells'.
 - Group rows and panels as row targets in a treegrid — out of scope (#240/#241).
 - `focusin` on the already active row writes nothing — the no-op guard has no observable result without spying on internals. Damage low.
@@ -127,10 +127,10 @@ None — no public type surface in this step. (`FocusTarget` already allows `col
 
 ## Decisions applied
 - Rows register and bind `tabindex` only under `treegrid`. In a grid they register nothing and bind no tabindex (seam I).
-- The role is read from the current store, so a swapped `ngpTable` input changes it (seam J).
+- The role is read from the current store, so a swapped `ngTable` input changes it (seam J).
 - A row has its own registry key with a `row|` prefix, so a column id `'null'` cannot collide (seam K).
 - Step 1 owns the DOM-focus sync for row targets (seam H).
 
 ---
-Sources read: `libs/table/src/directives/ngp-table.directive.ts`, `ngp-table-row.directive.ts`, `ngp-table-cell.directive.ts`, `focus-registry.ts`, `keyboard-nav.types.ts`, `ngp-table.directive.spec.ts`, plus the spec, the architecture doc and decisions K3/K5/K5c/K27/K35/K39 under `libs/table/docs/3-ui/work/keyboard/active/treegrid-keyboard-model/`.
+Sources read: `libs/table/src/directives/ng-table.directive.ts`, `ng-table-row.directive.ts`, `ng-table-cell.directive.ts`, `focus-registry.ts`, `keyboard-nav.types.ts`, `ng-table.directive.spec.ts`, plus the spec, the architecture doc and decisions K3/K5/K5c/K27/K35/K39 under `libs/table/docs/3-ui/work/keyboard/active/treegrid-keyboard-model/`.
 Fixtures: `mockTaskTreeRows` (tree), `mockGroupingRows` (leaf-only), both in `libs/table/src/table.mock.ts`. Imports: `withTree` from `../api/features/with-tree/feature`, `withExpansion` from `../api/features/with-expansion`.

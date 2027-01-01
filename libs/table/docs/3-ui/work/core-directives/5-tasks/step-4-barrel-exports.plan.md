@@ -24,15 +24,15 @@ none (main thread)
 
 ## Why This Step Exists
 
-Issue 01's checklist requires both directives to export from the barrel. Consumers (and later feature directives in Issues 02–04) import `NgpTableDirective`, `NgpTableRowDirective`, `NGP_TABLE_STORE`, `NGP_TABLE_ROW` from the package entry point, not from internal file paths.
+Issue 01's checklist requires both directives to export from the barrel. Consumers (and later feature directives in Issues 02–04) import `NgTableDirective`, `NgTableRowDirective`, `NG_TABLE_STORE`, `NG_TABLE_ROW` from the package entry point, not from internal file paths.
 
 ## What To Do
 
 Add these lines to `index.ts`, matching the existing style (`export * from './table.store';`, `export * from './with-sorting';`):
 
 ```ts
-export * from './ngp-table.directive';
-export * from './ngp-table-row.directive';
+export * from './ng-table.directive';
+export * from './ng-table-row.directive';
 export * from './table.tokens';
 ```
 
@@ -52,11 +52,11 @@ Insert alongside the existing `export * from` block at the top of the file — k
 
 ## Acceptance Checks
 
-- [ ] `NgpTableDirective` importable from the package barrel
-- [ ] `NgpTableRowDirective` importable from the package barrel
-- [ ] `NGP_TABLE_STORE` / `NGP_TABLE_ROW` importable from the package barrel
+- [ ] `NgTableDirective` importable from the package barrel
+- [ ] `NgTableRowDirective` importable from the package barrel
+- [ ] `NG_TABLE_STORE` / `NG_TABLE_ROW` importable from the package barrel
 - [ ] `nx typecheck shared-design-system` passes
 
 ---
 
-← [Step 3: NgpTableRowDirective](step-3-ngp-table-row-directive.plan.md) | [Step 5: NgpTableDirective spec](step-5-ngp-table-directive-spec.plan.md) →
+← [Step 3: NgTableRowDirective](step-3-ng-table-row-directive.plan.md) | [Step 5: NgTableDirective spec](step-5-ng-table-directive-spec.plan.md) →

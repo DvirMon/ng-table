@@ -2,9 +2,9 @@ import { Component, computed, input, linkedSignal, signal } from '@angular/core'
 import {
   createTable,
   grouping,
-  NgpTableDirective,
-  NgpTableCellDirective,
-  NgpTableRowDirective,
+  NgTableDirective,
+  NgTableCellDirective,
+  NgTableRowDirective,
   withGrouping,
   type GroupKey,
 } from '../../../index';
@@ -31,13 +31,13 @@ function isPresentKey(key: GroupKey): boolean {
  * as well: they left the tree, so there is nothing left to sub-group.
  */
 @Component({
-  selector: 'ngp-grouping-when-story-host',
+  selector: 'ng-grouping-when-story-host',
   templateUrl: './grouping-when-story-host.component.html',
   styleUrls: ['../../styles/story-host.css', '../grouping-story.css'],
   imports: [
-    NgpTableDirective,
-    NgpTableRowDirective,
-    NgpTableCellDirective,
+    NgTableDirective,
+    NgTableRowDirective,
+    NgTableCellDirective,
     ...GROUPING_STORY_PIPES,
     GroupingWhenToolbarComponent,
   ],

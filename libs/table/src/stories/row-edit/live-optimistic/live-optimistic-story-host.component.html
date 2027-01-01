@@ -15,7 +15,7 @@
 
   <div class="sr-only" aria-live="polite">{{ announcement() }}</div>
 
-  <ngp-live-optimistic-toolbar
+  <ng-live-optimistic-toolbar
     [undoRowId]="undo.rowId()"
     [saveError]="saveError()"
     (addRow)="addRow($event)"
@@ -36,7 +36,7 @@
     open rows: {{ liveTable.editing().size }} · in flight: {{ liveTable.pending().size }}
   </p>
 
-  <table class="story-host__table" [ngpFocusNewRow]="newRowId()">
+  <table class="story-host__table" [ngFocusNewRow]="newRowId()">
     <thead>
       <tr>
         <th class="story-host__cell">name</th>

@@ -4,13 +4,13 @@ type: code
 commit: feat
 depends_on: [1]
 files:
-  - libs/table/src/directives/ngp-table-panel.directive.ts (new)
-  - libs/table/src/directives/ngp-table-panel.directive.spec.ts (new)
+  - libs/table/src/directives/ng-table-panel.directive.ts (new)
+  - libs/table/src/directives/ng-table-panel.directive.spec.ts (new)
   - libs/table/src/table.mock.ts
   - libs/table/src/index.ts
 ---
 
-# Step 2 — ngpTablePanel: identity, inert and wiring errors
+# Step 2 — ngTablePanel: identity, inert and wiring errors
 
 This step adds the panel directive with its minted `id`, its `inert` state and its wiring errors. It leaves `close()`, Esc and focus return to Step 3.
 
@@ -18,23 +18,23 @@ Decisions: [D2, D3, D4, D7, D9, D13](../../1-decisions.md) · [E45, E46, E47, E5
 
 ## Do
 
-- Create `NgpTablePanelDirective` with this shape:
+- Create `NgTablePanelDirective` with this shape:
 
 ```ts
 @Directive({
-  selector: '[ngpTablePanel]',
+  selector: '[ngTablePanel]',
   host: { '[id]': 'panelId', '[attr.inert]': 'isOpen() ? null : ""' },
 })
-export class NgpTablePanelDirective {
-  readonly ngpTablePanel = input.required<RowId>();
+export class NgTablePanelDirective {
+  readonly ngTablePanel = input.required<RowId>();
 }
 ```
 
-- `isOpen` is a `computed` over `table.expansion().has(this.ngpTablePanel())`.
+- `isOpen` is a `computed` over `table.expansion().has(this.ngTablePanel())`.
 - Register with the registry in `ngOnInit`, because the input is unset in the constructor. Unregister on destroy.
 - Add a `hasExpansion(table: unknown): table is ExpansionMembers` guard.
-- Add a dev throw that names `ngpTablePanel` and `withExpansion()`. Mirror `hasTree` and `assertTreeComposed` in `ngp-table-tree-toggle.directive.ts`.
-- Export `NgpTablePanelDirective` from `index.ts` beside the other directives.
+- Add a dev throw that names `ngTablePanel` and `withExpansion()`. Mirror `hasTree` and `assertTreeComposed` in `ng-table-tree-toggle.directive.ts`.
+- Export `NgTablePanelDirective` from `index.ts` beside the other directives.
 - Add a mock row with a space in its id to `table.mock.ts`, for the escaping case (seam A).
 
 ## Watch out
@@ -51,8 +51,8 @@ export class NgpTablePanelDirective {
 ## Done when
 
 - [ ] The tests in the test plan pass.
-- [ ] `NgpTablePanelDirective` is exported from `index.ts`.
+- [ ] `NgTablePanelDirective` is exported from `index.ts`.
 
 ---
 
-← [Step 1: Panel registry and its provider](step-1-panel-registry.plan.md) | [Step 3: ngpTablePanel: close paths and focus return](step-3-panel-close-focus.plan.md) →
+← [Step 1: Panel registry and its provider](step-1-panel-registry.plan.md) | [Step 3: ngTablePanel: close paths and focus return](step-3-panel-close-focus.plan.md) →

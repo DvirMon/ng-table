@@ -5,9 +5,9 @@ import {
   createTable,
   equals,
   inRange,
-  NgpTableCellDirective,
-  NgpTableDirective,
-  NgpTableRowDirective,
+  NgTableCellDirective,
+  NgTableDirective,
+  NgTableRowDirective,
   withFiltering,
 } from 'ng-signal-table';
 
@@ -21,7 +21,7 @@ interface Product {
 @Component({
   selector: 'app-filtering',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgpTableDirective, NgpTableRowDirective, NgpTableCellDirective],
+  imports: [NgTableDirective, NgTableRowDirective, NgTableCellDirective],
   template: `
     <label>
       Name
@@ -42,13 +42,13 @@ interface Product {
     <button type="button" (click)="table.filters().reset()">Reset</button>
     <p>{{ table.rows().length }} of {{ data().length }} products</p>
 
-    <table [ngpTable]="table" aria-label="Products">
+    <table [ngTable]="table" aria-label="Products">
       <tbody>
         @for (row of table.renderRows(); track row.id) {
-          <tr [ngpTableRow]="row">
-            <td [ngpTableCell]="0">{{ row.data?.name }}</td>
-            <td [ngpTableCell]="1">{{ row.data?.category }}</td>
-            <td [ngpTableCell]="2">{{ row.data?.price }}</td>
+          <tr [ngTableRow]="row">
+            <td [ngTableCell]="0">{{ row.data?.name }}</td>
+            <td [ngTableCell]="1">{{ row.data?.category }}</td>
+            <td [ngTableCell]="2">{{ row.data?.price }}</td>
           </tr>
         }
       </tbody>

@@ -74,7 +74,7 @@ node libs/table/evals/run.mjs --dry-run
 One-time setup, outside this repository and outside your home folder:
 
 ```sh
-mkdir C:/ngp-eval && cd C:/ngp-eval
+mkdir C:/ng-eval && cd C:/ng-eval
 npm init -y
 npm install @angular/core@22 @angular/common@22 @angular/forms@22 \
   @angular/compiler@22 @angular/compiler-cli@22 typescript rxjs tslib
@@ -84,7 +84,7 @@ Then build the library, set `ANTHROPIC_API_KEY`, and:
 
 ```sh
 node libs/table/evals/run.mjs --execute \
-  --package dist/libs/table --root C:/ngp-eval --trials 1
+  --package dist/libs/table --root C:/ng-eval --trials 1
 ```
 
 The `mcp` arm uses `npx -y ng-signal-table-mcp`. Before it is published, pass

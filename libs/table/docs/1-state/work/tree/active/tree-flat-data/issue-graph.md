@@ -37,7 +37,7 @@ name, `<type>/<NN>-<slice-slug>`.
 
 Edges user-confirmed in `/to-issues` on 2026-09-27, derived at
 execution grain from `1-decisions.md`'s dependency ranking and
-`3-architecture.md`'s file layout. The `ngpTableTreeRow`
+`3-architecture.md`'s file layout. The `ngTableTreeRow`
 directive is folded into #168 as a vertical slice. Titles
 pulled from `gh issue view` on 2026-09-27. Related docs:
 `1-decisions.md`, `2-spec.md`, `3-architecture.md` in this

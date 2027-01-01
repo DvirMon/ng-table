@@ -10,7 +10,7 @@ import type { FormValueControl } from '@angular/forms/signals';
  * `debounce('blur')` via `touch`).
  */
 @Directive({
-  selector: 'input[ngpNullableTextField]',
+  selector: 'input[ngNullableTextField]',
   host: {
     '[value]': 'value() ?? ""',
     '(input)': 'onInput($event)',

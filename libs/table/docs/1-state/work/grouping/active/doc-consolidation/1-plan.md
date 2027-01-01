@@ -242,7 +242,7 @@ override slot, "the group value comes from `accessor`", and
 "`withGrouping()` is unimplemented". All four describe a world that
 never shipped or that ADR-0011/0017 replaced.
 
-Keep: the durable decision ("no `ngpTableGroupBy` directive, and
+Keep: the durable decision ("no `ngTableGroupBy` directive, and
 why") plus the 5 open to-drill items. A full rewrite is a separate
 task gated on the UI layer actually existing.
 

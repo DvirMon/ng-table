@@ -4,8 +4,8 @@ type: code
 commit: feat
 depends_on: [1]
 files:
-  - libs/table/src/directives/ngp-table-panel-toggle.directive.ts
-  - libs/table/src/directives/ngp-table-panel-toggle.directive.spec.ts
+  - libs/table/src/directives/ng-table-panel-toggle.directive.ts
+  - libs/table/src/directives/ng-table-panel-toggle.directive.spec.ts
 ---
 
 # Step 2 — Toggle aria-controls
@@ -16,13 +16,13 @@ Decisions: [D1](../../1-decisions.md) · [E44](../../../../../../../decisions/ex
 
 ## Do
 
-- Inject `NGP_TABLE_PANEL_REGISTRY` in the toggle.
+- Inject `NG_TABLE_PANEL_REGISTRY` in the toggle.
 - Bind the host attribute to a computed that reads the registry:
 
 ```ts
 host: { '[attr.aria-controls]': 'controlsId()' }
 protected readonly controlsId: Signal<string | null>
-// computed(() => registry.panelId(row.ngpTableRow().id)())
+// computed(() => registry.panelId(row.ngTableRow().id)())
 ```
 
 - A `null` id removes the attribute.
@@ -43,4 +43,4 @@ protected readonly controlsId: Signal<string | null>
 
 ---
 
-← [Step 1: The ngpTablePanelToggle directive](step-1-panel-toggle-directive.plan.md) | [Step 3: Toggle registers with the panel registry](step-3-toggle-registration.plan.md) →
+← [Step 1: The ngTablePanelToggle directive](step-1-panel-toggle-directive.plan.md) | [Step 3: Toggle registers with the panel registry](step-3-toggle-registration.plan.md) →

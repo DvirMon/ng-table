@@ -4,22 +4,22 @@ type: code
 commit: feat
 depends_on: [1]
 files:
-  - libs/table/src/directives/ngp-table-tree-row.directive.ts (new)
-  - libs/table/src/directives/ngp-table-tree-row.directive.spec.ts (new)
+  - libs/table/src/directives/ng-table-tree-row.directive.ts (new)
+  - libs/table/src/directives/ng-table-tree-row.directive.spec.ts (new)
   - libs/table/src/index.ts
 ---
 
 # Step 5 — Tree-row directive
 
-This step adds `ngpTableTreeRow`, which marks context rows with a `data-context-row` attribute.
+This step adds `ngTableTreeRow`, which marks context rows with a `data-context-row` attribute.
 It leaves tree indentation, `aria-level` and the toggle to a separate tree-UI issue.
 
 Decisions: [D18, D21](../../1-decisions.md)
 
 ## Do
 
-- Add `NgpTableTreeRowDirective` with the selector `tr[ngpTableRow][ngpTableTreeRow], div[ngpTableRow][ngpTableTreeRow]`.
-- Read the row with `inject(NGP_TABLE_ROW, { self: true })`. Add no second input.
+- Add `NgTableTreeRowDirective` with the selector `tr[ngTableRow][ngTableTreeRow], div[ngTableRow][ngTableTreeRow]`.
+- Read the row with `inject(NG_TABLE_ROW, { self: true })`. Add no second input.
 - Bind the host attribute:
 
   ```ts
@@ -28,7 +28,7 @@ Decisions: [D18, D21](../../1-decisions.md)
 
 - Make `isContextRow` a `protected` computed.
 - Export the directive from `index.ts`, next to the other directives.
-- Leave the core `ngpTableRow` unchanged.
+- Leave the core `ngTableRow` unchanged.
 
 ## Watch out
 

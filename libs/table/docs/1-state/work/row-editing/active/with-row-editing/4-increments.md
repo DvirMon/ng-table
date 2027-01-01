@@ -131,7 +131,7 @@ falsifiable the way E2 made D24 falsifiable.
 **Decisions:** D28 (call order selects discard-vs-reset), D31/D31.1/D31.2 (optimistic save), D14
 single mode.
 
-**Depends on:** E3, E4, and D31's library work. Uses E5' (`*ngpTableRowField`) to bind fields.
+**Depends on:** E3, E4, and D31's library work. Uses E5' (`*ngTableRowField`) to bind fields.
 
 **Scope:** `apps/demo/src/app/table-row-edit-demo/` — a **new** component, not a mode toggle on
 `table-edit-demo`, which deliberately composes no editing feature at all (D29) and must keep
@@ -151,7 +151,7 @@ writing the demo reveals. If `applyEach` + two `debounce` lines reads fine, O19 
 
 ---
 
-## E5' — `*ngpTableRowField` directive _(optional, any time after E2, independent of E5)_
+## E5' — `*ngTableRowField` directive _(optional, any time after E2, independent of E5)_
 
 **Ships:** folds E2's `@if (row.sourceIndex !== undefined) { @let field = rows[row.sourceIndex]; }`
 into one structural directive line.
@@ -166,7 +166,7 @@ either order or both.
 
 **Open questions blocking it:** none.
 
-**Scope:** `directives/ngp-table-row-field.directive.ts` + `.resolve.ts`, `forms/index.ts` (new
+**Scope:** `directives/ng-table-row-field.directive.ts` + `.resolve.ts`, `forms/index.ts` (new
 secondary barrel), `tsconfig.base.json` path entry, colocated spec, a standalone demo (not
 `table-edit-demo`, per the brief).
 

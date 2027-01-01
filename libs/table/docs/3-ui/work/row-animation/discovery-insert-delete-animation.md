@@ -1,4 +1,4 @@
-# How do rows animate on insert and delete (AG Grid 36.2.0), and how can ngpTable collapse a deleted row that holds form controls, CSS only?
+# How do rows animate on insert and delete (AG Grid 36.2.0), and how can ngTable collapse a deleted row that holds form controls, CSS only?
 
 **Date:** 2026-09-23 · **Depth:** standard
 
@@ -12,9 +12,9 @@ same zombie delay as sort and group [S10][S11][S12][S13]. The rows that stay sli
 `translateY` [S9]. Replacing `rowData` _without_ `getRowId` is the exception: it animates
 nothing and destroys every row controller at once [S4][S10][S15].
 
-**For ngpTable, the obstacle is layout, not the transition.** AG Grid's rows are absolutely
+**For ngTable, the obstacle is layout, not the transition.** AG Grid's rows are absolutely
 positioned. A removed row takes no space, so the rows below slide at once while it fades
-[S12][S14]. A `<tr>` stays in the table layout. Once the preset lives in `@layer ngp-table`,
+[S12][S14]. A `<tr>` stays in the table layout. Once the preset lives in `@layer ng-table`,
 its `padding`/`font-size` overrides lose to any unlayered consumer rule on the controls
 [S27][R10]. **Keyframe animations beat every normal declaration, layered or not** [S27]. So the
 CSS-only fix is to move the collapse from `transition` to `@keyframes`, plus a
@@ -85,14 +85,14 @@ from a stale position [R1] (inference).
 - `refreshView` runs `executeTemplate` (the `@for` reconcile) **before** `runEffectsInView` (the FLIP effect) [S33 L6034, L6054]. `AfterRenderImpl` runs sequences in `Set` insertion order. A sequence with no view is added at once, and one tied to a view is added later [S31 L4306-4361]
 - Leave completes on `transitionend`/`animationend` whose target is **the `<tr>` itself**. The longest animation is measured on that element only, with a fallback of `duration + 50 ms` [S32 L14091-14131]
 
-**ngpTable today**
+**ngTable today**
 
 - The FLIP effect reads `renderRows()`. In `afterNextRender` it measures `offsetTop` for every id in the registry, sets deltas only for ids that have both an old and a new top, then **stores those tops as `previousRowTops`** [R1]
 - Nothing measures again when a leaving node finishes and is removed. `previousRowTops` stays as it was measured until the next `renderRows()` change [R1]
 - `registerRowElement` always overwrites. `unregisterRowElement` deletes only if the stored element is the caller's own [R2]. The row registers from an `effect` and unregisters in `DestroyRef.onDestroy` [R3]
 - The story's leave rule: `.row-leave > td, .row-leave > td *` → `padding-block: 0; border-block-width: 0; font-size: 0` as **transitions**, `opacity` on the `<tr>` [R4]
 - The story's controls: `.story-host__cell input, select` → `padding: 0.2rem 0.3rem; border: 1px` (rem and px, which do not follow `font-size`), and `font: inherit` [R5]. The icon button's `svg` is `height: 1rem` [R6]
-- `.row-leave > td *` and `.story-host__cell input` both have specificity (0,1,1), so source order decides between them today [R4][R5]. Under ADR-0026 the preset sits in `@layer ngp-table` and **loses to both, whatever the specificity** [R10][S27]
+- `.row-leave > td *` and `.story-host__cell input` both have specificity (0,1,1), so source order decides between them today [R4][R5]. Under ADR-0026 the preset sits in `@layer ng-table` and **loses to both, whatever the specificity** [R10][S27]
 - `removeEdit` removes the row and stores `{ row, at, op: 'delete' }`. `revertEdit` puts it back with `insertRow(value, { at: snapshot.at })`, at the same index in `data` [R7][R8]
 
 **CSS facts**
@@ -109,7 +109,7 @@ from a stale position [R1] (inference).
 
 ### Insert and delete paths
 
-| Trigger                                              | AG Grid 36.2.0                                                                                                                 | ngpTable today                                                                                                                   |
+| Trigger                                              | AG Grid 36.2.0                                                                                                                 | ngTable today                                                                                                                   |
 | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
 | Add row (transaction / `insertRow`)                  | new node fades in; rows below slide via `translateY` [S2][S13][S9]                                                             | `animate.enter` fades it in; rows below get a FLIP glide (old and new tops both known) [R1]                                      |
 | Remove row (transaction / `removeRow`, `removeEdit`) | fades out at its old top, zombie for 400 ms, out of flow; rows below slide into its space at once, **over** it [S11][S12][S14] | `animate.leave` keeps the `<tr>` **in flow**; rows below move only as its height shrinks; they snap if it can't reach 0 [R4][R1] |
@@ -133,9 +133,9 @@ from a stale position [R1] (inference).
 
 ## Synthesis
 
-- **AG Grid and ngpTable split the same work differently.** AG Grid can fade a deleted row
+- **AG Grid and ngTable split the same work differently.** AG Grid can fade a deleted row
   "in the same position" while the others slide over it, because no row takes flow space
-  [S12][S14]. ngpTable's rows are in DOM order and in flow, which is why it uses FLIP (the earlier
+  [S12][S14]. ngTable's rows are in DOM order and in flow, which is why it uses FLIP (the earlier
   discovery's `ensureDomOrder` finding) [S1]. So a leaving `<tr>` either **keeps its space and
   shrinks** (approach A) or **gives up its space at once** (absolute or collapse). No option does
   both.
@@ -184,13 +184,13 @@ from a stale position [R1] (inference).
 ## Proposed mapping (discovery only — nothing decided)
 
 1. **Move the leave preset from `transition` to `@keyframes`** in `row-animation.css`. Select
-   with `.ngp-table-row--leave > *` and `> * *`, not `td`, so the `div` grid host (ADR-0005)
+   with `.ng-table-row--leave > *` and `> * *`, not `td`, so the `div` grid host (ADR-0005)
    is covered [R10]. Leave out `from` for `padding-block`/`border-block-width`/`font-size`
    (implicit from = the consumer's computed value), and add `min-block-size: 0`. Clamp
-   `max-block-size` from `var(--ngp-table-row-leave-max-block-size, 3rem)` to `0`. Put
+   `max-block-size` from `var(--ng-table-row-leave-max-block-size, 3rem)` to `0`. Put
    `opacity` on the row itself, so Angular's end detection (it watches the `<tr>` only) sees
    the longest animation [S32]. Add `animation-fill-mode: forwards` so nothing flashes back
-   before removal. Tokens: `--ngp-table-row-leave-duration` (already reserved by D7) and the
+   before removal. Tokens: `--ng-table-row-leave-duration` (already reserved by D7) and the
    max-block-size bound.
 2. **Chromium enhancement, in `@supports (interpolate-size: allow-keywords)`:** set
    `interpolate-size: allow-keywords` on the leaving row and animate `block-size` to `0`,
@@ -199,7 +199,7 @@ from a stale position [R1] (inference).
 3. **Keep enter opacity-only**, and write down why: FLIP must measure the entering row at full
    height [R1][S31].
 4. **Offer "collapse in place" vs "give up space at once" as a named choice, not a hidden
-   default.** A second preset, e.g. `ngp-table-row--leave-lift`, sets
+   default.** A second preset, e.g. `ng-table-row--leave-lift`, sets
    `position: absolute` (plus opacity) as a normal declaration, so FLIP glides the rows below.
    This matches AG Grid and avoids the stale baseline. It depends on the order in which things
    run, and on what happens to cell widths (Unverified), so it should be a Storybook
@@ -292,9 +292,9 @@ from a stale position [R1] (inference).
 | S32 | `node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:14085-14134` (`animateLeaveClassRunner`)                                                                                                             | 22.1.2              | yes — installed package read                                                                   |
 | S33 | `node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:6034` (`executeTemplate` in `refreshView`)                                                                                                           | 22.1.2              | yes — installed package read                                                                   |
 | S33 | `node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:6054` (`runEffectsInView` in `refreshView`)                                                                                                          | 22.1.2              | yes — installed package read                                                                   |
-| R1  | `libs/table/src/directives/ngp-table.directive.ts:49-84`                                                                                                                                                        | —                   | yes — read                                                                                     |
-| R2  | `libs/table/src/directives/ngp-table.directive.ts:98-111`                                                                                                                                                       | —                   | yes — read                                                                                     |
-| R3  | `libs/table/src/directives/ngp-table-row.directive.ts:59-65`                                                                                                                                                    | —                   | yes — read                                                                                     |
+| R1  | `libs/table/src/directives/ng-table.directive.ts:49-84`                                                                                                                                                        | —                   | yes — read                                                                                     |
+| R2  | `libs/table/src/directives/ng-table.directive.ts:98-111`                                                                                                                                                       | —                   | yes — read                                                                                     |
+| R3  | `libs/table/src/directives/ng-table-row.directive.ts:59-65`                                                                                                                                                    | —                   | yes — read                                                                                     |
 | R4  | `libs/table/src/stories/row-edit/grouping-editing/grouping-editing-flip.css:17-35`                                                                                                                              | —                   | yes — read                                                                                     |
 | R5  | `libs/table/src/stories/styles/story-host.css:68-79`                                                                                                                                                            | —                   | yes — read                                                                                     |
 | R6  | `libs/table/src/stories/row-edit/live-table/live-table-story-host.component.css:42-46`                                                                                                                          | —                   | yes — read                                                                                     |

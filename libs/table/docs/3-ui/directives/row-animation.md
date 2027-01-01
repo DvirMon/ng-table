@@ -1,5 +1,5 @@
 ---
-title: UI Layer — Row Reorder Animation (ngpTableRowMove FLIP)
+title: UI Layer — Row Reorder Animation (ngTableRowMove FLIP)
 type: architecture
 version: 0.9
 date: 2026-10-10
@@ -15,12 +15,12 @@ audience: developers
 
 FLIP-based animation for row reordering (any `renderRows()` reshuffle — sorting, drag,
 grouping, but not limited to any one of them), owned by its own opt-in directive,
-`ngpTableRowMove`, placed once on the table host. **Off unless that directive is
-present** — without it, `ngpTableRow` registers nothing; a table with
-`ngpTable`/`ngpTableRow` alone gets no animation mechanism at all. The directive plays the
+`ngTableRowMove`, placed once on the table host. **Off unless that directive is
+present** — without it, `ngTableRow` registers nothing; a table with
+`ngTable`/`ngTableRow` alone gets no animation mechanism at all. The directive plays the
 move itself through the Web Animations API (`element.animate()`); consumers set its timing
 through the directive's `flipTiming` input, not a stylesheet. Renamed from
-`ngpTableRowAnimation` on 2026-10-10 (#223), because it animates row moves only.
+`ngTableRowAnimation` on 2026-10-10 (#223), because it animates row moves only.
 
 Grouping reshuffles (row moves triggered by `withGrouping()`) are covered by this same
 mechanism, no new API needed — it's already keyed on `renderRows()`, which animates any row
@@ -33,7 +33,7 @@ attributes, values as CSS custom properties, no bound classes, opt-in stylesheet
 capability), as amended 2026-09-23 for this directive: the move is animated in JS, not by a
 consumer CSS transition — see the ADR's amendment section.
 
-This extends the `ngpTableRow` contract specced in [`core.md`](core.md); read that file first for
+This extends the `ngTableRow` contract specced in [`core.md`](core.md); read that file first for
 the directive's base inputs and DI wiring.
 
 ## Why FLIP, not AG Grid's technique
@@ -51,10 +51,10 @@ DOM reorder, measure again, animate the delta.
 
 ## Mechanism
 
-`ngpTableRowMove` (selector `table[ngpTableRowMove], div[ngpTableRowMove]`,
+`ngTableRowMove` (selector `table[ngTableRowMove], div[ngTableRowMove]`,
 dual-tag per ADR-0005) is a separate, opt-in directive placed on the same host element as
-`ngpTable` — not folded into it, per the "opt-in behaviour gets its own public directive"
-rule in `CLAUDE.md`. It injects `NGP_TABLE_STORE` (required) to read `renderRows()` and runs
+`ngTable` — not folded into it, per the "opt-in behaviour gets its own public directive"
+rule in `CLAUDE.md`. It injects `NG_TABLE_STORE` (required) to read `renderRows()` and runs
 one `afterRenderEffect`, re-run only when `renderRows()` changes, after the DOM reflects it:
 
 1. **`earlyRead`** — `measureMoves()`: measure every registered row element's `offsetTop` and
@@ -93,18 +93,18 @@ checks where the row is drawn, not its layout slot.
 Reduced motion: rows still reorder, they just don't glide.
 
 It also writes the `data-row-move` host attribute unconditionally and provides
-`NGP_TABLE_ROW_MOVE`, an `InjectionToken<NgpTableRowMoveDirective<unknown>>` typed to
+`NG_TABLE_ROW_MOVE`, an `InjectionToken<NgTableRowMoveDirective<unknown>>` typed to
 the directive class itself and `useExisting`-provided, the same pattern as
-`NGP_TABLE_STORE`/`NGP_TABLE_ROW`.
+`NG_TABLE_STORE`/`NG_TABLE_ROW`.
 
-**Row registry, keyed by id, not DOM position.** `ngpTableRow` registers its own host element
-with `ngpTableRowMove` on construct and unregisters on destroy — guarded so a leaving
+**Row registry, keyed by id, not DOM position.** `ngTableRow` registers its own host element
+with `ngTableRowMove` on construct and unregisters on destroy — guarded so a leaving
 row's cleanup can't clobber a same-id row that re-entered before the leave animation finished.
 This is what lets a leaving row — still present in the DOM mid `animate.leave`, but no longer
 in `renderRows()` — get skipped during measurement instead of shifting the measured positions
 of every row after it.
 
-`ngpTableRow` injects `NGP_TABLE_ROW_MOVE` **optionally** and only registers/unregisters
+`ngTableRow` injects `NG_TABLE_ROW_MOVE` **optionally** and only registers/unregisters
 its element; it binds nothing for animation. No state attribute marks a row while it moves —
 dropped as unused, can return when a consumer needs it (ADR-0026 amendment).
 
@@ -113,7 +113,7 @@ earlier one.
 
 ### Why Web Animations, not a CSS transition (decided 2026-09-23)
 
-The previous shape bound the offset to `--ngp-table-row-flip-offset` and let consumer CSS
+The previous shape bound the offset to `--ng-table-row-flip-offset` and let consumer CSS
 transition it. CSS starts a transition only between two computed values the browser actually
 resolved (CSS Transitions §3), so the invert had to render before the play:
 
@@ -123,21 +123,21 @@ resolved (CSS Transitions §3), so the invert had to render before the play:
   B") — dropped: correct, but needed a second render per reorder plus a forced style read.
 - **Web Animations** — the start value is the first keyframe, so one render and one hook
   suffice. Cost: the consumer can no longer replace the move with their own CSS transition;
-  timing moves from CSS custom properties to the `flipTiming` input; `--ngp-table-row-flip-offset`,
+  timing moves from CSS custom properties to the `flipTiming` input; `--ng-table-row-flip-offset`,
   `flipOffsetFor()` and `data-row-flipping` are gone (ADR-0026 amendment).
 
 ### Rejected: custom-property indirection (history)
 
-An earlier revision wrote `[style.transform]` and a bound `ngp-table-row--flip` class directly.
+An earlier revision wrote `[style.transform]` and a bound `ng-table-row--flip` class directly.
 The later custom-property/`data-*` offset contract hit two bugs on its first attempt:
 `[style.--custom-prop.px]`'s unit-suffix syntax silently never reached the DOM, and measuring
-by querying `[ngpTableRow]` found nothing (a property binding is never reflected as a DOM
+by querying `[ngTableRow]` found nothing (a property binding is never reflected as a DOM
 attribute). The offset property is now gone entirely; measurement still reads the row
-registry, never a DOM query. `ngp-table-row-move.directive.spec.ts` covers registry,
+registry, never a DOM query. `ng-table-row-move.directive.spec.ts` covers registry,
 measurement, the `animate()` keyframes and reduced motion against a stubbed
 `animate`/`matchMedia` (jsdom implements neither).
 
-### Target `tr[ngpTableRow]` directly, no wrapper
+### Target `tr[ngTableRow]` directly, no wrapper
 
 **Verified in the demo prototype this was originally built from.** An earlier revision wrapped
 each cell's content in an extra `.table-demo__cell-motion` span to hold the transform. That
@@ -147,7 +147,7 @@ clipped the row mid-transition. `<tr>` itself has no `overflow: hidden`.
 
 CDK drag-drop's sibling-shift (`sorting/single-axis-sort-strategy.ts`, verified against
 source) sets `transform` directly on the real sibling element with an always-on
-`transition: transform` in CSS — no wrapper, no cloning. `ngpTableRowMove` likewise
+`transition: transform` in CSS — no wrapper, no cloning. `ngTableRowMove` likewise
 animates `transform` on the `<tr>` itself (via `animate()`).
 
 **Caveat that was real, now resolved:** `transform` transitions on `display: table-row`
@@ -168,13 +168,13 @@ stays a manual step the consumer must take on their own table CSS.
 
 ## Enabling the animation
 
-`ngpTableRow` writes nothing at all unless `ngpTableRowMove` is present on the host.
+`ngTableRow` writes nothing at all unless `ngTableRowMove` is present on the host.
 
 **1. Place the directive** — this alone enables the glide; no stylesheet is required for it:
 
 ```html
-<table [ngpTable]="table" ngpTableRowMove>
-  <tr [ngpTableRow]="row">
+<table [ngTable]="table" ngTableRowMove>
+  <tr [ngTableRow]="row">
     ...
   </tr>
 </table>
@@ -195,14 +195,14 @@ table's selector):
 
 ```html
 <table
-  [ngpTable]="table"
-  ngpTableRowMove
+  [ngTable]="table"
+  ngTableRowMove
   [flipTiming]="{ duration: 200, easing: 'ease-out' }"
 ></table>
 ```
 
 `row-animation.css` (`libs/table/src/row-animation.css`) ships **no FLIP rules** — only the
-enter/exit preset classes, see "Enter and exit" below. It is wrapped in `@layer ngp-table`, so
+enter/exit preset classes, see "Enter and exit" below. It is wrapped in `@layer ng-table`, so
 unlayered consumer CSS always wins over it (ADR-0026), and carries a `prefers-reduced-motion:
 reduce` branch for those classes. Reduced motion for the FLIP move is handled in the directive
 (`matchMedia`), not in CSS. The file is not imported by the directive or `index.ts`.
@@ -217,7 +217,7 @@ relative path, same as `row-flip.css` did before it (needed only for the enter/e
 
 ## Enter and exit
 
-**Consumer-owned, not a library API (D1).** `ngpTableRow` ships no enter/exit support — no
+**Consumer-owned, not a library API (D1).** `ngTableRow` ships no enter/exit support — no
 directive input, no class, no attribute of its own. A row appearing (a first-time category
 header) or disappearing (the last row leaving a category) is structure, and structure is the
 consumer template's job, the same attribute-only invariant the rest of this library follows.
@@ -226,14 +226,14 @@ Angular already ships the primitive for this: `animate.enter`/`animate.leave` di
 
 ```html
 <tr
-  [ngpTableRow]="row"
-  animate.enter="ngp-table-row--enter"
-  animate.leave="ngp-table-row--leave"
+  [ngTableRow]="row"
+  animate.enter="ng-table-row--enter"
+  animate.leave="ng-table-row--leave"
 ></tr>
 ```
 
-`row-animation.css` ships these two classes: `.ngp-table-row--enter` (200ms fade-in) and
-`.ngp-table-row--leave` (200ms fade plus a padding/border/font-size collapse to zero, so the
+`row-animation.css` ships these two classes: `.ng-table-row--enter` (200ms fade-in) and
+`.ng-table-row--leave` (200ms fade plus a padding/border/font-size collapse to zero, so the
 rows below close the gap through layout at the same time the leaving row visually shrinks). A
 consumer may pass any class names of their own instead — the library never binds these, they
 are only ever consumer-supplied `animate.*` values.
@@ -252,8 +252,8 @@ letting the browser finish the leave animation before touching layout.
 
 The measurement/timing logic is pure signal + DOM-read code, no structural DOM dependency:
 
-- Capture row positions by `RowId` lookup through the registry described above (`ngpTableRow`
-  registers its own element with `ngpTableRowMove` on construct, unregisters on destroy) —
+- Capture row positions by `RowId` lookup through the registry described above (`ngTableRow`
+  registers its own element with `ngTableRowMove` on construct, unregisters on destroy) —
   never a DOM query paired by array index. This is what lets a leaving row — still present in
   the DOM mid `animate.leave`, but no longer in `renderRows()` — get skipped instead of
   shifting the measured positions of every row after it (D2).
@@ -265,10 +265,10 @@ The measurement/timing logic is pure signal + DOM-read code, no structural DOM d
   last keyframe `none`. No separate invert render, no `requestAnimationFrame` — see "Why Web
   Animations" above.
 
-The position capture, delta computation and animation live in `ngpTableRowMove` (the
+The position capture, delta computation and animation live in `ngTableRowMove` (the
 sibling directive on the table host, since it needs all rows' positions together, not
-`ngpTable` itself); each row only registers its element with it through the
-`NGP_TABLE_ROW_MOVE` injection token.
+`ngTable` itself); each row only registers its element with it through the
+`NG_TABLE_ROW_MOVE` injection token.
 
 ## Animation kinds and composition (decided 2026-10-10, not built)
 
@@ -281,25 +281,25 @@ sibling directive on the table host, since it needs all rows' positions together
 - **State/interaction** (hover pop, refresh ripple) — CSS on `:hover` or a `data-*`
   attribute, staggered by `@for`'s `$index`.
 - So no generic "animation enabler" directive. If stagger effects become common, the
-  smallest addition is a per-row `--ngp-table-row-index` custom property on `ngpTableRow`
+  smallest addition is a per-row `--ng-table-row-index` custom property on `ngTableRow`
   (ADR-0026: values as CSS custom properties), not a new directive.
 - A height change from CSS (e.g. hover pop) does not trigger a glide — the directive reacts
   only to `renderRows()` changes.
 
 **D-b. Drag-and-drop composes this directive through `hostDirectives`.**
 
-- The future drag directive declares `hostDirectives: [NgpTableRowMoveDirective]`, so the
+- The future drag directive declares `hostDirectives: [NgTableRowMoveDirective]`, so the
   consumer places only the drag directive.
 - Allowed by the `CLAUDE.md` `hostDirectives` rule: drag is itself opt-in, not a core
   directive.
-- Open: placing `ngpTableRowMove` by hand on the same host as well (duplicate directive
+- Open: placing `ngTableRowMove` by hand on the same host as well (duplicate directive
   match) — verify Angular's behavior when built.
 - On drop, the dragged row is measured where it is drawn (`getBoundingClientRect` includes a
   transform), so it should glide from the pointer position — to verify.
 
 **D-c. Consumer animators: a registration hook, called in the `write` phase.**
 
-- A consumer's own directive injects `NGP_TABLE_ROW_MOVE` and registers a function that
+- A consumer's own directive injects `NG_TABLE_ROW_MOVE` and registers a function that
   receives the moves (row id, element, old and new top) — e.g. `addMoveAnimator(fn)`.
 - It must run inside this directive's `afterRenderEffect` `write` phase. A signal read in
   the consumer's own `effect` may run after paint, so the row would show at its new slot and

@@ -4,7 +4,7 @@ import type { RowId } from '../../../api/types';
 /** Toolbar for focus-delimited optimistic editing — insert position, leave-page simulation,
  * the Undo affordance for a settled delete, and the last save error. */
 @Component({
-  selector: 'ngp-live-optimistic-toolbar',
+  selector: 'ng-live-optimistic-toolbar',
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './live-optimistic-toolbar.component.html',
   styleUrls: ['../../styles/story-host.css'],

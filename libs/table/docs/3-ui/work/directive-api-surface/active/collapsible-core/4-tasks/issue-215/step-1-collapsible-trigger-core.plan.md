@@ -4,7 +4,7 @@ type: code
 commit: feat
 depends_on: []
 files:
-  - libs/table/src/directives/ngp-table-collapsible-trigger.directive.ts (new)
+  - libs/table/src/directives/ng-table-collapsible-trigger.directive.ts (new)
 ---
 
 # Step 1 — The collapsible trigger core
@@ -27,7 +27,7 @@ Create a selectorless abstract directive. Do not export it from `libs/table/src/
     '[attr.data-expanded]': 'isOpen() ? "" : null',
   },
 })
-export abstract class NgpTableCollapsibleTrigger {
+export abstract class NgTableCollapsibleTrigger {
   protected abstract readonly isOpen: Signal<boolean>;
   protected abstract toggle(): void;
 }

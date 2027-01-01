@@ -1,5 +1,5 @@
 ---
-title: UI Layer — Tree (ngpTableTreeRow, ngpTableTreeToggle)
+title: UI Layer — Tree (ngTableTreeRow, ngTableTreeToggle)
 type: architecture
 version: 0.1
 date: 2026-09-30
@@ -9,7 +9,7 @@ code: shipped
 audience: developers
 ---
 
-# UI Layer — Tree (`ngpTableTreeRow`, `ngpTableTreeToggle`)
+# UI Layer — Tree (`ngTableTreeRow`, `ngTableTreeToggle`)
 
 **State-layer contract: [`1-state/features/tree.md`](../../1-state/features/tree.md).
 Decision history: [`decisions/tree.md`](../../decisions/tree.md).**
@@ -19,9 +19,9 @@ stylesheet ships, no library text. `withTree()` owns the open set;
 these directives reflect it and toggle it.
 
 ```html
-<tr [ngpTableRow]="row" ngpTableTreeRow>
+<tr [ngTableRow]="row" ngTableTreeRow>
   <td>
-    <button ngpTableTreeToggle [attr.aria-label]="'Children of ' + row.data.name">▸</button>
+    <button ngTableTreeToggle [attr.aria-label]="'Children of ' + row.data.name">▸</button>
     {{ row.data.name }}
   </td>
 </tr>
@@ -30,13 +30,13 @@ these directives reflect it and toggle it.
 With `withTree()` composed the host is `role="treegrid"`. Rows and
 cells are both keyboard stops. The row carries `aria-level` and
 `aria-expanded`; the toggle button carries neither (TR51).
-A group header is the exception: `aria-expanded` sits on its full-width `ngpTableCell`, not the row, because focus is on the cell (APG allows either, never both).
+A group header is the exception: `aria-expanded` sits on its full-width `ngTableCell`, not the row, because focus is on the cell (APG allows either, never both).
 
-## `ngpTableTreeRow`
+## `ngTableTreeRow`
 
-Selector: `tr[ngpTableRow][ngpTableTreeRow]`,
-`div[ngpTableRow][ngpTableTreeRow]`. Reads the row from
-`NGP_TABLE_ROW`; no inputs.
+Selector: `tr[ngTableRow][ngTableTreeRow]`,
+`div[ngTableRow][ngTableTreeRow]`. Reads the row from
+`NG_TABLE_ROW`; no inputs.
 
 ARIA, set on the row:
 
@@ -77,16 +77,16 @@ a cell or widget inside the row are left alone. Each handled key calls
 - Tab on a focused row walks the operable widgets in its cells, then
   leaves the grid (see [`core.md`](core.md#widgets-in-cells)).
 
-## `ngpTableTreeToggle`
+## `ngTableTreeToggle`
 
-Selector: `button[ngpTableTreeToggle]` only. Pointer-only: a click
+Selector: `button[ngTableTreeToggle]` only. Pointer-only: a click
 toggles, and there are no keyboard handlers, no host-type branching
 and no nesting guard. The button is always `type="button"`, even over
 a template `type`.
 
 - **Identity.** Row from the ancestor row directive's token
-  (`NGP_TABLE_ROW`), table from the table directive's token
-  (`NGP_TABLE_STORE`). No inputs.
+  (`NG_TABLE_ROW`), table from the table directive's token
+  (`NG_TABLE_STORE`). No inputs.
 - **Activation.** A click calls `table.tree.toggle(row.id)`, then
   moves the table's focus to that row and focuses the row element. It
   never calls `preventDefault()` or `stopPropagation()`, so other
@@ -101,8 +101,8 @@ a template `type`.
   consumer CSS; the consumer may also `@if` it away.
 - **Accessible name.** Consumer-owned — the library ships no text.
   Name it with `aria-label`, `aria-labelledby` or text content.
-- **No `ngpTableTreeRow` needed.** The toggle reads its row from
-  `NGP_TABLE_ROW` and works without the tree-row directive on the
+- **No `ngTableTreeRow` needed.** The toggle reads its row from
+  `NG_TABLE_ROW` and works without the tree-row directive on the
   `<tr>`.
 
 ## Attribute ownership
@@ -111,10 +111,10 @@ No attribute is bound by two directives on one element:
 
 | Directive                      | Element | Binds                                                                                          |
 | ------------------------------ | ------- | ---------------------------------------------------------------------------------------------- |
-| `ngpTableRow`                  | row     | `role`, `data-row-kind`, `data-depth`, `aria-rowindex`, `--ngp-table-row-depth`                |
-| `ngpTableTreeRow`              | row     | `aria-level`, `aria-expanded`, `data-expandable`, `data-expanded`, `data-context-row`          |
+| `ngTableRow`                  | row     | `role`, `data-row-kind`, `data-depth`, `aria-rowindex`, `--ng-table-row-depth`                |
+| `ngTableTreeRow`              | row     | `aria-level`, `aria-expanded`, `data-expandable`, `data-expanded`, `data-context-row`          |
 | Shared trigger core (internal) | button  | `type`, `data-expanded`                                                                        |
-| `ngpTableTreeToggle`           | button  | `tabindex`, `aria-hidden`, `disabled`, `data-disabled`                                         |
+| `ngTableTreeToggle`           | button  | `tabindex`, `aria-hidden`, `disabled`, `data-disabled`                                         |
 
 ## Toggle-only is the default
 
@@ -128,9 +128,9 @@ A whole-row mouse trigger is consumer markup — a `(click)` on the
 `<tr>`:
 
 ```html
-<tr [ngpTableRow]="row" ngpTableTreeRow (click)="table.tree.toggle(row.id)">
+<tr [ngTableRow]="row" ngTableTreeRow (click)="table.tree.toggle(row.id)">
   <td>
-    <button ngpTableTreeToggle [attr.aria-label]="'Children of ' + row.data.name">▸</button>
+    <button ngTableTreeToggle [attr.aria-label]="'Children of ' + row.data.name">▸</button>
     {{ row.data.name }}
   </td>
 </tr>
@@ -149,13 +149,13 @@ toggle still expands and collapses a group header. A click does not
 move focus. A group header is an arrow stop (its full-width cell);
 with that cell focused in a treegrid, → expands and ← collapses the
 group (swapped under RTL) and Enter toggles it, handled by
-`ngpTableCell`. Space does nothing. In a plain `grid` the keys
+`ngTableCell`. Space does nothing. In a plain `grid` the keys
 leave the group as it is.
 
 ```html
-<tr [ngpTableRow]="row" ngpTableTreeRow>
+<tr [ngTableRow]="row" ngTableTreeRow>
   <td>
-    <button ngpTableTreeToggle [attr.aria-label]="'Group ' + row.groupKey">▸</button>
+    <button ngTableTreeToggle [attr.aria-label]="'Group ' + row.groupKey">▸</button>
     {{ row.groupKey }}
   </td>
 </tr>
@@ -164,34 +164,34 @@ leave the group as it is.
 ## Styling recipe
 
 No stylesheet ships. The styling surface is the hooks above plus
-core's `--ngp-table-row-depth`. `--ngp-table-row-depth` is bound by
-core `ngpTableRow` from the row's `depth` (#182) and inherits into
+core's `--ng-table-row-depth`. `--ng-table-row-depth` is bound by
+core `ngTableRow` from the row's `depth` (#182) and inherits into
 cells and buttons.
 
 ```css
 /* Indent the toggle itself off the inherited depth. */
-[ngpTableTreeToggle] {
-  margin-inline-start: calc(var(--ngp-table-row-depth, 0) * 1.25rem);
+[ngTableTreeToggle] {
+  margin-inline-start: calc(var(--ng-table-row-depth, 0) * 1.25rem);
   transition: rotate 150ms ease;
 }
 
 /* Rotate the chevron when open. */
-[ngpTableTreeToggle][data-expanded] {
+[ngTableTreeToggle][data-expanded] {
   rotate: 90deg;
 }
 
 /* Keep a leaf toggle's width so labels align. */
-[ngpTableTreeToggle][data-disabled] {
+[ngTableTreeToggle][data-disabled] {
   visibility: hidden;
 }
 
 /* Dim ancestors kept only for a filter match. */
-[ngpTableTreeRow][data-context-row] {
+[ngTableTreeRow][data-context-row] {
   opacity: 0.6;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [ngpTableTreeToggle] {
+  [ngTableTreeToggle] {
     transition: none;
   }
 }
@@ -203,10 +203,10 @@ All run under `ngDevMode` only and are stripped in production.
 
 - **Missing `withTree()`** — a wiring error (ADR-0014). On first
   render, a toggle on a table with no `tree` member throws, naming
-  `ngpTableTreeToggle` and `withTree()`. In production the toggle is
+  `ngTableTreeToggle` and `withTree()`. In production the toggle is
   inert.
 
-A missing `ngpTableTreeRow` on the `<tr>` is not an error.
+A missing `ngTableTreeRow` on the `<tr>` is not an error.
 
 ## Out of scope
 

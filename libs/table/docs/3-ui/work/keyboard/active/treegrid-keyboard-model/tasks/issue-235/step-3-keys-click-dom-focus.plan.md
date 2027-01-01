@@ -5,14 +5,14 @@ commit: feat
 depends_on: [1, 2]
 files:
   - libs/table/src/directives/focus-registry.ts (new)
-  - libs/table/src/directives/ngp-table.directive.ts
-  - libs/table/src/directives/ngp-table-cell.directive.ts
-  - libs/table/src/directives/ngp-table.directive.spec.ts
+  - libs/table/src/directives/ng-table.directive.ts
+  - libs/table/src/directives/ng-table-cell.directive.ts
+  - libs/table/src/directives/ng-table.directive.spec.ts
 ---
 
 # Step 3 — Keys, click and DOM focus
 
-Wires keys, pointer focus and DOM focus to the store through `ngpTable`.
+Wires keys, pointer focus and DOM focus to the store through `ngTable`.
 Editable targets, header, treegrid and group stops are left to later slices.
 
 Decisions: K3b, K6b, K9d, K12c, K13, K15, K24
@@ -20,12 +20,12 @@ Decisions: K3b, K6b, K9d, K12c, K13, K15, K24
 ## Do
 
 `focus-registry.ts`: a per-table map from target key to element.
-`ngpTable` provides it, like `NGP_TABLE_PANEL_REGISTRY` in `panel-registry.ts`.
+`ngTable` provides it, like `NG_TABLE_PANEL_REGISTRY` in `panel-registry.ts`.
 It is internal; do not export it from `index.ts`.
 
 Cells register their element in an effect and unregister on destroy.
 
-`ngpTable` host `(keydown)`, bubble phase:
+`ngTable` host `(keydown)`, bubble phase:
 
 1. Skip when `defaultPrevented`.
 2. Build a `NavOrder` from `renderRows()` (non-group) and `renderColumns()`.
@@ -34,9 +34,9 @@ Cells register their element in an effect and unregister on destroy.
 5. Non-null: `focus.moveTo(next)` and `preventDefault()`.
 6. Null: leave the event alone.
 
-`ngpTable` host `(focusin)`: map the event target to its closest registered cell and `moveTo` it. This covers a pointer click.
+`ngTable` host `(focusin)`: map the event target to its closest registered cell and `moveTo` it. This covers a pointer click.
 
-`ngpTable` remembers focus-within:
+`ngTable` remembers focus-within:
 
 - set on `focusin`;
 - cleared on `focusout` only when `relatedTarget` is outside the host.
@@ -53,7 +53,7 @@ Never treat the first counter read as a request. No focus steal on load.
 
 Skip `.focus()` when `document.activeElement` is already inside the target cell. In-cell button clicks keep focus.
 
-Step 3 adds its own `describe` block and its own `GridHost` in `ngp-table.directive.spec.ts`. It does not reuse step 2's `setup()`.
+Step 3 adds its own `describe` block and its own `GridHost` in `ng-table.directive.spec.ts`. It does not reuse step 2's `setup()`.
 
 ## Out of scope
 
@@ -68,4 +68,4 @@ Step 3 adds its own `describe` block and its own `GridHost` in `ngp-table.direct
 
 - `nx run shared-table:typecheck` clean.
 - `nx run shared-table:typecheck-spec` clean.
-- `ngp-table.directive.spec.ts` passes.
+- `ng-table.directive.spec.ts` passes.
