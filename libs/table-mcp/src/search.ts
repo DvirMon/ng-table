@@ -29,6 +29,9 @@ const STOP_WORDS = new Set(
   ),
 );
 
+// Our own name says nothing about intent, but "signal" alone does ("signal forms").
+const PACKAGE_NAME = /\bng-signal-table(?:-mcp)?\b/gi;
+
 const EXACT_SYMBOL = 1000;
 const PAGE_OF_SYMBOL = 500;
 const FOREIGN_PAGE = 2000;
@@ -121,6 +124,7 @@ export function closeMatches(input: string, candidates: Iterable<string>, max = 
 /** Lowercase words, camelCase split, light stemming, stop words dropped. */
 function tokenize(text: string): string[] {
   const words = text
+    .replace(PACKAGE_NAME, ' ')
     .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
     .toLowerCase()
     .match(/[a-z0-9]+/g);
