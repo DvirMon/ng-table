@@ -1,0 +1,57 @@
+{
+  "name": "@ngp/table-mcp",
+  "version": "0.1.0",
+  "description": "Local, read-only MCP server with the docs, examples and API of @ngp/table.",
+  "keywords": [
+    "mcp",
+    "modelcontextprotocol",
+    "angular",
+    "table",
+    "ngp"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DvirMon/ng-table.git",
+    "directory": "libs/table-mcp"
+  },
+  "bugs": {
+    "url": "https://github.com/DvirMon/ng-table/issues"
+  },
+  "mcpName": "io.github.dvirmon/ngp-table",
+  "type": "module",
+  "bin": {
+    "ngp-table-mcp": "./dist/bin.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/server.d.ts",
+      "default": "./dist/server.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "content",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.11"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.4.0",
+    "zod": "^4.2.0"
+  },
+  "peerDependencies": {
+    "@ngp/table": "^0.1.0"
+  },
+  "peerDependenciesMeta": {
+    "@ngp/table": {
+      "optional": true
+    }
+  }
+}

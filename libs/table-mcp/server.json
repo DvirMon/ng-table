@@ -1,0 +1,19 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.dvirmon/ngp-table",
+  "description": "Docs, examples and API lookup for @ngp/table, the headless Angular table library.",
+  "repository": {
+    "url": "https://github.com/DvirMon/ng-table",
+    "source": "github",
+    "subfolder": "libs/table-mcp"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@ngp/table-mcp",
+      "version": "0.1.0",
+      "transport": { "type": "stdio" }
+    }
+  ]
+}
