@@ -1,5 +1,5 @@
 ---
-title: PRD — NGP Table State Layer (createTable)
+title: PRD — NG Signal Table State Layer (createTable)
 type: spec
 version: 1.0
 date: 2026-07-19
@@ -15,7 +15,7 @@ source_docs:
   - with-filtering.md
 ---
 
-# PRD — NGP Table State Layer (`createTable`)
+# PRD — NG Signal Table State Layer (`createTable`)
 
 ## Problem Statement
 

@@ -11,7 +11,7 @@ behavior versus no behavior.
 
 - **Change events sit on the state owner, never on the trigger.** This holds for ng-primitives,
   Radix, Zag, React Aria, TanStack and AG Grid [S1][S3][S17][S23][S21][S25][S26].
-- In @ngp/table the owner is `table.tree`, and it already emits `changed` [R7].
+- In ng-signal-table the owner is `table.tree`, and it already emits `changed` [R7].
 - So an `expandedChange` output on `ngpTableTreeToggle` would only duplicate `changed` — unless
   its payload carries something the store can't: the user's gesture, a pre-write cancel, or
   animation completion [S26][S31][S16][S11].
@@ -141,7 +141,7 @@ accordion().isOpen(value()))`) and `onOpenChange` routed to `accordion().toggle(
 
 ### Q4 — store-owned state: is a trigger output redundant?
 
-- @ngp/table directives declare no outputs today — no `output(`, `@Output` or `model(` under
+- ng-signal-table directives declare no outputs today — no `output(`, `@Output` or `model(` under
   `libs/table/src` [R3].
 - The tree toggle writes `table.tree.toggle(row.id)` directly. Its state is read back from
   `RenderRow.isExpanded` [R1].
@@ -185,7 +185,7 @@ accordion().isOpen(value()))`) and `onOpenChange` routed to `accordion().toggle(
 - **React Aria chevron:** a press stops propagation by default [S20].
 - **TanStack, Radix, ng-primitives, Headless UI:** no row concept. Whole-row toggling is
   consumer markup [S25][S15][S1][S24].
-- **@ngp/table today:**
+- **ng-signal-table today:**
   - TR36 makes whole-row toggling a consumer `(click)` on the `<tr>` [R4].
   - TR44: the toggle neither prevents default nor stops propagation, and the consumer's
     handler skips clicks from inside the button [R4][R5].
@@ -208,7 +208,7 @@ Where each peer puts the change event, and how its trigger and row behave.
 | Headless UI@2.2.10                          | none [S24]                                    | —                                 | —                          | not read                   | n/a                                       |
 | TanStack table-core@8.21.3                  | table option [S25]                            | no [S25]                          | consumer-owned state [S25] | no [S25]                   | consumer [S25]                            |
 | AG Grid@36.2.0                              | grid event [S26]                              | **yes** — `event` [S26]           | not read                   | marker only [S29]          | **double-click**, icon-guarded [S27][S28] |
-| @ngp/table (main)                           | store `changed` [R7]                          | no [R7]                           | no [R1]                    | no (TR44) [R4]             | consumer recipe [R5]                      |
+| ng-signal-table (main)                           | store `changed` [R7]                          | no [R7]                           | no [R1]                    | no (TR44) [R4]             | consumer recipe [R5]                      |
 
 ## Synthesis
 
@@ -220,18 +220,18 @@ Where each peer puts the change event, and how its trigger and row behave.
   - Native activation through the `<button>`.
   - `data-*` state hooks.
   - Disabled semantics.
-  - @ngp/table already matches this [R1][R2][R6].
+  - ng-signal-table already matches this [R1][R2][R6].
 - **Owns, with API — the API attaches to the state owner.** This is the real ng-primitives line:
   - Behavior is fine inside a primitive (`beforematch`, enter/exit, toggling) [S1].
   - _Outputs_ appear only where `controlledState` lives [S1][S3].
-  - @ngp/table's owner is the store. The analog of `ngpAccordionValueChange` is
+  - ng-signal-table's owner is the store. The analog of `ngpAccordionValueChange` is
     `table.tree.changed`, which already exists [R7].
 - **Must not own (converge).**
   - Styling — every library here [S5][R6].
-  - DOM structure — @ngp/table's attribute-only invariant [R12]. Peers that render
+  - DOM structure — ng-signal-table's attribute-only invariant [R12]. Peers that render
     (Material, RAC) differ by design.
 - **Text is NOT a convergence point.** React Aria ships a localized expand/collapse label on the
-  chevron [S19]. ADR-0029 (on #199's branch) moves @ngp/table to "generic default label, no dev
+  chevron [S19]. ADR-0029 (on #199's branch) moves ng-signal-table to "generic default label, no dev
   warning" [R11]. That conflicts with TR39's "no library text + dev warning" [R4]. The brief's
   "must not own text" no longer holds once ADR-0029 merges.
 

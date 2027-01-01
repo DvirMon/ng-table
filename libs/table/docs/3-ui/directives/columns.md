@@ -101,7 +101,7 @@ A template override never writes back to the store — `accessor`, `hidden`, `or
 
 ## Rendering — No Structural Directive
 
-Columns are rendered via native `@for` over the store's columns, per `overview.md`'s rendering philosophy (no custom NGP structural directives). `col.id` from the loop variable is the single source of truth referenced everywhere the column needs identifying — in `[ngpTableColumn]`, in sort activation (see `sort.md`), in cell rendering (see `core.md`) — avoiding string-literal duplication.
+Columns are rendered via native `@for` over the store's columns, per `overview.md`'s rendering philosophy (no custom NG Signal Table structural directives). `col.id` from the loop variable is the single source of truth referenced everywhere the column needs identifying — in `[ngpTableColumn]`, in sort activation (see `sort.md`), in cell rendering (see `core.md`) — avoiding string-literal duplication.
 
 The consumer's own template holds the `createTable()` instance directly (it's a component field), so it reads `table.columns()` — it does not go through `NGP_TABLE_STORE`; that token exists for _directives_ nested inside the table (see `core.md`).
 

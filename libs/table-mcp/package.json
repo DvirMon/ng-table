@@ -1,13 +1,13 @@
 {
-  "name": "@ngp/table-mcp",
+  "name": "ng-signal-table-mcp",
   "version": "0.1.0",
-  "description": "Local, read-only MCP server with the docs, examples and API of @ngp/table.",
+  "description": "Local, read-only MCP server with the docs, examples and API of ng-signal-table.",
   "keywords": [
     "mcp",
     "modelcontextprotocol",
     "angular",
     "table",
-    "ngp"
+    "ng-signal-table"
   ],
   "license": "MIT",
   "repository": {
@@ -18,10 +18,10 @@
   "bugs": {
     "url": "https://github.com/DvirMon/ng-table/issues"
   },
-  "mcpName": "io.github.dvirmon/ngp-table",
+  "mcpName": "io.github.dvirmon/ng-signal-table",
   "type": "module",
   "bin": {
-    "ngp-table-mcp": "./dist/bin.js"
+    "ng-signal-table-mcp": "./dist/bin.js"
   },
   "exports": {
     ".": {
@@ -47,10 +47,10 @@
     "zod": "^4.2.0"
   },
   "peerDependencies": {
-    "@ngp/table": "^0.1.0"
+    "ng-signal-table": "^0.1.0"
   },
   "peerDependenciesMeta": {
-    "@ngp/table": {
+    "ng-signal-table": {
       "optional": true
     }
   }

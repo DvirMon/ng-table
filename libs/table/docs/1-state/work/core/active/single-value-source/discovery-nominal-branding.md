@@ -153,7 +153,7 @@ path is the shape that historically drifts.
   exactly that boundary. Angular, Effect, Drizzle and Kysely all pay a small permanent cost for
   this optionality.
 - **Drizzle's `Symbol.for` is cheap insurance against a real failure** — two copies of a library in
-  one dependency tree. A `unique symbol` is per-module-instance; a duplicate `@ngp/table` in a
+  one dependency tree. A `unique symbol` is per-module-instance; a duplicate `ng-signal-table` in a
   monorepo would make brands from the two copies mutually unassignable. This is a type-level
   failure that a type-only brand _does_ have and a `Symbol.for` brand does not.
 - **Kysely's shape is a genuine middle option** the verdict above skips: a required member that is
@@ -186,7 +186,7 @@ path is the shape that historically drifts.
   member and re-keys the value map follows from TS spread semantics on a symbol-keyed member; no
   probe file was written. A three-line `.types.spec.ts` against the existing `ColumnMetaKey` would
   confirm it, and should be written before the design commits to a mitigation.
-- Whether a duplicate `@ngp/table` in one tree is a real risk here — the `Symbol.for` argument in
+- Whether a duplicate `ng-signal-table` in one tree is a real risk here — the `Symbol.for` argument in
   **Against** rests on it, and the repo's packaging was not examined.
 
 ## Sources

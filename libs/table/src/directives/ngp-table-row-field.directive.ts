@@ -14,7 +14,7 @@ import { resolveRowField } from './ngp-table-row-field.resolve';
 // `/forms` code: must import the primary entry point by package name. The rule
 // sees this folder as part of the primary entry.
 // eslint-disable-next-line @nx/enforce-module-boundaries
-import type { RenderRow } from '@ngp/table';
+import type { RenderRow } from 'ng-signal-table';
 
 export interface NgpTableRowFieldContext<TRow> {
   // Not readonly: the directive mutates these in place on `sourceIndex` change instead of
@@ -25,7 +25,7 @@ export interface NgpTableRowFieldContext<TRow> {
 
 /**
  * Structural directive folding `@if (row.sourceIndex !== undefined) { @let field =
- * rows[row.sourceIndex]; }` into one template line. Exported from the `@ngp/table/forms`
+ * rows[row.sourceIndex]; }` into one template line. Exported from the `ng-signal-table/forms`
  * secondary entry point, not the root barrel — the root stays forms-free even at type level.
  */
 @Directive({ selector: '[ngpTableRowField]' })

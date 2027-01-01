@@ -135,7 +135,7 @@ in `navbar.ts`.
 Considered a `navbar.mock.ts` for the Discord/GitHub/Documentation link data (file-organization
 rule: "sample/fixture data goes in `<name>.mock.ts`"), but these aren't fixture/demo data — they're
 permanent structural chrome text, same category as `page-footer.html`'s hardcoded
-`Copyright © 2026 NGP Table` or `search-field.html`'s hardcoded `Search docs` placeholder. Kept
+`Copyright © 2026 NG Signal Table` or `search-field.html`'s hardcoded `Search docs` placeholder. Kept
 inline in `navbar.html` per variant case rather than introducing an array + `@for` + a types export
 for three static strings.
 

@@ -127,7 +127,10 @@ function checkInlineSymbols(text: string, exported: ReadonlySet<string>): string
   return [...prose.matchAll(/`[^`\n]+`/g)].flatMap((span) =>
     [...span[0].matchAll(LIBRARY_SYMBOL)]
       .filter(([name]) => !exported.has(name))
-      .map(([name]) => `README.md:${lineOf(text, span.index)} unknown @ngp/table symbol "${name}"`),
+      .map(
+        ([name]) =>
+          `README.md:${lineOf(text, span.index)} unknown ng-signal-table symbol "${name}"`,
+      ),
   );
 }
 

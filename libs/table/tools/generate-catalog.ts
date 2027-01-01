@@ -1,5 +1,5 @@
 /**
- * Generates the machine-readable API catalog of `@ngp/table` — `libs/table/guide/api.json` —
+ * Generates the machine-readable API catalog of `ng-signal-table` — `libs/table/guide/api.json` —
  * from the two public barrels, resolved with the TypeScript compiler.
  *
  * Run: `npm run table:catalog` (`-- --dry-run` prints, `-- --check` fails on drift,
@@ -20,7 +20,7 @@ const REPO_ROOT = resolve(LIB_ROOT, '..', '..');
 const SOURCE_ROOT = join(LIB_ROOT, 'src');
 const OUTPUT_FILE = join(LIB_ROOT, 'guide', 'api.json');
 const SCHEMA_VERSION = 1;
-const PACKAGE_NAME = '@ngp/table';
+const PACKAGE_NAME = 'ng-signal-table';
 
 const ENTRIES = [
   { importPath: PACKAGE_NAME, file: join(SOURCE_ROOT, 'index.ts') },

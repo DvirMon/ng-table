@@ -11,7 +11,7 @@ import {
   type RowId,
   withComputed,
   withSelection,
-} from '@ngp/table';
+} from 'ng-signal-table';
 
 interface Line {
   id: number;

@@ -17,7 +17,7 @@ Full native `<table>`, single `<thead>`/`<tbody>` — no table-splitting, no fle
 
 ## Decision & Rejected Alternatives
 
-**Rejected: NGP owning virtualization itself** (a directive the consumer applies instead of `*cdkVirtualFor`, so CDK is invisible). Virtualization is inherently insert/remove-DOM-as-you-scroll behavior — any directive that does that is a structural directive by definition, and `overview.md` locked _"every NGP Table directive is an attribute directive only... it never inserts or removes DOM itself"_ specifically to keep iteration explicit in the consumer's template. Owning virtualization this way would be an architectural reversal, not a complexity tradeoff.
+**Rejected: NGP owning virtualization itself** (a directive the consumer applies instead of `*cdkVirtualFor`, so CDK is invisible). Virtualization is inherently insert/remove-DOM-as-you-scroll behavior — any directive that does that is a structural directive by definition, and `overview.md` locked _"every NG Signal Table directive is an attribute directive only... it never inserts or removes DOM itself"_ specifically to keep iteration explicit in the consumer's template. Owning virtualization this way would be an architectural reversal, not a complexity tradeoff.
 
 **Rejected: thin `ngpTableVirtualScroll` convenience wrapper** around CDK's viewport (auto-binding `itemSize`/`trackBy` from the store, consumer still writes `*cdkVirtualFor`). Viable and lower-risk than full ownership, but superseded once the decision was made to go with plain CDK directly — parked as unnecessary rather than wrong.
 
@@ -71,7 +71,7 @@ That id is still single-sourced — for `kind: 'row'` the render layer populates
 ## How This Composes With Everything Already Locked
 
 - **Store DI (`core.md`):** unaffected — wrapping body rows in a viewport doesn't change the injector tree.
-- **Directive stacking (`core.md`):** `ngpTableRow` on the `*cdkVirtualFor` `<tr>` — Angular permits a structural directive (CDK's) and attribute directives (NGP's) on the same element with no conflict; `ngpTableRow` doesn't know or care whether its host row exists because of `@for` or `*cdkVirtualFor`.
+- **Directive stacking (`core.md`):** `ngpTableRow` on the `*cdkVirtualFor` `<tr>` — Angular permits a structural directive (CDK's) and attribute directives (NG Signal Table's) on the same element with no conflict; `ngpTableRow` doesn't know or care whether its host row exists because of `@for` or `*cdkVirtualFor`.
 - **`ngpTableColumn`/`ngpTableSort` (`columns.md`, `sort.md`):** entirely outside the viewport (they live in `<thead>`), unaffected by virtualization.
 - **No per-cell `aria-live` (`accessibility.md`):** this decision, made _before_ virtual scroll was drilled, turned out to be a direct prerequisite — CDK recycles `<td>` DOM nodes as the user scrolls, which is exactly the scenario that decision was protecting against.
 
@@ -79,7 +79,7 @@ That id is still single-sourced — for `kind: 'row'` the render layer populates
 
 ## Known Version-Specific Issue (Not This Architecture's Bug)
 
-Angular Material 21.1 has an open, acknowledged regression (`angular/components#32715`) where native-table + virtual-scroll scrolling shifts/jumps. Documented workaround: `appendOnly` on the viewport, at the cost of losing "scroll anywhere" behavior. Unrelated to table-splitting or any decision in this document — flagged for awareness if referencing that Material version, not something NGP Table's design needs to solve.
+Angular Material 21.1 has an open, acknowledged regression (`angular/components#32715`) where native-table + virtual-scroll scrolling shifts/jumps. Documented workaround: `appendOnly` on the viewport, at the cost of losing "scroll anywhere" behavior. Unrelated to table-splitting or any decision in this document — flagged for awareness if referencing that Material version, not something NG Signal Table's design needs to solve.
 
 ---
 

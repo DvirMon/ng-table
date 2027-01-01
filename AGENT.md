@@ -26,7 +26,7 @@ npm run llms:check                    # llms.txt is in sync
 | `shared-table` | `libs/table` | `libs/table/CLAUDE.md` |
 | `ng-table`     | `apps/site`  | `apps/site/CLAUDE.md`  |
 
-Import alias: `@ngp/table`, `@ngp/table/forms` (`tsconfig.base.json`).
+Import alias: `ng-signal-table`, `ng-signal-table/forms` (`tsconfig.base.json`).
 
 ## Map
 

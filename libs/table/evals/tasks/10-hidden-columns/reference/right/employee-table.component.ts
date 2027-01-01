@@ -8,7 +8,7 @@ import {
   NgpTableRowDirective,
   hidden,
   toggleColumnHidden,
-} from '@ngp/table';
+} from 'ng-signal-table';
 import { type Employee, EMPLOYEES } from './employees';
 
 @Component({

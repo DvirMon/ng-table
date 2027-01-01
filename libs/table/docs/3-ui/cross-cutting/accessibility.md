@@ -11,7 +11,7 @@ audience: developers
 
 ## Executive Summary
 
-General ARIA-wiring principles applying across all NGP Table directives. Feature-specific accessibility detail (e.g. sort's `aria-sort`/keyboard pattern) lives in that feature's own reference file (`sort.md`); this document covers what's shared.
+General ARIA-wiring principles applying across all NG Signal Table directives. Feature-specific accessibility detail (e.g. sort's `aria-sort`/keyboard pattern) lives in that feature's own reference file (`sort.md`); this document covers what's shared.
 
 ---
 

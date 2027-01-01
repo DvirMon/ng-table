@@ -1,6 +1,6 @@
 <h1 align="center">
   <img src="https://raw.githubusercontent.com/DvirMon/ng-table/main/libs/table/assets/logo.svg" width="96" height="96" alt="" /><br />
-  @ngp/table
+  ng-signal-table
 </h1>
 
 <p align="center">
@@ -9,10 +9,10 @@
 </p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/@ngp/table"><img src="https://img.shields.io/npm/v/@ngp/table?color=0D9488" alt="npm version" /></a>
-  <a href="https://www.npmjs.com/package/@ngp/table"><img src="https://img.shields.io/npm/dependency-version/@ngp/table/peer/@angular/core?label=Angular&color=0D9488" alt="Supported Angular version" /></a>
+  <a href="https://www.npmjs.com/package/ng-signal-table"><img src="https://img.shields.io/npm/v/ng-signal-table?color=0D9488" alt="npm version" /></a>
+  <a href="https://www.npmjs.com/package/ng-signal-table"><img src="https://img.shields.io/npm/dependency-version/ng-signal-table/peer/@angular/core?label=Angular&color=0D9488" alt="Supported Angular version" /></a>
   <a href="https://github.com/DvirMon/ng-table/actions/workflows/ci.yml"><img src="https://github.com/DvirMon/ng-table/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status" /></a>
-  <a href="https://github.com/DvirMon/ng-table/blob/main/libs/table/LICENSE"><img src="https://img.shields.io/npm/l/@ngp/table?color=0D9488" alt="License" /></a>
+  <a href="https://github.com/DvirMon/ng-table/blob/main/libs/table/LICENSE"><img src="https://img.shields.io/npm/l/ng-signal-table?color=0D9488" alt="License" /></a>
 </p>
 
 <p align="center">
@@ -31,7 +31,7 @@
 </p>
 -->
 
-## Why @ngp/table
+## Why ng-signal-table
 
 - **Your markup stays yours.** Attribute directives go on the `<table>` or `<div>` elements you write. No wrapper components, no cell renderers, no theme to override.
 - **Signals all the way.** The table reads your writable signal of rows directly. Visible rows, columns and feature state come back as signals too.
@@ -43,14 +43,14 @@
 ## Install
 
 ```sh
-npm install @ngp/table
+npm install ng-signal-table
 ```
 
-| Peer dependency  | Version   | Needed for              |
-| ---------------- | --------- | ----------------------- |
-| `@angular/core`  | `^22.3.0` | everything              |
-| `rxjs`           | `^7.4.0`  | everything              |
-| `@angular/forms` | `^22.3.0` | `@ngp/table/forms` only |
+| Peer dependency  | Version   | Needed for                   |
+| ---------------- | --------- | ---------------------------- |
+| `@angular/core`  | `^22.3.0` | everything                   |
+| `rxjs`           | `^7.4.0`  | everything                   |
+| `@angular/forms` | `^22.3.0` | `ng-signal-table/forms` only |
 
 There are no providers to register and no stylesheet to import.
 
@@ -62,7 +62,7 @@ A complete component. Paste it in and render `<app-people />`.
 ```ts
 import { Component, signal } from '@angular/core';
 import { createColumns, createTable, NgpTableCellDirective, NgpTableDirective,
-  NgpTableHeaderCellDirective, NgpTableRowDirective } from '@ngp/table';
+  NgpTableHeaderCellDirective, NgpTableRowDirective } from 'ng-signal-table';
 
 @Component({
   selector: 'app-people',
@@ -100,7 +100,7 @@ The same table, now sortable, filterable and selectable. Three more arguments to
 ```ts
 import { Component, signal } from '@angular/core';
 import { contains, createColumns, createTable, NgpTableCellDirective, NgpTableDirective,
-  NgpTableHeaderCellDirective, NgpTableRowDirective, withFiltering, withSelection, withSorting } from '@ngp/table';
+  NgpTableHeaderCellDirective, NgpTableRowDirective, withFiltering, withSelection, withSorting } from 'ng-signal-table';
 
 @Component({
   selector: 'app-people',
@@ -152,7 +152,7 @@ export class People {
 
 ## Features
 
-Import each one from `@ngp/table`. Every guide page below links a complete component.
+Import each one from `ng-signal-table`. Every guide page below links a complete component.
 
 | Feature          | Import                 | What you get                                                  | Guide                                                                                               |
 | ---------------- | ---------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
@@ -173,18 +173,18 @@ Most features combine freely. The few that do not are in the [compatibility tabl
 
 ## More entry points
 
-**`@ngp/table/forms`** connects row editing to Angular Signal Forms. It is separate, so tables without forms never import `@angular/forms`.
+**`ng-signal-table/forms`** connects row editing to Angular Signal Forms. It is separate, so tables without forms never import `@angular/forms`.
 
 ```ts
-import { NgpTableRowFieldDirective } from '@ngp/table/forms';
+import { NgpTableRowFieldDirective } from 'ng-signal-table/forms';
 ```
 
 See the complete [row editing example](https://github.com/DvirMon/ng-table/blob/main/libs/table/guide/examples/row-edit.example.ts).
 
-**`@ngp/table/row-animation.css`** is an optional stylesheet that fades rows in and out. Import it in your global styles, then pass its two classes to Angular's `animate.enter` and `animate.leave`:
+**`ng-signal-table/row-animation.css`** is an optional stylesheet that fades rows in and out. Import it in your global styles, then pass its two classes to Angular's `animate.enter` and `animate.leave`:
 
 ```css
-@import '@ngp/table/row-animation.css';
+@import 'ng-signal-table/row-animation.css';
 ```
 
 The classes are `ngp-table-row--enter` and `ngp-table-row--leave`. To animate rows that change position, add `ngpTableRowMove` next to `ngpTable`; that needs no stylesheet. Both respect `prefers-reduced-motion`.
@@ -209,18 +209,18 @@ The guide ships inside the package, so an agent reads docs that match your insta
 1. **Point to the docs.** Add this note to your `CLAUDE.md` or `AGENTS.md`:
 
    ```md
-   Tables use @ngp/table. It is not TanStack Table.
-   Before writing table code, read node_modules/@ngp/table/docs/index.md.
+   Tables use ng-signal-table. It is not TanStack Table.
+   Before writing table code, read node_modules/ng-signal-table/docs/index.md.
    ```
 
-2. **Add the skill.** Copy `node_modules/@ngp/table/skills/build-ngp-table` into `.claude/skills/` or `.agents/skills/`. It walks an agent from requirements to a type-checked table.
-3. **Or use MCP.** `@ngp/table-mcp` is a local, read-only server over the same docs. It is a separate package with its own releases.
+2. **Add the skill.** Copy `node_modules/ng-signal-table/skills/build-ng-signal-table` into `.claude/skills/` or `.agents/skills/`. It walks an agent from requirements to a type-checked table.
+3. **Or use MCP.** `ng-signal-table-mcp` is a local, read-only server over the same docs. It is a separate package with its own releases.
 
 [Agent setup](https://github.com/DvirMon/ng-table/blob/main/libs/table/guide/agent-setup.md) has a fuller note and the commands for each step.
 
 ## Versioning
 
-`@ngp/table` is at `0.x`. Until `1.0`, **a minor release may contain breaking changes**. npm's default `^0.1.0` range stays within `0.1.x`, so you choose when to take the next minor. Breaking changes are listed in the [changelog](https://github.com/DvirMon/ng-table/blob/main/libs/table/CHANGELOG.md).
+`ng-signal-table` is at `0.x`. Until `1.0`, **a minor release may contain breaking changes**. npm's default `^0.1.0` range stays within `0.1.x`, so you choose when to take the next minor. Breaking changes are listed in the [changelog](https://github.com/DvirMon/ng-table/blob/main/libs/table/CHANGELOG.md).
 
 ## Contributing
 

@@ -8,7 +8,7 @@ import {
   selectable,
   selectAllIds,
   withSelection,
-} from '@ngp/table';
+} from 'ng-signal-table';
 import { USERS, type User } from './users';
 
 @Component({

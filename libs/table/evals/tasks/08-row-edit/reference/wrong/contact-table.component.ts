@@ -11,8 +11,8 @@ import {
   revertEdit,
   type RowId,
   withRowEdit,
-} from '@ngp/table';
-import { NgpTableRowFieldDirective } from '@ngp/table/forms';
+} from 'ng-signal-table';
+import { NgpTableRowFieldDirective } from 'ng-signal-table/forms';
 import { CONTACTS, type Contact } from './contacts';
 
 @Component({

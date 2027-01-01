@@ -11,10 +11,10 @@ import {
   type Shape,
   stage,
   stageSchema,
-} from '@ngp/table';
+} from 'ng-signal-table';
 
 // Names a new pipeline stage. This makes `name: 'page'` type-check.
-declare module '@ngp/table' {
+declare module 'ng-signal-table' {
   interface PipelineStageRegistry {
     page: true;
   }

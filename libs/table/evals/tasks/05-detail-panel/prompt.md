@@ -1,4 +1,4 @@
-We use `@ngp/table` in this project. Show the orders from `orders.ts`. Each
+We use `ng-signal-table` in this project. Show the orders from `orders.ts`. Each
 row needs a button that opens the order's notes underneath it and closes them
 again. Only one order's notes should be open at a time.
 

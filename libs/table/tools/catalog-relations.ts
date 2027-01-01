@@ -1,7 +1,7 @@
 /**
  * Hand-written data for `generate-catalog.ts`: what the source cannot say by itself.
  *
- * Every name here must be an export of `@ngp/table` or `@ngp/table/forms`; the generator
+ * Every name here must be an export of `ng-signal-table` or `ng-signal-table/forms`; the generator
  * fails otherwise. Every `with*()` export needs an entry in `FEATURE_RELATIONS`.
  */
 

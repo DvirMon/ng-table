@@ -1,4 +1,4 @@
-# Agent evals for `@ngp/table`
+# Agent evals for `ng-signal-table`
 
 Measures whether the shipped docs, the pointer block, the skill and the MCP
 server help an agent write working table code. Not part of the package.
@@ -47,7 +47,7 @@ Each adds one channel to the one before.
 | Arm       | The agent gets                                                             |
 | --------- | -------------------------------------------------------------------------- |
 | `none`    | The package without `docs/`, `skills/`, `README.md`. Types and JSDoc stay. |
-| `docs`    | Plus `node_modules/@ngp/table/docs/`.                                      |
+| `docs`    | Plus `node_modules/ng-signal-table/docs/`.                                 |
 | `pointer` | Plus the block from `guide/agent-setup.md` in `CLAUDE.md`.                 |
 | `skill`   | Plus the skill in `.claude/skills/`.                                       |
 | `mcp`     | Plus the MCP server.                                                       |
@@ -87,7 +87,7 @@ node libs/table/evals/run.mjs --execute \
   --package dist/libs/table --root C:/ngp-eval --trials 1
 ```
 
-The `mcp` arm uses `npx -y @ngp/table-mcp`. Before it is published, pass
+The `mcp` arm uses `npx -y ng-signal-table-mcp`. Before it is published, pass
 `--mcp-config <file>` pointing at the local server.
 
 ## Isolation

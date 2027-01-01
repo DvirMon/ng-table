@@ -9,7 +9,7 @@ export function withContent(
 ): CallToolResult {
   if (loaded.ok) return run(loaded.content);
   return {
-    content: [{ type: 'text', text: `${loaded.error} Reinstall @ngp/table-mcp.` }],
+    content: [{ type: 'text', text: `${loaded.error} Reinstall ng-signal-table-mcp.` }],
     isError: true,
   };
 }

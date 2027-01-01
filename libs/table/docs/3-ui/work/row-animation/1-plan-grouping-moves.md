@@ -110,7 +110,7 @@ audience: developers
   - Custom property: `--ngp-table-row-flip-offset`.
   - Preset classes: `ngp-table-row--enter`,
     `ngp-table-row--leave`.
-  - Stylesheet: `@ngp/table/row-animation.css`, at
+  - Stylesheet: `ng-signal-table/row-animation.css`, at
     `libs/table/src/row-animation.css`. Replaces
     `row-flip.css`, which is deleted.
   - Rejected: a shorter set without "table".
@@ -149,7 +149,7 @@ audience: developers
   [grouping-editing-flip.css](../../../../src/stories/row-edit/grouping-editing/grouping-editing-flip.css)).
   Wiring a real publishable build (`@nx/angular:package`) is
   a separate, larger decision outside this ticket. The
-  `@ngp/table/row-animation.css` import shown in Consumer API
+  `ng-signal-table/row-animation.css` import shown in Consumer API
   is the eventual shape once that build exists — not
   resolvable today.
 - **D9 — the zero-offset check is exact.** `ngpTableRow` binds
@@ -252,7 +252,7 @@ classes:
 ```
 
 ```css
-@import '@ngp/table/row-animation.css';
+@import 'ng-signal-table/row-animation.css';
 .my-table {
   border-collapse: separate;
   border-spacing: 0;
@@ -317,7 +317,7 @@ fades in on load.
      `querySelectorAll('[data-row-kind]')` + index pairing, so
      leaving rows are ignored.
    - New `libs/table/src/row-animation.css`, published as
-     `@ngp/table/row-animation.css`. Contents, all inside
+     `ng-signal-table/row-animation.css`. Contents, all inside
      `@layer ngp-table` (D7): - `[data-row-animation] [data-row-kind]` →
      `transform: translateY(var(--ngp-table-row-flip-offset, 0))`. - `[data-row-flipping]` → `transition: transform
 var(--ngp-table-row-flip-duration, 300ms)
@@ -401,7 +401,7 @@ animate.leave="ngp-table-row--leave">`. The directive
      custom property + `data-row-flipping` contract (D3–D5,
      D7).
    - "Enabling the animation": directive +
-     `@ngp/table/row-animation.css` (layer, input tokens,
+     `ng-signal-table/row-animation.css` (layer, input tokens,
      reduced motion), or own CSS with both the transform and
      the transition rule.
    - New "Enter and exit" section: consumer-owned pattern

@@ -12,7 +12,7 @@ import {
   revertEdit,
   type RowId,
   withOptimistic,
-} from '@ngp/table';
+} from 'ng-signal-table';
 import { delay, mergeMap, type Observable, of, throwError, timer } from 'rxjs';
 
 interface Task {

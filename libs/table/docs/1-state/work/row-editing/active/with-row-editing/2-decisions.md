@@ -1,5 +1,5 @@
 ---
-title: Decisions — Row Editing (NGP Table state layer)
+title: Decisions — Row Editing (NG Signal Table state layer)
 type: decisions
 status: in-progress
 date: 2026-08-11
@@ -900,7 +900,7 @@ captured at `beginEdit`. No machinery watches `data`, and no per-row subscriptio
 `*ngpTableRowField`, a structural directive that folds the E2 pattern —
 `@if (row.sourceIndex !== undefined) { @let field = rows[row.sourceIndex]; }` — into one
 template line, guard and bind together. Exported from a **secondary entry point**,
-`@ngp/table/forms`, not the root barrel — `src/index.ts` stays forms-free even at type level,
+`ng-signal-table/forms`, not the root barrel — `src/index.ts` stays forms-free even at type level,
 and a consumer who never edits never sees `@angular/forms` in their import graph.
 
 **Rationale — re-scoring D23's two objections against a directive, not a resolver function:**
@@ -932,8 +932,8 @@ build target, no `project.json` change.
 
 **Consequences:**
 
-- Two barrels now exist for `@ngp/table`: `index.ts` (forms-free, the default surface) and
-  `forms/index.ts` (opt-in, editing-only). A consumer who imports only `@ngp/table` never
+- Two barrels now exist for `ng-signal-table`: `index.ts` (forms-free, the default surface) and
+  `forms/index.ts` (opt-in, editing-only). A consumer who imports only `ng-signal-table` never
   resolves `@angular/forms` through this lib.
 - D23's directive-rejection sentence is superseded, not deleted — the resolver-function
   rejection (`fieldFor`) still stands in full; only the directive clause is revised.

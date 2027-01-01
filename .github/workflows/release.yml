@@ -1,4 +1,4 @@
-# Stages @ngp/table on npm. Manual only; never runs on push or tag.
+# Stages ng-signal-table on npm. Manual only; never runs on push or tag.
 #
 # Before dispatching, on a normal PR merged to main:
 #   npx nx release version -p shared-table
@@ -96,4 +96,4 @@ jobs:
             notes=(--generate-notes)
           fi
           gh release create "shared-table@$VERSION" --draft \
-            --target "$GITHUB_SHA" --title "@ngp/table $VERSION" "${notes[@]}"
+            --target "$GITHUB_SHA" --title "ng-signal-table $VERSION" "${notes[@]}"

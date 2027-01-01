@@ -12,7 +12,7 @@ import {
   reorderColumns,
   hidden,
   toggleColumnHidden,
-} from '@ngp/table';
+} from 'ng-signal-table';
 
 interface Employee {
   id: number;

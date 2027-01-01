@@ -1,7 +1,7 @@
 # Authoring a table feature
 
-For an in-house team adding a `with-*()` feature to `@ngp/table`. Everything here
-is imported from `@ngp/table`; nothing needs a deep import.
+For an in-house team adding a `with-*()` feature to `ng-signal-table`. Everything here
+is imported from `ng-signal-table`; nothing needs a deep import.
 
 ## 1. The `with-*()` shape
 
@@ -30,7 +30,7 @@ The spec (`TableFeatureSpec`) has these keys, all optional:
 
 ## 2. The exported surface
 
-A feature author imports only these from `@ngp/table`:
+A feature author imports only these from `ng-signal-table`:
 
 - **Building:** `createTableFeature`, `composeFeatures`
 - **Types:** `TableFeatureSpec`, `Feature`, `Shape`, `RowOf`, `StageContext`
@@ -64,7 +64,7 @@ renderStages: stageSchema('render', (s) => {
 Register the new key first, so `s.pin` is a legal handle and the `name` type-checks:
 
 ```ts
-declare module '@ngp/table' {
+declare module 'ng-signal-table' {
   interface RenderStageRegistry {
     pin: true;
   }
@@ -157,9 +157,9 @@ import {
   type RowOf,
   type TableFeatureSpec,
   type TableStore,
-} from '@ngp/table';
+} from 'ng-signal-table';
 
-declare module '@ngp/table' {
+declare module 'ng-signal-table' {
   interface RenderStageRegistry {
     pin: true;
   }

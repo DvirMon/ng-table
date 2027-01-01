@@ -24,7 +24,7 @@ interface Field {
 
 // "table" and "with" match nearly every entry, so they say nothing about intent.
 const STOP_WORDS = new Set(
-  'a an and are be can do does for from how i in is it my of on or the to use using what with table ngp'.split(
+  'a an and are be can do does for from how i in is it my of on or the to use using what with table ng'.split(
     ' ',
   ),
 );
@@ -100,7 +100,7 @@ export function foreignNames(text: string): ForeignName[] {
 }
 
 export const foreignNote = ({ name, use }: ForeignName): string =>
-  `${name} is not part of @ngp/table: ${use}.`;
+  `${name} is not part of ng-signal-table: ${use}.`;
 
 /** Up to `max` candidates that look like `input`. */
 export function closeMatches(input: string, candidates: Iterable<string>, max = 5): string[] {

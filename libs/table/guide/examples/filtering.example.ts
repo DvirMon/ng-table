@@ -9,7 +9,7 @@ import {
   NgpTableDirective,
   NgpTableRowDirective,
   withFiltering,
-} from '@ngp/table';
+} from 'ng-signal-table';
 
 interface Product {
   id: number;

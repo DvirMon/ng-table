@@ -1,4 +1,4 @@
-# NGP Table Documentation
+# NG Signal Table Documentation
 
 Stream map and navigation for table architecture. Docs are organized by implementation layer.
 

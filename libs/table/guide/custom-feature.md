@@ -50,7 +50,7 @@ Pipeline order is `filter`, `group`, `sort`. Render order is `group`, `tree`.
 - Claim a built-in slot: `stage(s.sort, { run })`.
 - Add a stage: `stage(s.sort, { name, placement: 'after', run })`. The name
   must be added to `PipelineStageRegistry` or `RenderStageRegistry` with
-  `declare module '@ngp/table'`. You cannot anchor on the `group` pipeline
+  `declare module 'ng-signal-table'`. You cannot anchor on the `group` pipeline
   stage.
 
 ## Helpers

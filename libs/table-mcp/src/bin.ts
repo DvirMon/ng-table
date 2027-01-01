@@ -7,5 +7,5 @@ import { createServer, loadContent } from './server.ts';
 const loaded = loadContent({ cwd: parseCwd(process.argv.slice(2), process.cwd()) });
 
 serveStdio(() => createServer(loaded), {
-  onerror: (error) => console.error(`[ngp-table-mcp] ${error.message}`),
+  onerror: (error) => console.error(`[ng-signal-table-mcp] ${error.message}`),
 });

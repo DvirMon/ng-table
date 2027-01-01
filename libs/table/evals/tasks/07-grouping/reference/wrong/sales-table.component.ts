@@ -8,7 +8,7 @@ import {
   NgpTableRowDirective,
   withExpansion,
   withGrouping,
-} from '@ngp/table';
+} from 'ng-signal-table';
 import { SALES, type Sale } from './sales';
 
 @Component({

@@ -1,4 +1,4 @@
-We use `@ngp/table` in this project. Show the employees from `employees.ts`.
+We use `ng-signal-table` in this project. Show the employees from `employees.ts`.
 Users can switch the "email" and "team" columns off and on with checkboxes.
 The salary column is only there when the `isAdmin` input is true. Keyboard
 navigation must keep working whichever columns are showing.

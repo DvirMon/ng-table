@@ -1,12 +1,12 @@
 ---
 title: Table
-summary: 'Standalone `@ngp/table` headless table primitive, extracted from Design System (ADR-0009).'
+summary: 'Standalone `ng-signal-table` headless table primitive, extracted from Design System (ADR-0009).'
 depends-on: []
 ---
 
 # Table — context
 
-Glossary and cross-domain vocabulary for `@ngp/table`.
+Glossary and cross-domain vocabulary for `ng-signal-table`.
 
 Extracted from the acme monorepo's `libs/shared/design-system` — see
 [ADR-0009](docs/adr/0009-table-standalone-package.md) for
@@ -83,7 +83,7 @@ a resolver reading it must also name the subject.
 
 ## Third-party feature
 
-A `with-*()` feature written by the consumer's own teams while using `@ngp/table` (e.g. a
+A `with-*()` feature written by the consumer's own teams while using `ng-signal-table` (e.g. a
 design-system team and an app team in one company). Not an outside publisher shipping packages
 into the library. Frame extensibility scenarios as in-house: whoever hits a composition error
 can edit both features, so strict construction throws are acceptable.
@@ -92,7 +92,7 @@ can edit both features, so strict construction throws are acceptable.
 
 All directives use the `ngp` prefix (`ngpTable`, `ngpTableRow`, `ngpTableCell`,
 `ngpTableHeaderCell`). This is **not** an ng-primitives dependency — this package's only runtime
-dependencies are `@angular/core` and `rxjs`, plus `@angular/forms` for `@ngp/table/forms` (verified: no `ng-primitives`, `@angular/cdk`, or
+dependencies are `@angular/core` and `rxjs`, plus `@angular/forms` for `ng-signal-table/forms` (verified: no `ng-primitives`, `@angular/cdk`, or
 state-management imports anywhere in `src/`). `ngp` predates and is unrelated to
 the acme design-system's `acme` prefix convention; do not harmonize the two.
 

@@ -62,7 +62,7 @@ E. The pipeline layer does not see render-registry keys
 - The recorded `StageRule` shape — no runtime change; step 2's runtime specs cover it.
 - The claim form `stage(s.tree, { run })` still compiling — every `with-*` feature and compose spec already exercises it through `typecheck-spec`.
 - A declared `name` equal to a built-in (`name: 'tree'`) compiles by design; the collision is a construction-time runtime throw (step 1).
-- A merge through the published `@ngp/table` barrel — verified by #153 (ADR-0020 Decision 3).
+- A merge through the published `ng-signal-table` barrel — verified by #153 (ADR-0020 Decision 3).
 
 ## Resolved questions
 

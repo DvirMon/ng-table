@@ -6,7 +6,7 @@ import {
   NgpTableDirective,
   NgpTableHeaderCellDirective,
   NgpTableRowDirective,
-} from '@ngp/table';
+} from 'ng-signal-table';
 
 interface Person {
   id: number;

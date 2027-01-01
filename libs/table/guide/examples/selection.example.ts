@@ -9,7 +9,7 @@ import {
   selectable,
   selectAllIds,
   withSelection,
-} from '@ngp/table';
+} from 'ng-signal-table';
 
 interface User {
   id: number;

@@ -1,4 +1,4 @@
-# NGP Table — implementation invariants and architecture
+# NG Signal Table — implementation invariants and architecture
 
 **Scope:** Internal implementation rules for table maintainers. Consumers use the public API exported from `index.ts`; those contracts are in `docs/`.
 

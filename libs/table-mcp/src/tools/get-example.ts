@@ -23,7 +23,7 @@ export const registerGetExample: RegisterTool = (server, loaded) => {
   server.registerTool(
     'get_example',
     {
-      title: 'Get a complete @ngp/table component',
+      title: 'Get a complete ng-signal-table component',
       description:
         'Return one complete, type-checked Angular component. Start from it instead of writing table code from memory.',
       inputSchema: z.object({

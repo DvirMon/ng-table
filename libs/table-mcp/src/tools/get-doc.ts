@@ -8,7 +8,7 @@ export const registerGetDoc: RegisterTool = (server, loaded) => {
   server.registerTool(
     'get_doc',
     {
-      title: 'Read one @ngp/table guide page',
+      title: 'Read one ng-signal-table guide page',
       description:
         'Return one guide page by id. Ids come from search_docs; "index" lists them all.',
       inputSchema: z.object({

@@ -7,7 +7,7 @@ import {
   NgpTableHeaderCellDirective,
   NgpTableRowDirective,
   withSorting,
-} from '@ngp/table';
+} from 'ng-signal-table';
 import { INVOICES, type Invoice } from './invoices';
 
 @Component({

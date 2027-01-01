@@ -56,7 +56,7 @@ In single mode, opening a second row closes the first and drops its draft.
 
 ## Forms
 
-`NgpTableRowFieldDirective` comes from `@ngp/table/forms`:
+`NgpTableRowFieldDirective` comes from `ng-signal-table/forms`:
 
 ```html
 <ng-container *ngpTableRowField="row; from: fields; let field">

@@ -44,7 +44,7 @@ describe('bin over stdio', () => {
         clientInfo: { name: 'spec', version: '0' },
       },
     });
-    expect((await server.receive()).result.serverInfo.name).toBe('ngp-table');
+    expect((await server.receive()).result.serverInfo.name).toBe('ng-signal-table');
 
     server.send({ jsonrpc: '2.0', method: 'notifications/initialized' });
     server.send({ jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} });

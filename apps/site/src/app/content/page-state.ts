@@ -3,7 +3,7 @@ import { CONTENT_MANIFEST } from './content.manifest';
 import type { ContentPage } from './content.types';
 import type { PageState } from './page-state.types';
 
-const PRODUCT_NAME = 'NGP Table';
+const PRODUCT_NAME = 'NG Signal Table';
 
 const pagesBySlug = new Map<string, ContentPage>(
   CONTENT_MANIFEST.pages.map((page) => [page.slug, page]),

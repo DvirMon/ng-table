@@ -27,10 +27,10 @@ You give `createTable()` a signal of rows. It returns a store of signals.
 Your template loops over the store and renders your own markup.
 
 ```sh
-npm install @ngp/table
+npm install ng-signal-table
 ```
 
-Needs `@angular/core` and `rxjs`. `@ngp/table/forms` also needs
+Needs `@angular/core` and `rxjs`. `ng-signal-table/forms` also needs
 `@angular/forms`.
 
 Example: [minimal-table.example.ts](examples/minimal-table.example.ts)

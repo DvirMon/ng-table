@@ -9,7 +9,7 @@ import {
   NgpTableRowDirective,
   withFiltering,
   withSorting,
-} from '@ngp/table';
+} from 'ng-signal-table';
 import { type Book, BOOKS } from './books';
 
 @Component({

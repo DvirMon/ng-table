@@ -47,7 +47,7 @@ that text is the consumer's to author (Home's copy lives in `home.content.ts`).
 
 ```html
 <!-- docs pages: copyright only -->
-<footer ngptPageFooter>Copyright © 2026 NGP Table</footer>
+<footer ngptPageFooter>Copyright © 2026 NG Signal Table</footer>
 
 <!-- Home: link row above the copyright line -->
 <footer ngptPageFooter>
@@ -66,7 +66,7 @@ that text is the consumer's to author (Home's copy lives in `home.content.ts`).
       >GitHub</a
     >
   </nav>
-  Copyright © 2026 NGP Table
+  Copyright © 2026 NG Signal Table
 </footer>
 ```
 
@@ -85,7 +85,7 @@ apart. `FooterLink` stays in `page-footer.types.ts` as the typed shape for autho
 | color      | oklch(0.62 0.01 260)            | --ngpt-text-tertiary                |
 
 ```html
-<footer class="page-footer">Copyright © 2026 NGP Table</footer>
+<footer class="page-footer">Copyright © 2026 NG Signal Table</footer>
 ```
 
 ```css

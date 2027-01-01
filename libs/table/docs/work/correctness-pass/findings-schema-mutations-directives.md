@@ -289,7 +289,7 @@ nothing.
 **`ngp-table-row-field.directive.ts` is a structural directive that
 creates and clears embedded views**, against the attribute-only locked
 invariant. Its docstring declares the intent openly and it ships from a
-separate `@ngp/table/forms` entry point, so it reads as a deliberate
+separate `ng-signal-table/forms` entry point, so it reads as a deliberate
 carve-out. No correctness failure found: the view is created once and
 its context mutated in place, `viewRef` is nulled alongside `clear()`,
 `ViewContainerRef` tears down on destroy. Flagged only because the

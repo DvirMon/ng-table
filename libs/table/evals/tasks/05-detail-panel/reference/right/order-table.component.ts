@@ -8,7 +8,7 @@ import {
   NgpTablePanelToggleDirective,
   NgpTableRowDirective,
   withExpansion,
-} from '@ngp/table';
+} from 'ng-signal-table';
 import { ORDERS, type Order } from './orders';
 
 @Component({
