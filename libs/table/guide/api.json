@@ -1,0 +1,4297 @@
+{
+  "schemaVersion": 1,
+  "package": "@ngp/table",
+  "version": "0.1.0",
+  "symbols": [
+    {
+      "name": "AnyGroupingRule",
+      "kind": "type",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "export type AnyGroupingRule<TRow = unknown> = GroupingRule<TRow> | GroupingAsyncRule<TRow> | GroupOrderRule<TRow> | GroupKeyRule<TRow> | GroupAggregateRule<TRow>;",
+      "summary": "",
+      "related": ["withGrouping"]
+    },
+    {
+      "name": "AnyTableFeature",
+      "kind": "type",
+      "area": "core",
+      "importPath": "@ngp/table",
+      "signature": "export type AnyTableFeature = Feature<any, any>;",
+      "summary": ""
+    },
+    {
+      "name": "BeginEditOptions",
+      "kind": "interface",
+      "area": "mutation",
+      "importPath": "@ngp/table",
+      "signature": "export interface BeginEditOptions<TRow> {\n    insert?: NoInfer<TRow>;\n    at?: number;\n}",
+      "summary": "The edit-session verbs — `withRowEdit()`'s slice. They write `open` unconditionally, with no\nfeature check: calling `beginEdit` on a table composing only `withOptimistic()` populates\n`open`, which that feature never reads or clears — silently shrinking `pending` (derived as\n`snapshots` minus `open`), the signal a live table actually reads. Misuse the types don't\nprevent, not a supported no-op.\n\nThe rollback verbs (`captureEdit` / `releaseEdit` / `revertEdit`) live in\n`optimistic-mutations.ts` and work under either composition.",
+      "members": [
+        {
+          "name": "insert",
+          "type": "NoInfer<TRow>",
+          "optional": true,
+          "doc": "Adds this row to `data` before opening it, so the blank-row-add flow is one call. No-ops if\nits id is already taken."
+        },
+        {
+          "name": "at",
+          "type": "number",
+          "optional": true,
+          "doc": "`Array.prototype.splice(at, 0, row)` semantics for `insert`, clamped."
+        }
+      ],
+      "related": ["withRowEdit"]
+    },
+    {
+      "name": "ClusterSummary",
+      "kind": "interface",
+      "area": "core",
+      "importPath": "@ngp/table",
+      "signature": "export interface ClusterSummary<TRow> {\n    readonly columnId: string;\n    readonly key: GroupKey;\n    readonly rows: readonly TRow[];\n}",
+      "summary": "What `when` judges: a built cluster's own contents, before admission is decided.",
+      "members": [
+        {
+          "name": "columnId",
+          "type": "string",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "key",
+          "type": "GroupKey",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "rows",
+          "type": "readonly TRow[]",
+          "optional": false,
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "ColumnBuilder",
+      "kind": "interface",
+      "area": "core",
+      "importPath": "@ngp/table",
+      "signature": "export interface ColumnBuilder<TRow> {\n    <K extends string, V>(id: K, opts: Presentation & {\n        accessor: (row: TRow) => V;\n    }): ColumnDecl<TRow, K, V>;\n    <K extends string>(id: K, opts?: Presentation): ColumnDecl<TRow, K, K extends keyof TRow ? TRow[K] : unknown>;\n    from<K extends string, V>(decl: ColumnDecl<TRow, string, unknown>, opts: Presentation & {\n        id?: K;\n        accessor?: (row: TRow) => V;\n    }): ColumnDecl<TRow, K, V>;\n}",
+      "summary": "Builder handed to `createColumns(data, build)`'s `build` callback.",
+      "members": [
+        {
+          "name": "from",
+          "type": "<K extends string, V>(decl: ColumnDecl<TRow, string, unknown>, opts: Presentation & {\n    id?: K;\n    accessor?: (row: TRow) => V;\n}): ColumnDecl<TRow, K, V>",
+          "optional": false,
+          "doc": "Re-declares `decl` under a new id/accessor/presentation. Returns a fresh declaration —\n`decl` itself is untouched."
+        }
+      ]
+    },
+    {
+      "name": "ColumnDecl",
+      "kind": "interface",
+      "area": "core",
+      "importPath": "@ngp/table",
+      "signature": "export interface ColumnDecl<TRow, K extends string, V> {\n    readonly [COLUMN_DECL]: true;\n    readonly id: K;\n    readonly label?: string;\n    readonly visible?: boolean;\n    readonly accessor?: (row: TRow) => V;\n}",
+      "summary": "A single column declaration minted by `createColumns()`'s `col()` builder. Not hand-built —\nthe brand member has no runtime counterpart.",
+      "members": [
+        {
+          "name": "id",
+          "type": "K",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "optional": true,
+          "doc": ""
+        },
+        {
+          "name": "visible",
+          "type": "boolean",
+          "optional": true,
+          "doc": ""
+        },
+        {
+          "name": "accessor",
+          "type": "(row: TRow) => V",
+          "optional": true,
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "ColumnDef",
+      "kind": "interface",
+      "area": "core",
+      "importPath": "@ngp/table",
+      "signature": "export interface ColumnDef<TRow = unknown, TId extends string = string> {\n    id: TId;\n    accessor: (row: TRow) => unknown;\n    visible: boolean;\n    order: number;\n    label: string;\n    meta?: ReadonlyMap<ColumnMetaKey<unknown>, unknown>;\n}",
+      "summary": "",
+      "members": [
+        {
+          "name": "id",
+          "type": "TId",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "accessor",
+          "type": "(row: TRow) => unknown",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "visible",
+          "type": "boolean",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "order",
+          "type": "number",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "meta",
+          "type": "ReadonlyMap<ColumnMetaKey<unknown>, unknown>",
+          "optional": true,
+          "doc": "Consumer-registered side-channel data, keyed by `ColumnMetaKey<T>` identity; never read\nby the engine. Read via `readColumnMeta()`, written via `metadata()`."
+        }
+      ]
+    },
+    {
+      "name": "ColumnDefInput",
+      "kind": "type",
+      "area": "core",
+      "importPath": "@ngp/table",
+      "signature": "export type ColumnDefInput<TRow = unknown, TId extends string = string> = Pick<ColumnDef<TRow, TId>, 'id'> & Partial<Omit<ColumnDef<TRow, TId>, 'id'>>;",
+      "summary": "Sparse column shape that `resolveColumnDefs` resolves to a full `ColumnDef`. Only `id` is\nrequired — `accessor`, `visible`, `order` and `label` default to `(row) => row[id]`, `true`,\nthe array index, and `id`.",
+      "members": [
+        {
+          "name": "id",
+          "type": "TId",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "accessor",
+          "type": "(row: TRow) => unknown",
+          "optional": true,
+          "doc": ""
+        },
+        {
+          "name": "visible",
+          "type": "boolean",
+          "optional": true,
+          "doc": ""
+        },
+        {
+          "name": "order",
+          "type": "number",
+          "optional": true,
+          "doc": ""
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "optional": true,
+          "doc": ""
+        },
+        {
+          "name": "meta",
+          "type": "ReadonlyMap<ColumnMetaKey<unknown>, unknown>",
+          "optional": true,
+          "doc": "Consumer-registered side-channel data, keyed by `ColumnMetaKey<T>` identity; never read\nby the engine. Read via `readColumnMeta()`, written via `metadata()`."
+        }
+      ]
+    },
+    {
+      "name": "ColumnHandle",
+      "kind": "interface",
+      "area": "column",
+      "importPath": "@ngp/table",
+      "signature": "export interface ColumnHandle<TRow, K extends string = string, TRule = ColumnRule<TRow>> {\n    readonly id: K;\n    readonly [PATH_RECORDER]: PathRecorder<TRow, TRule>;\n}",
+      "summary": "",
+      "members": [
+        {
+          "name": "id",
+          "type": "K",
+          "optional": false,
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "ColumnIdIn",
+      "kind": "type",
+      "area": "core",
+      "importPath": "@ngp/table",
+      "signature": "export type ColumnIdIn<TValues extends ColumnValueMap> = keyof TValues & string;",
+      "summary": "The declared column-id union carried by a value map — `string` for the default\n`Record<string, unknown>`."
+    },
+    {
+      "name": "ColumnMetaKey",
+      "kind": "interface",
+      "area": "column",
+      "importPath": "@ngp/table",
+      "signature": "export interface ColumnMetaKey<T> {\n    readonly kind: 'column-meta-key';\n    readonly _type?: T;\n}",
+      "summary": "Unique typed key for a consumer-registered column metadata entry — object identity is the\nkey; `_type` is a phantom carrier so `T` flows through `metadata()`/`readColumnMeta()` at\ncompile time only.",
+      "members": [
+        {
+          "name": "kind",
+          "type": "'column-meta-key'",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "_type",
+          "type": "T",
+          "optional": true,
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "ColumnRule",
+      "kind": "type",
+      "area": "column",
+      "importPath": "@ngp/table",
+      "signature": "export type ColumnRule<TRow> = MetadataRule<TRow> | MetadataAsyncRule<TRow>;",
+      "summary": ""
+    },
+    {
+      "name": "ColumnRuleContext",
+      "kind": "interface",
+      "area": "column",
+      "importPath": "@ngp/table",
+      "signature": "export interface ColumnRuleContext<TRow> {\n    readonly columns: () => ColumnDef<TRow>[];\n    stateOf<K extends string>(handle: ColumnHandle<TRow, K, unknown>): Pick<ColumnDef<TRow>, 'visible' | 'label' | 'meta'>;\n}",
+      "summary": "Read-only reactive context handed to a rule's `when`/`params` callback.",
+      "members": [
+        {
+          "name": "columns",
+          "type": "() => ColumnDef<TRow>[]",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "stateOf",
+          "type": "<K extends string>(handle: ColumnHandle<TRow, K, unknown>): Pick<ColumnDef<TRow>, 'visible' | 'label' | 'meta'>",
+          "optional": false,
+          "doc": "Another column's current declared state, named by handle instead of a string-keyed lookup."
+        }
+      ]
+    },
+    {
+      "name": "ColumnRuleEntry",
+      "kind": "interface",
+      "area": "engine",
+      "importPath": "@ngp/table",
+      "signature": "export interface ColumnRuleEntry<TRow = unknown> {\n    readonly columnId: string;\n    readonly key: ColumnMetaKey<unknown>;\n    readonly result: Signal<unknown>;\n}",
+      "summary": "One rule's contribution to the fold: which column and metadata key it targets, and a live\nsignal of its current result. `undefined` means the rule hasn't resolved (e.g. an async rule\nbefore first resolution) and contributes nothing.",
+      "members": [
+        {
+          "name": "columnId",
+          "type": "string",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "key",
+          "type": "ColumnMetaKey<unknown>",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "result",
+          "type": "Signal<unknown>",
+          "optional": false,
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "ColumnRuleRegistry",
+      "kind": "type",
+      "area": "engine",
+      "importPath": "@ngp/table",
+      "signature": "export type ColumnRuleRegistry<TRow = unknown> = readonly ColumnRuleEntry<TRow>[];",
+      "summary": "The full set of registered rule entries a table folds over. Static for the table's lifetime —\nonly the entries' `result` signals and the `columns` they're folded against change."
+    },
+    {
+      "name": "ColumnSchema",
+      "kind": "interface",
+      "area": "column",
+      "importPath": "@ngp/table",
+      "signature": "export interface ColumnSchema<TRow> {\n    readonly kind: 'column-schema';\n    readonly rules: readonly ColumnRule<TRow>[];\n}",
+      "summary": "Opaque, compiled form of a schema fn — the standalone-reuse value.",
+      "members": [
+        {
+          "name": "kind",
+          "type": "'column-schema'",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "rules",
+          "type": "readonly ColumnRule<TRow>[]",
+          "optional": false,
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "ColumnSet",
+      "kind": "interface",
+      "area": "core",
+      "importPath": "@ngp/table",
+      "signature": "export interface ColumnSet<TRow, TCols extends readonly ColumnDecl<TRow, string, unknown>[]> {\n    readonly columns: TCols;\n    readonly rules: readonly ColumnRule<TRow>[];\n}",
+      "summary": "`createColumns()`'s return: the declared columns plus any rules their schema recorded.",
+      "members": [
+        {
+          "name": "columns",
+          "type": "TCols",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "rules",
+          "type": "readonly ColumnRule<TRow>[]",
+          "optional": false,
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "ColumnValueMap",
+      "kind": "type",
+      "area": "core",
+      "importPath": "@ngp/table",
+      "signature": "export type ColumnValueMap = Record<string, unknown>;",
+      "summary": "The declared column-id → value map a table's columns derive."
+    },
+    {
+      "name": "ColumnValues",
+      "kind": "type",
+      "area": "core",
+      "importPath": "@ngp/table",
+      "signature": "export type ColumnValues<TRow, TCols extends readonly ColumnDefInput<any, string>[]> = {\n    [C in TCols[number] as C['id']]: C extends ColumnDecl<any, string, infer V> ? V : C extends {\n        accessor: (row: any) => infer V;\n    } ? V : C['id'] extends keyof TRow ? TRow[C['id']] : unknown;\n};",
+      "summary": "Maps each declared column id to its resolved value type: a `ColumnDecl`'s own `V`, else an\ninferred `accessor` return, else `TRow[id]` (the engine's documented default accessor)."
+    },
+    {
+      "name": "ColumnWrite",
+      "kind": "type",
+      "area": "core",
+      "importPath": "@ngp/table",
+      "signature": "export type ColumnWrite<TRow = unknown, TId extends string = string> = Pick<ColumnDef<TRow, TId>, 'id'> & Presentation & Partial<Pick<ColumnDef<TRow, TId>, 'accessor'>>;",
+      "summary": "One column in a `setColumns()` write — the same fields `col()` accepts.",
+      "members": [
+        {
+          "name": "id",
+          "type": "TId",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "optional": true,
+          "doc": ""
+        },
+        {
+          "name": "visible",
+          "type": "boolean",
+          "optional": true,
+          "doc": ""
+        },
+        {
+          "name": "accessor",
+          "type": "(row: TRow) => unknown",
+          "optional": true,
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "ColumnsPath",
+      "kind": "type",
+      "area": "column",
+      "importPath": "@ngp/table",
+      "signature": "export type ColumnsPath<TRow, TId extends string, TRule = ColumnRule<TRow>> = {\n    readonly [K in TId]: ColumnHandle<TRow, K, TRule>;\n};",
+      "summary": "Structural proxy — the `get` trap fabricates a `ColumnHandle<TRow, K, TRule>` for any string\nproperty accessed; typing is purely compile-time. Keyed by `TId` — the ids declared in\n`TableConfig.columns`, not `keyof TRow` — so a derived column (id absent from `TRow`) is\nnameable too."
+    },
+    {
+      "name": "ColumnsSchemaFn",
+      "kind": "type",
+      "area": "column",
+      "importPath": "@ngp/table",
+      "signature": "export type ColumnsSchemaFn<TRow, TId extends string = string> = (path: ColumnsPath<TRow, TId>) => void;",
+      "summary": ""
+    },
+    {
+      "name": "ColumnsUpdater",
+      "kind": "type",
+      "area": "core",
+      "importPath": "@ngp/table",
+      "signature": "export type ColumnsUpdater<TRow, TId extends string = string> = (columns: ColumnDef<TRow, TId>[]) => ColumnDef<TRow, TId>[];",
+      "summary": ""
+    },
+    {
+      "name": "DerivedDict",
+      "kind": "type",
+      "area": "core",
+      "importPath": "@ngp/table",
+      "signature": "export type DerivedDict = Record<string, Signal<unknown>>;",
+      "summary": ""
+    },
+    {
+      "name": "EditingState",
+      "kind": "interface",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "export interface EditingState<TRow> {\n    readonly snapshots: SnapshotMap<TRow>;\n    readonly open: ReadonlySet<RowId>;\n    readonly unconfirmed: ReadonlySet<RowId>;\n}",
+      "summary": "What an editing updater reads and writes. Three orthogonal facts, not copies of one another:\n`snapshots` is *what a rollback restores*, `open` is *which rows show inputs*, `unconfirmed` is\n*which client ids the server has never acknowledged*. `pending`/`pendingOps` are derived from\n`snapshots` and `open` together, never stored.\n\nOwnership splits without splitting the shape — `withOptimistic()` writes `snapshots` and\n`unconfirmed`, leaving `open` permanently empty; `withRowEdit()` writes all three.",
+      "members": [
+        {
+          "name": "snapshots",
+          "type": "SnapshotMap<TRow>",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "open",
+          "type": "ReadonlySet<RowId>",
+          "optional": false,
+          "doc": "Rows currently open. Always a subset of `snapshots`' keys — every updater preserves that,\nand `pending` (`snapshots` minus `open`) depends on it."
+        },
+        {
+          "name": "unconfirmed",
+          "type": "ReadonlySet<RowId>",
+          "optional": false,
+          "doc": "Client ids the server never acknowledged. Outlives a restore point: a failed create's\n`revertEdit` spends the snapshot, but the row must still POST on retry."
+        }
+      ],
+      "related": ["withOptimistic"]
+    },
+    {
+      "name": "EditingUpdater",
+      "kind": "type",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "export type EditingUpdater<TRow> = (state: EditingState<TRow>, ctx: EditingUpdaterContext<TRow>) => EditingState<TRow>;",
+      "summary": "",
+      "related": ["withOptimistic"]
+    },
+    {
+      "name": "EditingUpdaterContext",
+      "kind": "interface",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "export interface EditingUpdaterContext<TRow> {\n    readonly data: TRow[];\n    readonly trackBy: TrackByFn<TRow>;\n    writeData(rows: TRow[]): void;\n    readonly indexById: ReadonlyMap<RowId, number>;\n}",
+      "summary": "",
+      "members": [
+        {
+          "name": "data",
+          "type": "TRow[]",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "trackBy",
+          "type": "TrackByFn<TRow>",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "writeData",
+          "type": "(rows: TRow[]): void",
+          "optional": false,
+          "doc": "Restoring/removing a row is one write, not two calls to `table.value.update(...)`."
+        },
+        {
+          "name": "indexById",
+          "type": "ReadonlyMap<RowId, number>",
+          "optional": false,
+          "doc": "O(1) id -> index lookup, mirroring `RowUpdaterContext`. Resolved against `data` at read\ntime — stale after a `writeData` earlier in the same updater, which is exactly what\n`resolveIndex`'s linear-scan fallback exists for."
+        }
+      ],
+      "related": ["withOptimistic"]
+    },
+    {
+      "name": "ExpansionChange",
+      "kind": "interface",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "export interface ExpansionChange {\n    readonly added: readonly RowId[];\n    readonly removed: readonly RowId[];\n}",
+      "summary": "The full symmetric diff of one `changed` write — every id added or removed together.",
+      "members": [
+        {
+          "name": "added",
+          "type": "readonly RowId[]",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "removed",
+          "type": "readonly RowId[]",
+          "optional": false,
+          "doc": ""
+        }
+      ],
+      "related": ["withExpansion", "withTree"]
+    },
+    {
+      "name": "ExpansionMembers",
+      "kind": "interface",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "export interface ExpansionMembers {\n    readonly expansion: ExpansionSlice;\n}",
+      "summary": "",
+      "members": [
+        {
+          "name": "expansion",
+          "type": "ExpansionSlice",
+          "optional": false,
+          "doc": ""
+        }
+      ],
+      "related": ["withExpansion"]
+    },
+    {
+      "name": "ExpansionWriteOptions",
+      "kind": "interface",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "export interface ExpansionWriteOptions {\n    emitEvent?: boolean;\n}",
+      "summary": "",
+      "members": [
+        {
+          "name": "emitEvent",
+          "type": "boolean",
+          "optional": true,
+          "doc": "`false` suppresses `changed` emissions for this write — restore, server sync."
+        }
+      ],
+      "related": ["withExpansion"]
+    },
+    {
+      "name": "Feature",
+      "kind": "interface",
+      "area": "engine",
+      "importPath": "@ngp/table",
+      "signature": "export interface Feature<In extends Shape, Out extends object> {\n    (input: In, ctx: StageContext<RowOf<In>>): TableFeatureSpec<RowOf<In>, Out>;\n    readonly displayName?: string;\n}",
+      "summary": "A composable feature: a function of the store built so far. Row type recovered as `RowOf<In>`.",
+      "members": [
+        {
+          "name": "displayName",
+          "type": "string",
+          "optional": true,
+          "doc": "Shown in collision messages after the argument position, e.g. `feature 3 (withComputed)`."
+        }
+      ]
+    },
+    {
+      "name": "FilterNode",
+      "kind": "interface",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "export interface FilterNode<TCriterion> {\n    value: WritableSignal<TCriterion>;\n    criterion(): TCriterion | undefined;\n    isActive(): boolean;\n    reset(value?: TCriterion | null): void;\n    dirty(): boolean;\n}",
+      "summary": "One filter's reactive state — `criterion()` returns `undefined` when empty; the root's\n`criteria()` composes active filters, empties omitted.",
+      "members": [
+        {
+          "name": "value",
+          "type": "WritableSignal<TCriterion>",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "criterion",
+          "type": "(): TCriterion | undefined",
+          "optional": false,
+          "doc": "The effective criterion — what the engine applies, or `undefined` when this filter is inert."
+        },
+        {
+          "name": "isActive",
+          "type": "(): boolean",
+          "optional": false,
+          "doc": "Whether this filter currently narrows. The same gate `criterion()` reads, as a boolean."
+        },
+        {
+          "name": "reset",
+          "type": "(value?: TCriterion | null): void",
+          "optional": false,
+          "doc": "`reset()` reverts to `source` (or empty with no source). `reset(null)` is a sentinel for\nthe empty value, not the literal — write literal `null` via `value.set(null)`."
+        },
+        {
+          "name": "dirty",
+          "type": "(): boolean",
+          "optional": false,
+          "doc": ""
+        }
+      ],
+      "related": ["withFiltering"]
+    },
+    {
+      "name": "FilterOptions",
+      "kind": "interface",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "export interface FilterOptions<TSource = unknown, TRow = unknown> {\n    readonly source?: () => TSource;\n    readonly emptyValue?: TSource;\n    readonly isEmpty?: (criterion: NoInfer<TSource>) => boolean;\n    readonly when?: (ctx: FilterValueOfContext<TRow>) => boolean;\n}",
+      "summary": "Per-filter override: editable default (`source`), extra/total emptiness\n(`emptyValue`/`isEmpty`), gating (`when`).",
+      "members": [
+        {
+          "name": "source",
+          "type": "() => TSource",
+          "optional": true,
+          "doc": ""
+        },
+        {
+          "name": "emptyValue",
+          "type": "TSource",
+          "optional": true,
+          "doc": "Extra empty criterion: joins the rule's own empty set and seeds `reset(null)`/the initial\nvalue. `isEmpty` replaces the check instead of extending it; with neither, the rule's own\nempty check holds."
+        },
+        {
+          "name": "isEmpty",
+          "type": "(criterion: NoInfer<TSource>) => boolean",
+          "optional": true,
+          "doc": "Total emptiness override — the only way to subtract from the rule's empty set. Wins over\nthe rule's own check and over `emptyValue`."
+        },
+        {
+          "name": "when",
+          "type": "(ctx: FilterValueOfContext<TRow>) => boolean",
+          "optional": true,
+          "doc": "Gated off: `criterion()` and `isActive()` go dark. `value` and `reset` do not."
+        }
+      ],
+      "related": ["withFiltering"]
+    },
+    {
+      "name": "FilteringMembers",
+      "kind": "interface",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "export interface FilteringMembers<TRow, TState extends Record<string, unknown>> {\n    readonly filters: Filters<TRow, TState>;\n}",
+      "summary": "",
+      "members": [
+        {
+          "name": "filters",
+          "type": "Filters<TRow, TState>",
+          "optional": false,
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "Filters",
+      "kind": "type",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "export type Filters<TRow, TState extends Record<string, unknown>> = (() => FiltersRoot<TRow, TState>) & {\n    readonly [K in keyof TState]: () => FilterNode<TState[K]>;\n};",
+      "summary": "Callable + indexable: calling reads root state, property access reaches a child filter\nnode.",
+      "related": ["withFiltering"]
+    },
+    {
+      "name": "FiltersPath",
+      "kind": "type",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "export type FiltersPath<TRow, TValues extends ColumnValueMap> = {\n    readonly [K in ColumnIdIn<TValues>]: FilterHandle<TRow, K, TValues[K]>;\n};",
+      "summary": "Structural `path` proxy for a filters schema function — a property access fabricates a\n`FilterHandle` per declared column id, typed to that column's resolved value. An inline\nschema (`withFiltering({ schema })`) infers `TValues` from the composed columns; a schema\nwritten as its own variable spells it explicitly:\n`FiltersPath<Row, ColumnValues<Row, typeof set.columns>>`.",
+      "related": ["withFiltering"]
+    },
+    {
+      "name": "FocusMoveOptions",
+      "kind": "interface",
+      "area": "core",
+      "importPath": "@ngp/table",
+      "signature": "export interface FocusMoveOptions {\n    readonly focusElement?: boolean;\n}",
+      "summary": "",
+      "members": [
+        {
+          "name": "focusElement",
+          "type": "boolean",
+          "optional": true,
+          "doc": "Also move DOM focus, even when focus is outside the grid."
+        }
+      ]
+    },
+    {
+      "name": "FocusTarget",
+      "kind": "type",
+      "area": "core",
+      "importPath": "@ngp/table",
+      "signature": "export type FocusTarget<TCol extends string = string> = {\n    readonly area: 'header';\n    readonly columnId: TCol;\n} | {\n    readonly area: 'body';\n    readonly rowId: RowId;\n    readonly columnId: TCol | null;\n} | {\n    readonly area: 'panel';\n    readonly rowId: RowId;\n};",
+      "summary": "A position the grid's roving focus can rest on."
+    },
+    {
+      "name": "GroupAggregateRule",
+      "kind": "interface",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "export interface GroupAggregateRule<TRow = unknown> {\n    readonly kind: 'grouping-aggregate';\n    readonly columnId: string;\n    readonly aggregateFn: (rows: TRow[]) => unknown;\n}",
+      "summary": "One `aggregate(path.x, aggregateFn)` declaration — computes one\nsummary value per cluster per column, over that cluster's own leaves at\nevery depth.",
+      "members": [
+        {
+          "name": "kind",
+          "type": "'grouping-aggregate'",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "columnId",
+          "type": "string",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "aggregateFn",
+          "type": "(rows: TRow[]) => unknown",
+          "optional": false,
+          "doc": ""
+        }
+      ],
+      "related": ["withGrouping"]
+    },
+    {
+      "name": "GroupKey",
+      "kind": "type",
+      "area": "core",
+      "importPath": "@ngp/table",
+      "signature": "export type GroupKey = unknown;",
+      "summary": "A group's raw clustering value, opaque to consumers."
+    },
+    {
+      "name": "GroupOrder",
+      "kind": "type",
+      "area": "core",
+      "importPath": "@ngp/table",
+      "signature": "export type GroupOrder<TRow> = (a: GroupSummary<TRow>, b: GroupSummary<TRow>) => number;",
+      "summary": "Compares two sibling clusters from the same level, after admission is decided — see\n`GroupSummary.admitted`."
+    },
+    {
+      "name": "GroupSummary",
+      "kind": "interface",
+      "area": "core",
+      "importPath": "@ngp/table",
+      "signature": "export interface GroupSummary<TRow> extends ClusterSummary<TRow> {\n    readonly admitted: boolean;\n}",
+      "summary": "A cluster after admission is decided. `admitted: false` ⇒ it emits flat, with no header.",
+      "members": [
+        {
+          "name": "admitted",
+          "type": "boolean",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "columnId",
+          "type": "string",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "key",
+          "type": "GroupKey",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "rows",
+          "type": "readonly TRow[]",
+          "optional": false,
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "GroupWhen",
+      "kind": "type",
+      "area": "core",
+      "importPath": "@ngp/table",
+      "signature": "export type GroupWhen<TRow> = (cluster: ClusterSummary<TRow>, ctx: ValueOfContext<TRow>) => boolean;",
+      "summary": ""
+    },
+    {
+      "name": "GroupingAsyncOpts",
+      "kind": "interface",
+      "area": "rule",
+      "importPath": "@ngp/table",
+      "signature": "export interface GroupingAsyncOpts<TRow, K extends string, TParams, TResult> {\n    params: () => TParams | undefined;\n    factory: (params: Signal<TParams | undefined>) => Resource<TResult | undefined>;\n    onSuccess: (result: TResult) => boolean;\n    onError: (error: unknown) => boolean;\n    when?: GroupWhen<TRow>;\n}",
+      "summary": "Resource-backed grouping declaration — the rule owns fetching/re-querying.\n`onError` is required so an errored resource always yields an explicit boolean, never silent\nabstention; `when` gates admission for this column only.",
+      "members": [
+        {
+          "name": "params",
+          "type": "() => TParams | undefined",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "factory",
+          "type": "(params: Signal<TParams | undefined>) => Resource<TResult | undefined>",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "onSuccess",
+          "type": "(result: TResult) => boolean",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "onError",
+          "type": "(error: unknown) => boolean",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "when",
+          "type": "GroupWhen<TRow>",
+          "optional": true,
+          "doc": ""
+        }
+      ],
+      "related": ["withGrouping"]
+    },
+    {
+      "name": "GroupingAsyncRule",
+      "kind": "interface",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "export interface GroupingAsyncRule<TRow = unknown, TParams = unknown, TResult = unknown> {\n    readonly kind: 'grouping-async';\n    readonly columnId: string;\n    readonly params: () => TParams | undefined;\n    factory(params: Signal<TParams | undefined>): Resource<TResult | undefined>;\n    onSuccess(result: TResult): boolean;\n    readonly onError: (error: unknown) => boolean;\n    readonly when?: GroupWhen<TRow>;\n}",
+      "summary": "Resource-backed counterpart to `GroupingRule` — owns fetching (`params`/`factory`); both\n`onSuccess`/`onError` are required. `factory` returns `Resource<T>`, not `ResourceRef<T>` —\nthis rule only reads `.status()`/`.value()`/`.error()`, never mutates.",
+      "members": [
+        {
+          "name": "kind",
+          "type": "'grouping-async'",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "columnId",
+          "type": "string",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "params",
+          "type": "() => TParams | undefined",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "factory",
+          "type": "(params: Signal<TParams | undefined>): Resource<TResult | undefined>",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "onSuccess",
+          "type": "(result: TResult): boolean",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "onError",
+          "type": "(error: unknown) => boolean",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "when",
+          "type": "GroupWhen<TRow>",
+          "optional": true,
+          "doc": "Admission for this column only, AND'd with the table-wide `when`."
+        }
+      ],
+      "related": ["withGrouping"]
+    },
+    {
+      "name": "GroupingLevel",
+      "kind": "interface",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "export interface GroupingLevel<TId extends string = string> {\n    readonly columnId: TId;\n    readonly label?: string;\n}",
+      "summary": "One `initial` entry — static level config: which column, and its display label.\nResolves explicit `label`, else falls back to the matching column's own `label`.",
+      "members": [
+        {
+          "name": "columnId",
+          "type": "TId",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "optional": true,
+          "doc": ""
+        }
+      ],
+      "related": ["withGrouping"]
+    },
+    {
+      "name": "GroupingMembers",
+      "kind": "interface",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "export interface GroupingMembers<TRow> {\n    readonly grouping: WritableView<string[], GroupingUpdater<TRow>>;\n    readonly rowsOf: (group: RenderRow<TRow>) => readonly TRow[];\n    readonly groupIds: Signal<RowId[]>;\n    readonly groupingLevels: Signal<ColumnDef<TRow>[]>;\n    readonly isGroupedBy: (columnId: string) => boolean;\n}",
+      "summary": "",
+      "members": [
+        {
+          "name": "grouping",
+          "type": "WritableView<string[], GroupingUpdater<TRow>>",
+          "optional": false,
+          "doc": "Reads the *applied* levels — the declared prefix with at least one admitted cluster; a level\n`when` rejects entirely is absent here even while it stays declared. Writes the *declared*\nset via `.update()`, so a gated-off level survives a round-trip instead of being dropped."
+        },
+        {
+          "name": "rowsOf",
+          "type": "(group: RenderRow<TRow>) => readonly TRow[]",
+          "optional": false,
+          "doc": "Leaf rows beneath a group header, at any depth — post-filter by construction, since\n`filter` precedes `group` in `PIPELINE_ANCHORS`. Resolved by `group.id`, so a header from an\nearlier render pass still works; a group that no longer exists returns `[]`. Reads\n`input.rows()` (pipeline output), independent of collapse/expand state."
+        },
+        {
+          "name": "groupIds",
+          "type": "Signal<RowId[]>",
+          "optional": false,
+          "doc": "Every group header id that exists in the data, at every level, collapse-independent —\nderives from the cluster tree, not `renderRows()`. `[]` when ungrouped. Feeds\n`table.tree.expand(table.groupIds())`."
+        },
+        {
+          "name": "groupingLevels",
+          "type": "Signal<ColumnDef<TRow>[]>",
+          "optional": false,
+          "doc": "Current *applied* grouping levels as `ColumnDef`s, outermost first — the inverse of\n`isGroupedBy`. A level `when` rejects entirely is omitted here. If a level's column was\nremoved via `setColumns()` after being applied, it's also omitted and reported once per\nevaluation. `[]` when ungrouped."
+        },
+        {
+          "name": "isGroupedBy",
+          "type": "(columnId: string) => boolean",
+          "optional": false,
+          "doc": "O(1) membership check for one column against the *applied* levels, backed by a set derived\nalongside `groupingLevels` — a toggle row over N columns stays O(N). `false` for an unknown\ncolumn id or a level `when` rejects entirely, never a throw."
+        }
+      ],
+      "related": ["withGrouping"]
+    },
+    {
+      "name": "GroupingRule",
+      "kind": "interface",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "export interface GroupingRule<TRow = unknown> {\n    readonly kind: 'grouping';\n    readonly columnId: string;\n    readonly enable?: () => boolean | undefined;\n    readonly when?: GroupWhen<TRow>;\n}",
+      "summary": "One `grouping()` declaration — `enable` contributes level activation,\n`when` gates per-column admission. See field docs for the abstain-vs-inactive distinction.",
+      "members": [
+        {
+          "name": "kind",
+          "type": "'grouping'",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "columnId",
+          "type": "string",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "enable",
+          "type": "() => boolean | undefined",
+          "optional": true,
+          "doc": "Omit to carry only `when` (no activation contribution). Present-and-`undefined` (pending)\nstill makes the whole rule set abstain."
+        },
+        {
+          "name": "when",
+          "type": "GroupWhen<TRow>",
+          "optional": true,
+          "doc": "Admission for this column only, AND'd with the table-wide `when`."
+        }
+      ],
+      "related": ["withGrouping"]
+    },
+    {
+      "name": "GroupingSchemaFn",
+      "kind": "type",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "export type GroupingSchemaFn<TRow, TValues extends ColumnValueMap> = (path: GroupingPath<TRow, TValues>) => void;",
+      "summary": "Schema fn passed as `WithGroupingConfig.schema`.",
+      "related": ["withGrouping"]
+    },
+    {
+      "name": "GroupingUpdater",
+      "kind": "type",
+      "area": "core",
+      "importPath": "@ngp/table",
+      "signature": "export type GroupingUpdater<TRow> = (grouping: string[]) => string[];",
+      "summary": ""
+    },
+    {
+      "name": "NGP_TABLE_ROW",
+      "kind": "token",
+      "area": "directive",
+      "importPath": "@ngp/table",
+      "signature": "const NGP_TABLE_ROW: InjectionToken<NgpTableRowDirective<unknown>>",
+      "summary": "Injects the ancestor `ngpTableRow` directive."
+    },
+    {
+      "name": "NGP_TABLE_ROW_MOVE",
+      "kind": "token",
+      "area": "directive",
+      "importPath": "@ngp/table",
+      "signature": "const NGP_TABLE_ROW_MOVE: InjectionToken<NgpTableRowMoveDirective<unknown>>",
+      "summary": "Injects the `ngpTableRowMove` directive, when the table opts into row animation."
+    },
+    {
+      "name": "NGP_TABLE_STORE",
+      "kind": "token",
+      "area": "directive",
+      "importPath": "@ngp/table",
+      "signature": "const NGP_TABLE_STORE: InjectionToken<NgpTableDirective<unknown, ColumnValueMap>>",
+      "summary": "Injects the ancestor `ngpTable` directive."
+    },
+    {
+      "name": "NgpTableCellDirective",
+      "kind": "directive",
+      "area": "directive",
+      "importPath": "@ngp/table",
+      "signature": "class NgpTableCellDirective",
+      "summary": "Marks a `<td>` or `<div>` as a grid body cell and makes it a roving-tabindex stop.",
+      "remarks": "Sets `role=\"gridcell\"` and `aria-colindex`. Only the active cell is a Tab stop. In a group\nheader row, put it on the one full-width cell (`colspan`); that cell is the group's stop.\nIn a treegrid, the group cell carries `aria-expanded`, and → expands and ← collapses the\nfocused group (swapped under RTL), and Enter toggles it.",
+      "examples": [
+        {
+          "lang": "html",
+          "code": "@for (column of table.renderColumns(); track column.id) {\n  <td [ngpTableCell]=\"$index\">{{ row.cells[column.id] }}</td>\n}"
+        }
+      ],
+      "selector": "td[ngpTableCell], div[ngpTableCell]",
+      "inputs": [
+        {
+          "name": "ngpTableCell",
+          "type": "number",
+          "required": true,
+          "doc": "The 0-based column position of this cell, bound as the 1-based `aria-colindex`."
+        }
+      ],
+      "outputs": [],
+      "members": []
+    },
+    {
+      "name": "NgpTableDirective",
+      "kind": "directive",
+      "area": "directive",
+      "importPath": "@ngp/table",
+      "signature": "class NgpTableDirective<TRow = unknown, TValues extends ColumnValueMap = ColumnValueMap>",
+      "summary": "Binds a `createTable()` store to a native `<table>` or `<div>` grid host.",
+      "remarks": "Provides the store, a panel registry and a focus registry to the row, cell and panel\ndirectives inside it. Sets `role=\"grid\"` (`treegrid` when the store composes `withTree()`),\n`aria-rowcount` and `aria-colcount`, and moves focus with the arrow, Home, End and page keys.\nIn a treegrid a whole row is a focus target.",
+      "examples": [
+        {
+          "lang": "html",
+          "code": "<table [ngpTable]=\"table\"></table>"
+        }
+      ],
+      "selector": "table[ngpTable], div[ngpTable]",
+      "inputs": [
+        {
+          "name": "ngpTable",
+          "type": "TableStore<TRow, TValues>",
+          "required": true,
+          "doc": "The table store this host renders."
+        }
+      ],
+      "outputs": [],
+      "members": [
+        {
+          "name": "isTreegrid",
+          "type": "Signal<boolean>",
+          "optional": false,
+          "doc": "Whether the current store composes `withTree()`. Read from the store, never from row data."
+        },
+        {
+          "name": "ariaRowCount",
+          "type": "Signal<number>",
+          "optional": false,
+          "doc": "The total row count bound to `aria-rowcount`."
+        },
+        {
+          "name": "ariaColCount",
+          "type": "Signal<number>",
+          "optional": false,
+          "doc": "The column count bound to `aria-colcount`."
+        },
+        {
+          "name": "activeTarget",
+          "type": "Signal<FocusTarget | null>",
+          "optional": false,
+          "doc": "The grid position the single Tab stop sits on, or `null` when the grid has no column."
+        },
+        {
+          "name": "isRtl",
+          "type": "(): boolean",
+          "optional": false,
+          "doc": "Whether the host reads right-to-left now. Read per call, so a direction change is followed."
+        }
+      ]
+    },
+    {
+      "name": "NgpTableHeaderCellDirective",
+      "kind": "directive",
+      "area": "directive",
+      "importPath": "@ngp/table",
+      "signature": "class NgpTableHeaderCellDirective",
+      "summary": "Marks a `<th>` or `<div>` as a column header cell and a roving-tabindex stop.",
+      "remarks": "Takes the 0-based column position. Sets `role=\"columnheader\"` and `aria-colindex`; does not\nset `aria-sort`.",
+      "examples": [
+        {
+          "lang": "html",
+          "code": "@for (column of table.renderColumns(); track column.id) {\n  <th [ngpTableHeaderCell]=\"$index\">{{ column.label }}</th>\n}"
+        }
+      ],
+      "selector": "th[ngpTableHeaderCell], div[ngpTableHeaderCell]",
+      "inputs": [
+        {
+          "name": "ngpTableHeaderCell",
+          "type": "number",
+          "required": true,
+          "doc": ""
+        }
+      ],
+      "outputs": [],
+      "members": []
+    },
+    {
+      "name": "NgpTablePanelDirective",
+      "kind": "directive",
+      "area": "directive",
+      "importPath": "@ngp/table",
+      "signature": "class NgpTablePanelDirective",
+      "summary": "Marks an element as the detail panel of one row.",
+      "remarks": "Mints a table-scoped `id` that stays the same across close and reopen, and sets the\n`inert` attribute while the row is closed. Escape inside the panel calls `close()`\nunless the event was already handled. Note: throws in dev mode unless the table\ncomposes `withExpansion()`, and when a second panel registers for the same row.",
+      "examples": [
+        {
+          "lang": "html",
+          "code": "<div [ngpTablePanel]=\"row.id\" role=\"region\"></div>"
+        }
+      ],
+      "selector": "[ngpTablePanel]",
+      "exportAs": "ngpTablePanel",
+      "inputs": [
+        {
+          "name": "ngpTablePanel",
+          "type": "RowId",
+          "required": true,
+          "doc": "Id of the row this element is the detail panel for."
+        }
+      ],
+      "outputs": [],
+      "members": [
+        {
+          "name": "close",
+          "type": "(): void",
+          "optional": false,
+          "doc": "Collapses this panel's row and returns focus to its toggle when focus was inside or lost."
+        }
+      ],
+      "related": ["withExpansion"]
+    },
+    {
+      "name": "NgpTablePanelToggleDirective",
+      "kind": "directive",
+      "area": "directive",
+      "importPath": "@ngp/table",
+      "signature": "class NgpTablePanelToggleDirective",
+      "summary": "Opens and closes its row's detail panel through `table.expansion.toggle()`.",
+      "remarks": "The type is always `button`. Sets `aria-expanded` and `data-expanded` from the table's\nexpansion state, so the button follows a row opened by any other path. Note: throws in dev\nmode unless the table composes `withExpansion()`.",
+      "examples": [
+        {
+          "lang": "html",
+          "code": "<button ngpTablePanelToggle\n  [attr.aria-label]=\"'Details of ' + row.id\">▸</button>"
+        }
+      ],
+      "selector": "button[ngpTablePanelToggle]",
+      "inputs": [],
+      "outputs": [],
+      "members": [],
+      "related": ["withExpansion"]
+    },
+    {
+      "name": "NgpTableRowDirective",
+      "kind": "directive",
+      "area": "directive",
+      "importPath": "@ngp/table",
+      "signature": "class NgpTableRowDirective<TRow = unknown>",
+      "summary": "Marks a `<tr>` or `<div>` as a table row and binds its kind, depth and `aria-rowindex`.",
+      "remarks": "Sets `role=\"row\"` on either host tag. Under a treegrid the row is also a focus target and\ncarries the roving `tabindex`; group rows are not. Registers its element with\n`ngpTableRowMove` when the host table has one.",
+      "examples": [
+        {
+          "lang": "html",
+          "code": "<tr [ngpTableRow]=\"row\">…</tr>"
+        }
+      ],
+      "selector": "tr[ngpTableRow], div[ngpTableRow]",
+      "inputs": [
+        {
+          "name": "ngpTableRow",
+          "type": "RenderRow<TRow>",
+          "required": true,
+          "doc": "The render row this element shows."
+        }
+      ],
+      "outputs": [],
+      "members": [
+        {
+          "name": "rowId",
+          "type": "Signal<RowId>",
+          "optional": false,
+          "doc": "The id of the bound row."
+        },
+        {
+          "name": "isGroupHeader",
+          "type": "Signal<boolean>",
+          "optional": false,
+          "doc": "Whether the bound row is a group header rather than a data row."
+        }
+      ]
+    },
+    {
+      "name": "NgpTableRowMoveDirective",
+      "kind": "directive",
+      "area": "directive",
+      "importPath": "@ngp/table",
+      "signature": "class NgpTableRowMoveDirective<TRow = unknown>",
+      "summary": "Opt-in row reorder animation. Put it on the same element as `ngpTable`.",
+      "remarks": "Does not animate when the user prefers reduced motion.",
+      "examples": [
+        {
+          "lang": "html",
+          "code": "<table [ngpTable]=\"table\" ngpTableRowMove>...</table>"
+        }
+      ],
+      "selector": "table[ngpTableRowMove], div[ngpTableRowMove]",
+      "inputs": [
+        {
+          "name": "flipTiming",
+          "type": "KeyframeAnimationOptions",
+          "required": false,
+          "doc": "Duration, easing and any other Web Animations timing for a row's move."
+        }
+      ],
+      "outputs": [],
+      "members": [
+        {
+          "name": "registerRowElement",
+          "type": "(rowId: RowId, element: HTMLElement): void",
+          "optional": false,
+          "doc": "Registers a row's host element for FLIP offset measurement."
+        },
+        {
+          "name": "unregisterRowElement",
+          "type": "(rowId: RowId, element: HTMLElement): void",
+          "optional": false,
+          "doc": "Unregisters a row's element."
+        }
+      ]
+    },
+    {
+      "name": "NgpTableTreeRowDirective",
+      "kind": "directive",
+      "area": "directive",
+      "importPath": "@ngp/table",
+      "signature": "class NgpTableTreeRowDirective",
+      "summary": "Marks a tree row with presence-only `data-context-row` (ancestor kept for a filter match),\n`data-expandable` (has children) and `data-expanded` (currently open).",
+      "remarks": "Also sets `aria-level` (depth + 1) and, on an expandable non-group row, `aria-expanded` (a\ngroup header's sits on its group cell). With the\nrow itself focused, → expands, ← collapses (swapped under RTL) and Enter toggles an expandable\nrow. Keys from a cell or widget inside the row are left alone.",
+      "examples": [
+        {
+          "lang": "html",
+          "code": "<tr [ngpTableRow]=\"row\" ngpTableTreeRow>…</tr>"
+        }
+      ],
+      "selector": "tr[ngpTableRow][ngpTableTreeRow], div[ngpTableRow][ngpTableTreeRow]",
+      "inputs": [],
+      "outputs": [],
+      "members": [],
+      "related": ["withTree"]
+    },
+    {
+      "name": "NgpTableTreeToggleDirective",
+      "kind": "directive",
+      "area": "directive",
+      "importPath": "@ngp/table",
+      "signature": "class NgpTableTreeToggleDirective",
+      "summary": "Toggles its row's children open or closed through `table.tree.toggle()`.",
+      "remarks": "The type is always `button`, out of the Tab order (`tabindex=\"-1\"`) and hidden from assistive\ntechnology (`aria-hidden=\"true\"`); the row carries `aria-expanded`. Sets `data-expanded`; on a\nleaf row the button is also disabled. Pointer-only: keyboard users expand and collapse through\nthe row. A click toggles the row and moves focus to it, except on a group header with no\n`ngpTableCell`, which has no focus stop. Note: throws in dev mode unless the table composes `withTree()`.",
+      "examples": [
+        {
+          "lang": "html",
+          "code": "<button ngpTableTreeToggle>▸</button>"
+        }
+      ],
+      "selector": "button[ngpTableTreeToggle]",
+      "inputs": [],
+      "outputs": [],
+      "members": [],
+      "related": ["withTree"]
+    },
+    {
+      "name": "OptimisticMembers",
+      "kind": "interface",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "export interface OptimisticMembers<TRow> {\n    readonly editing: WritableView<ReadonlySet<RowId>, EditingUpdater<TRow>>;\n    readonly pending: Signal<ReadonlySet<RowId>>;\n    readonly pendingOps: Signal<ReadonlyMap<RowId, PendingOp>>;\n    readonly unconfirmed: Signal<ReadonlySet<RowId>>;\n}",
+      "summary": "",
+      "members": [
+        {
+          "name": "editing",
+          "type": "WritableView<ReadonlySet<RowId>, EditingUpdater<TRow>>",
+          "optional": false,
+          "doc": "Read: which rows are open for editing — **always empty** unless `withRowEdit()` is composed,\nsince nothing else opens a row. Write: `.update(updater)`, e.g.\n`table.editing.update(captureEdit(id))`. Every updater, including the ones that only touch\nrestore points, is applied through this one view."
+        },
+        {
+          "name": "pending",
+          "type": "Signal<ReadonlySet<RowId>>",
+          "optional": false,
+          "doc": "Rows holding a restore point that is not open — an optimistic save in flight. Derived from\nthe state, so a row can never be open and pending at once. On a live table this is every\nheld restore point, which is exactly the in-flight set."
+        },
+        {
+          "name": "pendingOps",
+          "type": "Signal<ReadonlyMap<RowId, PendingOp>>",
+          "optional": false,
+          "doc": "`pending`, paired with which operation armed each row — the fact a consumer cannot derive\nfrom `pending` alone."
+        },
+        {
+          "name": "unconfirmed",
+          "type": "Signal<ReadonlySet<RowId>>",
+          "optional": false,
+          "doc": "Client ids the server never acknowledged — outlives a restore point, since a failed\ncreate's `revertEdit` spends the snapshot but the row must still POST on retry."
+        }
+      ],
+      "related": ["withOptimistic"]
+    },
+    {
+      "name": "ParentLink",
+      "kind": "type",
+      "area": "engine",
+      "importPath": "@ngp/table",
+      "signature": "export type ParentLink<TRow> = (row: TRow) => RowId | null;",
+      "summary": "Resolves a row's parent id, or `null` for a root row.",
+      "related": ["withTree"]
+    },
+    {
+      "name": "PatchEditOptions",
+      "kind": "interface",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "export interface PatchEditOptions {\n    capture?: 'if-absent' | 'always';\n}",
+      "summary": "Config for `patchEdit` (`optimistic-mutations.ts`).",
+      "members": [
+        {
+          "name": "capture",
+          "type": "'if-absent' | 'always'",
+          "optional": true,
+          "doc": "Default `'if-absent'` — oldest restore point wins, matches `beginEdit`. `'always'`\noverwrites the restore point on every call, matching `captureEdit`."
+        }
+      ],
+      "related": ["withOptimistic"]
+    },
+    {
+      "name": "PendingOp",
+      "kind": "type",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "export type PendingOp = 'create' | 'update' | 'delete';",
+      "summary": "Which CRUD operation armed this restore point. `'delete'` is what `detached` used to mean —\ncaptured by a verb that then removed the row, so removal-pruning must not drop it.",
+      "related": ["withOptimistic"]
+    },
+    {
+      "name": "PipelineStageRegistry",
+      "kind": "interface",
+      "area": "engine",
+      "importPath": "@ngp/table",
+      "signature": "export interface PipelineStageRegistry {\n    filter: true;\n    group: true;\n    sort: true;\n}",
+      "summary": "Pipeline stage names a feature may claim or declare; extend it via `declare module` merging\nto author a new stage.",
+      "members": [
+        {
+          "name": "filter",
+          "type": "true",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "group",
+          "type": "true",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "sort",
+          "type": "true",
+          "optional": false,
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "Presentation",
+      "kind": "interface",
+      "area": "core",
+      "importPath": "@ngp/table",
+      "signature": "export interface Presentation {\n    readonly label?: string;\n    readonly visible?: boolean;\n}",
+      "summary": "Presentation-only column options — no id, no value source.",
+      "members": [
+        {
+          "name": "label",
+          "type": "string",
+          "optional": true,
+          "doc": ""
+        },
+        {
+          "name": "visible",
+          "type": "boolean",
+          "optional": true,
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "ReadonlyStore",
+      "kind": "type",
+      "area": "core",
+      "importPath": "@ngp/table",
+      "signature": "export type ReadonlyStore<S> = {\n    readonly [K in keyof S]: S[K] extends WritableView<infer T, any> ? Signal<T> : S[K];\n};",
+      "summary": "The derive block's parameter — every `WritableView` loses `.update`; everything else\npasses through unchanged."
+    },
+    {
+      "name": "RenderNode",
+      "kind": "interface",
+      "area": "engine",
+      "importPath": "@ngp/table",
+      "signature": "export interface RenderNode<TRow> extends Omit<RenderRow<TRow>, 'depth' | 'index' | 'isExpanded' | 'sourceIndex' | 'parentId' | 'cells' | 'hasChildren' | 'isContextRow'> {\n    readonly hasChildren?: boolean;\n    readonly children: readonly RenderNode<TRow>[];\n}",
+      "summary": "Engine-internal render IR, never exported from `index.ts`. A node states structure, never\n position: `depth`, `parentId`, `index`, `sourceIndex` and `cells` are stamped later. Other\n fields are shared with `RenderRow` by construction.",
+      "members": [
+        {
+          "name": "hasChildren",
+          "type": "boolean",
+          "optional": true,
+          "doc": "Overrides the walk's `children.length > 0` derivation — set `true` for a lazy row\n whose children haven't loaded yet, so its toggle still renders."
+        },
+        {
+          "name": "children",
+          "type": "readonly RenderNode<TRow>[]",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "id",
+          "type": "RowId",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "kind",
+          "type": "RowKind",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "data",
+          "type": "TRow | null",
+          "optional": false,
+          "doc": "The source `TRow`, or `null` for a synthetic `kind: 'group'` row."
+        },
+        {
+          "name": "groupKey",
+          "type": "{\n    columnId: string;\n    value: unknown;\n    label: string;\n}",
+          "optional": true,
+          "doc": "The field, value and resolved label a `group` row was clustered on, so a header can\nrender without parsing the composite `id`. Set only for `kind: 'group'`."
+        },
+        {
+          "name": "aggregates",
+          "type": "Record<string, unknown>",
+          "optional": true,
+          "doc": "Data for a `group` row's template, e.g. output of `withAggregation()`."
+        }
+      ]
+    },
+    {
+      "name": "RenderRow",
+      "kind": "interface",
+      "area": "core",
+      "importPath": "@ngp/table",
+      "signature": "export interface RenderRow<TRow> {\n    readonly id: RowId;\n    readonly depth: number;\n    readonly kind: RowKind;\n    readonly data: TRow | null;\n    readonly index: number;\n    readonly groupKey?: {\n        columnId: string;\n        value: unknown;\n        label: string;\n    };\n    readonly aggregates?: Record<string, unknown>;\n    readonly isExpanded?: boolean;\n    readonly hasChildren?: boolean;\n    readonly sourceIndex?: number;\n    readonly parentId?: RowId;\n    readonly isContextRow?: boolean;\n    readonly cells: Readonly<Record<string, unknown>>;\n}",
+      "summary": "",
+      "members": [
+        {
+          "name": "id",
+          "type": "RowId",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "depth",
+          "type": "number",
+          "optional": false,
+          "doc": "Nesting depth — `0` for a top-level `kind: 'row'`, +1 per level."
+        },
+        {
+          "name": "kind",
+          "type": "RowKind",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "data",
+          "type": "TRow | null",
+          "optional": false,
+          "doc": "The source `TRow`, or `null` for a synthetic `kind: 'group'` row."
+        },
+        {
+          "name": "index",
+          "type": "number",
+          "optional": false,
+          "doc": "Position in the final `renderRows()` array, assigned once the whole render-stage chain\nruns. Feeds `aria-rowindex` on `ngpTableRow`."
+        },
+        {
+          "name": "groupKey",
+          "type": "{\n    columnId: string;\n    value: unknown;\n    label: string;\n}",
+          "optional": true,
+          "doc": "The field, value and resolved label a `group` row was clustered on, so a header can\nrender without parsing the composite `id`. Set only for `kind: 'group'`."
+        },
+        {
+          "name": "aggregates",
+          "type": "Record<string, unknown>",
+          "optional": true,
+          "doc": "Data for a `group` row's template, e.g. output of `withAggregation()`."
+        },
+        {
+          "name": "isExpanded",
+          "type": "boolean",
+          "optional": true,
+          "doc": "Whether an expanded row is open. `undefined` unless a tree feature is composed and this\nrow has children."
+        },
+        {
+          "name": "hasChildren",
+          "type": "boolean",
+          "optional": true,
+          "doc": "Whether this row has children, per the tree. May be overridden by a stage for a lazily-\nloaded row."
+        },
+        {
+          "name": "sourceIndex",
+          "type": "number",
+          "optional": true,
+          "doc": "Index into `data()` for the `TRow` this row was built from. `undefined` for synthesized\nrows (`kind: 'group'` or any fabricated row)."
+        },
+        {
+          "name": "parentId",
+          "type": "RowId",
+          "optional": true,
+          "doc": "The id of the render row this one nests beneath — a group header or tree parent.\n`undefined` for a top-level row. Opaque: never parse it apart."
+        },
+        {
+          "name": "isContextRow",
+          "type": "boolean",
+          "optional": true,
+          "doc": "Whether this data row is only shown as context for a matching descendant. `undefined`\nwhen no feature contributes context rows, and on synthesized rows."
+        },
+        {
+          "name": "cells",
+          "type": "Readonly<Record<string, unknown>>",
+          "optional": false,
+          "doc": "The resolved value per column, keyed by declared column id. Values are raw and ignore\ncolumn visibility/order — format with a pipe."
+        }
+      ]
+    },
+    {
+      "name": "RenderStageRegistry",
+      "kind": "interface",
+      "area": "engine",
+      "importPath": "@ngp/table",
+      "signature": "export interface RenderStageRegistry {\n    group: true;\n    tree: true;\n}",
+      "summary": "Render stage names a feature may claim or declare; extend it via `declare module` merging\nto author a new stage.",
+      "members": [
+        {
+          "name": "group",
+          "type": "true",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "tree",
+          "type": "true",
+          "optional": false,
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "RowEditMembers",
+      "kind": "type",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "export type RowEditMembers<TRow> = OptimisticMembers<TRow> & {\n    readonly draft: WritableSignal<TRow[]>;\n};",
+      "summary": "Adds `draft` to `withOptimistic()`'s members — the edit session contributes `open`, which is\nread through the same `editing` view, plus the draft-rows signal (`createDraftRows`) that\nholds the gated commit boundary. One door either way for `editing`/`pending`; `draft` is this\nfeature's own, since it has no meaning without an edit session to gate.",
+      "members": [
+        {
+          "name": "editing",
+          "type": "WritableView<ReadonlySet<RowId>, EditingUpdater<TRow>>",
+          "optional": false,
+          "doc": "Read: which rows are open for editing — **always empty** unless `withRowEdit()` is composed,\nsince nothing else opens a row. Write: `.update(updater)`, e.g.\n`table.editing.update(captureEdit(id))`. Every updater, including the ones that only touch\nrestore points, is applied through this one view."
+        },
+        {
+          "name": "pending",
+          "type": "Signal<ReadonlySet<RowId>>",
+          "optional": false,
+          "doc": "Rows holding a restore point that is not open — an optimistic save in flight. Derived from\nthe state, so a row can never be open and pending at once. On a live table this is every\nheld restore point, which is exactly the in-flight set."
+        },
+        {
+          "name": "pendingOps",
+          "type": "Signal<ReadonlyMap<RowId, PendingOp>>",
+          "optional": false,
+          "doc": "`pending`, paired with which operation armed each row — the fact a consumer cannot derive\nfrom `pending` alone."
+        },
+        {
+          "name": "unconfirmed",
+          "type": "Signal<ReadonlySet<RowId>>",
+          "optional": false,
+          "doc": "Client ids the server never acknowledged — outlives a restore point, since a failed\ncreate's `revertEdit` spends the snapshot but the row must still POST on retry."
+        },
+        {
+          "name": "draft",
+          "type": "WritableSignal<TRow[]>",
+          "optional": false,
+          "doc": "Build `form(table.draft, schema)` against this instead of `table.value` — see\n`createDraftRows`."
+        }
+      ],
+      "related": ["withRowEdit"]
+    },
+    {
+      "name": "RowId",
+      "kind": "type",
+      "area": "core",
+      "importPath": "@ngp/table",
+      "signature": "export type RowId = string | number;",
+      "summary": ""
+    },
+    {
+      "name": "RowKind",
+      "kind": "type",
+      "area": "core",
+      "importPath": "@ngp/table",
+      "signature": "export type RowKind = 'row' | 'group';",
+      "summary": "Discriminates a `RenderRow` as sourced from `TRow` data (`'row'`) or synthesized by a\nfeature, e.g. `withGrouping()`'s group header (`'group'`)."
+    },
+    {
+      "name": "RowOf",
+      "kind": "type",
+      "area": "engine",
+      "importPath": "@ngp/table",
+      "signature": "export type RowOf<S> = S extends {\n    rows: Signal<readonly (infer R)[]>;\n} ? R : never;",
+      "summary": ""
+    },
+    {
+      "name": "RowRestorePoint",
+      "kind": "interface",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "export interface RowRestorePoint<TRow> {\n    readonly row: TRow;\n    readonly at: number;\n    readonly op: PendingOp;\n}",
+      "summary": "A row's restore point. Carries its position as well as its value, so `revertEdit` can\nre-insert a row that was removed, not just replace one still present.",
+      "members": [
+        {
+          "name": "row",
+          "type": "TRow",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "at",
+          "type": "number",
+          "optional": false,
+          "doc": "Index in `data` at capture time. Read **only** when the row is missing at revert — a row\nstill present is replaced in place, since a sort or another write may have moved it."
+        },
+        {
+          "name": "op",
+          "type": "PendingOp",
+          "optional": false,
+          "doc": ""
+        }
+      ],
+      "related": ["withOptimistic"]
+    },
+    {
+      "name": "RowSnapshot",
+      "kind": "type",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "export type RowSnapshot<TRow> = RowRestorePoint<TRow>;",
+      "summary": "",
+      "members": [
+        {
+          "name": "row",
+          "type": "TRow",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "at",
+          "type": "number",
+          "optional": false,
+          "doc": "Index in `data` at capture time. Read **only** when the row is missing at revert — a row\nstill present is replaced in place, since a sort or another write may have moved it."
+        },
+        {
+          "name": "op",
+          "type": "PendingOp",
+          "optional": false,
+          "doc": ""
+        }
+      ],
+      "related": ["withOptimistic"]
+    },
+    {
+      "name": "RowUpdater",
+      "kind": "type",
+      "area": "core",
+      "importPath": "@ngp/table",
+      "signature": "export type RowUpdater<TRow> = (rows: TRow[], ctx: {\n    trackBy: TrackByFn<TRow>;\n    indexById: ReadonlyMap<RowId, number>;\n}) => TRow[];",
+      "summary": "Pure row transform. `ctx.trackBy` is supplied by `table.value.update(...)` so id-based\nupdaters (`removeRow`, `patchRow`) can resolve identity without a store reference. A raw\nlambda `rows => rows.filter(...)` also satisfies this type — it just ignores `ctx`."
+    },
+    {
+      "name": "SelectionChange",
+      "kind": "interface",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "export interface SelectionChange {\n    readonly added: readonly RowId[];\n    readonly removed: readonly RowId[];\n}",
+      "summary": "",
+      "members": [
+        {
+          "name": "added",
+          "type": "readonly RowId[]",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "removed",
+          "type": "readonly RowId[]",
+          "optional": false,
+          "doc": ""
+        }
+      ],
+      "related": ["withSelection"]
+    },
+    {
+      "name": "SelectionMembers",
+      "kind": "interface",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "export interface SelectionMembers {\n    readonly selectedRows: Signal<ReadonlySet<RowId>>;\n    readonly selectionChanged: Observable<SelectionChange>;\n    toggle(id: RowId, opts?: SelectionWriteOptions): void;\n    select(ids: RowId[], opts?: SelectionWriteOptions): void;\n    deselect(ids: RowId[], opts?: SelectionWriteOptions): void;\n    clearSelection(opts?: SelectionWriteOptions): void;\n    selectionStateOf(ids: readonly RowId[]): 'none' | 'some' | 'all';\n    isSelectable(id: RowId): boolean;\n}",
+      "summary": "",
+      "members": [
+        {
+          "name": "selectedRows",
+          "type": "Signal<ReadonlySet<RowId>>",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "selectionChanged",
+          "type": "Observable<SelectionChange>",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "toggle",
+          "type": "(id: RowId, opts?: SelectionWriteOptions): void",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "select",
+          "type": "(ids: RowId[], opts?: SelectionWriteOptions): void",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "deselect",
+          "type": "(ids: RowId[], opts?: SelectionWriteOptions): void",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "clearSelection",
+          "type": "(opts?: SelectionWriteOptions): void",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "selectionStateOf",
+          "type": "(ids: readonly RowId[]): 'none' | 'some' | 'all'",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "isSelectable",
+          "type": "(id: RowId): boolean",
+          "optional": false,
+          "doc": "The row-selectability gate, read-side — `enableRowSelection` for one id, permissive for\n an unresolvable id. Lets a caller pre-filter its own denominator (e.g. before\n `selectionStateOf()`) against the same predicate `select()` enforces, instead of\n duplicating `enableRowSelection`'s logic at the call site."
+        }
+      ],
+      "related": ["withSelection"]
+    },
+    {
+      "name": "SelectionWriteOptions",
+      "kind": "interface",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "export interface SelectionWriteOptions {\n    emitEvent?: boolean;\n}",
+      "summary": "Suppresses the `selectionChanged` emission a write would otherwise produce. For writes that\ncarry no user intent — restoring persisted state, syncing from a server. Mirrors\n`ExpansionWriteOptions`/Angular reactive forms' `setValue(v, { emitEvent: false })`.",
+      "members": [
+        {
+          "name": "emitEvent",
+          "type": "boolean",
+          "optional": true,
+          "doc": ""
+        }
+      ],
+      "related": ["withSelection"]
+    },
+    {
+      "name": "Shape",
+      "kind": "type",
+      "area": "engine",
+      "importPath": "@ngp/table",
+      "signature": "export type Shape = {\n    rows: Signal<readonly unknown[]>;\n};",
+      "summary": "",
+      "members": [
+        {
+          "name": "rows",
+          "type": "Signal<readonly unknown[]>",
+          "optional": false,
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "SnapshotMap",
+      "kind": "type",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "export type SnapshotMap<TRow> = ReadonlyMap<RowId, RowSnapshot<TRow>>;",
+      "summary": "id -> the row's restore point, captured the moment it was first opened/removed/patched\nwithout one. One restore point per row; whether that row is currently open is a separate\nfact.",
+      "related": ["withOptimistic"]
+    },
+    {
+      "name": "SortDirection",
+      "kind": "type",
+      "area": "core",
+      "importPath": "@ngp/table",
+      "signature": "export type SortDirection = 'asc' | 'desc';",
+      "summary": ""
+    },
+    {
+      "name": "SortNullsOpts",
+      "kind": "interface",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "export interface SortNullsOpts {\n    order?: 'first' | 'last';\n    emptyString?: 'is-empty';\n}",
+      "summary": "",
+      "members": [
+        {
+          "name": "order",
+          "type": "'first' | 'last'",
+          "optional": true,
+          "doc": "Which end empty values land on regardless of sort direction. Default `'last'`."
+        },
+        {
+          "name": "emptyString",
+          "type": "'is-empty'",
+          "optional": true,
+          "doc": "Opt `''` into the empty branch. By default `''` sorts as a normal string value."
+        }
+      ],
+      "related": ["withSorting"]
+    },
+    {
+      "name": "SortRule",
+      "kind": "interface",
+      "area": "core",
+      "importPath": "@ngp/table",
+      "signature": "export interface SortRule {\n    columnId: string;\n    direction: SortDirection;\n}",
+      "summary": "",
+      "members": [
+        {
+          "name": "columnId",
+          "type": "string",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "direction",
+          "type": "SortDirection",
+          "optional": false,
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "SortableOpts",
+      "kind": "interface",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "export interface SortableOpts {\n    enable: () => boolean;\n}",
+      "summary": "",
+      "members": [
+        {
+          "name": "enable",
+          "type": "() => boolean",
+          "optional": false,
+          "doc": "Gate deciding whether a column accepts sort toggles; reads no row data."
+        }
+      ],
+      "related": ["withSorting"]
+    },
+    {
+      "name": "SortingHandle",
+      "kind": "interface",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "export interface SortingHandle<TRow, K extends string = string, V = unknown> {\n    readonly id: K;\n    readonly __value?: V;\n    readonly [PATH_RECORDER]: PathRecorder<TRow, AnySortingRule<TRow>>;\n}",
+      "summary": "Handle fabricated by `SortingPath`'s `get` trap for one declared column id.",
+      "members": [
+        {
+          "name": "id",
+          "type": "K",
+          "optional": false,
+          "doc": ""
+        }
+      ],
+      "related": ["withSorting"]
+    },
+    {
+      "name": "SortingMembers",
+      "kind": "interface",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "export interface SortingMembers {\n    readonly sorting: Signal<SortRule[]>;\n    readonly sortDirections: Signal<ReadonlyMap<string, SortDirection>>;\n    readonly sortChanged: Observable<SortRule[]>;\n    toggleSort(columnId: string): void;\n    setSorting(rules: SortRule[]): void;\n    clearSorting(): void;\n}",
+      "summary": "",
+      "members": [
+        {
+          "name": "sorting",
+          "type": "Signal<SortRule[]>",
+          "optional": false,
+          "doc": "Current sort state — an ordered rule array where earlier entries take\n priority. Empty (`[]`) when unsorted."
+        },
+        {
+          "name": "sortDirections",
+          "type": "Signal<ReadonlyMap<string, SortDirection>>",
+          "optional": false,
+          "doc": "Lookup from column id to its current direction, derived from `sorting`;\n a column absent from the map has no active rule."
+        },
+        {
+          "name": "sortChanged",
+          "type": "Observable<SortRule[]>",
+          "optional": false,
+          "doc": "Fires on every sort-state change — drives both client-side feedback and\n the `manual` mode's server-refetch trigger."
+        },
+        {
+          "name": "toggleSort",
+          "type": "(columnId: string): void",
+          "optional": false,
+          "doc": "Advances the column ascending → descending → unsorted, per `multi`'s\n replace/accumulate rule. No-ops if `sortable({ enable })` returns `false`."
+        },
+        {
+          "name": "setSorting",
+          "type": "(rules: SortRule[]): void",
+          "optional": false,
+          "doc": "Replaces the full sort state directly with `rules`, regardless of `multi`."
+        },
+        {
+          "name": "clearSorting",
+          "type": "(): void",
+          "optional": false,
+          "doc": "Clears every active sort rule, returning the table to its unsorted state."
+        }
+      ]
+    },
+    {
+      "name": "SortingPath",
+      "kind": "type",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "export type SortingPath<TRow, TValues extends ColumnValueMap> = {\n    readonly [K in ColumnIdIn<TValues>]: SortingHandle<TRow, K, TValues[K]>;\n};",
+      "summary": "Structural `path` proxy for a sorting schema fn — a property access fabricates\n a `SortingHandle` per declared column id, typed to that column's resolved value.",
+      "related": ["withSorting"]
+    },
+    {
+      "name": "SortingSchemaFn",
+      "kind": "type",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "export type SortingSchemaFn<TRow, TValues extends ColumnValueMap> = (path: SortingPath<TRow, TValues>) => void;",
+      "summary": "Schema fn passed as `WithSortingConfig.schema`.",
+      "related": ["withSorting"]
+    },
+    {
+      "name": "StageContext",
+      "kind": "type",
+      "area": "engine",
+      "importPath": "@ngp/table",
+      "signature": "export type StageContext<TRow> = {\n    parentOf?(row: TRow): RowId | null;\n    contextRows?(): ReadonlySet<RowId>;\n};",
+      "summary": "Second argument to every stage and feature factory; `parentOf` is `undefined` unless a feature\ncontributes `parentLink`. Note: a later feature may contribute it, so a factory reads\n`parentOf` lazily — in a getter or `computed()`, never once in its body.\n\n`contextRows()` returns the union of every feature's contributed `contextRows` ids, empty when\nnone contributed. Read it lazily too — in a stage, method or `computed()`, never in a factory\nbody — because a feature folded later may contribute.",
+      "members": [
+        {
+          "name": "parentOf",
+          "type": "(row: TRow): RowId | null",
+          "optional": true,
+          "doc": ""
+        },
+        {
+          "name": "contextRows",
+          "type": "(): ReadonlySet<RowId>",
+          "optional": true,
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "TableConfig",
+      "kind": "interface",
+      "area": "core",
+      "importPath": "@ngp/table",
+      "signature": "export interface TableConfig<TRow, TCols extends readonly ColumnDecl<TRow, string, unknown>[] = readonly ColumnDecl<TRow, string, unknown>[]> {\n    trackBy: TrackByConfig<TRow>;\n    columns: ColumnSet<TRow, TCols>;\n    injector?: Injector;\n}",
+      "summary": "Config accepted by `createTable()`: columns, trackBy, and optional injector.",
+      "members": [
+        {
+          "name": "trackBy",
+          "type": "TrackByConfig<TRow>",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "columns",
+          "type": "ColumnSet<TRow, TCols>",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "injector",
+          "type": "Injector",
+          "optional": true,
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "TableDataInput",
+      "kind": "type",
+      "area": "core",
+      "importPath": "@ngp/table",
+      "signature": "export type TableDataInput<TRow> = WritableSignal<TRow[]>;",
+      "summary": "Reactive row-data source for `createTable(data, ...)`; the pipeline reads the consumer's\nsignal directly — sole source of truth, no internal copy."
+    },
+    {
+      "name": "TableFeatureSpec",
+      "kind": "interface",
+      "area": "engine",
+      "importPath": "@ngp/table",
+      "signature": "export interface TableFeatureSpec<TRow, Members extends object = {}> {\n    members?: Members;\n    stages?: readonly StageRule<RowTransform<TRow>>[];\n    renderStages?: readonly StageRule<RenderNodeTransform<TRow>>[];\n    expandedRows?: Signal<ReadonlySet<RowId>>;\n    contextRows?: Signal<ReadonlySet<RowId>>;\n    parentLink?: ParentLink<TRow>;\n    columnRules?: ColumnRuleRegistry<TRow>;\n    setup?: () => void;\n    onDestroy?: () => void;\n    onRowsRemoved?: (ids: readonly RowId[]) => void;\n}",
+      "summary": "What a feature contributes — features declare rather than mutate the store; this return\ntype is the whole contract.",
+      "members": [
+        {
+          "name": "members",
+          "type": "Members",
+          "optional": true,
+          "doc": "Signals and methods merged onto the public store."
+        },
+        {
+          "name": "stages",
+          "type": "readonly StageRule<RowTransform<TRow>>[]",
+          "optional": true,
+          "doc": "Pure row transforms, folded in the fixed pipeline order (`engine/pipeline.ts`), never in\n`features` array order. Two features claiming the same anchor throws."
+        },
+        {
+          "name": "renderStages",
+          "type": "readonly StageRule<RenderNodeTransform<TRow>>[]",
+          "optional": true,
+          "doc": "Render-node transforms over the pipeline output. Folded in the fixed order in\n`engine/render-stages.ts` (`RENDER_ANCHORS`), never `features` array order. Two features\nclaiming the same anchor throws."
+        },
+        {
+          "name": "expandedRows",
+          "type": "Signal<ReadonlySet<RowId>>",
+          "optional": true,
+          "doc": "Ids this feature considers expanded, exposed read-only for `flattenVisible`. Accumulates\nby design — `withTree()` is its only contributor today."
+        },
+        {
+          "name": "contextRows",
+          "type": "Signal<ReadonlySet<RowId>>",
+          "optional": true,
+          "doc": "Ids kept only as ancestors of a matching descendant, stamped as\n`RenderRow.isContextRow`. Accumulates across features."
+        },
+        {
+          "name": "parentLink",
+          "type": "ParentLink<TRow>",
+          "optional": true,
+          "doc": "A row's parent id, or `null` for a root row; stages read it as `ctx.parentOf`. A second\nfeature contributing it throws. Must never throw — stages call it unguarded, so a\ncontributor wrapping a consumer callback degrades a failing row to root itself."
+        },
+        {
+          "name": "columnRules",
+          "type": "ColumnRuleRegistry<TRow>",
+          "optional": true,
+          "doc": "Rule entries this feature contributes to the `columns` fold. Additive only — not claimed\nvia `SlotRegistry`, so two features touching the same column both apply."
+        },
+        {
+          "name": "setup",
+          "type": "() => void",
+          "optional": true,
+          "doc": "Runs after every feature is composed, inside the owner's injection context."
+        },
+        {
+          "name": "onDestroy",
+          "type": "() => void",
+          "optional": true,
+          "doc": ""
+        },
+        {
+          "name": "onRowsRemoved",
+          "type": "(ids: readonly RowId[]) => void",
+          "optional": true,
+          "doc": "Called with ids that just left `data`. A feature storing `RowId`-keyed state declares this\nand prunes its own — the engine never reaches into feature state. Fires for every removal,\nincluding a full `data.set()` replacement."
+        }
+      ]
+    },
+    {
+      "name": "TableFocus",
+      "kind": "interface",
+      "area": "core",
+      "importPath": "@ngp/table",
+      "signature": "export interface TableFocus<TCol extends string = string> {\n    (): FocusTarget<TCol> | null;\n    moveTo(target: FocusTarget<TCol>, options?: FocusMoveOptions): void;\n    readonly focusRequests: Signal<number>;\n}",
+      "summary": "The store's roving-focus position: call it to read, `moveTo` to write.",
+      "members": [
+        {
+          "name": "moveTo",
+          "type": "(target: FocusTarget<TCol>, options?: FocusMoveOptions): void",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "focusRequests",
+          "type": "Signal<number>",
+          "optional": false,
+          "doc": "Increments on each `moveTo` with `focusElement: true`, so the view can move DOM focus. Requests made in the same tick coalesce into one effect run; the counter still counts each."
+        }
+      ]
+    },
+    {
+      "name": "TableStore",
+      "kind": "interface",
+      "area": "core",
+      "importPath": "@ngp/table",
+      "signature": "export interface TableStore<TRow, TValues extends ColumnValueMap = ColumnValueMap> {\n    readonly columns: WritableView<ColumnDef<TRow, ColumnIdIn<TValues>>[], ColumnsUpdater<TRow, ColumnIdIn<TValues>>>;\n    readonly rows: Signal<TRow[]>;\n    readonly renderRows: Signal<RenderRow<TRow>[]>;\n    readonly renderColumns: Signal<ColumnDef<TRow, ColumnIdIn<TValues>>[]>;\n    readonly trackBy: TrackByFn<TRow>;\n    readonly indexById: Signal<ReadonlyMap<RowId, number>>;\n    readonly totalRowCount: Signal<number>;\n    readonly value: WritableView<TRow[], RowUpdater<TRow>>;\n    readonly focus: TableFocus<ColumnIdIn<TValues>>;\n    readonly __columnValues?: TValues;\n}",
+      "summary": "Public surface of a store returned by `createTable()` — the contract consumers program\nagainst. Never references engine types, so swapping the internal implementation is not a\nbreaking change.",
+      "members": [
+        {
+          "name": "columns",
+          "type": "WritableView<ColumnDef<TRow, ColumnIdIn<TValues>>[], ColumnsUpdater<TRow, ColumnIdIn<TValues>>>",
+          "optional": false,
+          "doc": "Read: the folded, rule-applied column list. Write: `.update(updater)` — e.g.\n`table.columns.update(reorderColumns(ids))`."
+        },
+        {
+          "name": "rows",
+          "type": "Signal<TRow[]>",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "renderRows",
+          "type": "Signal<RenderRow<TRow>[]>",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "renderColumns",
+          "type": "Signal<ColumnDef<TRow, ColumnIdIn<TValues>>[]>",
+          "optional": false,
+          "doc": "The visible columns of `columns()`, in render order."
+        },
+        {
+          "name": "trackBy",
+          "type": "TrackByFn<TRow>",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "indexById",
+          "type": "Signal<ReadonlyMap<RowId, number>>",
+          "optional": false,
+          "doc": "Maps a row's trackBy id to its position in `data()`; read-only. Feeds `RowUpdater` ctx\nand editing features."
+        },
+        {
+          "name": "totalRowCount",
+          "type": "Signal<number>",
+          "optional": false,
+          "doc": "Row count feeding `aria-rowcount` on `ngpTable`; distinct from `renderRows().length`\nunder virtualization/pagination. Equals `rows().length` until a virtualization feature\noverrides it."
+        },
+        {
+          "name": "value",
+          "type": "WritableView<TRow[], RowUpdater<TRow>>",
+          "optional": false,
+          "doc": "Read: the row data — the consumer's own signal, single source of truth. Write:\n`.update(updater)` — e.g. `table.value.update(insertRow(row, { at: 0 }))`."
+        },
+        {
+          "name": "focus",
+          "type": "TableFocus<ColumnIdIn<TValues>>",
+          "optional": false,
+          "doc": "Read: the focused grid position, or `null` before any is set. Write: `.moveTo(target)`.\n\nThe store repairs the position when rows or columns change, so it never points at\nsomething that is gone:\n- a deleted or filtered-out row: the row now at its old position;\n- a moved row (sort, reorder, live update): followed to its new position;\n- a row hidden by a collapsed ancestor: its nearest visible ancestor;\n- an empty table: the first header cell, or `null` when there is none;\n- a hidden column: the column now at its old position;\n- a closed panel: its row.\n\nThe engine only re-points the stored position; the directive layer moves DOM\nfocus when focus is inside the grid."
+        }
+      ]
+    },
+    {
+      "name": "TrackByConfig",
+      "kind": "type",
+      "area": "core",
+      "importPath": "@ngp/table",
+      "signature": "export type TrackByConfig<TRow> = keyof TRow | TrackByFn<TRow>;",
+      "summary": ""
+    },
+    {
+      "name": "TrackByFn",
+      "kind": "type",
+      "area": "core",
+      "importPath": "@ngp/table",
+      "signature": "export type TrackByFn<TRow> = (row: TRow) => RowId;",
+      "summary": ""
+    },
+    {
+      "name": "TreeMembers",
+      "kind": "interface",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "export interface TreeMembers {\n    readonly tree: TreeSlice;\n}",
+      "summary": "The members `withTree()` adds to the table.",
+      "members": [
+        {
+          "name": "tree",
+          "type": "TreeSlice",
+          "optional": false,
+          "doc": ""
+        }
+      ],
+      "related": ["withTree"]
+    },
+    {
+      "name": "TreeWriteOptions",
+      "kind": "type",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "export type TreeWriteOptions = ExpansionWriteOptions & {\n    includeHidden?: boolean;\n};",
+      "summary": "Write options for `expand()`: the expansion options plus `includeHidden`, which scans all of\n `data()` instead of the filtered view when discovering ids. Defaults to `false`.",
+      "members": [
+        {
+          "name": "emitEvent",
+          "type": "boolean",
+          "optional": true,
+          "doc": "`false` suppresses `changed` emissions for this write — restore, server sync."
+        },
+        {
+          "name": "includeHidden",
+          "type": "boolean",
+          "optional": true,
+          "doc": ""
+        }
+      ],
+      "related": ["withTree"]
+    },
+    {
+      "name": "WithExpansionConfig",
+      "kind": "interface",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "export interface WithExpansionConfig {\n    initial?: readonly RowId[];\n    multi?: boolean | (() => boolean);\n}",
+      "summary": "",
+      "members": [
+        {
+          "name": "initial",
+          "type": "readonly RowId[]",
+          "optional": true,
+          "doc": "Seeds the open set at construction, and `everExpanded` alongside it. Emits nothing on\n `changed`."
+        },
+        {
+          "name": "multi",
+          "type": "boolean | (() => boolean)",
+          "optional": true,
+          "doc": "Defaults to `true`. `false` keeps at most one row open: each write, `initial` included,\n keeps only its last id, and the displaced row closes in the same `changed` emission, even\n with `emitEvent: false`. An accessor is read reactively; flipping it to `false` closes all\n open rows if more than one. A throwing accessor is reported via `console.error` and\n treated as `true`. With `false`, an open panel follows `table.focus()` to the next focused\n data row; with none open, focus opens nothing."
+        }
+      ],
+      "related": ["withExpansion"]
+    },
+    {
+      "name": "WithFilteringConfig",
+      "kind": "interface",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "export interface WithFilteringConfig<TRow, TValues extends ColumnValueMap, S extends Record<string, AnyRule> = {}> {\n    manual?: boolean;\n    includeDescendants?: boolean;\n    schema?: (path: FiltersPath<TRow, TValues>) => S;\n}",
+      "summary": "",
+      "members": [
+        {
+          "name": "manual",
+          "type": "boolean",
+          "optional": true,
+          "doc": "Skips the `filter` stage — rows pass through untouched, but the model still builds and\n`filters` is still exposed. For server-driven filtering via `filters().criteria()`."
+        },
+        {
+          "name": "includeDescendants",
+          "type": "boolean",
+          "optional": true,
+          "doc": "With a tree composed, a matched row also keeps its whole branch, not only its\nancestors. Defaults to `false`."
+        },
+        {
+          "name": "schema",
+          "type": "(path: FiltersPath<TRow, TValues>) => S",
+          "optional": true,
+          "doc": "Declares the owned filter model, exposed as `filters`. Built once at construction; its\ncriteria narrow the pipeline's `filter` stage through `matcher()`."
+        }
+      ]
+    },
+    {
+      "name": "WithGroupingConfig",
+      "kind": "interface",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "export interface WithGroupingConfig<TRow, TValues extends ColumnValueMap = ColumnValueMap> {\n    initial?: (ColumnIdIn<TValues> | GroupingLevel<ColumnIdIn<TValues>>)[];\n    when?: GroupWhen<TRow>;\n    schema?: GroupingSchemaFn<TRow, TValues>;\n}",
+      "summary": "",
+      "members": [
+        {
+          "name": "initial",
+          "type": "(ColumnIdIn<TValues> | GroupingLevel<ColumnIdIn<TValues>>)[]",
+          "optional": true,
+          "doc": "Declared grouping levels, outermost first — array order is nesting order. A bare column id\nor a `GroupingLevel` carrying its own `label`. Rules may gate a level off, never add one; an\nunknown id throws at construction."
+        },
+        {
+          "name": "when",
+          "type": "GroupWhen<TRow>",
+          "optional": true,
+          "doc": "Table-wide admission — judged at every active level. A cluster returning `false` renders its\nrows flat at the parent's depth: no header, no group id, no aggregates. A throwing `when`\nstill admits the cluster, reported once per column per evaluation."
+        },
+        {
+          "name": "schema",
+          "type": "GroupingSchemaFn<TRow, TValues>",
+          "optional": true,
+          "doc": "Declarative per-column rules, recorded by side effect (returns nothing). Call order carries\nno meaning — nesting order comes from `initial`. `path` is keyed by declared column id, the\nsame space `columns` declares."
+        }
+      ],
+      "related": ["withGrouping"]
+    },
+    {
+      "name": "WithRowEditConfig",
+      "kind": "interface",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "export interface WithRowEditConfig {\n    multiple?: boolean | (() => boolean);\n}",
+      "summary": "",
+      "members": [
+        {
+          "name": "multiple",
+          "type": "boolean | (() => boolean)",
+          "optional": true,
+          "doc": "Default `false`: a second `beginEdit` closes whatever row was already open. Accepts a\nplain accessor (`() => boolean`, e.g. `() => isWide()`) to react live — no need to write\n`computed()` yourself, this feature wraps it. Toggling `true` -> `false` while N rows are\nopen closes all of them, no survivor chosen — same shape as `clearEdit()`, not\n`closeAllButLast`'s keep-the-last-one. A `Signal<boolean>` works too since a signal is\nitself callable as `() => boolean`."
+        }
+      ],
+      "related": ["withRowEdit"]
+    },
+    {
+      "name": "WithSelectionConfig",
+      "kind": "interface",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "export interface WithSelectionConfig<TRow> {\n    enableRowSelection?: boolean | ((row: TRow) => boolean);\n    enableMultiRowSelection?: boolean | ((row: TRow) => boolean);\n    initialSelection?: RowId[];\n}",
+      "summary": "",
+      "members": [
+        {
+          "name": "enableRowSelection",
+          "type": "boolean | ((row: TRow) => boolean)",
+          "optional": true,
+          "doc": "Whether a row may be selected at all. Default: `true`."
+        },
+        {
+          "name": "enableMultiRowSelection",
+          "type": "boolean | ((row: TRow) => boolean)",
+          "optional": true,
+          "doc": "Whether a row may be co-selected with others. Default: `true`."
+        },
+        {
+          "name": "initialSelection",
+          "type": "RowId[]",
+          "optional": true,
+          "doc": ""
+        }
+      ],
+      "related": ["withSelection"]
+    },
+    {
+      "name": "WithSortingConfig",
+      "kind": "interface",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "export interface WithSortingConfig<TRow, TValues extends ColumnValueMap = ColumnValueMap> {\n    manual?: boolean;\n    multi?: boolean;\n    schema?: SortingSchemaFn<TRow, TValues>;\n}",
+      "summary": "",
+      "members": [
+        {
+          "name": "manual",
+          "type": "boolean",
+          "optional": true,
+          "doc": "Skips the client-side sort stage — the consumer's data must arrive pre-sorted.\n `sortChanged` still fires so a `manual` consumer can react and refetch.\n Defaults to `false`."
+        },
+        {
+          "name": "multi",
+          "type": "boolean",
+          "optional": true,
+          "doc": "Accumulates a click-ordered multi-column sort instead of replacing it on\n each click; still cycles ascending → descending → unsorted per column.\n Defaults to `false` (single-column replace)."
+        },
+        {
+          "name": "schema",
+          "type": "SortingSchemaFn<TRow, TValues>",
+          "optional": true,
+          "doc": "Per-column rules — null placement, comparator, sortability — recorded via\nside-effecting declarator calls, keyed by declared column id."
+        }
+      ]
+    },
+    {
+      "name": "WithTreeConfig",
+      "kind": "interface",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "export interface WithTreeConfig<TRow> {\n    isExpandable?: (row: TRow) => boolean;\n    initial?: readonly RowId[];\n    parentId?: (row: TRow) => RowId | null | undefined;\n    revealContextRow?: (row: TRow) => boolean;\n}",
+      "summary": "",
+      "members": [
+        {
+          "name": "isExpandable",
+          "type": "(row: TRow) => boolean",
+          "optional": true,
+          "doc": "Renders the toggle independently of whether children are loaded — lazy children.\n Default: some other row's `parentId` resolves to this row."
+        },
+        {
+          "name": "initial",
+          "type": "readonly RowId[]",
+          "optional": true,
+          "doc": "Seeds the open set at construction. Emits nothing on `changed`."
+        },
+        {
+          "name": "parentId",
+          "type": "(row: TRow) => RowId | null | undefined",
+          "optional": true,
+          "doc": "Reads a flat row's declared parent id (`null`/`undefined` mean root); nests flat rows by\nparent id and claims the `'tree'` render stage and the parent link. Omitted: collapse-only,\nno row tree, stage left unclaimed. A throw, an `undefined` return, a self-parent, an absent\nparent, or a cycle all degrade that row to a root (reported once per kind per evaluation)."
+        },
+        {
+          "name": "revealContextRow",
+          "type": "(row: TRow) => boolean",
+          "optional": true,
+          "doc": "Decides whether a context row (one a filter retains) renders expanded. Default: every\n context row. `() => false` turns reveal off. Never writes the open set."
+        }
+      ],
+      "related": ["withTree"]
+    },
+    {
+      "name": "WritableView",
+      "kind": "interface",
+      "area": "engine",
+      "importPath": "@ngp/table",
+      "signature": "export interface WritableView<T, Updater> {\n    (): T;\n    update(updater: Updater): void;\n}",
+      "summary": "Store-member write surface: `()` reads the current value, `.update(updater)` writes through\nto whatever signal backs it. Built the same way Angular's own `signal()` is built —\n`Object.assign` onto a real `computed()` so the result carries Angular's reactive-node brand\nand stays a valid `Signal` anywhere one's expected.",
+      "members": [
+        {
+          "name": "update",
+          "type": "(updater: Updater): void",
+          "optional": false,
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "addGroupLevel",
+      "kind": "function",
+      "area": "mutation",
+      "importPath": "@ngp/table",
+      "signature": "addGroupLevel<TRow>(id: string, index?: number): GroupingUpdater<TRow>",
+      "summary": "Appends (or inserts at `index`) a level. Already-present id is a no-op — a level can only\nbe active once.",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "index",
+          "type": "number",
+          "optional": true,
+          "doc": ""
+        }
+      ],
+      "related": ["withGrouping"]
+    },
+    {
+      "name": "aggregate",
+      "kind": "function",
+      "area": "rule",
+      "importPath": "@ngp/table",
+      "signature": "aggregate<TRow, K extends string>(path: GroupingHandle<TRow, K>, aggregateFn: (rows: TRow[]) => unknown): void",
+      "summary": "Declares one column's aggregate — a summary value computed per cluster,\nover that cluster's own leaves at every depth. Positional, like\n`groupOrder`/`groupKey` — one concern, no options bag. Never\nactivates a level: a rule on a column with no active level is inert.",
+      "params": [
+        {
+          "name": "path",
+          "type": "GroupingHandle<TRow, K>",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "aggregateFn",
+          "type": "(rows: TRow[]) => unknown",
+          "optional": false,
+          "doc": ""
+        }
+      ],
+      "related": ["withGrouping"]
+    },
+    {
+      "name": "anyOf",
+      "kind": "function",
+      "area": "rule",
+      "importPath": "@ngp/table",
+      "signature": "anyOf<C extends readonly [\n    unknown,\n    ...unknown[]\n]>(children: C & {\n    readonly [I in keyof C]: FilterRule<CriterionOf<C[0]>, RowOfRule<C[0]>>;\n}): GroupRule<CriterionOf<C[0]>>",
+      "summary": "Groups sibling rules under one shared, OR'd criterion — the schema key it's assigned to\nnames the group, same as any rule.",
+      "remarks": "`children` are pre-built rule calls, not a nested schema. The group borrows criterion, row\ntype and emptiness from the first child; a mismatched later child is a compile error\n(`CriterionOf`/`RowOfRule`), not a silent merge.",
+      "params": [
+        {
+          "name": "children",
+          "type": "C & {\n    readonly [I in keyof C]: FilterRule<CriterionOf<C[0]>, RowOfRule<C[0]>>;\n}",
+          "optional": false,
+          "doc": ""
+        }
+      ],
+      "related": ["withFiltering"]
+    },
+    {
+      "name": "beginEdit",
+      "kind": "function",
+      "area": "mutation",
+      "importPath": "@ngp/table",
+      "signature": "beginEdit<TRow>(id: RowId, options?: BeginEditOptions<TRow>): EditingUpdater<TRow>",
+      "summary": "Opens the row, capturing its current value as the restore point — or, when the id has no entry\nin `data` yet and `{ insert }` wasn't used (misuse), no snapshot at all.\n\nA row that already has a restore point keeps it, whether it's a `pending` row re-opening or a\ndouble `beginEdit` — Cancel returns to the true pre-edit state rather than an unconfirmed\noptimistic one. Moving the restore point forward instead is `captureEdit`'s job.\n\n**`{ insert }`** adds the row first, then captures and opens it — the blank-row-add flow in\none call. The restore point is the row itself, so plain `revertEdit(id)` *resets* the row\nrather than removing it; removal is composed explicitly at a call site that wants one.\n\nInserting lives on the editing slice, not beside `insertRow`, because only an `EditingUpdater`\ncan write both — a `RowUpdater` returns an array and has no handle on editing state.",
+      "params": [
+        {
+          "name": "id",
+          "type": "RowId",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "options",
+          "type": "BeginEditOptions<TRow>",
+          "optional": true,
+          "doc": ""
+        }
+      ],
+      "related": ["withRowEdit"]
+    },
+    {
+      "name": "captureEdit",
+      "kind": "function",
+      "area": "mutation",
+      "importPath": "@ngp/table",
+      "signature": "captureEdit<TRow>(id: RowId, row?: TRow): EditingUpdater<TRow>",
+      "summary": "Captures a restore point for `id`, **always overwriting** any existing one. Omitting `row`\nre-reads `data()` for the id; if that finds nothing either, no snapshot is written.\n\nUse this to move the restore point forward (e.g. after accepting a live update while the row\nstays open). For \"capture only if absent\" — the usual open-a-row case, where the oldest\nrestore point should win — use `beginEdit` instead.",
+      "params": [
+        {
+          "name": "id",
+          "type": "RowId",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "row",
+          "type": "TRow",
+          "optional": true,
+          "doc": ""
+        }
+      ],
+      "related": ["withOptimistic"]
+    },
+    {
+      "name": "clearEdit",
+      "kind": "function",
+      "area": "mutation",
+      "importPath": "@ngp/table",
+      "signature": "clearEdit<TRow>(): EditingUpdater<TRow>",
+      "summary": "Closes every open row, dropping their restore points — one write, deliberately not composed\nfrom `endEdit` + `releaseEdit`: spelled as a pair it would close every row first, leaving the\nrelease nothing to find, and every row would leak into `pending` forever with no error.\n\nDropping the restore points is the point, not an oversight: closing and leaving them behind\nwould mark each row `pending`, arming a rollback for a save nobody started. Rows already\npending are untouched — they are not open.",
+      "params": [],
+      "related": ["withRowEdit"]
+    },
+    {
+      "name": "columnSchema",
+      "kind": "function",
+      "area": "column",
+      "importPath": "@ngp/table",
+      "signature": "columnSchema<TRow, TId extends string = string>(fn: ColumnsSchemaFn<TRow, TId>): ColumnSchema<TRow>",
+      "summary": "Standalone reuse form of a column schema — runs `fn` once, eagerly, at call time.",
+      "remarks": "No injection context here, so `apply*` calls only record rules; the store wires the actual\nreactivity at construction (`wireColumnsSchemaAsync`). Does not validate `columnId`s against\na `columns` array — that check happens in `createColumns()` once this schema is\nattached.",
+      "examples": [
+        {
+          "lang": "ts",
+          "code": "const schema = columnSchema<Person, 'salary'>((path) => {\n  visible(path.salary, { when: () => showSalary() });\n});\nconst columns = createColumns(data, (col) => [col('name'), col('salary')], schema);"
+        }
+      ],
+      "params": [
+        {
+          "name": "fn",
+          "type": "ColumnsSchemaFn<TRow, TId>",
+          "optional": false,
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "composeFeatures",
+      "kind": "function",
+      "area": "core",
+      "importPath": "@ngp/table",
+      "signature": "composeFeatures<In extends Shape>(\n  ...features: Feature[] // 1 to 15, applied left to right\n): Feature<In, <members added by each feature>>",
+      "summary": "Collapses several features into one `createTable()` argument, the escape hatch for the\ntype-level 15-feature cap.",
+      "remarks": "Inner features see the arguments before the composite plus earlier inner features; a later\nargument sees the whole composite.",
+      "examples": [
+        {
+          "lang": "ts",
+          "code": "createTable(data, { trackBy: 'id', columns }, composeFeatures(withSelection(), withTree()));"
+        }
+      ],
+      "related": ["withComputed"]
+    },
+    {
+      "name": "contains",
+      "kind": "function",
+      "area": "rule",
+      "importPath": "@ngp/table",
+      "signature": "contains<TRow, K extends string, V>(path: FilterHandle<TRow, K, V>, options?: FilterOptions<string, TRow>): FilterRule<string, TRow>",
+      "summary": "Declares a case-insensitive substring filter rule against `path`'s string value.",
+      "remarks": "Empty by default at the empty string; `options.emptyValue`/`options.isEmpty` override per\n`FilterOptions`.",
+      "params": [
+        {
+          "name": "path",
+          "type": "FilterHandle<TRow, K, V>",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "options",
+          "type": "FilterOptions<string, TRow>",
+          "optional": true,
+          "doc": ""
+        }
+      ],
+      "related": ["withFiltering"]
+    },
+    {
+      "name": "createColumnMetaKey",
+      "kind": "function",
+      "area": "column",
+      "importPath": "@ngp/table",
+      "signature": "createColumnMetaKey<T>(): ColumnMetaKey<T>",
+      "summary": "Mints a unique typed key. Object identity is the actual key — call once per logical key and\nshare the returned value.",
+      "params": []
+    },
+    {
+      "name": "createColumns",
+      "kind": "function",
+      "area": "core",
+      "importPath": "@ngp/table",
+      "signature": "createColumns<TRow, TCols extends readonly ColumnDecl<TRow, string, unknown>[]>(data: () => readonly TRow[] | undefined, build: (col: ColumnBuilder<TRow>) => TCols, schema?: ColumnsSchemaFn<TRow, ColumnIdIn<ColumnValues<TRow, TCols>>> | ColumnSchema<TRow>): ColumnSet<TRow, TCols>\ncreateColumns<TRow>(): <const TCols extends readonly ColumnDefInput<TRow, string>[]>(columns: TCols) => TCols",
+      "summary": "Declares a table's columns — and, optionally, their column-schema rules — in one call.",
+      "remarks": "The `col` builder feeds `ColumnValues<>`'s per-column type: an explicit `accessor` types by\nits return value, an omitted one by the matching `TRow` field. `data` binds `TRow` only and\nis never read. `schema` accepts an inline `(path) => void` or `columnSchema(...)`; omitted,\nthe set carries no rules.",
+      "examples": [
+        {
+          "lang": "ts",
+          "code": "const cols = createColumns(data, (col) => [\n  col('name'),\n  col('total', { accessor: (row) => row.amount * row.qty }),\n]);"
+        }
+      ],
+      "params": [
+        {
+          "name": "data",
+          "type": "() => readonly TRow[] | undefined",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "build",
+          "type": "(col: ColumnBuilder<TRow>) => TCols",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "schema",
+          "type": "ColumnsSchemaFn<TRow, ColumnIdIn<ColumnValues<TRow, TCols>>> | ColumnSchema<TRow>",
+          "optional": true,
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "createRow",
+      "kind": "function",
+      "area": "mutation",
+      "importPath": "@ngp/table",
+      "signature": "createRow<TRow>(id: RowId, row: NoInfer<TRow>, opts?: {\n    at?: number;\n}): EditingUpdater<TRow>\ncreateRow<TRow>(rows: {\n    id: RowId;\n    row: NoInfer<TRow>;\n}[], opts?: {\n    at?: number;\n}): EditingUpdater<TRow>",
+      "summary": "`beginEdit(id, { insert: row, at })` under a name that reads as what it does.\n\n`id` is required, not derived — `createRow` never reads `trackBy` itself. The array overload\nopens every entry in **one** write — one `data` splice, one `{ snapshots, open }` — instead of\na consumer looping single-row calls. Entries are `{ id, row }` pairs, not parallel arrays. An\nentry whose id already exists in `data` is skipped (same no-op-on-miss rule as the single-row\nform); the rest of the batch still writes.",
+      "params": [
+        {
+          "name": "id",
+          "type": "RowId",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "row",
+          "type": "NoInfer<TRow>",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "opts",
+          "type": "{\n    at?: number;\n}",
+          "optional": true,
+          "doc": ""
+        }
+      ],
+      "related": ["withRowEdit"]
+    },
+    {
+      "name": "createTable",
+      "kind": "function",
+      "area": "core",
+      "importPath": "@ngp/table",
+      "signature": "createTable<TRow, TCols extends readonly ColumnDecl<TRow, string, unknown>[]>(\n  data: TableDataInput<TRow>,\n  config: TableConfig<TRow, TCols>,\n  ...features: Feature[] // 0 to 15, applied left to right\n): TableStore<TRow, ColumnValues<TRow, TCols>> & <members added by each feature>",
+      "summary": "Creates the table's state layer and returns a live store instance.",
+      "remarks": "Must run in an Angular injection context, or pass `config.injector` (services, tests).\n`config` is read once at construction; only `data` is reactive. Writes go through\n`table.value.update(...)`.",
+      "examples": [
+        {
+          "lang": "ts",
+          "code": "protected readonly data    = signal(people);\nprotected readonly columns = createColumns(this.data, (col) => [col('id'), col('name')]);\nprotected readonly table   = createTable(this.data, { trackBy: 'id', columns: this.columns }, withSorting());"
+        }
+      ]
+    },
+    {
+      "name": "createTableFeature",
+      "kind": "function",
+      "area": "core",
+      "importPath": "@ngp/table",
+      "signature": "createTableFeature<In extends Shape, Out extends object>(factory: (input: In, ctx: StageContext<RowOf<In>>) => TableFeatureSpec<RowOf<In>, Out>): Feature<In, Out>\ncreateTableFeature<In extends Shape, Out extends object, D extends DerivedDict>(factory: (input: In, ctx: StageContext<RowOf<In>>) => TableFeatureSpec<RowOf<In>, Out>, derive: Feature<In & Out, D>): Feature<In, Out & NormalizeDerived<D>>",
+      "summary": "Authoring entry point for a `with-*()` feature. A consumer never names `TableFeatureSpec`\nor the engine's row-recovery machinery directly — `factory`'s own signature infers both.\n\nTwo call forms:\n- `createTableFeature(factory)` — identity; returns `factory` unchanged as `Feature<In, Out>`.\n- `createTableFeature(factory, derive)` — adds a trailing derive block. `derive` is called\n  with the feature's own output already merged into its input (`In & Out`), so it can read\n  this feature's members immediately and any later feature's member through a lazy read.\n  Its contribution merges into the returned `Feature<In, Out & D>`.\n\nA member key repeated between the feature and its derive block throws here (see\n`mergeMembers`). A key repeated across two different *features* is not this helper's\nconcern — the fold's `SlotRegistry` is the single collision authority.",
+      "examples": [
+        {
+          "lang": "ts",
+          "code": "const table = createTable(\n  data,\n  { trackBy: 'id', columns },\n  createTableFeature((store: Pick<TableStore<Person>, 'rows'>) => ({\n    members: { rowCount: computed(() => store.rows().length) },\n  })),\n);"
+        }
+      ],
+      "params": [
+        {
+          "name": "factory",
+          "type": "(input: In, ctx: StageContext<RowOf<In>>) => TableFeatureSpec<RowOf<In>, Out>",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "derive",
+          "type": "Feature<In & Out, D>",
+          "optional": false,
+          "doc": ""
+        }
+      ],
+      "related": ["withComputed"]
+    },
+    {
+      "name": "createWritableView",
+      "kind": "function",
+      "area": "engine",
+      "importPath": "@ngp/table",
+      "signature": "createWritableView<T, Updater>(read: () => T, applyUpdater: (updater: Updater) => void): WritableView<T, Updater>",
+      "summary": "Creates a `WritableView`: a computed signal over `read`, with `update` delegating to\n`applyUpdater`.",
+      "params": [
+        {
+          "name": "read",
+          "type": "() => T",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "applyUpdater",
+          "type": "(updater: Updater) => void",
+          "optional": false,
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "discardEdit",
+      "kind": "function",
+      "area": "mutation",
+      "importPath": "@ngp/table",
+      "signature": "discardEdit<TRow>(id: RowId): EditingUpdater<TRow>",
+      "summary": "Drops the restore point and removes the row — the discard path, as opposed to `revertEdit`'s\nrestore path.\n\nNo-op when no restore point is held; plain `removeRow` covers deleting a row nobody captured.\nClears `unconfirmed` too — a discarded create is abandoned, not retried.",
+      "params": [
+        {
+          "name": "id",
+          "type": "RowId",
+          "optional": false,
+          "doc": ""
+        }
+      ],
+      "related": ["withOptimistic"]
+    },
+    {
+      "name": "endEdit",
+      "kind": "function",
+      "area": "mutation",
+      "importPath": "@ngp/table",
+      "signature": "endEdit<TRow>(id: RowId, partial?: Partial<TRow>): EditingUpdater<TRow>",
+      "summary": "Closes the row, keeping whatever is currently in `data` **and** its restore point — the row\nbecomes `pending`. Dropping the restore point instead is `releaseEdit`'s job; a purely local\nsave that has nothing to confirm calls both.\n\n`partial`, when given, merges into `data` via `patchEdit` before closing, so save doesn't need\ntwo separate calls a consumer has to remember to pair and order correctly. A close that should\ndiscard the edit instead is `revertEdit`/`discardEdit`, a different verb entirely.\n\nTakes a **required** id — a bulk form would close every row while keeping every restore point,\nleaking all of them into `pending` with nothing left to release them. Bulk teardown is\n`clearEdit()`.",
+      "params": [
+        {
+          "name": "id",
+          "type": "RowId",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "partial",
+          "type": "Partial<TRow>",
+          "optional": true,
+          "doc": ""
+        }
+      ],
+      "related": ["withRowEdit"]
+    },
+    {
+      "name": "equals",
+      "kind": "function",
+      "area": "rule",
+      "importPath": "@ngp/table",
+      "signature": "equals<TRow, K extends string, V, const TEmpty = never>(path: FilterHandle<TRow, K, V>, options?: FilterOptions<V | null | TEmpty, TRow> & {\n    readonly emptyValue?: TEmpty;\n}): FilterRule<V | null | TEmpty, TRow>",
+      "summary": "Declares an exact-equality filter rule against `path`'s resolved value.",
+      "remarks": "Empty by default at `null`/`undefined`; `options.emptyValue` widens what counts as empty,\n`options.isEmpty` replaces the check outright.",
+      "params": [
+        {
+          "name": "path",
+          "type": "FilterHandle<TRow, K, V>",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "options",
+          "type": "FilterOptions<V | null | TEmpty, TRow> & {\n    readonly emptyValue?: TEmpty;\n}",
+          "optional": true,
+          "doc": ""
+        }
+      ],
+      "related": ["withFiltering"]
+    },
+    {
+      "name": "filter",
+      "kind": "function",
+      "area": "rule",
+      "importPath": "@ngp/table",
+      "signature": "filter<TRow, K extends string, V, TCriterion>(path: FilterHandle<TRow, K, V>, predicate: (cell: V, criterion: TCriterion) => boolean, options?: FilterOptions<TCriterion, TRow>): FilterRule<TCriterion, TRow>",
+      "summary": "A predicate-driven filter rule, peer to the named rules — `cell` arrives unguarded, so a\ncustom predicate can itself choose to match nulls.",
+      "remarks": "Emptiness isn't inferable for an arbitrary criterion, so `isEmpty`/`emptyValue` opt in to\nthe named rules' skip-when-empty behavior. With neither, this filter is never empty.",
+      "params": [
+        {
+          "name": "path",
+          "type": "FilterHandle<TRow, K, V>",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "predicate",
+          "type": "(cell: V, criterion: TCriterion) => boolean",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "options",
+          "type": "FilterOptions<TCriterion, TRow>",
+          "optional": true,
+          "doc": ""
+        }
+      ],
+      "related": ["withFiltering"]
+    },
+    {
+      "name": "groupKey",
+      "kind": "function",
+      "area": "rule",
+      "importPath": "@ngp/table",
+      "signature": "groupKey<TRow, K extends string>(path: GroupingHandle<TRow, K>, extractValue: (value: unknown) => unknown): void",
+      "summary": "Declares the key-derivation for one grouping level.",
+      "remarks": "`extractValue` receives the column's own `accessor` output, not the raw row field. Note: it\nmust return a primitive — the engine does not normalize, stringify, or deep-compare keys.",
+      "params": [
+        {
+          "name": "path",
+          "type": "GroupingHandle<TRow, K>",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "extractValue",
+          "type": "(value: unknown) => unknown",
+          "optional": false,
+          "doc": ""
+        }
+      ],
+      "related": ["withGrouping"]
+    },
+    {
+      "name": "groupOrder",
+      "kind": "function",
+      "area": "rule",
+      "importPath": "@ngp/table",
+      "signature": "groupOrder<TRow, K extends string>(path: GroupingHandle<TRow, K>, comparator: GroupOrder<TRow>): void",
+      "summary": "Declares the sibling-ordering comparator for one grouping level.",
+      "remarks": "Note: a rule on a column with no active level is a silent no-op — this never activates or\ndeactivates a level, unlike `grouping`. The comparator receives `GroupSummary`\n(post-admission), so it can place a dissolved cluster's rows anywhere among siblings.",
+      "params": [
+        {
+          "name": "path",
+          "type": "GroupingHandle<TRow, K>",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "comparator",
+          "type": "GroupOrder<TRow>",
+          "optional": false,
+          "doc": ""
+        }
+      ],
+      "related": ["withGrouping"]
+    },
+    {
+      "name": "grouping",
+      "kind": "function",
+      "area": "rule",
+      "importPath": "@ngp/table",
+      "signature": "grouping<TRow, K extends string>(path: GroupingHandle<TRow, K>, opts: {\n    enable?: () => boolean | undefined;\n    when?: GroupWhen<TRow>;\n}): void",
+      "summary": "Declares one grouping level.",
+      "remarks": "`enable`, when passed, gates activation — returning `undefined` (pending)\nmakes the *whole* rule set abstain, not just this level. Omitting `enable`\ndeclares a `when`-only rule that contributes no activation. Call order\ncarries no meaning; nesting order comes from `initial`.",
+      "params": [
+        {
+          "name": "path",
+          "type": "GroupingHandle<TRow, K>",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "opts",
+          "type": "{\n    enable?: () => boolean | undefined;\n    when?: GroupWhen<TRow>;\n}",
+          "optional": false,
+          "doc": ""
+        }
+      ],
+      "related": ["withGrouping"]
+    },
+    {
+      "name": "groupingAsync",
+      "kind": "function",
+      "area": "rule",
+      "importPath": "@ngp/table",
+      "signature": "groupingAsync<TRow, K extends string, TParams, TResult>(path: GroupingHandle<TRow, K>, opts: GroupingAsyncOpts<TRow, K, TParams, TResult>): void",
+      "summary": "Declares an async grouping rule, backed by a `Resource`.",
+      "remarks": "Admission for this column follows the resource's own lifecycle — `onSuccess`/`onError`\nresolve pending/settled states to an explicit boolean; `when` gates it further.",
+      "params": [
+        {
+          "name": "path",
+          "type": "GroupingHandle<TRow, K>",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "opts",
+          "type": "GroupingAsyncOpts<TRow, K, TParams, TResult>",
+          "optional": false,
+          "doc": ""
+        }
+      ],
+      "related": ["withGrouping"]
+    },
+    {
+      "name": "hasAny",
+      "kind": "function",
+      "area": "rule",
+      "importPath": "@ngp/table",
+      "signature": "hasAny<TRow, K extends string, V, TItem = ItemOf<V>>(path: FilterHandle<TRow, K, V>, options?: FilterOptions<readonly TItem[], TRow>): FilterRule<readonly TItem[], TRow>",
+      "summary": "Declares a filter rule matching when `path`'s array value shares at least one element with\nthe criterion.",
+      "remarks": "Empty by default at an empty criterion array; `options.emptyValue`/`options.isEmpty`\noverride per `FilterOptions`.",
+      "params": [
+        {
+          "name": "path",
+          "type": "FilterHandle<TRow, K, V>",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "options",
+          "type": "FilterOptions<readonly TItem[], TRow>",
+          "optional": true,
+          "doc": ""
+        }
+      ],
+      "related": ["withFiltering"]
+    },
+    {
+      "name": "hasAnyOf",
+      "kind": "function",
+      "area": "rule",
+      "importPath": "@ngp/table",
+      "signature": "hasAnyOf<T>(cell: readonly T[], criterion: readonly T[]): boolean",
+      "summary": "True when `cell` holds at least one of `criterion`. A `null`/`undefined` cell never matches.",
+      "params": [
+        {
+          "name": "cell",
+          "type": "readonly T[]",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "criterion",
+          "type": "readonly T[]",
+          "optional": false,
+          "doc": ""
+        }
+      ],
+      "related": ["withFiltering"]
+    },
+    {
+      "name": "hasNone",
+      "kind": "function",
+      "area": "rule",
+      "importPath": "@ngp/table",
+      "signature": "hasNone<TRow, K extends string, V, TItem = ItemOf<V>>(path: FilterHandle<TRow, K, V>, options?: FilterOptions<readonly TItem[], TRow>): FilterRule<readonly TItem[], TRow>",
+      "summary": "Declares a filter rule matching when `path`'s array value shares no element with the\ncriterion.",
+      "remarks": "Empty by default at an empty criterion array; `options.emptyValue`/`options.isEmpty`\noverride per `FilterOptions`.",
+      "params": [
+        {
+          "name": "path",
+          "type": "FilterHandle<TRow, K, V>",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "options",
+          "type": "FilterOptions<readonly TItem[], TRow>",
+          "optional": true,
+          "doc": ""
+        }
+      ],
+      "related": ["withFiltering"]
+    },
+    {
+      "name": "hasNoneOf",
+      "kind": "function",
+      "area": "rule",
+      "importPath": "@ngp/table",
+      "signature": "hasNoneOf<T>(cell: readonly T[], criterion: readonly T[]): boolean",
+      "summary": "True when `cell` holds none of `criterion`, including a `null`/`undefined` cell.",
+      "params": [
+        {
+          "name": "cell",
+          "type": "readonly T[]",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "criterion",
+          "type": "readonly T[]",
+          "optional": false,
+          "doc": ""
+        }
+      ],
+      "related": ["withFiltering"]
+    },
+    {
+      "name": "inDateRange",
+      "kind": "function",
+      "area": "rule",
+      "importPath": "@ngp/table",
+      "signature": "inDateRange<TRow, K extends string, V>(path: FilterHandle<TRow, K, V>, options?: FilterOptions<DateRangeCriterion, TRow>): FilterRule<DateRangeCriterion, TRow>",
+      "summary": "Declares a date range filter rule against `path`'s value — inclusive bounds, either side\n`null` for unbounded.",
+      "remarks": "Empty by default when both bounds are `null`; `options.emptyValue`/`options.isEmpty`\noverride per `FilterOptions`.",
+      "params": [
+        {
+          "name": "path",
+          "type": "FilterHandle<TRow, K, V>",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "options",
+          "type": "FilterOptions<DateRangeCriterion, TRow>",
+          "optional": true,
+          "doc": ""
+        }
+      ],
+      "related": ["withFiltering"]
+    },
+    {
+      "name": "inRange",
+      "kind": "function",
+      "area": "rule",
+      "importPath": "@ngp/table",
+      "signature": "inRange<TRow, K extends string, V>(path: FilterHandle<TRow, K, V>, options?: FilterOptions<RangeCriterion, TRow>): FilterRule<RangeCriterion, TRow>",
+      "summary": "Declares a numeric range filter rule against `path`'s value — inclusive bounds, either side\n`null` for unbounded.",
+      "remarks": "Empty by default when both bounds are `null`; `options.emptyValue`/`options.isEmpty`\noverride per `FilterOptions`.",
+      "params": [
+        {
+          "name": "path",
+          "type": "FilterHandle<TRow, K, V>",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "options",
+          "type": "FilterOptions<RangeCriterion, TRow>",
+          "optional": true,
+          "doc": ""
+        }
+      ],
+      "related": ["withFiltering"]
+    },
+    {
+      "name": "insertRow",
+      "kind": "function",
+      "area": "mutation",
+      "importPath": "@ngp/table",
+      "signature": "insertRow<TRow>(row: NoInfer<TRow>, opts?: {\n    at?: number;\n}): RowUpdater<TRow>\ninsertRow<TRow>(rows: NoInfer<TRow>[], opts?: {\n    at?: number;\n}): RowUpdater<TRow>",
+      "summary": "Inserts one or more rows at `at` (`Array.prototype.splice(at, 0, ...rows)` semantics); the\narray form inserts every row as one contiguous block, in array order, in a single write.",
+      "remarks": "Note: assumes `TRow` is never itself an array type — a table row is always a record in this\nlibrary's usage, so `Array.isArray` is a safe discriminant in practice.",
+      "examples": [
+        {
+          "lang": "ts",
+          "code": "table.value.update(insertRow({ id: 'r9', name: 'Ada' }, { at: 0 }));"
+        }
+      ],
+      "params": [
+        {
+          "name": "row",
+          "type": "NoInfer<TRow>",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "opts",
+          "type": "{\n    at?: number;\n}",
+          "optional": true,
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "isContaining",
+      "kind": "function",
+      "area": "rule",
+      "importPath": "@ngp/table",
+      "signature": "isContaining(cell: string, criterion: string): boolean",
+      "summary": "Case-insensitive substring match. A `null`/`undefined` cell never matches.",
+      "params": [
+        {
+          "name": "cell",
+          "type": "string",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "criterion",
+          "type": "string",
+          "optional": false,
+          "doc": ""
+        }
+      ],
+      "related": ["withFiltering"]
+    },
+    {
+      "name": "isEqual",
+      "kind": "function",
+      "area": "rule",
+      "importPath": "@ngp/table",
+      "signature": "isEqual<T>(cell: T, criterion: T): boolean",
+      "summary": "Strict (`===`) equality. A `null`/`undefined` cell never matches.",
+      "params": [
+        {
+          "name": "cell",
+          "type": "T",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "criterion",
+          "type": "T",
+          "optional": false,
+          "doc": ""
+        }
+      ],
+      "related": ["withFiltering"]
+    },
+    {
+      "name": "isInDateRange",
+      "kind": "function",
+      "area": "rule",
+      "importPath": "@ngp/table",
+      "signature": "isInDateRange(cell: Date, criterion: {\n    from: Date | null;\n    to: Date | null;\n}): boolean",
+      "summary": "Inclusive date range; a `null` bound is open. A `null`/`undefined` cell never matches.",
+      "params": [
+        {
+          "name": "cell",
+          "type": "Date",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "criterion",
+          "type": "{\n    from: Date | null;\n    to: Date | null;\n}",
+          "optional": false,
+          "doc": ""
+        }
+      ],
+      "related": ["withFiltering"]
+    },
+    {
+      "name": "isInRange",
+      "kind": "function",
+      "area": "rule",
+      "importPath": "@ngp/table",
+      "signature": "isInRange(cell: number, criterion: {\n    min: number | null;\n    max: number | null;\n}): boolean",
+      "summary": "Inclusive numeric range; a `null` bound is open. A `null`/`undefined` cell never matches.",
+      "params": [
+        {
+          "name": "cell",
+          "type": "number",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "criterion",
+          "type": "{\n    min: number | null;\n    max: number | null;\n}",
+          "optional": false,
+          "doc": ""
+        }
+      ],
+      "related": ["withFiltering"]
+    },
+    {
+      "name": "mapNodes",
+      "kind": "function",
+      "area": "engine",
+      "importPath": "@ngp/table",
+      "signature": "mapNodes<TRow>(nodes: readonly RenderNode<TRow>[], fn: (node: RenderNode<TRow>) => RenderNode<TRow>): readonly RenderNode<TRow>[]",
+      "summary": "Maps every node post-order, so `fn` sees a node whose `children` are already mapped.",
+      "remarks": "`fn`'s return value is used as-is, never re-descended. The engine owns the recursion so a\nstage cannot miss nodes nested under another stage's output.",
+      "params": [
+        {
+          "name": "nodes",
+          "type": "readonly RenderNode<TRow>[]",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "fn",
+          "type": "(node: RenderNode<TRow>) => RenderNode<TRow>",
+          "optional": false,
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "metadata",
+      "kind": "function",
+      "area": "column",
+      "importPath": "@ngp/table",
+      "signature": "metadata<TRow, K extends string, T>(path: ColumnHandle<TRow, K>, key: ColumnMetaKey<T>, logic: NoInfer<T> | ((ctx: ColumnRuleContext<TRow>) => NoInfer<T>)): void",
+      "summary": "Registers a metadata value for one column under `key`, called inside a\n`columnSchema()` body alongside `visible()`/`visibleAsync()`.",
+      "remarks": "`logic` is a plain value or a closure over `ColumnRuleContext<TRow>` —\nboth resolve the same way, at wiring time. A second call for the same\n`(column, key)` pair throws (single-writer, no reducer/combine story).",
+      "params": [
+        {
+          "name": "path",
+          "type": "ColumnHandle<TRow, K>",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "key",
+          "type": "ColumnMetaKey<T>",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "logic",
+          "type": "NoInfer<T> | ((ctx: ColumnRuleContext<TRow>) => NoInfer<T>)",
+          "optional": false,
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "patchEdit",
+      "kind": "function",
+      "area": "mutation",
+      "importPath": "@ngp/table",
+      "signature": "patchEdit<TRow>(id: RowId, partial: Partial<TRow>, options?: PatchEditOptions): EditingUpdater<TRow>",
+      "summary": "Same shape as `removeEdit`, for a write no form made — a row action, a background patch.\nBelongs to `withOptimistic`, not `withRowEdit` — no `open` involvement at all.",
+      "params": [
+        {
+          "name": "id",
+          "type": "RowId",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "partial",
+          "type": "Partial<TRow>",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "options",
+          "type": "PatchEditOptions",
+          "optional": true,
+          "doc": ""
+        }
+      ],
+      "related": ["withOptimistic"]
+    },
+    {
+      "name": "patchRow",
+      "kind": "function",
+      "area": "mutation",
+      "importPath": "@ngp/table",
+      "signature": "patchRow<TRow>(id: RowId, partial: Partial<TRow>): RowUpdater<TRow>",
+      "summary": "Shallow-merges `partial` into the row with `id`. An unknown id is a no-op.",
+      "examples": [
+        {
+          "lang": "ts",
+          "code": "table.value.update(patchRow<Person>('r1', { name: 'Ada' }));"
+        }
+      ],
+      "params": [
+        {
+          "name": "id",
+          "type": "RowId",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "partial",
+          "type": "Partial<TRow>",
+          "optional": false,
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "pruneByIds",
+      "kind": "function",
+      "area": "engine",
+      "importPath": "@ngp/table",
+      "signature": "pruneByIds<V>(container: ReadonlyMap<RowId, V>, removedIds: readonly RowId[], keep?: (value: V) => boolean): ReadonlyMap<RowId, V>\npruneByIds<V extends RowId = RowId>(container: ReadonlySet<RowId>, removedIds: readonly RowId[], keep?: (id: V) => boolean): ReadonlySet<RowId>",
+      "summary": "Drops `removedIds` from a Map (except entries `keep` returns true for) or a Set. Returns the\nsame reference when nothing changed. One name, one mechanism: a Map and a Set here differ\nonly in whether they carry a payload, not in what \"prune\" means, so features reconciling\n`RowId`-keyed state share this instead of each hand-rolling their own diff loop.",
+      "params": [
+        {
+          "name": "container",
+          "type": "ReadonlyMap<RowId, V>",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "removedIds",
+          "type": "readonly RowId[]",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "keep",
+          "type": "(value: V) => boolean",
+          "optional": true,
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "readColumnMeta",
+      "kind": "function",
+      "area": "column",
+      "importPath": "@ngp/table",
+      "signature": "readColumnMeta<TRow, T>(column: ColumnDef<TRow>, key: ColumnMetaKey<T>): T | undefined",
+      "summary": "Reads a registered metadata value back off a resolved `ColumnDef`. A free function, not a\n`.metadata(key)` method — `ColumnDef` is a plain, flat interface everywhere else in the\nengine (never a class/handle), unlike the per-slice `table.columns`/`table.value` write\nmembers.",
+      "params": [
+        {
+          "name": "column",
+          "type": "ColumnDef<TRow>",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "key",
+          "type": "ColumnMetaKey<T>",
+          "optional": false,
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "releaseEdit",
+      "kind": "function",
+      "area": "mutation",
+      "importPath": "@ngp/table",
+      "signature": "releaseEdit<TRow>(id: RowId): EditingUpdater<TRow>",
+      "summary": "Drops the restore point once the server has confirmed the write — nothing left to roll back\nto. Pairs with `captureEdit` as acquire/release.\n\nTakes a required id — there's no bulk \"release everything\", since on a live table every\nrestore point belongs to a request still in flight, and dropping it early would leave a\nrejected write silently stuck on screen. Bulk teardown is `clearEdit()` instead (closes and\nreleases atomically).\n\nNo-op for an id that's still open (closing it is `endEdit`'s job) or holds neither a restore\npoint nor unconfirmed identity. Clears both on release — `unconfirmed` outlives a spent\nrestore point (a failed create that reverted, then retried), so releasing must not require\none to still be held.",
+      "params": [
+        {
+          "name": "id",
+          "type": "RowId",
+          "optional": false,
+          "doc": ""
+        }
+      ],
+      "related": ["withOptimistic"]
+    },
+    {
+      "name": "removeEdit",
+      "kind": "function",
+      "area": "mutation",
+      "importPath": "@ngp/table",
+      "signature": "removeEdit<TRow>(id: RowId): EditingUpdater<TRow>",
+      "summary": "Captures row + index if none is held (keeping any existing restore point, so removing an\nalready-open row still reverts to its true pre-edit value), then removes the row — one write,\nno prior `beginEdit`/`captureEdit` needed. `revertEdit(id)` puts it back at `at`.\n\nBelongs to `withOptimistic`, not `withRowEdit` — it touches `open` only to clear it (a removed\nrow shows no inputs); no session semantics involved.",
+      "params": [
+        {
+          "name": "id",
+          "type": "RowId",
+          "optional": false,
+          "doc": ""
+        }
+      ],
+      "related": ["withOptimistic"]
+    },
+    {
+      "name": "removeGroupLevel",
+      "kind": "function",
+      "area": "mutation",
+      "importPath": "@ngp/table",
+      "signature": "removeGroupLevel<TRow>(id: string): GroupingUpdater<TRow>",
+      "summary": "Removes a level by id. Id not present is a no-op.",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "doc": ""
+        }
+      ],
+      "related": ["withGrouping"]
+    },
+    {
+      "name": "removeRow",
+      "kind": "function",
+      "area": "mutation",
+      "importPath": "@ngp/table",
+      "signature": "removeRow<TRow>(id: RowId): RowUpdater<TRow>\nremoveRow<TRow>(ids: RowId[]): RowUpdater<TRow>",
+      "summary": "Removes rows by id; the array form cascade-deletes a whole subtree in one write.",
+      "remarks": "Ids absent from the rows are skipped — unlike the single-id form there's no \"not found\"\nno-op, since a partial match is expected (a descendant already removed elsewhere).",
+      "examples": [
+        {
+          "lang": "ts",
+          "code": "removeRow(['r1', ...table.tree.descendantsOf('r1')])"
+        }
+      ],
+      "params": [
+        {
+          "name": "id",
+          "type": "RowId",
+          "optional": false,
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "reorderColumns",
+      "kind": "function",
+      "area": "mutation",
+      "importPath": "@ngp/table",
+      "signature": "reorderColumns<TRow, TId extends string = string>(ids: string[]): ColumnsUpdater<TRow, TId>",
+      "summary": "Rewrites column order from an id sequence. Ids absent from the list keep their current order.",
+      "params": [
+        {
+          "name": "ids",
+          "type": "string[]",
+          "optional": false,
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "reorderGroupLevels",
+      "kind": "function",
+      "area": "mutation",
+      "importPath": "@ngp/table",
+      "signature": "reorderGroupLevels<TRow>(from: number, to: number): GroupingUpdater<TRow>",
+      "summary": "Moves the level at `from` to `to`. Out-of-range indices are a no-op — never throws: this is\na runtime write path, not construction-time config, and the throw/degrade split applies only\nto column ids, not index bounds.",
+      "params": [
+        {
+          "name": "from",
+          "type": "number",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "to",
+          "type": "number",
+          "optional": false,
+          "doc": ""
+        }
+      ],
+      "related": ["withGrouping"]
+    },
+    {
+      "name": "resolveIndex",
+      "kind": "function",
+      "area": "engine",
+      "importPath": "@ngp/table",
+      "signature": "resolveIndex<TRow>(rows: TRow[], id: RowId, { trackBy, indexById }: {\n    trackBy: TrackByFn<TRow>;\n    indexById: ReadonlyMap<RowId, number>;\n}): number",
+      "summary": "Resolves `id`'s index in `rows`, O(1) via `indexById` when it still points at the right row,\nfalling back to a linear scan when it doesn't (e.g. a chained `writeData` inside one updater,\nwhere `indexById` reflects the array *before* that write). The guard is one `trackBy` call —\ncheap insurance against every staleness question, and always correct since the fallback never\ntrusts a stale hit.",
+      "params": [
+        {
+          "name": "rows",
+          "type": "TRow[]",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "id",
+          "type": "RowId",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "{ trackBy, indexById }",
+          "type": "{\n    trackBy: TrackByFn<TRow>;\n    indexById: ReadonlyMap<RowId, number>;\n}",
+          "optional": false,
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "revertEdit",
+      "kind": "function",
+      "area": "mutation",
+      "importPath": "@ngp/table",
+      "signature": "revertEdit<TRow>(id: RowId, row?: TRow): EditingUpdater<TRow>",
+      "summary": "Restores `id` to its held snapshot. If the row is still present in `data` it's replaced in\nplace (position is ignored — a sort or write may have moved it); if it was removed (by\n`removeEdit` or externally), it's re-inserted at the snapshot's `at`. Either way the restore\npoint is spent and the row ends up closed.\n\nThe optional `row` overrides what gets written — revert to *this* value instead of the stored\nsnapshot, while still using the snapshot's `at` for a re-insert.\n\nNo-op when the id holds no restore point. To remove the row instead of restoring it, see\n`discardEdit`.",
+      "params": [
+        {
+          "name": "id",
+          "type": "RowId",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "row",
+          "type": "TRow",
+          "optional": true,
+          "doc": ""
+        }
+      ],
+      "related": ["withOptimistic"]
+    },
+    {
+      "name": "selectAllIds",
+      "kind": "function",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "selectAllIds<TRow>(table: SelectAllIdsInput<TRow>, opts?: {\n    includeHidden?: boolean;\n}): RowId[]",
+      "summary": "Ids for every currently-visible/matching row (default), or every row when `includeHidden` is\nset. Reads only core `TableStore` members. Pass the result straight to `select()`/`deselect()`.",
+      "params": [
+        {
+          "name": "table",
+          "type": "SelectAllIdsInput<TRow>",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "opts",
+          "type": "{\n    includeHidden?: boolean;\n}",
+          "optional": true,
+          "doc": ""
+        }
+      ],
+      "related": ["withSelection"]
+    },
+    {
+      "name": "setColumns",
+      "kind": "function",
+      "area": "mutation",
+      "importPath": "@ngp/table",
+      "signature": "setColumns<TRow, TId extends string = string>(defs: readonly ColumnWrite<TRow, NoInfer<TId>>[]): ColumnsUpdater<TRow, TId>",
+      "summary": "Replaces the full column list; a shorter list drops the columns it omits. Ids are checked\nagainst the table's declared ids only where the call has an expected type — inside\n`table.columns.update(…)`; a standalone `setColumns([...])` accepts any string id.",
+      "params": [
+        {
+          "name": "defs",
+          "type": "readonly ColumnWrite<TRow, NoInfer<TId>>[]",
+          "optional": false,
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "setGroupLevels",
+      "kind": "function",
+      "area": "mutation",
+      "importPath": "@ngp/table",
+      "signature": "setGroupLevels<TRow>(levels: string[]): GroupingUpdater<TRow>",
+      "summary": "Replaces the full ordered level list.",
+      "params": [
+        {
+          "name": "levels",
+          "type": "string[]",
+          "optional": false,
+          "doc": ""
+        }
+      ],
+      "related": ["withGrouping"]
+    },
+    {
+      "name": "sortFn",
+      "kind": "function",
+      "area": "rule",
+      "importPath": "@ngp/table",
+      "signature": "sortFn<TRow>(path: SortingHandle<TRow>, compare: (a: TRow, b: TRow, ctx: ValueOfContext<TRow>) => number): void",
+      "summary": "Declares this column's sort comparator.",
+      "remarks": "Standard `Array.prototype.sort` semantics: negative if `a` precedes `b`,\npositive if after, `0` if equal. A throwing comparator degrades to `0` for\nthat comparison and reports once per column per evaluation.",
+      "params": [
+        {
+          "name": "path",
+          "type": "SortingHandle<TRow>",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "compare",
+          "type": "(a: TRow, b: TRow, ctx: ValueOfContext<TRow>) => number",
+          "optional": false,
+          "doc": ""
+        }
+      ],
+      "related": ["withSorting"]
+    },
+    {
+      "name": "sortNulls",
+      "kind": "function",
+      "area": "rule",
+      "importPath": "@ngp/table",
+      "signature": "sortNulls<TRow>(path: SortingHandle<TRow>, opts: SortNullsOpts): void",
+      "summary": "Declares this column's null/empty placement override.",
+      "remarks": "Empty values land on one end regardless of sort direction — `order` picks\nwhich end (default `'last'`). `emptyString: 'is-empty'` opts `''` into the\nsame treatment; by default `''` sorts as an ordinary string.",
+      "params": [
+        {
+          "name": "path",
+          "type": "SortingHandle<TRow>",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "opts",
+          "type": "SortNullsOpts",
+          "optional": false,
+          "doc": ""
+        }
+      ],
+      "related": ["withSorting"]
+    },
+    {
+      "name": "sortable",
+      "kind": "function",
+      "area": "rule",
+      "importPath": "@ngp/table",
+      "signature": "sortable<TRow>(path: SortingHandle<TRow>, opts: SortableOpts): void",
+      "summary": "Declares this column's sortability gate.",
+      "remarks": "`enable` reads no row data, unlike grouping's paired `when`/`enable`. A throw degrades to\n`true` (still sortable) and reports once per column per evaluation.",
+      "params": [
+        {
+          "name": "path",
+          "type": "SortingHandle<TRow>",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "opts",
+          "type": "SortableOpts",
+          "optional": false,
+          "doc": ""
+        }
+      ],
+      "related": ["withSorting"]
+    },
+    {
+      "name": "sortingSchema",
+      "kind": "function",
+      "area": "rule",
+      "importPath": "@ngp/table",
+      "signature": "sortingSchema<TRow>(fn: (column: SortingHandle<TRow>) => void): (column: SortingHandle<TRow>) => void",
+      "summary": "Types a reusable per-column sorting schema function.",
+      "remarks": "Identity at runtime — call the result on a handle to apply it, e.g.\n`money(path.total)`.",
+      "examples": [
+        {
+          "lang": "ts",
+          "code": "const money = sortingSchema<Row>((col) => sortNulls(col, { order: 'last' }));\nwithSorting({\n  schema: (path) => {\n    money(path.total);\n    money(path.balance);\n  },\n})"
+        }
+      ],
+      "params": [
+        {
+          "name": "fn",
+          "type": "(column: SortingHandle<TRow>) => void",
+          "optional": false,
+          "doc": ""
+        }
+      ],
+      "related": ["withSorting"]
+    },
+    {
+      "name": "stage",
+      "kind": "function",
+      "area": "engine",
+      "importPath": "@ngp/table",
+      "signature": "stage<TRow, TTransform, TName extends string>(handle: StageHandle<TRow, TTransform, TName>, opts: StageClaimOpts<TTransform> | StageDeclareOpts<TTransform, NoInfer<TName>>): void",
+      "summary": "Claims a built-in stage, or declares a new one next to it, inside a `stageSchema()` callback.",
+      "examples": [
+        {
+          "lang": "ts",
+          "code": "// A new stage name is registered by module augmentation.\ndeclare module '@ngp/table' {\n  interface PipelineStageRegistry {\n    dedupe: true;\n  }\n}\n\nstageSchema('pipeline', (s) => {\n  stage(s.filter, { name: 'dedupe', placement: 'after', run: dedupeRows });\n});"
+        }
+      ],
+      "params": [
+        {
+          "name": "handle",
+          "type": "StageHandle<TRow, TTransform, TName>",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "opts",
+          "type": "StageClaimOpts<TTransform> | StageDeclareOpts<TTransform, NoInfer<TName>>",
+          "optional": false,
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "stageSchema",
+      "kind": "function",
+      "area": "engine",
+      "importPath": "@ngp/table",
+      "signature": "stageSchema<TRow>(layer: 'pipeline', fn: (path: StagePath<TRow, RowTransform<TRow>, PipelineStage>) => void): readonly StageRule<RowTransform<TRow>>[]\nstageSchema<TRow>(layer: 'render', fn: (path: StagePath<TRow, RenderNodeTransform<TRow>, RenderStage>) => void): readonly StageRule<RenderNodeTransform<TRow>>[]",
+      "summary": "Records the `stage()` calls a feature makes for one layer and returns them as rules.",
+      "remarks": "Runs `fn` once, synchronously. `'pipeline'` stages transform rows; `'render'` stages\ntransform `RenderNode`s.",
+      "examples": [
+        {
+          "lang": "ts",
+          "code": "stages: stageSchema('pipeline', (s) => {\n  stage(s.sort, { run: (rows) => [...rows].reverse() });\n}),"
+        }
+      ],
+      "params": [
+        {
+          "name": "layer",
+          "type": "'pipeline'",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "fn",
+          "type": "(path: StagePath<TRow, RowTransform<TRow>, PipelineStage>) => void",
+          "optional": false,
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "swapRowId",
+      "kind": "function",
+      "area": "mutation",
+      "importPath": "@ngp/table",
+      "signature": "swapRowId<TRow>(from: RowId, to: RowId): EditingUpdater<TRow>",
+      "summary": "Re-keys `from` to `to` in whichever of `open`/`snapshots` hold it — the temp-id → server-id\nswap on an optimistic create. Does not touch `data`; the caller writes the row's new identity\nthere (e.g. via `patchRow`) in the same synchronous handler, before this call. No-op when\nnothing holds `from` (house rule).\n\n`unconfirmed` is dropped for `from`, never added for `to` — a swap **is** the server's\nacknowledgement, so the new id is confirmed from the moment it exists.",
+      "params": [
+        {
+          "name": "from",
+          "type": "RowId",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "to",
+          "type": "RowId",
+          "optional": false,
+          "doc": ""
+        }
+      ],
+      "related": ["withOptimistic"]
+    },
+    {
+      "name": "toggleColumnVisibility",
+      "kind": "function",
+      "area": "mutation",
+      "importPath": "@ngp/table",
+      "signature": "toggleColumnVisibility<TRow, TId extends string = string>(id: string): ColumnsUpdater<TRow, TId>",
+      "summary": "Flips one column's `visible` flag by id. Unknown id is a no-op.",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "visible",
+      "kind": "function",
+      "area": "column",
+      "importPath": "@ngp/table",
+      "signature": "visible<TRow, K extends string>(path: ColumnHandle<TRow, K>, visible: {\n    when: (ctx: ColumnRuleContext<TRow>) => boolean;\n}): void",
+      "summary": "Reactive show/hide rule. Static visibility never goes through the schema\n— set `visible` directly on the `columns` array literal instead.\n\nConvenience wrapper over `metadata()` writing to the internal `VISIBLE` key\n(`engine/columns.ts`). Multiple `visible()` calls on the same column AND-combine\n(`VISIBLE` is exempted from `metadata()`'s single-writer rule).",
+      "params": [
+        {
+          "name": "path",
+          "type": "ColumnHandle<TRow, K>",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "visible",
+          "type": "{\n    when: (ctx: ColumnRuleContext<TRow>) => boolean;\n}",
+          "optional": false,
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "visibleAsync",
+      "kind": "function",
+      "area": "column",
+      "importPath": "@ngp/table",
+      "signature": "visibleAsync<TRow, K extends string, TParams, TResult>(path: ColumnHandle<TRow, K>, opts: VisibleAsyncOpts<TRow, TParams, TResult>): void",
+      "summary": "Convenience wrapper over `metadataAsync()` writing to `VISIBLE` — the resource-backed\ncounterpart to `visible()` above.",
+      "params": [
+        {
+          "name": "path",
+          "type": "ColumnHandle<TRow, K>",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "opts",
+          "type": "VisibleAsyncOpts<TRow, TParams, TResult>",
+          "optional": false,
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "withComputed",
+      "kind": "function",
+      "area": "core",
+      "importPath": "@ngp/table",
+      "signature": "withComputed<In extends Shape, D extends DerivedDict>(factory: (store: ReadonlyStore<In>) => D): Feature<In, D>",
+      "summary": "A feature that adds derived signals. At the top level it sees core plus every feature\ndeclared before it; as a feature's trailing derive-block argument it sees core plus that\nfeature's own members. The store handed to `factory` is read-only; `factory` must return\nsignals only.",
+      "examples": [
+        {
+          "lang": "ts",
+          "code": "const table = createTable(\n  data,\n  { trackBy: 'id', columns },\n  withComputed((store) => ({ rowCount: computed(() => store.rows().length) })),\n);"
+        }
+      ],
+      "params": [
+        {
+          "name": "factory",
+          "type": "(store: ReadonlyStore<In>) => D",
+          "optional": false,
+          "doc": ""
+        }
+      ],
+      "related": ["composeFeatures", "createTableFeature"]
+    },
+    {
+      "name": "withExpansion",
+      "kind": "function",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "withExpansion<In extends ExpansionInput<In>, D extends DerivedDict>(derive: Feature<NoInfer<In> & ExpansionMembers, D>): Feature<In, ExpansionMembers & D>\nwithExpansion<In extends ExpansionInput<In>>(config?: WithExpansionConfig): Feature<In, ExpansionMembers>\nwithExpansion<In extends ExpansionInput<In>, D extends DerivedDict>(config: WithExpansionConfig | undefined, derive: Feature<NoInfer<In> & ExpansionMembers, D>): Feature<In, ExpansionMembers & D>",
+      "summary": "Adds open/closed id tracking for a detail panel to `createTable()` — no row synthesis, no\nrender stage.",
+      "remarks": "Composes with a tree/group feature without affecting which rows they reveal — opening a\npanel never changes `renderRows()`. Pass `multi: false` for accordion behavior.",
+      "examples": [
+        {
+          "lang": "ts",
+          "code": "const table = createTable(data, { trackBy: 'id', columns }, withExpansion({ multi: false }));\ntable.expansion.toggle(1);\ntable.expansion.changed.subscribe(({ added, removed }) => save(added, removed));"
+        }
+      ],
+      "params": [
+        {
+          "name": "config",
+          "type": "WithExpansionConfig | undefined",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "derive",
+          "type": "Feature<NoInfer<In> & ExpansionMembers, D>",
+          "optional": false,
+          "doc": ""
+        }
+      ],
+      "related": [
+        "ExpansionChange",
+        "ExpansionMembers",
+        "ExpansionWriteOptions",
+        "NgpTablePanelDirective",
+        "NgpTablePanelToggleDirective",
+        "WithExpansionConfig"
+      ]
+    },
+    {
+      "name": "withFiltering",
+      "kind": "function",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "withFiltering<In extends FilteringInput<In>>(config?: WithFilteringConfig<RowOf<In>, ColumnValuesOf<In>, {}> & {\n    schema?: undefined;\n}): Feature<In, {}>\nwithFiltering<In extends FilteringInput<In>, S extends Record<string, AnyRule>>(config: WithFilteringConfig<RowOf<In>, ColumnValuesOf<In>, S> & {\n    schema: (path: FiltersPath<RowOf<In>, ColumnValuesOf<In>>) => S;\n}): Feature<In, FilteringMembers<RowOf<In>, StateOf<S>>>\nwithFiltering<In extends FilteringInput<In>, D extends DerivedDict>(config: (WithFilteringConfig<RowOf<In>, ColumnValuesOf<In>, {}> & {\n    schema?: undefined;\n}) | undefined, derive: Feature<NoInfer<In>, D>): Feature<In, D>\nwithFiltering<In extends FilteringInput<In>, S extends Record<string, AnyRule>, D extends DerivedDict>(config: WithFilteringConfig<RowOf<In>, ColumnValuesOf<In>, S> & {\n    schema: (path: FiltersPath<RowOf<In>, ColumnValuesOf<In>>) => S;\n}, derive: Feature<NoInfer<In> & FilteringMembers<RowOf<In>, StateOf<S>>, D>): Feature<In, FilteringMembers<RowOf<In>, StateOf<S>> & D>",
+      "summary": "Adds filtering to a `createTable()`. With `schema`, builds and owns the filter model,\nexposing it as `filters`, and its criteria narrow the pipeline's `filter` stage; without\n`schema`, contributes no member and the stage is a no-op.",
+      "examples": [
+        {
+          "lang": "ts",
+          "code": "const table = createTable(\n  data,\n  { trackBy: 'id', columns },\n  withFiltering({ schema: (path) => ({ name: contains(path.name) }) }),\n);"
+        }
+      ],
+      "params": [
+        {
+          "name": "config",
+          "type": "(WithFilteringConfig<RowOf<In>, ColumnValuesOf<In>, {}> & {\n    schema?: undefined;\n}) | undefined",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "derive",
+          "type": "Feature<NoInfer<In>, D>",
+          "optional": false,
+          "doc": ""
+        }
+      ],
+      "related": [
+        "FilterNode",
+        "FilterOptions",
+        "Filters",
+        "FiltersPath",
+        "anyOf",
+        "contains",
+        "equals",
+        "filter",
+        "hasAny",
+        "hasAnyOf",
+        "hasNone",
+        "hasNoneOf",
+        "inDateRange",
+        "inRange",
+        "isContaining",
+        "isEqual",
+        "isInDateRange",
+        "isInRange"
+      ]
+    },
+    {
+      "name": "withGrouping",
+      "kind": "function",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "withGrouping<In extends GroupingInput<In>>(config?: WithGroupingConfig<RowOf<In>, ColumnValuesOf<In>>): Feature<In, GroupingMembers<RowOf<In>>>\nwithGrouping<In extends GroupingInput<In>, D extends DerivedDict>(config: WithGroupingConfig<RowOf<In>, ColumnValuesOf<In>> | undefined, compute: Feature<NoInfer<In> & GroupingMembers<RowOf<In>>, D>): Feature<In, GroupingMembers<RowOf<In>> & D>",
+      "summary": "Adds row-field grouping to a `createTable()`, with zero knowledge of expansion.",
+      "remarks": "Claims the `'group'` pipeline and render stages. `table.grouping` reads the applied\n(post-`when`) levels but writes the full declared set, so a gated-off level survives a\nround-trip. `schema`'s `path` and `initial` both key by declared column id.",
+      "examples": [
+        {
+          "lang": "ts",
+          "code": "withGrouping({\n  initial: ['region'],\n  schema: (path) =>\n    aggregate(path.amount, (rows) => rows.reduce((total, row) => total + row.amount, 0)),\n})"
+        }
+      ],
+      "params": [
+        {
+          "name": "config",
+          "type": "WithGroupingConfig<RowOf<In>, ColumnValuesOf<In>> | undefined",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "compute",
+          "type": "Feature<NoInfer<In> & GroupingMembers<RowOf<In>>, D>",
+          "optional": false,
+          "doc": ""
+        }
+      ],
+      "related": [
+        "AnyGroupingRule",
+        "GroupAggregateRule",
+        "GroupingAsyncOpts",
+        "GroupingAsyncRule",
+        "GroupingLevel",
+        "GroupingMembers",
+        "GroupingRule",
+        "GroupingSchemaFn",
+        "WithGroupingConfig",
+        "addGroupLevel",
+        "aggregate",
+        "groupKey",
+        "groupOrder",
+        "grouping",
+        "groupingAsync",
+        "removeGroupLevel",
+        "reorderGroupLevels",
+        "setGroupLevels"
+      ]
+    },
+    {
+      "name": "withOptimistic",
+      "kind": "function",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "withOptimistic<In extends OptimisticInput<In>>(): Feature<In, OptimisticMembers<RowOf<In>>>\nwithOptimistic<In extends OptimisticInput<In>, D extends DerivedDict>(derive: Feature<NoInfer<In> & OptimisticMembers<RowOf<In>>, D>): Feature<In, OptimisticMembers<RowOf<In>> & D>",
+      "summary": "Restore points around writes that can fail: capture before the write, release when the server\nconfirms, revert when it rejects.\n\nComposed on its own by an **always-editable** table, whose edit session is delimited by focus\nrather than by a button — there is nothing to open, so it needs no edit session at all:\n\n```ts\nonFocus: table.editing.update(captureEdit(id));\nonBlur:  table.value.update(patchRow(id, partial));\nserver:  ok ? releaseEdit(id) : revertEdit(id);\n```\n\n`withRowEdit()` composes the same state for gated tables and adds the open set on top;\ncomposing both throws at construction.\n\n**Scope — update, create, and delete; never move.** A restore point carries a position as well\nas a value, so `revertEdit` can re-insert a row `removeEdit` took out of `data`. A moved row's\nposition is still not part of a snapshot — covering move needs an inverse-operation\nrepresentation this library does not have.",
+      "examples": [
+        {
+          "lang": "ts",
+          "code": "const table = createTable(data, { trackBy: 'id', columns }, withOptimistic());\ntable.editing.update(captureEdit('r1'));\ntable.value.update(patchRow<Person>('r1', { name: 'Ada' }));\ntable.editing.update(releaseEdit('r1')); // or revertEdit('r1') on failure"
+        }
+      ],
+      "params": [
+        {
+          "name": "derive",
+          "type": "Feature<NoInfer<In> & OptimisticMembers<RowOf<In>>, D>",
+          "optional": false,
+          "doc": ""
+        }
+      ],
+      "related": [
+        "EditingState",
+        "EditingUpdater",
+        "EditingUpdaterContext",
+        "OptimisticMembers",
+        "PatchEditOptions",
+        "PendingOp",
+        "RowRestorePoint",
+        "RowSnapshot",
+        "SnapshotMap",
+        "captureEdit",
+        "discardEdit",
+        "patchEdit",
+        "releaseEdit",
+        "removeEdit",
+        "revertEdit",
+        "swapRowId"
+      ]
+    },
+    {
+      "name": "withRowEdit",
+      "kind": "function",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "withRowEdit<In extends RowEditInput<In>, D extends DerivedDict>(derive: Feature<NoInfer<In> & RowEditMembers<RowOf<In>>, D>): Feature<In, RowEditMembers<RowOf<In>> & D>\nwithRowEdit<In extends RowEditInput<In>>(config?: WithRowEditConfig): Feature<In, RowEditMembers<RowOf<In>>>\nwithRowEdit<In extends RowEditInput<In>, D extends DerivedDict>(config: WithRowEditConfig | undefined, derive: Feature<NoInfer<In> & RowEditMembers<RowOf<In>>, D>): Feature<In, RowEditMembers<RowOf<In>> & D>",
+      "summary": "Edit-session tracking for a `createTable()` — which rows are currently open for editing, on\ntop of the restore points `withOptimistic()` owns.\n\nMode gate only: claims no pipeline stage and no render stage. The consumer's own\n`form(table.draft, schema)` owns the actual field values; this feature tracks which rows show\nthe form's inputs, and derives the draft signal `form()` should be built over instead of\n`table.value` directly.\n\nBuilds the same editing store `withOptimistic()` builds and adds the open set on top;\ncomposing both throws at construction.\n\nAn always-editable table does not compose this — its session is delimited by focus, which\nopens nothing, so it composes `withOptimistic()` alone.\n\n`{ multiple: true }` is optimistic-only: a save must\nclose its row via `endEdit` before firing, so an in-flight save is always `pending`, never\n`open` — bulk close (`clearEdit()`, the single-mode trim) only ever touches `open` rows and so\ncan never discard a live restore point. Pessimistic save (row stays open through the round\ntrip) is unsupported under `multiple: true` for exactly that reason: a bulk close while an\nopen row is mid-save would silently drop its restore point.",
+      "examples": [
+        {
+          "lang": "ts",
+          "code": "const table = createTable(data, { trackBy: 'id', columns }, withRowEdit());\ntable.editing.update(beginEdit('r1'));"
+        }
+      ],
+      "params": [
+        {
+          "name": "config",
+          "type": "WithRowEditConfig | undefined",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "derive",
+          "type": "Feature<NoInfer<In> & RowEditMembers<RowOf<In>>, D>",
+          "optional": false,
+          "doc": ""
+        }
+      ],
+      "related": [
+        "BeginEditOptions",
+        "NgpTableRowFieldContext",
+        "NgpTableRowFieldDirective",
+        "RowEditMembers",
+        "WithRowEditConfig",
+        "beginEdit",
+        "clearEdit",
+        "createRow",
+        "endEdit"
+      ]
+    },
+    {
+      "name": "withSelection",
+      "kind": "function",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "withSelection<In extends SelectionInput<In>, D extends DerivedDict>(derive: Feature<NoInfer<In> & SelectionMembers, D>): Feature<In, SelectionMembers & D>\nwithSelection<In extends SelectionInput<In>>(config?: WithSelectionConfig<RowOf<In>>): Feature<In, SelectionMembers>\nwithSelection<In extends SelectionInput<In>, D extends DerivedDict>(config: WithSelectionConfig<RowOf<In>> | undefined, derive: Feature<NoInfer<In> & SelectionMembers, D>): Feature<In, SelectionMembers & D>",
+      "summary": "Adds single/multi row selection to a `createTable()`. Standalone — reads `rows`/`trackBy`\noff the store handed in, row type recovered from the data slot. Never stamps a `RenderRow`\nfield or claims a render stage: selection is read from `selectedRows` only.",
+      "examples": [
+        {
+          "lang": "ts",
+          "code": "const table = createTable(data, { trackBy: 'id', columns }, withSelection());\ntable.toggle('r1');\ntable.selectedRows(); // ReadonlySet<RowId>"
+        }
+      ],
+      "params": [
+        {
+          "name": "config",
+          "type": "WithSelectionConfig<RowOf<In>> | undefined",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "derive",
+          "type": "Feature<NoInfer<In> & SelectionMembers, D>",
+          "optional": false,
+          "doc": ""
+        }
+      ],
+      "related": [
+        "SelectionChange",
+        "SelectionMembers",
+        "SelectionWriteOptions",
+        "WithSelectionConfig",
+        "selectAllIds"
+      ]
+    },
+    {
+      "name": "withSorting",
+      "kind": "function",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "withSorting<In extends SortingInput<In>, D extends DerivedDict>(derive: Feature<NoInfer<In> & SortingMembers, D>): Feature<In, SortingMembers & D>\nwithSorting<In extends SortingInput<In>>(config?: WithSortingConfig<RowOf<In>, ColumnValuesOf<In>>): Feature<In, SortingMembers>\nwithSorting<In extends SortingInput<In>, D extends DerivedDict>(config: WithSortingConfig<RowOf<In>, ColumnValuesOf<In>> | undefined, derive: Feature<NoInfer<In> & SortingMembers, D>): Feature<In, SortingMembers & D>",
+      "summary": "Adds three-state (ascending → descending → unsorted) sorting to a `createTable()`.",
+      "remarks": "Per-column behavior — null/empty placement, comparator, sortability — comes from\n`schema`, keyed by declared column id. See `WithSortingConfig` for `multi`/`manual`.",
+      "examples": [
+        {
+          "lang": "ts",
+          "code": "withSorting({\n  schema: (path) => {\n    sortNulls(path.deletedAt, { order: 'last' });\n    sortFn(path.amount, (a, b) => a.amount - b.amount);\n    sortable(path.id, { enable: () => false });\n  },\n})"
+        }
+      ],
+      "params": [
+        {
+          "name": "config",
+          "type": "WithSortingConfig<RowOf<In>, ColumnValuesOf<In>> | undefined",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "derive",
+          "type": "Feature<NoInfer<In> & SortingMembers, D>",
+          "optional": false,
+          "doc": ""
+        }
+      ],
+      "related": [
+        "SortNullsOpts",
+        "SortableOpts",
+        "SortingHandle",
+        "SortingPath",
+        "SortingSchemaFn",
+        "sortFn",
+        "sortNulls",
+        "sortable",
+        "sortingSchema"
+      ]
+    },
+    {
+      "name": "withTree",
+      "kind": "function",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "withTree<In extends TreeInput<In>, D extends DerivedDict>(derive: Feature<NoInfer<In> & TreeMembers, D>): Feature<In, TreeMembers & D>\nwithTree<In extends TreeInput<In>>(config?: WithTreeConfig<RowOf<In>>): Feature<In, TreeMembers>\nwithTree<In extends TreeInput<In>, D extends DerivedDict>(config: WithTreeConfig<RowOf<In>> | undefined, derive: Feature<NoInfer<In> & TreeMembers, D>): Feature<In, TreeMembers & D>",
+      "summary": "Adds a real row tree to `createTable()`: expanding a parent reveals its children as rows\nwith the same columns, at any depth.",
+      "remarks": "Real-row parents only — no path or levels API. Claims the `'tree'` render stage only when\n`parentId` is supplied; omitted gives a collapse-only instance that still hides a collapsed\nid's descendants without claiming the stage. Context rows a filter retains render expanded per\n`revealContextRow`, without writing the open set.",
+      "examples": [
+        {
+          "lang": "ts",
+          "code": "const columns = createColumns(data, (col) => [col('name')]);\nconst table = createTable(\n  data,\n  { trackBy: 'id', columns },\n  withTree({ parentId: (row) => row.parentId }),\n);"
+        }
+      ],
+      "params": [
+        {
+          "name": "config",
+          "type": "WithTreeConfig<RowOf<In>> | undefined",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "derive",
+          "type": "Feature<NoInfer<In> & TreeMembers, D>",
+          "optional": false,
+          "doc": ""
+        }
+      ],
+      "related": [
+        "ExpansionChange",
+        "NgpTableTreeRowDirective",
+        "NgpTableTreeToggleDirective",
+        "ParentLink",
+        "TreeMembers",
+        "TreeWriteOptions",
+        "WithTreeConfig"
+      ]
+    },
+    {
+      "name": "NgpTableRowFieldContext",
+      "kind": "interface",
+      "area": "directive",
+      "importPath": "@ngp/table/forms",
+      "signature": "export interface NgpTableRowFieldContext<TRow> {\n    $implicit: FieldTree<TRow>;\n    ngpTableRowField: FieldTree<TRow>;\n}",
+      "summary": "",
+      "members": [
+        {
+          "name": "$implicit",
+          "type": "FieldTree<TRow>",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "ngpTableRowField",
+          "type": "FieldTree<TRow>",
+          "optional": false,
+          "doc": ""
+        }
+      ],
+      "related": ["withRowEdit"]
+    },
+    {
+      "name": "NgpTableRowFieldDirective",
+      "kind": "directive",
+      "area": "directive",
+      "importPath": "@ngp/table/forms",
+      "signature": "class NgpTableRowFieldDirective<TRow>",
+      "summary": "Structural directive folding `@if (row.sourceIndex !== undefined) { @let field =\nrows[row.sourceIndex]; }` into one template line. Exported from the `@ngp/table/forms`\nsecondary entry point, not the root barrel — the root stays forms-free even at type level.",
+      "selector": "[ngpTableRowField]",
+      "inputs": [
+        {
+          "name": "ngpTableRowField",
+          "type": "RenderRow<TRow>",
+          "required": true,
+          "doc": ""
+        },
+        {
+          "name": "ngpTableRowFieldFrom",
+          "type": "FieldTree<TRow[]>",
+          "required": true,
+          "doc": ""
+        }
+      ],
+      "outputs": [],
+      "members": [],
+      "related": ["withRowEdit"]
+    }
+  ]
+}
