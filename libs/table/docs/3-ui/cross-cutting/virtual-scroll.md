@@ -17,7 +17,7 @@ Full native `<table>`, single `<thead>`/`<tbody>` — no table-splitting, no fle
 
 ## Decision & Rejected Alternatives
 
-**Rejected: NGP owning virtualization itself** (a directive the consumer applies instead of `*cdkVirtualFor`, so CDK is invisible). Virtualization is inherently insert/remove-DOM-as-you-scroll behavior — any directive that does that is a structural directive by definition, and `overview.md` locked _"every NG Signal Table directive is an attribute directive only... it never inserts or removes DOM itself"_ specifically to keep iteration explicit in the consumer's template. Owning virtualization this way would be an architectural reversal, not a complexity tradeoff.
+**Rejected: NG Signal Table owning virtualization itself** (a directive the consumer applies instead of `*cdkVirtualFor`, so CDK is invisible). Virtualization is inherently insert/remove-DOM-as-you-scroll behavior — any directive that does that is a structural directive by definition, and `overview.md` locked _"every NG Signal Table directive is an attribute directive only... it never inserts or removes DOM itself"_ specifically to keep iteration explicit in the consumer's template. Owning virtualization this way would be an architectural reversal, not a complexity tradeoff.
 
 **Rejected: thin `ngTableVirtualScroll` convenience wrapper** around CDK's viewport (auto-binding `itemSize`/`trackBy` from the store, consumer still writes `*cdkVirtualFor`). Viable and lower-risk than full ownership, but superseded once the decision was made to go with plain CDK directly — parked as unnecessary rather than wrong.
 
