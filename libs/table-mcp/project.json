@@ -1,0 +1,44 @@
+{
+  "name": "table-mcp",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/table-mcp/src",
+  "tags": ["scope:shared", "type:tool"],
+  "implicitDependencies": ["shared-table"],
+  "targets": {
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": ["default", "^default"],
+      "options": {
+        "command": "tsc -p libs/table-mcp/tsconfig.json --noEmit"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": ["default", "{workspaceRoot}/libs/table/guide/**/*"],
+      "options": {
+        "command": "vitest run --config libs/table-mcp/vitest.config.mts"
+      }
+    },
+    "build": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": ["default", "{workspaceRoot}/libs/table/guide/**/*"],
+      "outputs": ["{workspaceRoot}/dist/libs/table-mcp"],
+      "options": {
+        "parallel": false,
+        "commands": [
+          "tsc -p libs/table-mcp/tsconfig.build.json",
+          "node --experimental-strip-types libs/table-mcp/tools/copy-assets.ts"
+        ]
+      }
+    },
+    "nx-release-publish": {
+      "options": {
+        "packageRoot": "dist/libs/table-mcp"
+      }
+    }
+  }
+}
