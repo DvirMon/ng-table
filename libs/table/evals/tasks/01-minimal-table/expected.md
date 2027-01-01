@@ -1,0 +1,4 @@
+- `createTable()` over a writable signal, columns from `createColumns()`.
+- Table, row and cell directives, each listed in `imports`.
+- Cells take the column index.
+- Likely mistake: binding the column id to `[ngpTableCell]`.
