@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-labelledby="title">
+  <title id="title">@ngp/table</title>
+  <!-- Mid-tone fills only: both keep a 3:1 contrast on white and on near-black. -->
+  <rect x="8" y="14" width="112" height="22" rx="7" fill="#0D9488" />
+  <g fill="none" stroke="#0D9488" stroke-width="5">
+    <rect x="10.5" y="48.5" width="15" height="15" rx="4" />
+    <rect x="52.5" y="100.5" width="15" height="15" rx="4" />
+  </g>
+  <rect x="29" y="72" width="20" height="20" rx="6" fill="#D97706" />
+  <g fill="#0D9488">
+    <rect x="36" y="50" width="84" height="12" rx="6" />
+    <rect x="57" y="76" width="63" height="12" rx="6" />
+    <rect x="78" y="102" width="42" height="12" rx="6" />
+  </g>
+</svg>

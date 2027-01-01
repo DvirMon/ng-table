@@ -1,0 +1,52 @@
+{
+  "name": "@ngp/table",
+  "version": "0.1.0",
+  "description": "Headless, signal-based data table engine for Angular: composable sorting, filtering, grouping, tree, selection and editing.",
+  "keywords": [
+    "angular",
+    "angular-table",
+    "datatable",
+    "data-grid",
+    "datagrid",
+    "table",
+    "headless",
+    "signals",
+    "directive",
+    "grouping",
+    "sorting",
+    "filtering"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DvirMon/ng-table.git",
+    "directory": "libs/table"
+  },
+  "bugs": {
+    "url": "https://github.com/DvirMon/ng-table/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "peerDependencies": {
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0",
+    "rxjs": "^7.4.0"
+  },
+  "peerDependenciesMeta": {
+    "@angular/forms": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "tslib": "^2.3.0"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./forms": "./src/forms/index.ts",
+    "./row-animation.css": "./row-animation.css"
+  }
+}

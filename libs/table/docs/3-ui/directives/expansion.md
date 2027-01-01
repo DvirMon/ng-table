@@ -5,7 +5,7 @@ version: 1.0
 date: 2026-10-05
 capability: expansion
 spec: drilled
-code: none
+code: shipped
 audience: developers
 ---
 

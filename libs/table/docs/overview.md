@@ -45,11 +45,11 @@ Nesting is the one thing the template does **not** recurse over. `renderRows()` 
 
 ```html
 <!-- Consumer owns all markup, including iteration via native control flow -->
-<table ngpTable>
+<table [ngpTable]="store">
   <thead>
     <tr>
-      <th ngpTableColumn="name" ngpTableSort>Name</th>
-      <th ngpTableColumn="status">Status</th>
+      <th [ngpTableHeaderCell]="0">Name</th>
+      <th [ngpTableHeaderCell]="1">Status</th>
     </tr>
   </thead>
   <tbody>
@@ -58,7 +58,7 @@ Nesting is the one thing the template does **not** recurse over. `renderRows()` 
          depth — the engine's flattenVisible walk omits a collapsed row's descendants
          rather than the template gating them (ADR-0023). -->
     @for (row of store.renderRows(); track row.id) {
-    <tr ngpTableRow [attr.data-depth]="row.depth">
+    <tr [ngpTableRow]="row" [attr.data-depth]="row.depth">
       <td>{{ row.cells['name'] }}</td>
       <td>{{ row.cells['status'] }}</td>
     </tr>
@@ -66,6 +66,8 @@ Nesting is the one thing the template does **not** recurse over. `renderRows()` 
   </tbody>
 </table>
 ```
+
+> Column and sort directives (`ngpTableColumn`, `ngpTableSort`) are not available.
 
 **Directives find the store** by injecting it from Angular's DI tree — the consumer provides it in their component. Directives never instantiate the store themselves.
 
@@ -95,7 +97,6 @@ export class ProductsComponent {
     { trackBy: 'id', columns },
     withSorting(),
     withSelection(),
-    withPagination({ manual: true }),
   );
 
   constructor() {
@@ -105,9 +106,8 @@ export class ProductsComponent {
     // Server-side: consumer reacts to state and pushes fresh data straight
     // into their own `data` signal — the store holds no internal copy.
     effect(() => {
-      const page = this.store.pagination();
       const sort = this.store.sorting();
-      this.service.load({ page, sort }).then((data) => this.products.set(data));
+      this.service.load({ sort }).then((data) => this.products.set(data));
     });
   }
 }
@@ -128,11 +128,11 @@ Features are tree-shakeable. Consumers pay only for what they use.
 | `withSorting()`        | —                                                       | `{ sorting: SortingState[] }`                              |
 | `withGrouping()`       | —                                                       | `{ grouping: string[] }`                                   |
 | `withSelection()`      | `withSingleSelection` / `withMultiSelection` (internal) | `{ selection: Record<id, bool>, mode: 'single'\|'multi' }` |
-| `withPagination()`     | —                                                       | `{ pageIndex, pageSize, totalRows }`                       |
-| `withInfiniteScroll()` | —                                                       | `{ hasMore, isLoading }`                                   |
-| `withExpansion()`      | —                                                       | `{ expandedRows: Set<id> }`                                |
+| `withPagination()` (not available) | —                                                       | `{ pageIndex, pageSize, totalRows }`                       |
+| `withInfiniteScroll()` (not available) | —                                                       | `{ hasMore, isLoading }`                                   |
+| `withExpansion()`      | —                                                       | `{ expansion }`                                          |
 | `withFiltering()`      | —                                                       | `{ filters: FilterState[] }`                               |
-| `withDragDrop()`       | —                                                       | `{ dragState }`                                            |
+| `withDragDrop()` (not available) | —                                                       | `{ dragState }`                                            |
 
 > Virtual scroll is **UI layer only** (CDK `ScrollingModule`). No store feature needed.
 
@@ -144,18 +144,14 @@ Each feature supports a `manual` flag (inspired by TanStack Table v8). When `man
 
 ```ts
 // All client-side (default)
-createTable(data, { trackBy: 'id', columns }, withSorting(), withPagination());
-
-// Server-side pagination, client-side sort
-createTable(data, { trackBy: 'id', columns }, withSorting(), withPagination({ manual: true }));
+createTable(data, { trackBy: 'id', columns }, withSorting(), withFiltering({ schema }));
 
 // All server-side
 createTable(
   data,
   { trackBy: 'id', columns },
   withSorting({ manual: true }),
-  withPagination({ manual: true }),
-  withFiltering({ manual: true }),
+  withFiltering({ manual: true, schema }),
 );
 ```
 
@@ -173,7 +169,7 @@ data (WritableSignal, single source of truth)
   → withGrouping    (skip if manualGrouping)
   → withSorting     (skip if manualSorting)
   → withExpansion
-  → withPagination  (skip if manualPagination)
+  → withPagination  (not available)
   → Rendered Rows   (directives read via signals)
 ```
 
@@ -198,7 +194,7 @@ Internally, string shorthand is normalized to a function **once at store initial
 
 Each feature annotates its own factory parameter (a `Pick<TableStore<RowOf<In>>, …> & Shape`), which types the store slice it reads. Cross-feature composition-time validation — TypeScript rejecting a feature composed without its dependency — is **not implemented**; the old `@ngrx/signals` `type<>` markers never actually provided it either, and it is deferred until a feature genuinely depends on another (see ADR-0003, "Not rebuilt").
 
-Example: `withGrouping()` is specified to depend on `withExpansion()` (it delegates collapse state there) — a documented contract, not a compile-time one. `columns`, by contrast, is **core config** — required on every `createTable()` call, like `trackBy` — so column-reading features (`withSorting()`, `withGrouping()`, `withFiltering()`) simply read the always-present `columns` config rather than declaring a feature dependency on it. See `1-state/architecture.md` (Dependency Graph) and `1-state/columns.md`.
+Example: `withGrouping()` does not depend on `withExpansion()`; collapsing groups needs `withTree()` composed too — a documented contract, not a compile-time one. `columns`, by contrast, is **core config** — required on every `createTable()` call, like `trackBy` — so column-reading features (`withSorting()`, `withGrouping()`, `withFiltering()`) simply read the always-present `columns` config rather than declaring a feature dependency on it. See `1-state/architecture.md` (Dependency Graph) and `1-state/columns.md`.
 
 ---
 

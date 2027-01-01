@@ -26,7 +26,7 @@ shipped.
 | `columns` | [log](decisions/columns.md) | — | — | drafted | none | — | [ui](3-ui/directives/columns.md) |
 | `core` | — | — | — | drilled | partial | — | [ui](3-ui/directives/core.md) |
 | `drag-drop` | — | stub | none | stub | none | — | [state](1-state/features/drag-drop.md) · [ui](3-ui/directives/drag-drop.md) |
-| `expansion` | [log](decisions/expansion.md) | drilled | shipped | drilled | none | [✅](0-product/expansion.md) | [state](1-state/features/expansion.md) · [ui](3-ui/directives/expansion.md) · [product](0-product/expansion.md) |
+| `expansion` | [log](decisions/expansion.md) | drilled | shipped | drilled | shipped | [✅](0-product/expansion.md) | [state](1-state/features/expansion.md) · [ui](3-ui/directives/expansion.md) · [product](0-product/expansion.md) |
 | `filtering` | — | drilled | shipped | — | — | [✅](0-product/filtering.md) | [state](1-state/features/filtering.md) · [product](0-product/filtering.md) |
 | `grouping` | [log](decisions/grouping.md) | drilled | shipped | stub | none | [✅](0-product/grouping.md) | [state](1-state/features/grouping.md) · [ui](3-ui/directives/grouping.md) · [product](0-product/grouping.md) |
 | `infinite-scroll` | — | stub | none | — | — | — | [state](1-state/features/infinite-scroll.md) |
