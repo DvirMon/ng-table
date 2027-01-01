@@ -23,7 +23,7 @@ import { MultiSelectionToolbarComponent } from './multi-selection-toolbar.compon
  * binding below is the recipe for deriving it.
  */
 @Component({
-  selector: 'ngp-multi-selection-story-host',
+  selector: 'ng-multi-selection-story-host',
   imports: [MultiSelectionToolbarComponent],
   templateUrl: './multi-selection-story-host.component.html',
   styleUrls: ['../../styles/story-host.css', '../selection-story.css'],

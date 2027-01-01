@@ -30,12 +30,12 @@ its first application (E41).
 Two directives. The consumer keeps writing native markup and its own
 `@if`; the directives add the accessibility.
 
-- **`ngpTablePanelToggle`**, on the consumer's `<button>` inside a row:
+- **`ngTablePanelToggle`**, on the consumer's `<button>` inside a row:
   clicking it opens or closes that row's panel. It reflects the open state
   (`aria-expanded`, `data-expanded`) and points at the panel
   (`aria-controls`) while the panel is in the page. Enter and Space come
   from the native button.
-- **`ngpTablePanel`**, on the element holding the panel content, given the
+- **`ngTablePanel`**, on the element holding the panel content, given the
   row's id: owns the panel's `id`, keeps a closed or closing panel out of
   the Tab order and the accessibility tree (`inert`), closes on Esc,
   offers a `close()` for an in-panel ×, and returns focus to the toggle
@@ -80,7 +80,7 @@ names are the consumer's own words.
 ## Implementation Decisions
 
 - **Two public directives**, exported from the library barrel:
-  `ngpTablePanelToggle` (selector on `button`) and `ngpTablePanel`
+  `ngTablePanelToggle` (selector on `button`) and `ngTablePanel`
   (attribute taking a `RowId`) (D2, D3, E45, E46).
 - **Toggle's trigger behavior comes from #209's shared collapsible core**
   (`isOpen` + `toggle` contract; binds `aria-expanded`, `data-expanded`,
@@ -105,7 +105,7 @@ names are the consumer's own words.
   (D7, #209).
 - **Focus return** runs only from owned close paths — `close()` and the
   destroy hook — never from a reactive effect (D8, E51):
-  - `close()` (exported via `exportAs: 'ngpTablePanel'`): collapse this
+  - `close()` (exported via `exportAs: 'ngTablePanel'`): collapse this
     row, then focus the toggle if focus is in the panel, on `<body>`, or
     nowhere.
   - destroy hook: focus the toggle only if focus is strictly inside the
@@ -175,8 +175,8 @@ names are the consumer's own words.
 ## Further Notes
 
 - **D3's side-panel rationale is narrower than recorded.** D3 chose a
-  `RowId` input partly so story 1.6's side panel could use `ngpTablePanel`.
-  A side drawer rendered outside the `<table ngpTable>` element has no
+  `RowId` input partly so story 1.6's side panel could use `ngTablePanel`.
+  A side drawer rendered outside the `<table ngTable>` element has no
   table host ancestor, so it can reach neither the registry nor the store
   through DI. The `RowId` input still stands (it's what an inline panel
   needs too); supporting an outside panel needs a way to name the table

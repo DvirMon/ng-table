@@ -1,13 +1,13 @@
 /* Layered after story-host.css — every grouping host loads both, this one second.
    grouping-collapsible adds styles/tree-recipe.css after it. */
 
-/* Depth is read from the core ngpTableRow directive's --ngp-table-row-depth custom property. */
+/* Depth is read from the core ngTableRow directive's --ng-table-row-depth custom property. */
 .grouping-story__table {
   --grouping-indent: 1.25rem;
 }
 
 .grouping-story__cell--label {
-  padding-inline-start: calc(0.6rem + var(--ngp-table-row-depth, 0) * var(--grouping-indent));
+  padding-inline-start: calc(0.6rem + var(--ng-table-row-depth, 0) * var(--grouping-indent));
 }
 
 [data-row-kind='group'] > .story-host__cell {

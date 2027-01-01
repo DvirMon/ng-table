@@ -4,9 +4,9 @@ type: code
 commit: feat
 depends_on: [1]
 files:
-  - libs/table/src/directives/ngp-table.directive.ts
-  - libs/table/src/directives/ngp-table-cell.directive.ts
-  - libs/table/src/directives/ngp-table.directive.spec.ts
+  - libs/table/src/directives/ng-table.directive.ts
+  - libs/table/src/directives/ng-table-cell.directive.ts
+  - libs/table/src/directives/ng-table.directive.spec.ts
 ---
 
 # Step 2 — A cell with one widget focuses that widget

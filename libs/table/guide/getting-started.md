@@ -7,11 +7,11 @@ symbols:
   [
     createTable,
     createColumns,
-    NgpTableDirective,
-    NgpTableRowDirective,
-    NgpTableCellDirective,
-    NgpTableHeaderCellDirective,
-    NgpTableRowMoveDirective,
+    NgTableDirective,
+    NgTableRowDirective,
+    NgTableCellDirective,
+    NgTableHeaderCellDirective,
+    NgTableRowMoveDirective,
     insertRow,
     removeRow,
     patchRow,
@@ -93,13 +93,13 @@ You can also write the data signal yourself, with a new array.
 
 Add each class you use to the component `imports`.
 
-| Selector                                            | Input                | Purpose                             |
-| --------------------------------------------------- | -------------------- | ----------------------------------- |
-| `table[ngpTable]`, `div[ngpTable]`                  | the table store      | Grid role, keyboard navigation.     |
-| `tr[ngpTableRow]`, `div[ngpTableRow]`               | a render row         | Row role and `aria-rowindex`.       |
-| `td[ngpTableCell]`, `div[ngpTableCell]`             | 0-based column index | Cell role, focus stop.              |
-| `th[ngpTableHeaderCell]`, `div[ngpTableHeaderCell]` | 0-based column index | Header role, focus stop.            |
-| `table[ngpTableRowMove]` (with `ngpTable`)          | `flipTiming`         | Animates rows that change position. |
+| Selector                                          | Input                | Purpose                             |
+| ------------------------------------------------- | -------------------- | ----------------------------------- |
+| `table[ngTable]`, `div[ngTable]`                  | the table store      | Grid role, keyboard navigation.     |
+| `tr[ngTableRow]`, `div[ngTableRow]`               | a render row         | Row role and `aria-rowindex`.       |
+| `td[ngTableCell]`, `div[ngTableCell]`             | 0-based column index | Cell role, focus stop.              |
+| `th[ngTableHeaderCell]`, `div[ngTableHeaderCell]` | 0-based column index | Header role, focus stop.            |
+| `table[ngTableRowMove]` (with `ngTable`)          | `flipTiming`         | Animates rows that change position. |
 
 Sorting markup, checkboxes and styles are yours. There is no sort directive.
 

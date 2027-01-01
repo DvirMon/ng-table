@@ -4,7 +4,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
  * Toolbar for the collapsible grouping story — outline expand/collapse, refetch, and regroup.
  */
 @Component({
-  selector: 'ngp-grouping-collapsible-toolbar',
+  selector: 'ng-grouping-collapsible-toolbar',
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './grouping-collapsible-toolbar.component.html',
   styleUrls: ['../../styles/story-host.css'],

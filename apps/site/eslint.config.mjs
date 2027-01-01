@@ -32,7 +32,7 @@ export default [
             // `button[ngptPillButton]`) so a caller-bound directive (ARIA/focus wiring like
             // `[ngpMenuTrigger]`) lands on that actual element instead of a wrapper — see
             // design-system/pill-button/docs/decisions.md. camelCase matches Angular's own
-            // directive-selector convention (`ngpMenuTrigger`, `ngpTableCell`).
+            // directive-selector convention (`ngpMenuTrigger`, `ngTableCell`).
             type: 'attribute',
             prefix: 'ngpt',
             style: 'camelCase',

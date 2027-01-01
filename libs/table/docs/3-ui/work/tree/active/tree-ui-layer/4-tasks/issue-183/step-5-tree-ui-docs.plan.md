@@ -32,9 +32,9 @@ Decisions: [D1, D4, D5, D6, D7, D10, D11, D12](../../1-decisions.md)
   - The whole-row `(click)` example, with one line saying the button's click bubbles to the row and the consumer must skip it.
   - The styling recipe (D10).
   - The dev checks (D7, D8, D13).
-- `expansion.md`: narrow `ngpTableExpandable` and `ngpTableExpandToggle` to detail panels.
+- `expansion.md`: narrow `ngTableExpandable` and `ngTableExpandToggle` to detail panels.
 - `expansion.md`: remove its tree-row path (for example "Tree children, button toggle" and the DI-for-tree-rows notes).
-- `grouping.md`, the "Collapse/expand a group" row (around line 36): point at `ngpTableTreeRow` and `ngpTableTreeToggle` in `tree.md`.
+- `grouping.md`, the "Collapse/expand a group" row (around line 36): point at `ngTableTreeRow` and `ngTableTreeToggle` in `tree.md`.
 - `1-decisions.md`: append this line.
 
 ```md
@@ -48,8 +48,8 @@ Decisions: [D1, D4, D5, D6, D7, D10, D11, D12](../../1-decisions.md)
 
 ## Watch out
 
-- Snippets bind `<tr [ngpTableRow]="row" ngpTableTreeRow>`, never a bare `ngpTableRow` beside the binding.
-- In the styling recipe, say in one line that `--ngp-table-row-depth` comes from #182.
+- Snippets bind `<tr [ngTableRow]="row" ngTableTreeRow>`, never a bare `ngTableRow` beside the binding.
+- In the styling recipe, say in one line that `--ng-table-row-depth` comes from #182.
 
 ## Out of scope
 

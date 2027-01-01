@@ -53,7 +53,7 @@ table hits it, on the first row a user opens.
 > consumer-owned (D20/D43) — live/gated/optimistic tables want different Escape/Enter/focus
 > semantics, unlike expansion's unambiguous Enter/Space activation. Closes via a **documented
 > recipe** (cookbook page: build your own row-scoped directive on `revertEdit`/`endEdit`/
-> `captureEdit`/`beginEdit` + `NGP_TABLE_ROW`/`NGP_TABLE_STORE`), not shipped code. Shelved, not
+> `captureEdit`/`beginEdit` + `NG_TABLE_ROW`/`NG_TABLE_STORE`), not shipped code. Shelved, not
 > rejected — same standing D18 gives row actions; revisit only on real cross-consumer
 > duplication. No longer "the largest undesigned item in the editing cluster" as a code effort —
 > it is a docs effort now.

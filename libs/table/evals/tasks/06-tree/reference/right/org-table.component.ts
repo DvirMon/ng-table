@@ -2,11 +2,11 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import {
   createColumns,
   createTable,
-  NgpTableCellDirective,
-  NgpTableDirective,
-  NgpTableRowDirective,
-  NgpTableTreeRowDirective,
-  NgpTableTreeToggleDirective,
+  NgTableCellDirective,
+  NgTableDirective,
+  NgTableRowDirective,
+  NgTableTreeRowDirective,
+  NgTableTreeToggleDirective,
   withTree,
 } from 'ng-signal-table';
 import { EMPLOYEES, type Employee } from './employees';
@@ -15,22 +15,22 @@ import { EMPLOYEES, type Employee } from './employees';
   selector: 'app-org-table',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    NgpTableDirective,
-    NgpTableRowDirective,
-    NgpTableCellDirective,
-    NgpTableTreeRowDirective,
-    NgpTableTreeToggleDirective,
+    NgTableDirective,
+    NgTableRowDirective,
+    NgTableCellDirective,
+    NgTableTreeRowDirective,
+    NgTableTreeToggleDirective,
   ],
   template: `
-    <table [ngpTable]="table" aria-label="Organisation">
+    <table [ngTable]="table" aria-label="Organisation">
       <tbody>
         @for (row of table.renderRows(); track row.id) {
-          <tr [ngpTableRow]="row" ngpTableTreeRow>
+          <tr [ngTableRow]="row" ngTableTreeRow>
             <td
-              [ngpTableCell]="0"
-              style="padding-inline-start: calc(var(--ngp-table-row-depth) * 1.5rem)"
+              [ngTableCell]="0"
+              style="padding-inline-start: calc(var(--ng-table-row-depth) * 1.5rem)"
             >
-              <button type="button" ngpTableTreeToggle>{{ row.isExpanded ? '-' : '+' }}</button>
+              <button type="button" ngTableTreeToggle>{{ row.isExpanded ? '-' : '+' }}</button>
               {{ row.data?.name }}
             </td>
           </tr>

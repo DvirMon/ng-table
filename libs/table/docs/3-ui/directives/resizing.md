@@ -1,5 +1,5 @@
 ---
-title: UI Layer — Resizing (ngpTableResizable)
+title: UI Layer — Resizing (ngTableResizable)
 type: architecture
 version: 0.1
 date: 2026-07-20
@@ -9,7 +9,7 @@ code: none
 audience: developers
 ---
 
-# UI Layer — Resizing (`ngpTableResizable`)
+# UI Layer — Resizing (`ngTableResizable`)
 
 ## Status
 
@@ -18,4 +18,4 @@ Not yet drilled. Placeholder reserved in the directive inventory (`3-ui/architec
 ## Open Questions to Resolve When Drilled
 
 - Does resizing persist to the store's column `width` default, or stay purely local/session-scoped per directive instance?
-- Interaction with `ngpTableColumn`'s existing `[ngpColumnWidth]` override input — does resizing set that same input programmatically, or use a separate mechanism?
+- Interaction with `ngTableColumn`'s existing `[ngColumnWidth]` override input — does resizing set that same input programmatically, or use a separate mechanism?

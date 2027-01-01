@@ -1,12 +1,12 @@
 # Step 4 test plan — A nested grid is ordinary content of a multi-widget cell
 
 Step: [step-4-nested-grid-keys.plan.md](step-4-nested-grid-keys.plan.md)
-Spec file: `libs/table/src/directives/ngp-table.directive.spec.ts` (new `describe('NgpTableDirective nested grid in a cell')`)
+Spec file: `libs/table/src/directives/ng-table.directive.spec.ts` (new `describe('NgTableDirective nested grid in a cell')`)
 
 Fixture: `NestedInCellHost`, laid out like `GridHost`.
 
 - Outer grid: `createGridTable`, columns `id` and `name`, rows 1–3.
-- Outer cell row 2 / `name` (`td[ngpTableCell]`) holds `@if (showInner()) { <table [ngpTable]="inner"> … }`. `inner` is a second `createGridTable` store with plain cells only.
+- Outer cell row 2 / `name` (`td[ngTableCell]`) holds `@if (showInner()) { <table [ngTable]="inner"> … }`. `inner` is a second `createGridTable` store with plain cells only.
 - Helpers are scoped per grid. The existing `cell()` descendant selector would also match inner cells. Use `outerCell(row, col)` (rows directly under the outer `<table>`), `innerCell(row, col)` (inside the inner host), and `tabStops()` (every `[tabindex="0"]` under the fixture root).
 - Every seam that relies on the host `MutationObserver` must wait for it: `await fixture.whenStable()` (or `await Promise.resolve()`), then `flush()`. Those tests are `async`.
 
@@ -26,7 +26,7 @@ Fixture: `NestedInCellHost`, laid out like `GridHost`.
 
 ## Stubs (red phase)
 
-- None. The tests import only existing symbols (`NgpTableDirective`, `NgpTableRowDirective`, `NgpTableCellDirective`). The step adds no exported symbol. Red comes from assertions failing against the code as of step 3.
+- None. The tests import only existing symbols (`NgTableDirective`, `NgTableRowDirective`, `NgTableCellDirective`). The step adds no exported symbol. Red comes from assertions failing against the code as of step 3.
 
 ## Seams — in red-green order
 
@@ -37,7 +37,7 @@ Fixture: `NestedInCellHost`, laid out like `GridHost`.
 - Asserts: after `ArrowRight`, `document.activeElement` is `outerCell(2,'name')` and `tabStops()` is `[outerCell(2,'name')]`. After `Enter`, the inner host contains `document.activeElement`, and `[tabindex="0"]` inside the inner host is exactly `[innerCell(1,'id')]`.
 - Covers: AC6, S33, DW, N1
 - Risk: damage high, likelihood high
-- Why this seam: K38 says a descendant with a composite-widget role (`grid`, `treegrid`, `listbox`, `tree`) makes the cell `composite`, whatever the focusable count. The inner `ngpTable` host carries `role="grid"`. Without that rule, a count-based classification gets a nested grid wrong. Counting only the inner active cell gives `single`: arrowing focuses an inner cell and the inner grid's arrows trap the user. Counting no `[tabindex]` cells gives `plain`: Enter does nothing. Step 1 seam C unit-tests the rule. This is the nested-grid test of it from outside, through the outer host. It fails in red only if step 1 left the role rule out.
+- Why this seam: K38 says a descendant with a composite-widget role (`grid`, `treegrid`, `listbox`, `tree`) makes the cell `composite`, whatever the focusable count. The inner `ngTable` host carries `role="grid"`. Without that rule, a count-based classification gets a nested grid wrong. Counting only the inner active cell gives `single`: arrowing focuses an inner cell and the inner grid's arrows trap the user. Counting no `[tabindex]` cells gives `plain`: Enter does nothing. Step 1 seam C unit-tests the rule. This is the nested-grid test of it from outside, through the outer host. It fails in red only if step 1 left the role rule out.
 - Order reason: independent. It sets up the composite, not-entered state the other seams use.
 
 ### A. Inner position moves while the outer cell is not entered → still one Tab stop on the page
@@ -91,8 +91,8 @@ None — no public type surface in this step.
 
 - An inner grid rendered with the outer one is marked `-1` while not entered: covered by step 1 — 'marks every focusable already inside a cell as tabindex="-1" when the cell registers'. Inner cells are ordinary focusables.
 - An inner grid added after the outer one rendered is marked `-1`: covered by step 1 — 'marks a control added or swapped into a registered cell after the observer flushes'. The dynamic `tabindex` path is A.
-- Keys inside an entered outer cell never move the outer grid: covered by step 3 — 'leaves %s on a widget inside an entered cell to the widget'. The inner grid also calls `preventDefault()` on every key it handles: covered by `ngp-table.directive.spec.ts` — 'ignores a key event a consumer already prevented'.
-- Esc in an entered inner multi-widget cell exits only the inner cell (one level): covered by `ngp-table.directive.spec.ts` — 'ignores a key event a consumer already prevented'.
+- Keys inside an entered outer cell never move the outer grid: covered by step 3 — 'leaves %s on a widget inside an entered cell to the widget'. The inner grid also calls `preventDefault()` on every key it handles: covered by `ng-table.directive.spec.ts` — 'ignores a key event a consumer already prevented'.
+- Esc in an entered inner multi-widget cell exits only the inner cell (one level): covered by `ng-table.directive.spec.ts` — 'ignores a key event a consumer already prevented'.
 - An unhandled F2 bubbling up and exiting the outer cell: same exit path as Esc in D; covered by step 3 — 'leaves an entered cell on %s and focuses the cell'.
 - The K9d focus-within flag stays set on inner focus: unchanged code (`followFocusIn` sets it on every `focusin`), so a test cannot fail.
 - The observer writing only when the value differs: no separate test. A loop hangs A, and a recorded self-write fails B.

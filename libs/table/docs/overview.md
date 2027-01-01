@@ -37,19 +37,19 @@ The NG Signal Table is a composable architecture documented as **three streams**
 
 Consumers write native HTML. Directives are applied to HTML elements to enhance them. No monolithic table component exists. This follows Angular Material's composable directive pattern.
 
-**Rendering philosophy — no custom structural directives.** Row iteration and conditional rendering use Angular's native control flow (`@for`, `@if`) directly in the consumer's template, reading store signals. Every NG Signal Table directive is an **attribute directive only** — it decorates an element that's already in the DOM (via `@for`/`@if`), it never inserts or removes DOM itself. This keeps iteration fully explicit and visible in the consumer's template rather than hidden inside a custom structural directive (e.g. no `*ngpTableRow`-style directive).
+**Rendering philosophy — no custom structural directives.** Row iteration and conditional rendering use Angular's native control flow (`@for`, `@if`) directly in the consumer's template, reading store signals. Every NG Signal Table directive is an **attribute directive only** — it decorates an element that's already in the DOM (via `@for`/`@if`), it never inserts or removes DOM itself. This keeps iteration fully explicit and visible in the consumer's template rather than hidden inside a custom structural directive (e.g. no `*ngTableRow`-style directive).
 
 Nesting is the one thing the template does **not** recurse over. `renderRows()` is flat by construction — group headers and expanded children are entries in the same list, each stamped with its own `depth`, `parentId` and `isExpanded` — so a consumer writes one `@for` and reads `row.depth` for indentation. Hiding a collapsed row's descendants is the engine's `flattenVisible` walk, not a template condition ([ADR-0023](adr/0023-tree-shaped-render-ir.md)).
 
-> **Scope of "attribute-only" (clarified 2026-08-07).** The rule constrains **DOM structure**, not UI effect. A directive may drive appearance — host classes, `data-*` attributes, CSS custom properties — and may own enter/leave motion on the element it sits on (e.g. `ngpTableExpandable`, see `3-ui/directives/expansion.md`). What it may not do is create, remove, or reorder elements. Angular CDK's `cdkDrag` is the reference model: the directive class itself only toggles classes and drives transforms, while the preview and placeholder DOM come from the `DragRef` engine and from consumer-authored `cdkDragPreview` / `cdkDragPlaceholder` directives — that DOM-creating half is the part NG Signal Table does not do.
+> **Scope of "attribute-only" (clarified 2026-08-07).** The rule constrains **DOM structure**, not UI effect. A directive may drive appearance — host classes, `data-*` attributes, CSS custom properties — and may own enter/leave motion on the element it sits on (e.g. `ngTableExpandable`, see `3-ui/directives/expansion.md`). What it may not do is create, remove, or reorder elements. Angular CDK's `cdkDrag` is the reference model: the directive class itself only toggles classes and drives transforms, while the preview and placeholder DOM come from the `DragRef` engine and from consumer-authored `cdkDragPreview` / `cdkDragPlaceholder` directives — that DOM-creating half is the part NG Signal Table does not do.
 
 ```html
 <!-- Consumer owns all markup, including iteration via native control flow -->
-<table [ngpTable]="store">
+<table [ngTable]="store">
   <thead>
     <tr>
-      <th [ngpTableHeaderCell]="0">Name</th>
-      <th [ngpTableHeaderCell]="1">Status</th>
+      <th [ngTableHeaderCell]="0">Name</th>
+      <th [ngTableHeaderCell]="1">Status</th>
     </tr>
   </thead>
   <tbody>
@@ -58,7 +58,7 @@ Nesting is the one thing the template does **not** recurse over. `renderRows()` 
          depth — the engine's flattenVisible walk omits a collapsed row's descendants
          rather than the template gating them (ADR-0023). -->
     @for (row of store.renderRows(); track row.id) {
-    <tr [ngpTableRow]="row" [attr.data-depth]="row.depth">
+    <tr [ngTableRow]="row" [attr.data-depth]="row.depth">
       <td>{{ row.cells['name'] }}</td>
       <td>{{ row.cells['status'] }}</td>
     </tr>
@@ -67,7 +67,7 @@ Nesting is the one thing the template does **not** recurse over. `renderRows()` 
 </table>
 ```
 
-> Column and sort directives (`ngpTableColumn`, `ngpTableSort`) are not available.
+> Column and sort directives (`ngTableColumn`, `ngTableSort`) are not available.
 
 **Directives find the store** by injecting it from Angular's DI tree — the consumer provides it in their component. Directives never instantiate the store themselves.
 
@@ -75,7 +75,7 @@ Nesting is the one thing the template does **not** recurse over. `renderRows()` 
 
 **Styling** is applied via CSS tokens on directives. Consumers can override tokens. No component-scoped styles that bleed into consumer markup.
 
-> **Revision note (2026-07-19):** an earlier draft of this section showed `<tr *ngpTableRow="let row">` as a custom **structural** directive handling row iteration. This was superseded — see "Rendering philosophy" above. The state layer decisions in `1-state/architecture.md` are unaffected by this change; only how directives read/render that state in the template changed.
+> **Revision note (2026-07-19):** an earlier draft of this section showed `<tr *ngTableRow="let row">` as a custom **structural** directive handling row iteration. This was superseded — see "Rendering philosophy" above. The state layer decisions in `1-state/architecture.md` are unaffected by this change; only how directives read/render that state in the template changed.
 
 ---
 

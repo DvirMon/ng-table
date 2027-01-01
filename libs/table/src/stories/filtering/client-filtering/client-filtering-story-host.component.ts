@@ -2,8 +2,8 @@ import { Component, computed, signal } from '@angular/core';
 import { form } from '@angular/forms/signals';
 import { createTable } from '../../../api/create-table';
 import { withFiltering } from '../../../api/features/with-filtering';
-import { NgpTableDirective } from '../../../directives/ngp-table.directive';
-import { NgpTableRowDirective } from '../../../directives/ngp-table-row.directive';
+import { NgTableDirective } from '../../../directives/ng-table.directive';
+import { NgTableRowDirective } from '../../../directives/ng-table-row.directive';
 import { INVOICE_ROWS_MOCK, STATUS_OPTIONS, TAG_OPTIONS } from '../fixtures/mock';
 import { clientInvoiceConfig } from '../fixtures/schema';
 import type { InvoiceRow } from '../fixtures/types';
@@ -77,10 +77,10 @@ function keepValidCriteria(saved: Record<string, unknown>): Partial<ClientCriter
  * paths.
  */
 @Component({
-  selector: 'ngp-client-filtering-story-host',
+  selector: 'ng-client-filtering-story-host',
   imports: [
-    NgpTableDirective,
-    NgpTableRowDirective,
+    NgTableDirective,
+    NgTableRowDirective,
     ClientFilteringToolbarComponent,
     ...FILTERING_STORY_PIPES,
   ],

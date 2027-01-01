@@ -137,11 +137,11 @@ Raw form:
 Folded, via the optional directive (D33):
 
 ```ts
-import { NgpTableRowFieldDirective } from 'ng-signal-table/forms';
+import { NgTableRowFieldDirective } from 'ng-signal-table/forms';
 ```
 
 ```html
-<td *ngpTableRowField="row; from: rows; let field">
+<td *ngTableRowField="row; from: rows; let field">
   <input [field]="field.name" />
 </td>
 ```

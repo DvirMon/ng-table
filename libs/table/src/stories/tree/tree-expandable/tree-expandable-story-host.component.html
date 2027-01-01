@@ -24,7 +24,7 @@
     }
   </p>
 
-  <table [ngpTable]="table" class="story-host__table">
+  <table [ngTable]="table" class="story-host__table">
     <thead>
       <tr>
         @for (column of table.renderColumns(); track column.id) {
@@ -34,11 +34,11 @@
     </thead>
     <tbody>
       @for (row of table.renderRows(); track row.id) {
-        <tr [ngpTableRow]="row" ngpTableTreeRow>
+        <tr [ngTableRow]="row" ngTableTreeRow>
           @for (column of table.renderColumns(); track column.id) {
             <td class="story-host__cell">
               @if (column.id === 'name') {
-                <button ngpTableTreeToggle [attr.aria-label]="'Children of ' + row.data?.name">
+                <button ngTableTreeToggle [attr.aria-label]="'Children of ' + row.data?.name">
                   ▸
                 </button>
               }

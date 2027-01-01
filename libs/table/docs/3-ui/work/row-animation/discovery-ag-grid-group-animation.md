@@ -1,4 +1,4 @@
-# Does AG Grid animate grouping-driven row movement through the same mechanism as sort and drag-drop — and what does that mean for ngpTable's FLIP?
+# Does AG Grid animate grouping-driven row movement through the same mechanism as sort and drag-drop — and what does that mean for ngTable's FLIP?
 
 **Date:** 2026-09-23 · **Depth:** standard
 
@@ -13,9 +13,9 @@ one CSS rule animates it [S14]. **Grouping with drag-drop off uses exactly this 
 is no group-specific animation class [S15]. Drag only adds `ag-row-dragging`, which sets
 `z-index: 4` [S16][S14].
 
-**For ngpTable:** the existing `renderRows()` effect already covers every grouping _move_ for
+**For ngTable:** the existing `renderRows()` effect already covers every grouping _move_ for
 free [R1]. What grouping adds, and sort never needed, is **enter and exit**. AG Grid handles
-these with a fade plus a 400 ms "zombie" delay [S13][S17]. ngpTable's FLIP skips them today
+these with a fade plus a 400 ms "zombie" delay [S13][S17]. ngTable's FLIP skips them today
 [R1], and a directive that is not allowed to change the DOM cannot delay an exit [R3].
 
 ## Method
@@ -67,9 +67,9 @@ these with a fade plus a 400 ms "zombie" delay [S13][S17]. ngpTable's FLIP skips
 - `.ag-row-no-animation .ag-row { transition: none }`, `.ag-opacity-zero { opacity: 0 !important }`, `.ag-row-dragging { z-index: 4 }` [S14]
 - The only `.ag-row-group` rule is `.ag-cell-wrapper.ag-row-group`, which has no transition, transform or animation [S15]
 
-**ngpTable today**
+**ngTable today**
 
-- The FLIP effect reads `ngpTable().renderRows()` and nothing else, so it has no notion of what triggered a change [R1]
+- The FLIP effect reads `ngTable().renderRows()` and nothing else, so it has no notion of what triggered a change [R1]
 - It computes a delta only for ids that have **both** an old and a new top (`oldTop !== undefined && oldTop !== newTop`). An entering row has no old top, so it gets no delta. An exiting row is not in `newTops`, so it is never visited [R1]
 - It measures with `querySelectorAll('[data-row-kind]')`, matched by index against `renderRows()` ids, using `offsetTop` [R1]
 - Group-header ids are `group:${path}`, and the path is `parentPath>columnId:key` [R2]
@@ -80,7 +80,7 @@ these with a fade plus a 400 ms "zombie" delay [S13][S17]. ngpTable's FLIP skips
 
 How each grouping-driven change classifies, and who covers it today.
 
-| Grouping change                                  | Row classes                                                              | AG Grid 36.2.0                                     | ngpTable FLIP today                                                                |
+| Grouping change                                  | Row classes                                                              | AG Grid 36.2.0                                     | ngTable FLIP today                                                                |
 | ------------------------------------------------ | ------------------------------------------------------------------------ | -------------------------------------------------- | ---------------------------------------------------------------------------------- |
 | Row's group-by value changes (header ids stable) | data row **moves** across a group boundary; siblings move                | slide via `translateY` [S10][S12]                  | covered — same id, both tops known [R1][R2]                                        |
 | Group order (`groupOrder`) changes               | headers + members **move** (paths unchanged)                             | slide [S10][S12]                                   | covered [R1][R2]                                                                   |
@@ -93,16 +93,16 @@ How each grouping-driven change classifies, and who covers it today.
 
 - **AG Grid decides "why a row moved" nowhere in rendering.** The trigger only chooses a
   `refreshModel` step. Below that, a row has an id and a `rowTop`, and nothing else counts
-  [S9][S10][S12]. ngpTable's effect is keyed on `renderRows()` in the same trigger-blind way
+  [S9][S10][S12]. ngTable's effect is keyed on `renderRows()` in the same trigger-blind way
   [R1]. So both libraries agree that grouping needs no new trigger hook.
 - **The two libraries differ on enter and exit, not on moves.** AG Grid owns its row DOM, so it
-  can keep a removed row for 400 ms [S17]. ngpTable cannot: directives may not insert, remove
+  can keep a removed row for 400 ms [S17]. ngTable cannot: directives may not insert, remove
   or reorder DOM, and structure belongs to the consumer's template [R3]. Once `@for` drops an
   exiting row, nothing is left to fade. This is the same constraint that already ruled out AG
   Grid's positioning technique [R5]. Sort never exposed it because a sort changes no row's
   membership.
 - **`ensureDomOrder` disables animation in AG Grid** [S7]. AG Grid treats "visual order equals
-  DOM order" as incompatible with its transform animation. ngpTable is always in DOM order,
+  DOM order" as incompatible with its transform animation. ngTable is always in DOM order,
   which is why it uses FLIP [R5]. This supports the FLIP choice; it does not change it.
 - **The general mechanism holds for moves and stops at membership.** The same instinct as
   [[general-mechanism-over-enumerated-cases]] applies: "the rendered index changed" is one
@@ -118,7 +118,7 @@ How each grouping-driven change classifies, and who covers it today.
    state attribute (for example `data-row-entering`) for one frame. That would let a consumer
    stylesheet fade it in, matching AG Grid's `ag-opacity-zero` step [S13]. This is an option
    for a later decision, not a proposal. Note that the existing "state as `data-*`" invariant
-   [R3] and the shipped `ngp-table-row--flip` class [R5] currently point in different
+   [R3] and the shipped `ng-table-row--flip` class [R5] currently point in different
    directions; any new flag must pick one.
 3. **Exit: outside the directive's authority.** Delaying removal is a structural concern, so it
    belongs to the consumer template: `animate.leave` on the `@for` row [S21][R3]. The library's
@@ -152,7 +152,7 @@ this FLIP for free. That says nothing about the engine-owned mediation slot.
   name.
 - **AG Grid group-node id format** — whether group ids stay stable when a level is added or
   reordered. Not found in the files read; it would sit in the enterprise grouping stage. If they
-  are path-based like ngpTable's [R2], AG Grid also cross-fades headers on a level change.
+  are path-based like ngTable's [R2], AG Grid also cross-fades headers on a level change.
 - **Which top `destroyFirstPass` slides an exiting-but-still-in-model row to.** It uses
   `oldRowTop` [S13], but `clearRowTopAndRowIndex` → `setRowTop` overwrites `oldRowTop`
   [S11]. The call order at destroy time was not traced.
@@ -189,7 +189,7 @@ this FLIP for free. That says nothing about the engine-owned mediation slot.
 | S19 | https://raw.githubusercontent.com/ag-grid/ag-grid/b36.2.0/packages/ag-grid-community/src/gridBodyComp/gridBodyComp.ts — `setRowAnimationCssOnScrollableArea`                                                                      | b36.2.0 | yes — source read                                                                                                |
 | S20 | https://raw.githubusercontent.com/ag-grid/ag-grid/b36.2.0/documentation/ag-grid-docs/src/content/docs/row-animation/index.mdoc                                                                                                    | b36.2.0 | yes — full doc read                                                                                              |
 | S21 | `node_modules/@angular/core/types/core.d.ts:5276` (`animate.leave` instruction)                                                                                                                                                   | 22.1.2  | yes — installed package read                                                                                     |
-| R1  | `libs/table/src/directives/ngp-table.directive.ts:46-106`                                                                                                                                                                         | —       | yes — read                                                                                                       |
+| R1  | `libs/table/src/directives/ng-table.directive.ts:46-106`                                                                                                                                                                         | —       | yes — read                                                                                                       |
 | R2  | `libs/table/src/engine/grouping/clusters.ts:72-78`                                                                                                                                                                                | —       | yes — read                                                                                                       |
 | R3  | `libs/table/CLAUDE.md` — Locked invariants ("Attribute-only directives", "State as `data-*` attributes")                                                                                                                          | —       | yes — read                                                                                                       |
 | R4  | `libs/table/src/stories/row-edit/grouping-editing/grouping-editing-story-host.component.html:19`                                                                                                                                  | —       | yes — read                                                                                                       |

@@ -1,5 +1,5 @@
 ---
-title: UI Layer — Drag & Drop (ngpTableDragHandle)
+title: UI Layer — Drag & Drop (ngTableDragHandle)
 type: architecture
 version: 0.1
 date: 2026-09-23
@@ -9,7 +9,7 @@ code: none
 audience: developers
 ---
 
-# UI Layer — Drag & Drop (`ngpTableDragHandle`)
+# UI Layer — Drag & Drop (`ngTableDragHandle`)
 
 ## Status
 

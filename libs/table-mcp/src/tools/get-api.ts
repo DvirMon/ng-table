@@ -16,7 +16,7 @@ export const registerGetApi: RegisterTool = (server, loaded) => {
           .string()
           .min(1)
           .max(120)
-          .describe('Exported name, for example "createTable" or "NgpTableDirective".'),
+          .describe('Exported name, for example "createTable" or "NgTableDirective".'),
       }),
       annotations: READ_ONLY,
     },

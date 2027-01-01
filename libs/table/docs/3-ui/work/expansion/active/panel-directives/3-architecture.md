@@ -14,9 +14,9 @@ Consumed by `/to-tasks`. Paths and snippets are current as of the date above.
 
 | #   | Decision                                                                                                                   | Source                 |
 | --- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
-| 1   | Toggle↔panel link: internal registry provided by `ngpTable`, keyed by `RowId`                                             | D1 / E44               |
-| 2   | Names `ngpTablePanelToggle`, `ngpTablePanel`                                                                               | D2 / E45               |
-| 3   | `[ngpTablePanel]` takes a `RowId`                                                                                          | D3 / E46               |
+| 1   | Toggle↔panel link: internal registry provided by `ngTable`, keyed by `RowId`                                             | D1 / E44               |
+| 2   | Names `ngTablePanelToggle`, `ngTablePanel`                                                                               | D2 / E45               |
+| 3   | `[ngTablePanel]` takes a `RowId`                                                                                          | D3 / E46               |
 | 4   | `id`/`inert` by host binding; leaving panel gets `inert` via `Renderer2.setAttribute` in `DestroyRef.onDestroy`            | D4 / E47               |
 | 5   | Focus return only to a connected toggle; row-gone is #201                                                                  | D5 / E48               |
 | 6   | Esc: `(keydown.escape)` host listener → `close()`, skipped on `defaultPrevented`; then `preventDefault()` marks it handled | D6 / E49 / E58         |
@@ -49,14 +49,14 @@ Consumed by `/to-tasks`. Paths and snippets are current as of the date above.
 
 ## Current source this builds on
 
-- `libs/table/src/directives/ngp-table.directive.ts` — `providers: [{ provide:
-NGP_TABLE_STORE, useExisting: NgpTableDirective }]`. The registry provider is added here.
-- `libs/table/src/directives/table.tokens.ts` — `NGP_TABLE_STORE`, `NGP_TABLE_ROW`
+- `libs/table/src/directives/ng-table.directive.ts` — `providers: [{ provide:
+NG_TABLE_STORE, useExisting: NgTableDirective }]`. The registry provider is added here.
+- `libs/table/src/directives/table.tokens.ts` — `NG_TABLE_STORE`, `NG_TABLE_ROW`
   (DI types erased to `unknown`). It is `export *`'d from `index.ts:8`, so the internal
   registry token does **not** go here — it lives in its own unexported file (see layout).
-- `libs/table/src/directives/ngp-table-row.directive.ts` — `ngpTableRow:
-InputSignal<RenderRow<TRow>>`; the toggle reads `row.ngpTableRow().id`.
-- `libs/table/src/directives/ngp-table-tree-toggle.directive.ts` — precedent: type guard
+- `libs/table/src/directives/ng-table-row.directive.ts` — `ngTableRow:
+InputSignal<RenderRow<TRow>>`; the toggle reads `row.ngTableRow().id`.
+- `libs/table/src/directives/ng-table-tree-toggle.directive.ts` — precedent: type guard
   `hasTree()` over `unknown`, `assertTreeComposed()` dev throw, `button[...]` selector.
 - `libs/table/src/api/features/with-expansion.ts` — `ExpansionSlice`: `()`,
   `everExpanded`, `changed`, `toggle(id)`, `expand(ids?)`, `collapse(ids?)`, `set(ids)`;
@@ -78,30 +78,30 @@ interface PanelRegistry {
   panelId(id: RowId): Signal<string | null>;             // null while unmounted → no aria-controls
   toggleOf(id: RowId): HTMLElement | null;
 }
-export const NGP_TABLE_PANEL_REGISTRY = new InjectionToken<PanelRegistry>(...);
+export const NG_TABLE_PANEL_REGISTRY = new InjectionToken<PanelRegistry>(...);
 ```
 
 - `panelId` must be reactive (a signal per id, or one `signal<ReadonlyMap>`), because the
   toggle's `aria-controls` must appear/disappear as the panel mounts/unmounts.
-- Id minting: `` `ngp-t${tableSeq}-panel-${escape(String(rowId))}` ``. `escape` must
+- Id minting: `` `ng-t${tableSeq}-panel-${escape(String(rowId))}` ``. `escape` must
   produce a valid id token (no whitespace; `aria-controls` is an IDREF list):
   `encodeURIComponent` suffices. `tableSeq` is a per-app counter assigned once per
-  `ngpTable` instance (stable across hydration as long as table construction order
+  `ngTable` instance (stable across hydration as long as table construction order
   matches).
 
 ```ts
-// public — directives/ngp-table-panel.directive.ts
+// public — directives/ng-table-panel.directive.ts
 @Directive({
-  selector: '[ngpTablePanel]',
-  exportAs: 'ngpTablePanel',
+  selector: '[ngTablePanel]',
+  exportAs: 'ngTablePanel',
   host: {
     '[id]': 'panelId',
     '[inert]': '!isOpen()',
     '(keydown.escape)': 'onEscape($event)',
   },
 })
-export class NgpTablePanelDirective {
-  readonly ngpTablePanel = input.required<RowId>();
+export class NgTablePanelDirective {
+  readonly ngTablePanel = input.required<RowId>();
   close(): void; // collapse([id]); returnFocus({ allowBody: true })
 }
 ```
@@ -117,17 +117,17 @@ export class NgpTablePanelDirective {
   mount (`track $index`, a re-sort) moves the entry via `movePanel` in `ngOnChanges`.
 
 ```ts
-// public — directives/ngp-table-panel-toggle.directive.ts
+// public — directives/ng-table-panel-toggle.directive.ts
 @Directive({
-  selector: 'button[ngpTablePanelToggle]',
+  selector: 'button[ngTablePanelToggle]',
   host: { '[attr.aria-controls]': 'panelId()' },
   // + #209 core wiring supplying isOpen/toggle
 })
-export class NgpTablePanelToggleDirective {}
+export class NgTablePanelToggleDirective {}
 ```
 
-- `isOpen = computed(() => expansion().has(row.ngpTableRow().id))`;
-  `toggle = () => expansion.toggle(row.ngpTableRow().id)`.
+- `isOpen = computed(() => expansion().has(row.ngTableRow().id))`;
+  `toggle = () => expansion.toggle(row.ngTableRow().id)`.
 - Dev throw when the table lacks `withExpansion()`: a `hasExpansion(table: unknown): table
 is ExpansionMembers` guard, mirroring `hasTree()`; message names `withExpansion()`.
 
@@ -136,26 +136,26 @@ is ExpansionMembers` guard, mirroring `hasTree()`; message names `withExpansion(
 | File                                                            | Change                                   |
 | --------------------------------------------------------------- | ---------------------------------------- |
 | `libs/table/src/directives/panel-registry.ts`                   | new, internal: registry factory + token  |
-| `libs/table/src/directives/ngp-table.directive.ts`              | add registry provider                    |
-| `libs/table/src/directives/ngp-table-panel.directive.ts`        | new                                      |
-| `libs/table/src/directives/ngp-table-panel-toggle.directive.ts` | new (after #209 core)                    |
-| `libs/table/src/directives/ngp-table-panel.directive.spec.ts`   | new: the one test seam (both directives) |
+| `libs/table/src/directives/ng-table.directive.ts`              | add registry provider                    |
+| `libs/table/src/directives/ng-table-panel.directive.ts`        | new                                      |
+| `libs/table/src/directives/ng-table-panel-toggle.directive.ts` | new (after #209 core)                    |
+| `libs/table/src/directives/ng-table-panel.directive.spec.ts`   | new: the one test seam (both directives) |
 | `libs/table/src/index.ts`                                       | export both directives                   |
 | `libs/table/docs/3-ui/directives/expansion.md`                  | rewrite in place per D12                 |
 | `libs/table/docs/0-product/expansion.md`                        | §6.2 U2–U4 point at the new spec         |
 
 ## Slicing hint
 
-1. Panel slice (independent): registry + provider, `ngpTablePanel`, its spec cases that
+1. Panel slice (independent): registry + provider, `ngTablePanel`, its spec cases that
    don't need the toggle (id, `inert` binding, `inert` at destroy, Esc, `close()` from
    `<body>`, duplicate throw, missing-feature throw).
-2. Toggle slice (after #209 core): `ngpTablePanelToggle`, `aria-controls`, focus-return
+2. Toggle slice (after #209 core): `ngTablePanelToggle`, `aria-controls`, focus-return
    target, remaining spec cases.
 3. Docs slice: UI spec rewrite (D12) — can run alongside 1.
 
 ## Open questions
 
-- **Panel outside the table host** (story 1.6 side drawer). No `ngpTable` ancestor → no
+- **Panel outside the table host** (story 1.6 side drawer). No `ngTable` ancestor → no
   registry, no store via DI. D3's side-panel rationale assumed it would work. Needs a way
   to name the table (an input taking the table, or a registry reachable another way).
   Not decided; v1 = inside the table host.

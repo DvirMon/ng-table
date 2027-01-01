@@ -27,8 +27,8 @@ document, not the reverse.
 > **Where the design lives.** Every decision below is a row in
 > [`decisions/tree.md`](../decisions/tree.md) (TR1–TR46). What the table does today:
 > [`1-state/features/tree.md`](../1-state/features/tree.md) (flat rows by `parentId`) and the
-> tree UI spec [`3-ui/directives/tree.md`](../3-ui/directives/tree.md) (`ngpTableTreeRow`,
-> `ngpTableTreeToggle`, `--ngp-table-row-depth`, the styling recipe). The UI layer's rationale is
+> tree UI spec [`3-ui/directives/tree.md`](../3-ui/directives/tree.md) (`ngTableTreeRow`,
+> `ngTableTreeToggle`, `--ng-table-row-depth`, the styling recipe). The UI layer's rationale is
 > in [`tree-ui-layer/2-spec.md`](../3-ui/work/tree/active/tree-ui-layer/2-spec.md). Where a story
 > needs something those do not give, §8 says so.
 
@@ -77,7 +77,7 @@ Four stories show a tree, read as host components rather than `.mdx` wrappers:
 | [`tree-basic/`](../../src/stories/tree/tree-basic/)                         | `withTree({ parentId, initial })`                                | Flat project-plan rows, depth 0 to 3, open and close through the shipped toggle, Expand all / Collapse all and a tri-state readout                                                                                                                                                  |
 | [`tree-filtering/`](../../src/stories/tree/tree-filtering/)                 | `withFiltering()` + `withTree({ parentId })`                     | A name filter with default reveal, dimmed context rows, an inert toggle on a matching parent with no matching children, a stable row count                                                                                                                                          |
 | [`tree-row-click/`](../../src/stories/tree/tree-row-click/)                 | `withTree({ parentId })`                                         | Clicking a parent row toggles it; the row handler skips clicks from the toggle                                                                                                                                                                                                      |
-| [`grouping-collapsible/`](../../src/stories/grouping/grouping-collapsible/) | `withGrouping()` + `withTree({ parentId: row => row.parentId })` | Group headers open and close through `ngpTableTreeRow` + `ngpTableTreeToggle`. One data row (`d4`) has two flat children (`d4-a`, `d4-b`), one level deep, opened by the same pair. Group headers and data rows indent from `--ngp-table-row-depth` through the tree styling recipe |
+| [`grouping-collapsible/`](../../src/stories/grouping/grouping-collapsible/) | `withGrouping()` + `withTree({ parentId: row => row.parentId })` | Group headers open and close through `ngTableTreeRow` + `ngTableTreeToggle`. One data row (`d4`) has two flat children (`d4-a`, `d4-b`), one level deep, opened by the same pair. Group headers and data rows indent from `--ng-table-row-depth` through the tree styling recipe |
 
 What no story shows: a lazy parent, sibling sorting in a tree, deleting a parent, a filtered
 branch's descendants.
@@ -125,11 +125,11 @@ Ordered by how badly the person is hurt if it is missing.
 - A row whose parent link is broken is never hidden: it appears at the top level (4.1).
 
 **Covered by:** `tree-basic/` (`Basic`): a flat fixture linked by `parentId`, three roots, depth
-0 to 3, each row indented from `--ngp-table-row-depth`. The broken-link failure line is not a
+0 to 3, each row indented from `--ng-table-row-depth`. The broken-link failure line is not a
 story concern (4.1). `grouping-collapsible/` still shows `d4` one level deep under groups.
 
 **Code:** shipped — `with-tree/nest.ts:99-146`, depth from `engine/flatten.ts:27-44`, indentation
-from `--ngp-table-row-depth` (`ngp-table-row.directive.ts:28`).
+from `--ng-table-row-depth` (`ng-table-row.directive.ts:28`).
 
 **Design status:** decided — TR7 (`parentId`), TR8 (no nested input), TR41 (depth as a CSS
 custom property). Product expectation matches: indentation in one column, the name column
@@ -154,11 +154,11 @@ custom property). Product expectation matches: indentation in one column, the na
 - A row removed from the data stops being remembered as open (ADR-0006).
 
 **Covered by:** `tree-basic/` (`Basic`): every parent opens and closes through the shipped
-`ngpTableTreeToggle`, at every depth; reopening a parent restores its open descendants; the
+`ngTableTreeToggle`, at every depth; reopening a parent restores its open descendants; the
 chevron turns from `data-expanded`. `grouping-collapsible/` opens `d4` through the same toggle.
 
 **Code:** shipped — `toggle` at `with-tree/feature.ts:146-158`; descendants hide in
-`flatten.ts:42-44`; `ngpTableTreeToggle` (`ngp-table-tree-toggle.directive.ts`).
+`flatten.ts:42-44`; `ngTableTreeToggle` (`ng-table-tree-toggle.directive.ts`).
 
 **Design status:** decided — TR33 (the directive pair), TR34, TR45.
 
@@ -234,7 +234,7 @@ toggle that the recipe hides with its width kept. The styles-failed failure line
 demonstrable on a canvas, since the recipe always loads.
 
 **Code:** shipped — a leaf toggle is `disabled`, `aria-hidden` and `data-disabled`, and keeps its
-width (`ngp-table-tree-toggle.directive.ts`); the recipe hides it with `visibility: hidden`.
+width (`ng-table-tree-toggle.directive.ts`); the recipe hides it with `visibility: hidden`.
 
 **Design status:** decided — TR38. Peers split four ways (a spacer, an empty wrapper, a hidden
 toggle, a visible disabled button); TR38 matches PrimeNG's hidden toggle (competitors
@@ -257,12 +257,12 @@ discovery §7). No product documents leaf alignment.
   first level.
 
 **Covered by:** `grouping-collapsible/` (`Collapsible`): group headers and data rows are all
-`ngpTableTreeRow` with an `ngpTableTreeToggle`, so `d4` opens with the same chevron as a group.
-Both indent from `--ngp-table-row-depth` through the tree styling recipe, so `d4-a` and `d4-b`
+`ngTableTreeRow` with an `ngTableTreeToggle`, so `d4` opens with the same chevron as a group.
+Both indent from `--ng-table-row-depth` through the tree styling recipe, so `d4-a` and `d4-b`
 sit one step past `d4` at their full depth ([#202](https://github.com/DvirMon/ng-table/issues/202)).
 
 **Code:** shipped — group headers carry `hasChildren`/`isExpanded`, so the pair works on them
-unchanged; groups and rows both get `--ngp-table-row-depth`.
+unchanged; groups and rows both get `--ng-table-row-depth`.
 
 **Design status:** decided — TR43, G79, G80.
 
@@ -292,9 +292,9 @@ deferred to its own piece of work. Arrow-key navigation between rows belongs the
 Space toggle a parent, leaf toggles are skipped by Tab. Depth announcement is unmet by design
 (see "What cannot be met").
 
-**Code:** shipped — `ngp-table-tree-toggle.directive.ts` (leaf `disabled`/`aria-hidden`) over
-`ngp-table-collapsible-trigger.directive.ts` (`type`, `aria-expanded`, `data-expanded`); no row
-`aria-expanded` (`ngp-table-row.directive.ts:22-29`).
+**Code:** shipped — `ng-table-tree-toggle.directive.ts` (leaf `disabled`/`aria-hidden`) over
+`ng-table-collapsible-trigger.directive.ts` (`type`, `aria-expanded`, `data-expanded`); no row
+`aria-expanded` (`ng-table-row.directive.ts:22-29`).
 
 **Design status:** decided — TR34, TR36, TR38, TR39, TR45, TR46. **Where peers differ:** every
 grid vendor with roving focus keeps the toggle out of Tab and puts `aria-expanded` on the row or
@@ -441,7 +441,7 @@ while more is typed.
 line is not shown.
 
 **Code:** shipped — `isContextRow` stamped at `engine/core.ts:131`; `data-context-row` on
-`ngpTableTreeRow` (`ngp-table-tree-row.directive.ts:16`); the dim rule is in the tree UI spec's
+`ngTableTreeRow` (`ng-table-tree-row.directive.ts:16`); the dim rule is in the tree UI spec's
 styling recipe.
 
 **Design status:** decided — TR21, TR23, TR24, TR42. No surveyed library or product documents a
@@ -503,7 +503,7 @@ reveal the same way as any other kept row (2.1). Nothing further.
 do, so its toggle renders disabled and hidden. The lazy-plus-filter failure line is not shown (1.4).
 
 **Code:** shipped — `hasChildren` counts children in the filtered pool (`nest.ts:132-134`); the
-leaf toggle disables and hides itself (`ngp-table-tree-toggle.directive.ts`).
+leaf toggle disables and hides itself (`ng-table-tree-toggle.directive.ts`).
 
 **Design status:** decided — TR13, TR38. MUI X does the same: the toggle renders only when
 filtered descendants exist (competitors discovery §8).
@@ -532,7 +532,7 @@ filtered descendants exist (competitors discovery §8).
 a revealed parent is opened or closed.
 
 **Code:** shipped — `totalRowCount` is `rows().length` (`engine/compose-table.ts:56`);
-`aria-rowcount` reads it (`ngp-table.directive.ts:22`).
+`aria-rowcount` reads it (`ng-table.directive.ts:22`).
 
 **Design status:** decided — TR14. How pagination counts is open (OQ-3).
 
@@ -784,8 +784,8 @@ _Sequencing:_ not blocking.
 
 **OQ-6 — Which directive binds the tree's row hooks, and what else does the tree UI need? —
 resolved (TR23, TR33–TR46).**
-`ngpTableTreeRow` binds `data-expandable`, `data-expanded` and `data-context-row`;
-`ngpTableTreeToggle` owns the button. Indentation is `--ngp-table-row-depth` (TR41). Row
+`ngTableTreeRow` binds `data-expandable`, `data-expanded` and `data-context-row`;
+`ngTableTreeToggle` owns the button. Indentation is `--ng-table-row-depth` (TR41). Row
 `aria-level` was rejected, not deferred: the table stays `role="table"` (TR34).
 
 **OQ-7 — Who owns E-1, editing a child row? — resolved 2026-10-01 (user ruling in the #190
@@ -851,8 +851,8 @@ The tree UI spec is [`3-ui/directives/tree.md`](../3-ui/directives/tree.md) (`sp
 | U2  | ~~No Tree story entry: no flat-data tree deeper than one level, no filtered tree, no leaf toggle~~ | §1–§3    | #189: `Basic`, `Filtered`, `RowClick` under `src/stories/tree/`. Sorting siblings (3.2) is not in the entry                                                     |
 | U3  | ~~No tree UI spec~~                                                                                | 1.1, 1.2 | Closed by #182–#184; `aria-level` rejected (TR34)                                                                                                               |
 | U4  | Revealing rows under a filter is not announced to screen readers                                   | 2.1      | Same accepted cost as filtering's U4                                                                                                                            |
-| U5  | ~~No `ngpTableTreeRow`~~                                                                           | 2.3      | Shipped (#166, TR23, TR35)                                                                                                                                      |
-| U6  | ~~`grouping-collapsible/` behind its own decisions~~                                               | 1.2, 1.6 | Closed by [#202](https://github.com/DvirMon/ng-table/issues/202): data rows use the tree pair; grouping stories indent from `--ngp-table-row-depth` (TR43, G79) |
+| U5  | ~~No `ngTableTreeRow`~~                                                                           | 2.3      | Shipped (#166, TR23, TR35)                                                                                                                                      |
+| U6  | ~~`grouping-collapsible/` behind its own decisions~~                                               | 1.2, 1.6 | Closed by [#202](https://github.com/DvirMon/ng-table/issues/202): data rows use the tree pair; grouping stories indent from `--ng-table-row-depth` (TR43, G79) |
 | U7  | Depth not announced to screen readers                                                              | 1.7      | OQ-8; treegrid issue not opened                                                                                                                                 |
 | U8  | ~~No canvas marks a misplaced row as misplaced~~                                                   | 4.1      | Closed: not a story concern (OQ-9, ruled 2026-10-01)                                                                                                            |
 | U9  | No canvas shows the whole-row click guard                                                          | 1.8      | #189, tree UI spec "Whole-row click"                                                                                                                            |

@@ -8,7 +8,7 @@ architecture: `3-architecture.md`
 
 ## Problem Statement
 
-A keyboard user cannot move around an `ngpTable`. Rows and cells
+A keyboard user cannot move around an `ngTable`. Rows and cells
 are not focusable; the only Tab stops are whatever buttons the
 consumer put in the rows. A tree table with 200 rows means 200 Tab
 presses past 200 toggle buttons. A screen reader announces a plain
@@ -24,7 +24,7 @@ in a side panel or survive virtual scrolling.
 
 ## Solution
 
-Every table rendered with the `ngpTable` directives becomes an APG
+Every table rendered with the `ngTable` directives becomes an APG
 grid with one Tab stop:
 
 - **Role.** `role="treegrid"` when the table composes `withTree()`,
@@ -251,19 +251,19 @@ grid with one Tab stop:
 - **Engine recovery** keeps `focus()` valid when `renderRows()` or
   `renderColumns()` change. It remembers the previous render order
   — K9a needs the old position.
-- **`ngpTable` directive** becomes the navigation owner: host role,
+- **`ngTable` directive** becomes the navigation owner: host role,
   one bubble-phase `keydown` listener, key map, roving tabindex,
   DOM `.focus()`.
-- **`ngpTableRow`, `ngpTableCell`, `ngpTableHeaderCell`** register
+- **`ngTableRow`, `ngTableCell`, `ngTableHeaderCell`** register
   their elements as focus targets and bind `tabindex`. Cell role
   becomes `gridcell`.
-- **`ngpTableTreeRow`** binds the row's `aria-level` and
+- **`ngTableTreeRow`** binds the row's `aria-level` and
   `aria-expanded`, and handles →/←/Enter on its own row (expand,
   collapse, toggle) by calling `preventDefault()`.
-- **`ngpTableTreeToggle`** becomes pointer-only: `tabindex="-1"`,
+- **`ngTableTreeToggle`** becomes pointer-only: `tabindex="-1"`,
   `aria-hidden="true"`, no `aria-expanded`. Click still toggles
   and moves focus to its row.
-- **`ngpTablePanel`** registers an open panel as an arrow stop
+- **`ngTablePanel`** registers an open panel as an arrow stop
   right after its row. Its existing Esc handling is unchanged.
 - **`withExpansion()`** (single-open) follows `focus()` while a
   panel is open (K11). A store-level reaction, no DOM.
@@ -395,12 +395,12 @@ table.focus.focusRequests(); // number
   collapse, column visibility and reorder. Pure, no DOM. Prior
   art: `create-table.spec.ts`, `with-tree/feature.spec.ts`.
 - **Seam S2 — directive host.** A TestBed host component renders
-  `<table [ngpTable]>` (and a `div` host for parity), dispatches
+  `<table [ngTable]>` (and a `div` host for parity), dispatches
   `KeyboardEvent`s, asserts `document.activeElement`, exactly one
   `tabindex="0"`, roles and ARIA. Tree, panel and widget-mode
   behavior is tested here, through the real directives. Prior
-  art: `ngp-table-panel.directive.spec.ts`,
-  `ngp-table-tree-toggle.directive.spec.ts`.
+  art: `ng-table-panel.directive.spec.ts`,
+  `ng-table-tree-toggle.directive.spec.ts`.
 - No seam for the plug-in mechanism on its own — it is the DOM
   `preventDefault()` contract, exercised through the tree and
   panel directives in S2.
@@ -413,7 +413,7 @@ table.focus.focusRequests(); // number
   own directive, plugged in later (K14).
 - Building `withVirtualScroll()`; only its focus contract is
   defined.
-- Building `ngpTableSort` or `ngpTablePanelToggle` (both
+- Building `ngTableSort` or `ngTablePanelToggle` (both
   `code: none`); this spec only says how they sit in navigation.
 - Focus-ring styling — the consumer's (ADR-0026).
 - Type-ahead (jump to a row by typing), multi-cell selection,

@@ -31,13 +31,13 @@ exists:
 
 | Need                                    | Already covered by                                                                                                                                                                |
 | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Distinguish a group row from a data row | `ngpTableRow`'s `data-row-kind` host binding (`core.md`)                                                                                                                          |
-| Nesting indentation                     | `ngpTableRow`'s `data-depth` host binding (`core.md`)                                                                                                                             |
-| Collapse/expand a group                 | `ngpTableTreeRow` + `ngpTableTreeToggle` ([`tree.md`](tree.md)) — collapsible grouping is `withGrouping()` + `withTree()`, a group collapses through `table.tree.toggle(groupId)` |
+| Distinguish a group row from a data row | `ngTableRow`'s `data-row-kind` host binding (`core.md`)                                                                                                                          |
+| Nesting indentation                     | `ngTableRow`'s `data-depth` host binding (`core.md`)                                                                                                                             |
+| Collapse/expand a group                 | `ngTableTreeRow` + `ngTableTreeToggle` ([`tree.md`](tree.md)) — collapsible grouping is `withGrouping()` + `withTree()`, a group collapses through `table.tree.toggle(groupId)` |
 | Iterating group and data rows uniformly | `renderRows()` (`core.md`)                                                                                                                                                        |
 
-**Rejected: an `ngpTableGroupBy` directive on `<th>`.** It would mirror `ngpTableSort`, but
-`ngpTableSort` earns its existence by owning modifier-key detection, `aria-sort` and keyboard
+**Rejected: an `ngTableGroupBy` directive on `<th>`.** It would mirror `ngTableSort`, but
+`ngTableSort` earns its existence by owning modifier-key detection, `aria-sort` and keyboard
 activation. A group-by control owns none of that — it is one `table.grouping.update()` call the
 consumer can wire to any control, in a toolbar as easily as a header.
 
@@ -58,9 +58,9 @@ Two of the five original items are now answered by decisions taken since.
       but not closed: [ADR-0022](../../adr/0022-render-row-cell-values.md)'s `buildGroupCells`
       spreads `aggregates` into column-id-keyed `cells`, which is the per-column shape — the
       remaining question is whether the shipped template default spans or not.
-- [x] ~~`data-depth` to indentation~~ — answered by `--ngp-table-row-depth`, bound by
-      `ngpTableRow` ([`core.md`](core.md)). Indent with
-      `calc(var(--ngp-table-row-depth) * <step>)`; recipe in [`tree.md`](tree.md#styling-recipe).
+- [x] ~~`data-depth` to indentation~~ — answered by `--ng-table-row-depth`, bound by
+      `ngTableRow` ([`core.md`](core.md)). Indent with
+      `calc(var(--ng-table-row-depth) * <step>)`; recipe in [`tree.md`](tree.md#styling-recipe).
 - [ ] **Virtual scroll interaction** — group rows and data rows have different natural heights,
       but CDK's `itemSize` assumes a fixed one. Either group rows match data-row height, or
       grouping and virtual scroll are documented as not composing.

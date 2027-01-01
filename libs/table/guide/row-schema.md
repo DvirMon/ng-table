@@ -49,13 +49,13 @@ It marks the row. It does **not** remove it. The row stays in `value()`,
 
 ```html
 @if (!row.hidden()) {
-<tr [ngpTableRow]="row">
+<tr [ngTableRow]="row">
   ...
 </tr>
 }
 ```
 
-`ngpTableRow` also sets `data-hidden`, so CSS can hide or dim the row.
+`ngTableRow` also sets `data-hidden`, so CSS can hide or dim the row.
 
 The library skips a marked row in these places:
 

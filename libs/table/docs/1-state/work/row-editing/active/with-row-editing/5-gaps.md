@@ -238,7 +238,7 @@ elsewhere. Do not pick this up from here; check ADR-0011/ADR-0012 status before 
 
 **What:** `indexById` (`engine/core.ts`) is built from `data()`'s **top-level** entries only. A
 nested expansion child has non-null `data` but `sourceIndex === undefined`, so
-`*ngpTableRowField` renders nothing for it.
+`*ngTableRowField` renders nothing for it.
 
 **Why P2:** pre-existing, not introduced by editing — but editing is what makes it visible, and
 "editable tree table" is a reasonable thing to ask for.
@@ -273,7 +273,7 @@ Three, all cheap, all actively misleading:
 `../with-mutations/2-decisions.md`, so both collisions were resolved by renumbering on _this_
 side, leaving the mutation decisions and the engine `CLAUDE.md` citations untouched:
 
-1. ~~**Two decisions numbered D31 in one file.**~~ `*ngpTableRowField` is now **D33**. Optimistic
+1. ~~**Two decisions numbered D31 in one file.**~~ `*ngTableRowField` is now **D33**. Optimistic
    save keeps D31, since D31.1–D31.5 hang off it and the directive decision has no sub-decisions.
 2. ~~**D30 is used twice across files.**~~ `rebaseEdit` is now **D34**. The `WritableView` write
    pattern keeps D30 — it is the cross-cutting one, cited by the engine `CLAUDE.md` and

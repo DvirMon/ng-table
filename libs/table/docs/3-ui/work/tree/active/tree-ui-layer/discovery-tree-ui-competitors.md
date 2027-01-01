@@ -88,7 +88,7 @@ Reliability notes:
   the tree item (CDK). Because of that, the toggle never needs its
   own focus stop.
 - **Implication for D4:** a native, tabbable
-  `button[ngpTableTreeToggle]` is right while ng-table's table has
+  `button[ngTableTreeToggle]` is right while ng-table's table has
   no roving focus. The treegrid follow-up (D2) changes that. Every
   vendor that adopted a grid/tree focus model set the toggle to
   `tabindex="-1"`. Record that now as a consequence of the
@@ -189,7 +189,7 @@ Reliability notes:
 
 - **Only AG Grid indents through a CSS variable.** It also sets an
   `ag-row-level-N` class per row [ag-rowctrl]. That is the same
-  pair as D9's `--ngp-table-row-depth` plus `data-depth`. The
+  pair as D9's `--ng-table-row-depth` plus `data-depth`. The
   other three write an inline style, which ng-table's
   no-inline-styles invariant rules out.
 - **AG Grid's step equals the toggle's width.** So each child's

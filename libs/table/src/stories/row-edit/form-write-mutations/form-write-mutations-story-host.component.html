@@ -6,7 +6,7 @@
     the normal edit flow, so only adding and deleting rows is affected.
   </p>
 
-  <ngp-form-write-mutations-toolbar
+  <ng-form-write-mutations-toolbar
     [editingIds]="editingIds()"
     [saveError]="saveError()"
     (addRowViaForm)="addRowViaForm()"
@@ -27,7 +27,7 @@
         <tr>
           <td class="story-host__cell">
             @if (isEditing) {
-              <ng-container *ngpTableRowField="row; from: rows; let field">
+              <ng-container *ngTableRowField="row; from: rows; let field">
                 <input type="text" [formField]="field.name" placeholder="name" />
               </ng-container>
             } @else {
@@ -36,7 +36,7 @@
           </td>
           <td class="story-host__cell">
             @if (isEditing) {
-              <ng-container *ngpTableRowField="row; from: rows; let field">
+              <ng-container *ngTableRowField="row; from: rows; let field">
                 <select [formField]="field.dept">
                   @for (dept of deptOptions; track dept) {
                     <option [value]="dept">{{ dept }}</option>

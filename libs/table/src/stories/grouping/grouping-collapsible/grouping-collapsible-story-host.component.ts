@@ -4,11 +4,11 @@ import {
   setGroupLevels,
   withGrouping,
   withTree,
-  NgpTableDirective,
-  NgpTableCellDirective,
-  NgpTableRowDirective,
-  NgpTableTreeRowDirective,
-  NgpTableTreeToggleDirective,
+  NgTableDirective,
+  NgTableCellDirective,
+  NgTableRowDirective,
+  NgTableTreeRowDirective,
+  NgTableTreeToggleDirective,
 } from '../../../index';
 import { GROUPING_ROWS_MOCK } from '../fixtures/mock';
 import { createGroupedRowsResource, toErrorMessage } from '../fixtures/http';
@@ -37,7 +37,7 @@ import { GroupingCollapsibleToolbarComponent } from './grouping-collapsible-tool
  * every render row once a composed feature contributes the expansion slot.
  */
 @Component({
-  selector: 'ngp-grouping-collapsible-story-host',
+  selector: 'ng-grouping-collapsible-story-host',
   templateUrl: './grouping-collapsible-story-host.component.html',
   styleUrls: [
     '../../styles/story-host.css',
@@ -47,11 +47,11 @@ import { GroupingCollapsibleToolbarComponent } from './grouping-collapsible-tool
   imports: [
     ...GROUPING_STORY_PIPES,
     GroupingCollapsibleToolbarComponent,
-    NgpTableDirective,
-    NgpTableRowDirective,
-    NgpTableCellDirective,
-    NgpTableTreeRowDirective,
-    NgpTableTreeToggleDirective,
+    NgTableDirective,
+    NgTableRowDirective,
+    NgTableCellDirective,
+    NgTableTreeRowDirective,
+    NgTableTreeToggleDirective,
   ],
 })
 export class GroupingCollapsibleStoryHostComponent {

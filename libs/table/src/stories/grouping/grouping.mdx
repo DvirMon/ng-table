@@ -421,7 +421,7 @@ carries `hidden` and `order` and leaves the reading to whoever renders it, which
 ## Collapsible — the navigable outline
 
 `withGrouping()` + `withTree()`, and nothing else: group headers bind
-`[ngpTableRow]="row" ngpTableTreeRow`, with buttons carrying `ngpTableTreeToggle` to manage
+`[ngTableRow]="row" ngTableTreeRow`, with buttons carrying `ngTableTreeToggle` to manage
 expansion. A deal linked to line items via `parentId` renders a second, separately-keyed chevron
 from the `'tree'` stage.
 
@@ -447,9 +447,9 @@ since `flattenVisible()` stamps it on every render row.
 Group headers:
 
 ```html
-<tr [ngpTableRow]="row" ngpTableTreeRow>
+<tr [ngTableRow]="row" ngTableTreeRow>
   <td>
-    <button ngpTableTreeToggle
+    <button ngTableTreeToggle
       [attr.aria-label]="groupName">▸</button>
     <span>{{ groupName }}</span>
   </td>
@@ -459,9 +459,9 @@ Group headers:
 Data rows:
 
 ```html
-<tr [ngpTableRow]="row" ngpTableTreeRow>
+<tr [ngTableRow]="row" ngTableTreeRow>
   <td>
-    <button ngpTableTreeToggle
+    <button ngTableTreeToggle
       [attr.aria-label]="'Line items on deal ' + row.id">▸</button>
   </td>
 </tr>

@@ -12,7 +12,7 @@ import type { ServerCriteria } from './server-filtering.filters';
  * read table/resource state stay on the host.
  */
 @Component({
-  selector: 'ngp-server-filtering-toolbar',
+  selector: 'ng-server-filtering-toolbar',
   imports: [FormField],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './server-filtering-toolbar.component.html',

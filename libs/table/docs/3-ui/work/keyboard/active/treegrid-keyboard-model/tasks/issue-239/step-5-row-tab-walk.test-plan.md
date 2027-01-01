@@ -1,7 +1,7 @@
 # Step 5 test plan — Tab on a focused row walks its widgets, then leaves
 
 Step: [step-5-row-tab-walk.plan.md](step-5-row-tab-walk.plan.md)
-Spec file: `libs/table/src/directives/ngp-table.directive.spec.ts` (new `describe('NgpTableDirective treegrid row Tab walk')`, new `TreeRowWidgetsHost` built on `withTree()` + `mockTaskTreeRows`)
+Spec file: `libs/table/src/directives/ng-table.directive.spec.ts` (new `describe('NgTableDirective treegrid row Tab walk')`, new `TreeRowWidgetsHost` built on `withTree()` + `mockTaskTreeRows`)
 
 ## Behaviour coverage
 | Id | Behaviour | Source | Tested by |
@@ -15,7 +15,7 @@ Spec file: `libs/table/src/directives/ngp-table.directive.spec.ts` (new `describ
 | K33 | Row mode does not fight the host MutationObserver | K33; step Watch out | G, H |
 
 ## Stubs (red phase)
-None. Every test drives `ngpTable` through the DOM and `table.focus.moveTo`. No test imports a symbol this step creates. The registry's row-mode methods (for example `enterRow` / `exitRow`) are named in the step file.
+None. Every test drives `ngTable` through the DOM and `table.focus.moveTo`. No test imports a symbol this step creates. The registry's row-mode methods (for example `enterRow` / `exitRow`) are named in the step file.
 
 ## Seams — in red-green order
 
@@ -110,7 +110,7 @@ None. Every test drives `ngpTable` through the DOM and `table.focus.moveTo`. No 
 
 ### I. A nested grid inside a row cell keeps its inner roving `tabindex="0"` at `-1` while the row is in row mode
 - Test: `it('keeps a nested grid\'s roving tabindex at -1 while the row is in row mode')`
-- Asserts: a row cell holds a nested `ngpTable` grid whose active cell has original `tabindex="0"`, and another cell holds a plain button. With the row as the active target, the button is back to its original tabindex and the nested grid's active cell stays `-1`.
+- Asserts: a row cell holds a nested `ngTable` grid whose active cell has original `tabindex="0"`, and another cell holds a plain button. With the row as the active target, the button is back to its original tabindex and the nested grid's active cell stays `-1`.
 - Covers: K37, K38
 - Risk: damage low, likelihood low
 - Why this seam: catches a row walk that restores every original `tabindex="0"` in the row, which would put a second Tab stop inside the nested grid. Cells that classify `composite` by role are skipped.
@@ -123,7 +123,7 @@ None — no public type surface in this step.
 - The real Tab key moving focus — jsdom has no sequential focus navigation. The tabindex state in A, B, F is the testable contract, and the browser does the walk.
 - The row unregistering ends row mode (L3) — over budget, damage low, likelihood low. A removed row's elements are detached, so a stale reference has no observable effect unless the same id re-renders into a new element (a rare `track` miss).
 - Shift+Tab from the first widget back onto the row element — the row's own `focusin` mapping belongs to step 1, and C covers keeping the row active.
-- The real `ngpTableTreeToggle` in the fixture — its `tabindex="-1"` / `aria-hidden` comes from step 4, and this step depends only on step 1. B uses a button with the same attributes instead.
+- The real `ngTableTreeToggle` in the fixture — its `tabindex="-1"` / `aria-hidden` comes from step 4, and this step depends only on step 1. B uses a button with the same attributes instead.
 - Row mode on a `role="grid"` table (no `withTree()`) — row targets exist only in a treegrid (step 1). Nothing new to test.
 - Arrow keys pressed while focus is on a row widget — key map is step 2/3, and `activeTarget` already stays on the row (C).
 

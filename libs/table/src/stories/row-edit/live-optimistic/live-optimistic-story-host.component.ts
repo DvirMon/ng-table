@@ -36,7 +36,7 @@ const UNDO_WINDOW_MS = 6000;
  * keeps typed values for retry.
  */
 @Component({
-  selector: 'ngp-live-optimistic-story-host',
+  selector: 'ng-live-optimistic-story-host',
   imports: [FormField, FocusNewRowDirective, LiveOptimisticToolbarComponent],
   templateUrl: './live-optimistic-story-host.component.html',
   styleUrl: '../../styles/story-host.css',

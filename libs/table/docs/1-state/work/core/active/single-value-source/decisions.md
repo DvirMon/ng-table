@@ -960,7 +960,7 @@ unknown>[]>` (Step 1's shape 1 — it passed both probes on the first try, so
   and `docs/3-ui/directives/core.md`), both showing `—` in the Decisions
   column — not yet consolidated. So this fills an existing gap rather than
   inventing a new grouping. `core.md`'s actual scope is the store-connection
-  / `ngpTable`/`ngpTableRow` directive layer, and none of this workspace's
+  / `ngTable`/`ngTableRow` directive layer, and none of this workspace's
   16 decisions touch it — they are all about `createColumns()`/`ColumnSet`/
   `col()`/the `ColumnDecl` brand, i.e. the `columns` capability. A `core.md`
   log would ship empty. `capabilityLogPath` moves from `grouping.md` to the

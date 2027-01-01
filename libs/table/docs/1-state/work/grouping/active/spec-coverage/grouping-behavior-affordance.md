@@ -46,7 +46,7 @@ Not listed: 2.2's "is everything expanded" signal and 2.3's initial depth. Those
 ## Affordance halves with no home
 
 No directive spec covers grouping; `src/directives/` holds one spec in total
-(`ngp-table-row-field.directive.spec.ts`). These fall to Storybook by absence, not by decision.
+(`ng-table-row-field.directive.spec.ts`). These fall to Storybook by absence, not by decision.
 
 | Story | Affordance                                                   | Only proven by                       |
 | ----- | ------------------------------------------------------------ | ------------------------------------ |

@@ -1,13 +1,13 @@
 # Issue graph — panel-directives epic (#199)
 
-Epic: [#199](https://github.com/DvirMon/ng-table/issues/199) — detail panel a11y directives (`ngpTablePanelToggle`, `ngpTablePanel`).
+Epic: [#199](https://github.com/DvirMon/ng-table/issues/199) — detail panel a11y directives (`ngTablePanelToggle`, `ngTablePanel`).
 
 ## Nodes
 
 | #                                                      | Title                                                | Slice slug        | Depends on                                                                                                                                                                   | Blocks                                                 |
 | ------------------------------------------------------ | ---------------------------------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| [#211](https://github.com/DvirMon/ng-table/issues/211) | Table: ngpTablePanel directive and panel registry    | `panel-content`   | —                                                                                                                                                                            | [#212](https://github.com/DvirMon/ng-table/issues/212) |
-| [#212](https://github.com/DvirMon/ng-table/issues/212) | Table: ngpTablePanelToggle directive                 | `panel-toggle`    | [#211](https://github.com/DvirMon/ng-table/issues/211), [#209](https://github.com/DvirMon/ng-table/issues/209) (external: shared collapsible core, not a child of this epic) | —                                                      |
+| [#211](https://github.com/DvirMon/ng-table/issues/211) | Table: ngTablePanel directive and panel registry    | `panel-content`   | —                                                                                                                                                                            | [#212](https://github.com/DvirMon/ng-table/issues/212) |
+| [#212](https://github.com/DvirMon/ng-table/issues/212) | Table: ngTablePanelToggle directive                 | `panel-toggle`    | [#211](https://github.com/DvirMon/ng-table/issues/211), [#209](https://github.com/DvirMon/ng-table/issues/209) (external: shared collapsible core, not a child of this epic) | —                                                      |
 | [#213](https://github.com/DvirMon/ng-table/issues/213) | Docs: rewrite expansion UI spec for panel directives | `ui-spec-rewrite` | —                                                                                                                                                                            | —                                                      |
 
 The slice slug is what `/to-tasks` uses in the issue's branch name, `<type>/<NN>-<slice-slug>`.

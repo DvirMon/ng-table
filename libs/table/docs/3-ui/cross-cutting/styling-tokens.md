@@ -22,17 +22,17 @@ The contract is [ADR-0026](../../adr/0026-headless-styling-contract.md) (headles
 | Concern                                  | Mechanism           | Example                     |
 | ---------------------------------------- | ------------------- | --------------------------- |
 | State (sorted, selected, disabled, etc.) | `data-*` attribute  | `data-sort-direction="asc"` |
-| Themeable value (color, spacing, radius) | CSS custom property | `--ngp-table-cell-bg`       |
+| Themeable value (color, spacing, radius) | CSS custom property | `--ng-table-cell-bg`       |
 
 ```html
 <th
-  [ngpTableColumn]="col.id"
-  ngpTableSort
+  [ngTableColumn]="col.id"
+  ngTableSort
   data-sort-direction="asc"
   class="data-[sort-direction=asc]:text-brand-600 data-[sort-direction=desc]:rotate-180"
 ></th>
 
-<td ngpTableCell class="bg-[var(--ngp-table-cell-bg)] p-[var(--ngp-table-cell-padding)]"></td>
+<td ngTableCell class="bg-[var(--ng-table-cell-bg)] p-[var(--ng-table-cell-padding)]"></td>
 ```
 
 **Tailwind fit, specifically:**

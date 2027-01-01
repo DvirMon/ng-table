@@ -2,9 +2,9 @@ import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/c
 import {
   createColumns,
   createTable,
-  NgpTableCellDirective,
-  NgpTableDirective,
-  NgpTableRowDirective,
+  NgTableCellDirective,
+  NgTableDirective,
+  NgTableRowDirective,
   selectable,
   selectAllIds,
   withSelection,
@@ -14,7 +14,7 @@ import { USERS, type User } from './users';
 @Component({
   selector: 'app-user-table',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgpTableDirective, NgpTableRowDirective, NgpTableCellDirective],
+  imports: [NgTableDirective, NgTableRowDirective, NgTableCellDirective],
   template: `
     <input
       type="checkbox"
@@ -24,11 +24,11 @@ import { USERS, type User } from './users';
       (change)="toggleAll()"
     />
     <p>{{ table.selectedRows().size }} selected</p>
-    <table [ngpTable]="table" aria-label="Users" aria-multiselectable="true">
+    <table [ngTable]="table" aria-label="Users" aria-multiselectable="true">
       <tbody>
         @for (row of table.renderRows(); track row.id) {
-          <tr [ngpTableRow]="row" [attr.aria-selected]="table.selectedRows().has(row.id)">
-            <td [ngpTableCell]="0">
+          <tr [ngTableRow]="row" [attr.aria-selected]="table.selectedRows().has(row.id)">
+            <td [ngTableCell]="0">
               <input
                 type="checkbox"
                 [attr.aria-label]="'Select ' + row.data?.name"
@@ -37,7 +37,7 @@ import { USERS, type User } from './users';
                 (change)="table.toggle(row.id)"
               />
             </td>
-            <td [ngpTableCell]="1">{{ row.data?.name }}</td>
+            <td [ngTableCell]="1">{{ row.data?.name }}</td>
           </tr>
         }
       </tbody>

@@ -9,11 +9,11 @@ parent: ../../architecture.md
 
 ## D1 — Scope is documentation, not a shipped directive (2026-09-04)
 
-The library does not ship an `ngpTableRowEdit` (or similarly named) directive for
+The library does not ship an `ngTableRowEdit` (or similarly named) directive for
 Escape-to-cancel / Enter-to-save / focus management / ARIA announcements on editable rows.
 G1/G9/G10 close via a **documented recipe** — a cookbook page showing a consumer how to build
 their own row-scoped directive on top of the existing verbs (`revertEdit`, `endEdit`,
-`captureEdit`, `beginEdit`) and `NGP_TABLE_ROW`/`NGP_TABLE_STORE` injection tokens — not via
+`captureEdit`, `beginEdit`) and `NG_TABLE_ROW`/`NG_TABLE_STORE` injection tokens — not via
 code this package exports.
 
 **Why:** row-editing's trigger policy is already deliberately consumer-owned (D20/D43 in
@@ -21,7 +21,7 @@ code this package exports.
 is the only definition). Live, gated, and optimistic tables each want different Escape/Enter/
 focus semantics; a single shipped directive would either impose one opinion or grow enough
 config surface to become its own feature. Distinguished explicitly from expansion's
-`ngpTableExpandToggle`, which _does_ ship Enter/Space activation as shipped default behavior —
+`ngTableExpandToggle`, which _does_ ship Enter/Space activation as shipped default behavior —
 expansion's activation semantics are universal and unambiguous (Enter/Space toggles), where
 row-edit's are not.
 
@@ -35,7 +35,7 @@ committed to.
 and not followed here: their dialog's Escape/focus semantics are unambiguous across every dialog
 instance, unlike row-editing's three different session shapes (live / live+optimistic / gated).
 Also confirmed against this repo's own precedent (`expansion.md`'s "Rejected Alternatives" —
-composing a feature into `ngpTableRow` via `hostDirectives` was already rejected for a different
+composing a feature into `ngTableRow` via `hostDirectives` was already rejected for a different
 but related reason: applying feature-specific behavior unconditionally to every row lies about
 state on tables that don't compose the feature, and kills tree-shaking).
 

@@ -2,10 +2,10 @@ import { Component, computed, signal } from '@angular/core';
 import {
   createTable,
   expandable,
-  NgpTableDirective,
-  NgpTableRowDirective,
-  NgpTableTreeRowDirective,
-  NgpTableTreeToggleDirective,
+  NgTableDirective,
+  NgTableRowDirective,
+  NgTableTreeRowDirective,
+  NgTableTreeToggleDirective,
   withTree,
 } from '../../../index';
 import type { RowId } from '../../../index';
@@ -22,14 +22,14 @@ import { treeConfig } from '../fixtures/schema';
  * make a leaf expandable.
  */
 @Component({
-  selector: 'ngp-tree-expandable-story-host',
+  selector: 'ng-tree-expandable-story-host',
   templateUrl: './tree-expandable-story-host.component.html',
   styleUrls: ['../../styles/story-host.css', '../../styles/tree-recipe.css'],
   imports: [
-    NgpTableDirective,
-    NgpTableRowDirective,
-    NgpTableTreeRowDirective,
-    NgpTableTreeToggleDirective,
+    NgTableDirective,
+    NgTableRowDirective,
+    NgTableTreeRowDirective,
+    NgTableTreeToggleDirective,
   ],
 })
 export class TreeExpandableStoryHostComponent {

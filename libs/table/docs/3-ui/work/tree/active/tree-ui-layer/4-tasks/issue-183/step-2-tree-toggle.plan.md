@@ -4,14 +4,14 @@ type: code
 commit: feat
 depends_on: []
 files:
-  - libs/table/src/directives/ngp-table-tree-toggle.directive.ts (new)
-  - libs/table/src/directives/ngp-table-tree-toggle.directive.spec.ts (new)
+  - libs/table/src/directives/ng-table-tree-toggle.directive.ts (new)
+  - libs/table/src/directives/ng-table-tree-toggle.directive.spec.ts (new)
   - libs/table/src/index.ts
 ---
 
 # Step 2 — The tree toggle directive
 
-A new public `NgpTableTreeToggleDirective` on a `<button>` toggles its row through `table.tree.toggle()`.
+A new public `NgTableTreeToggleDirective` on a `<button>` toggles its row through `table.tree.toggle()`.
 It owns the button's state attributes. Step 3 adds its dev-mode checks.
 
 Decisions: [D4, D5, D6, D11, D12](../../1-decisions.md)
@@ -21,9 +21,9 @@ Decisions: [D4, D5, D6, D11, D12](../../1-decisions.md)
 Usage:
 
 ```html
-<tr [ngpTableRow]="row" ngpTableTreeRow>
+<tr [ngTableRow]="row" ngTableTreeRow>
   <td>
-    <button ngpTableTreeToggle [attr.aria-label]="'Children of ' + row.data.name">▸</button>
+    <button ngTableTreeToggle [attr.aria-label]="'Children of ' + row.data.name">▸</button>
   </td>
 </tr>
 ```
@@ -32,7 +32,7 @@ Shape:
 
 ```ts
 @Directive({
-  selector: 'button[ngpTableTreeToggle]',
+  selector: 'button[ngTableTreeToggle]',
   host: {
     '(click)': 'toggle()',
     '[attr.aria-expanded]': ...,   // "true"/"false"; null on a leaf
@@ -42,18 +42,18 @@ Shape:
     '[attr.data-disabled]': ...,   // "" on a leaf, else null
   },
 })
-export class NgpTableTreeToggleDirective {}
+export class NgTableTreeToggleDirective {}
 ```
 
 - The directive has no inputs.
-- Row: `inject(NGP_TABLE_ROW)`, from an ancestor, not `self`.
-- Table: `inject(NGP_TABLE_STORE).ngpTable()`.
+- Row: `inject(NG_TABLE_ROW)`, from an ancestor, not `self`.
+- Table: `inject(NG_TABLE_STORE).ngTable()`.
 - A leaf is a row where `hasChildren !== true`.
 - Export the directive from `libs/table/src/index.ts`, right after the tree-row export line.
 
 ## Watch out
 
-- `NGP_TABLE_STORE` is typed `unknown` for the row. Reach `tree` through a type guard, not a bare `as`.
+- `NG_TABLE_STORE` is typed `unknown` for the row. Reach `tree` through a type guard, not a bare `as`.
 - `aria-expanded` is a string value. A closed parent gets `"false"`.
 - The click handler never calls `preventDefault()` or `stopPropagation()`.
 - Spec clicks use native `button.click()` in jsdom.

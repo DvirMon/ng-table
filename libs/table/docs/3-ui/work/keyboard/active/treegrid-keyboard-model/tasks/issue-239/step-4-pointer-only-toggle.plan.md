@@ -4,10 +4,10 @@ type: code
 commit: feat
 depends_on: [1]
 files:
-  - libs/table/src/directives/ngp-table-collapsible-trigger.directive.ts
-  - libs/table/src/directives/ngp-table-tree-toggle.directive.ts
-  - libs/table/src/directives/ngp-table-panel-toggle.directive.ts
-  - libs/table/src/directives/ngp-table-tree-toggle.directive.spec.ts
+  - libs/table/src/directives/ng-table-collapsible-trigger.directive.ts
+  - libs/table/src/directives/ng-table-tree-toggle.directive.ts
+  - libs/table/src/directives/ng-table-panel-toggle.directive.ts
+  - libs/table/src/directives/ng-table-tree-toggle.directive.spec.ts
 ---
 
 # Step 4 — Pointer-only tree toggle
@@ -23,14 +23,14 @@ All source paths are under `libs/table/src/directives/`.
 
 First, in its own commit before the red tests (K5 reversed the contract; the user approved this on 11-07):
 
-- In `ngp-table-tree-toggle.directive.spec.ts`, amend the four existing specs that assert the old contract. Remove only their `aria-expanded` and parent `aria-hidden` assertions. Rename any `it()` that mentions `aria-expanded`. Keep the row-render and `data-expanded` assertions.
+- In `ng-table-tree-toggle.directive.spec.ts`, amend the four existing specs that assert the old contract. Remove only their `aria-expanded` and parent `aria-hidden` assertions. Rename any `it()` that mentions `aria-expanded`. Keep the row-render and `data-expanded` assertions.
 - Commit this as a `test` commit on its own, with the stage tag the commit skill gives for this plan. Never together with code.
 
 Then:
 
-- Take the `aria-expanded` binding out of `NgpTableCollapsibleTrigger`. Keep type, click and `data-expanded`.
-- Bind `aria-expanded` in the host map of `ngpTablePanelToggle`.
-- `ngpTableTreeToggle` always binds `tabindex="-1"` and `aria-hidden="true"`. A leaf toggle also stays `disabled` / `data-disabled`. No `aria-expanded`.
+- Take the `aria-expanded` binding out of `NgTableCollapsibleTrigger`. Keep type, click and `data-expanded`.
+- Bind `aria-expanded` in the host map of `ngTablePanelToggle`.
+- `ngTableTreeToggle` always binds `tabindex="-1"` and `aria-hidden="true"`. A leaf toggle also stays `disabled` / `data-disabled`. No `aria-expanded`.
 - A click still calls `table.tree.toggle(id)`, then `focus.moveTo({ area: 'body', rowId, columnId: null }, { focusElement: true })`.
 
 ## Watch out

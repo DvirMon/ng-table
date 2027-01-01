@@ -3,11 +3,11 @@ import {
   aggregate,
   createColumns,
   createTable,
-  NgpTableCellDirective,
-  NgpTableDirective,
-  NgpTableRowDirective,
-  NgpTableTreeRowDirective,
-  NgpTableTreeToggleDirective,
+  NgTableCellDirective,
+  NgTableDirective,
+  NgTableRowDirective,
+  NgTableTreeRowDirective,
+  NgTableTreeToggleDirective,
   withGrouping,
   withTree,
 } from 'ng-signal-table';
@@ -17,26 +17,26 @@ import { SALES, type Sale } from './sales';
   selector: 'app-sales-table',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    NgpTableDirective,
-    NgpTableRowDirective,
-    NgpTableCellDirective,
-    NgpTableTreeRowDirective,
-    NgpTableTreeToggleDirective,
+    NgTableDirective,
+    NgTableRowDirective,
+    NgTableCellDirective,
+    NgTableTreeRowDirective,
+    NgTableTreeToggleDirective,
   ],
   template: `
-    <table [ngpTable]="table" aria-label="Sales">
+    <table [ngTable]="table" aria-label="Sales">
       <tbody>
         @for (row of table.renderRows(); track row.id) {
-          <tr [ngpTableRow]="row" ngpTableTreeRow>
+          <tr [ngTableRow]="row" ngTableTreeRow>
             @if (row.kind === 'group') {
-              <td [ngpTableCell]="0" colspan="3">
-                <button type="button" ngpTableTreeToggle>{{ row.isExpanded ? '-' : '+' }}</button>
+              <td [ngTableCell]="0" colspan="3">
+                <button type="button" ngTableTreeToggle>{{ row.isExpanded ? '-' : '+' }}</button>
                 {{ row.groupKey?.value }} ({{ row.aggregates?.['amount'] }})
               </td>
             } @else {
-              <td [ngpTableCell]="0">{{ row.data?.region }}</td>
-              <td [ngpTableCell]="1">{{ row.data?.product }}</td>
-              <td [ngpTableCell]="2">{{ row.data?.amount }}</td>
+              <td [ngTableCell]="0">{{ row.data?.region }}</td>
+              <td [ngTableCell]="1">{{ row.data?.product }}</td>
+              <td [ngTableCell]="2">{{ row.data?.amount }}</td>
             }
           </tr>
         }

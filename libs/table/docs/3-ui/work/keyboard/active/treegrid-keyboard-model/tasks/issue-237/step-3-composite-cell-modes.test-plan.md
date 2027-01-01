@@ -1,8 +1,8 @@
 # Step 3 test plan — Composite cell modes
 
 Step: [step-3-composite-cell-modes.plan.md](step-3-composite-cell-modes.plan.md)
-Spec file: `libs/table/src/directives/ngp-table.directive.spec.ts`
-(new `describe('NgpTableDirective composite cell modes')`,
+Spec file: `libs/table/src/directives/ng-table.directive.spec.ts`
+(new `describe('NgTableDirective composite cell modes')`,
 beside step 2's widget block)
 
 ## Behaviour coverage
@@ -25,7 +25,7 @@ beside step 2's widget block)
 ## Stubs (red phase)
 
 None. Every test reaches the behaviour only through
-`<table [ngpTable]>`. The tests import nothing the step creates.
+`<table [ngTable]>`. The tests import nothing the step creates.
 Red fails on assertions, not on `not implemented`.
 
 ## Seams — in red-green order
@@ -206,6 +206,6 @@ None — no public type surface in this step.
 - Enter / F2 on a cell with no widgets is not prevented — over budget, damage low, likelihood low.
 - Widget classification none / single / composite, the first `-1` marking, and the host `MutationObserver` in navigation mode — step 1's tests.
 - A single-widget cell's widget as the roving tab stop — step 2's tests.
-- `defaultPrevented` on non-Esc keys — covered by `ngp-table.directive.spec.ts` — 'ignores a key event a consumer already prevented'.
-- Tab on a cell left unhandled — covered by `ngp-table.directive.spec.ts` — 'leaves an unhandled %s key alone'.
+- `defaultPrevented` on non-Esc keys — covered by `ng-table.directive.spec.ts` — 'ignores a key event a consumer already prevented'.
+- Tab on a cell left unhandled — covered by `ng-table.directive.spec.ts` — 'leaves an unhandled %s key alone'.
 - Nested grids (step 4), header filter inputs (#236) — out of scope per outline / K32.

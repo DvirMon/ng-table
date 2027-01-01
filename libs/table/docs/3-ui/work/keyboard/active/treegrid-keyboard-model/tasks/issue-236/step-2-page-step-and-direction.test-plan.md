@@ -19,7 +19,7 @@ Spec file: `libs/table/src/directives/page-step.spec.ts`
 
 ## Test environment notes (for red)
 
-- The `test` target is `@nx/angular:unit-test` with no `browsers` option, so tests run in jsdom. jsdom computes no layout, so `clientHeight` and `offsetHeight` are always 0. Pin them per element with `Object.defineProperty(el, 'clientHeight', { value, configurable: true })`, the pattern in `ngp-table-row-move.directive.spec.ts`.
+- The `test` target is `@nx/angular:unit-test` with no `browsers` option, so tests run in jsdom. jsdom computes no layout, so `clientHeight` and `offsetHeight` are always 0. Pin them per element with `Object.defineProperty(el, 'clientHeight', { value, configurable: true })`, the pattern in `ng-table-row-move.directive.spec.ts`.
 - Set overflow and direction as inline styles (`el.style.overflowY = 'auto'`, `host.style.direction = 'rtl'`). jsdom's `getComputedStyle` reports inline declarations.
 - Attach the fixture tree to `document.body` and remove it in `afterEach`.
 - No TestBed is needed; these are plain DOM functions.

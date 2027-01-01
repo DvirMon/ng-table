@@ -32,9 +32,9 @@ numbers drift (§ Decision).
   `serve-static`). Default configuration `production`. No SSR, no router.
 - **One page, variant by query string** (`?variant=plain|animated|bare&rows=1000`). Each load
   renders exactly one table. Default `rows=1000`.
-- **The table** mirrors today's bench (`ngp-table-row-animation.bench.spec.ts`): one `name`
+- **The table** mirrors today's bench (`ng-table-row-animation.bench.spec.ts`): one `name`
   column, `trackBy: 'id'`, `createMockRows(rows)`, `.bench-cell { height: 24px; padding: 0 8px }`,
-  `border-collapse: separate; border-spacing: 0`. `animated` adds `ngpTableRowAnimation`; `plain`
+  `border-collapse: separate; border-spacing: 0`. `animated` adds `ngTableRowAnimation`; `plain`
   doesn't. Import `createMockRows` from `ng-signal-table`'s mock if exported, else copy the row shape
   and say so in a comment.
 - **One button `#reverse`.** Handler, in this order (Preact `reorder1k` shape, discovery § Proposed

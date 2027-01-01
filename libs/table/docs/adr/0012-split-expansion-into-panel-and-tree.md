@@ -108,7 +108,7 @@ so it takes AG Grid's split.
    [`2-spec.md` §Grouping](../1-state/work/expansion/active/panel-tree-split/2-spec.md).
 6. ~~**[G6](../1-state/work/row-editing/active/with-row-editing/5-gaps.md) is `withTree()`'s to fix.** Nested children
    get `data` but no `sourceIndex` (`indexById` is built from top-level `data()` only), so
-   `ngp-table-row-field.resolve.ts` returns `null` and edits silently no-op on them. Under
+   `ng-table-row-field.resolve.ts` returns `null` and edits silently no-op on them. Under
    ADR-0011 this is a property of the `'tree'` render stage, and G6 is neither invalid nor a
    state-layer overreach into UI — it is a correctness bug in a feature nothing currently composes.~~
    **Superseded — closed as impossible, not fixed.** `withTree()` ships real-row parents only
@@ -164,4 +164,4 @@ so it takes AG Grid's split.
   `depth` 1 and 2) unchanged.
 - Deleting an open row prunes its id from both features' sets (ADR-0006 regression).
 - After G6: a `depth > 0` row resolves a non-`null` field tree in
-  `ngp-table-row-field.resolve.ts`, and an edit to a nested child writes through.
+  `ng-table-row-field.resolve.ts`, and an edit to a nested child writes through.

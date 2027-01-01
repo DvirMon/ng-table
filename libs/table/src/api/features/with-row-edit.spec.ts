@@ -252,7 +252,7 @@ describe('withRowEdit', () => {
     TestBed.tick();
 
     // Editing is keyed by trackBy id, so the shift cannot displace it — and `sourceIndex`
-    // (what `*ngpTableRowField` indexes the form's field tree with) moves with the row.
+    // (what `*ngTableRowField` indexes the form's field tree with) moves with the row.
     expect(store.editing().has('r2')).toBe(true);
     expect(store.renderRows().find((row) => row.id === 'r2')?.sourceIndex).toBe(2);
   });

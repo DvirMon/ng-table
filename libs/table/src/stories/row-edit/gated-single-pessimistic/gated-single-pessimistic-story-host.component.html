@@ -14,7 +14,7 @@
     </p>
   }
 
-  <ngp-insert-row-toolbar (addRow)="addBlankRow($event)" />
+  <ng-insert-row-toolbar (addRow)="addBlankRow($event)" />
 
   <table class="story-host__table">
     <thead>
@@ -37,9 +37,12 @@
         >
           <td class="story-host__cell">
             @if (isEditing) {
-              <ng-container *ngpTableRowField="row; from: rows; let field">
+              <ng-container *ngTableRowField="row; from: rows; let field">
                 @let needsUniqueNameFlag =
-                  field.name().errors().some((error) => error.kind === 'duplicateName');
+                  field
+                    .name()
+                    .errors()
+                    .some((error) => error.kind === 'duplicateName');
                 <input
                   type="text"
                   [formField]="field.name"
@@ -68,7 +71,7 @@
           </td>
           <td class="story-host__cell">
             @if (isEditing) {
-              <ng-container *ngpTableRowField="row; from: rows; let field">
+              <ng-container *ngTableRowField="row; from: rows; let field">
                 <select [formField]="field.dept">
                   @for (dept of deptOptions; track dept) {
                     <option [value]="dept">{{ dept }}</option>

@@ -2,10 +2,10 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import {
   createColumns,
   createTable,
-  NgpTableCellDirective,
-  NgpTableDirective,
-  NgpTableHeaderCellDirective,
-  NgpTableRowDirective,
+  NgTableCellDirective,
+  NgTableDirective,
+  NgTableHeaderCellDirective,
+  NgTableRowDirective,
   withSorting,
 } from 'ng-signal-table';
 import { INVOICES, type Invoice } from './invoices';
@@ -14,20 +14,20 @@ import { INVOICES, type Invoice } from './invoices';
   selector: 'app-invoice-table',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    NgpTableDirective,
-    NgpTableRowDirective,
-    NgpTableCellDirective,
-    NgpTableHeaderCellDirective,
+    NgTableDirective,
+    NgTableRowDirective,
+    NgTableCellDirective,
+    NgTableHeaderCellDirective,
   ],
   template: `
-    <table [ngpTable]="table" aria-label="Invoices">
+    <table [ngTable]="table" aria-label="Invoices">
       <thead>
         <tr>
           @for (column of table.renderColumns(); track column.id) {
             @let direction = table.sortDirections().get(column.id);
             <th
-              [ngpTableHeaderCell]="$index"
-              ngpTableSort
+              [ngTableHeaderCell]="$index"
+              ngTableSort
               [attr.aria-sort]="
                 direction === 'asc' ? 'ascending' : direction === 'desc' ? 'descending' : null
               "
@@ -41,9 +41,9 @@ import { INVOICES, type Invoice } from './invoices';
       </thead>
       <tbody>
         @for (row of table.renderRows(); track row.id) {
-          <tr [ngpTableRow]="row">
-            <td [ngpTableCell]="0">{{ row.data?.customer }}</td>
-            <td [ngpTableCell]="1">{{ row.data?.amount }}</td>
+          <tr [ngTableRow]="row">
+            <td [ngTableCell]="0">{{ row.data?.customer }}</td>
+            <td [ngTableCell]="1">{{ row.data?.amount }}</td>
           </tr>
         }
       </tbody>

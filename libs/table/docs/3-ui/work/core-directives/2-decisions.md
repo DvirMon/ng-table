@@ -6,9 +6,9 @@
 
 | Decision                                                                                                           | Recorded in                                                |
 | ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------- |
-| Store reaches directives via a required `[ngpTable]` input + `useExisting` self-provide, not `provideTableStore()` | `../../../directives/core.md` — "Store Connection Pattern" |
-| `ngpTableRow` binds `RenderRow<TRow>`, not raw `TRow` and not a bare `RowId`                                       | `../../../directives/core.md` — "Directive: `ngpTableRow`" |
-| Header `<tr>` carries no `ngpTableRow`                                                                             | `../../../directives/core.md`                              |
+| Store reaches directives via a required `[ngTable]` input + `useExisting` self-provide, not `provideTableStore()` | `../../../directives/core.md` — "Store Connection Pattern" |
+| `ngTableRow` binds `RenderRow<TRow>`, not raw `TRow` and not a bare `RowId`                                       | `../../../directives/core.md` — "Directive: `ngTableRow`" |
+| Header `<tr>` carries no `ngTableRow`                                                                             | `../../../directives/core.md`                              |
 | Store owns the data contract; directives may override presentation only                                            | `../../../directives/columns.md` — "The Override Boundary" |
 | `store.columns()` is unfiltered/unsorted — templates derive visible/order themselves                               | `../../../directives/columns.md`                           |
 | Attribute-only directives; no custom Angular structural directives                                                 | `../../../overview.md` (locked)                            |
@@ -25,13 +25,13 @@
 
 **`isComplex: true`.** Four directives, two DI tokens, a generic store type crossing the directive boundary as `unknown`, and a documented interaction with CDK virtual scroll.
 
-**`specPath` points at `core.md` alone,** though the spec is split across `core.md` (three directives) and `columns.md` (the fourth). `state.json` holds one `specPath`; `core.md` is the larger share and links to `columns.md`. Anything reading `specPath` and stopping there will miss `ngpTableColumn` — read both.
+**`specPath` points at `core.md` alone,** though the spec is split across `core.md` (three directives) and `columns.md` (the fourth). `state.json` holds one `specPath`; `core.md` is the larger share and links to `columns.md`. Anything reading `specPath` and stopping there will miss `ngTableColumn` — read both.
 
 ## Deliberately deferred (not decisions, open questions)
 
 These are recorded as open in `../../../architecture.md` and must **not** be resolved by whoever implements this ticket:
 
-- `ColumnDef` presentation fields (`width`, `label`) — keeps `[ngpColumnWidth]` out of scope
-- Custom header/cell template mechanism (`ngpColumnHeader`-style)
+- `ColumnDef` presentation fields (`width`, `label`) — keeps `[ngColumnWidth]` out of scope
+- Custom header/cell template mechanism (`ngColumnHeader`-style)
 - Row height / CDK `itemSize` value
 - `aria-live` status message ownership — deferred by decision, blocks nothing

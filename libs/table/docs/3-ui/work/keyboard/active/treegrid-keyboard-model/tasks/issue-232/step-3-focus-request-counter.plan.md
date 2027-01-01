@@ -22,7 +22,7 @@ Decisions: K15, K12c
 Add `readonly focusRequests: Signal<number>` to `TableFocus`.
 
 JSDoc: incremented by each accepted `moveTo(…, { focusElement: true })`.
-Read by the `ngpTable` directive to move DOM focus after render.
+Read by the `ngTable` directive to move DOM focus after render.
 Consumers use the `focusElement` option, not this signal.
 
 Back it with a per-table `signal(0)`, exposed read-only.

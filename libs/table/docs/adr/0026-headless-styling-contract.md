@@ -22,7 +22,7 @@ visual, and `src/row-flip.css` is an opt-in import that
 "state as `data-*` attributes, values as CSS custom
 properties, no inline styles on directives" — is broken today
 by the row directive's `[style.transform]` binding and bound
-class `ngp-table-row--flip`.
+class `ng-table-row--flip`.
 
 The design borrowed from ng-primitives 0.130.3, Angular
 Material 22.1.7, and Angular CDK 22.1.7 (read from installed
@@ -40,8 +40,8 @@ Material-style optional stylesheets.
    an enumerated state carries its value (`data-row-kind="group"`).
 
 2. **Measured values** the library computes go out as
-   **output** custom properties, `--ngp-table-<part>-<measure>`
-   (e.g. `--ngp-table-row-flip-offset`). The library writes
+   **output** custom properties, `--ng-table-<part>-<measure>`
+   (e.g. `--ng-table-row-flip-offset`). The library writes
    them; consumers read them only.
 
 3. **No inline styles and no library-bound classes.** An
@@ -49,25 +49,25 @@ Material-style optional stylesheets.
    attribute (e.g. `data-row-flipping`). Classes appear only as
    names the consumer passes to Angular's `animate.enter`/
    `animate.leave`; a shipped sheet may define preset classes
-   for that purpose (e.g. `ngp-table-row--enter`/`--leave`).
+   for that purpose (e.g. `ng-table-row--enter`/`--leave`).
 
 4. **Shipped CSS:** one opt-in stylesheet per capability
    (e.g. `row-animation.css`). No theme bundle. Never imported
    by `index.ts`, never auto-loaded (no CDK `_CdkPrivateStyleLoader`-
    style loading). Every sheet is wrapped in `@layer
-ngp-table` so unlayered consumer rules win without
+ng-table` so unlayered consumer rules win without
    specificity fights; selects only on public `data-*` hooks,
    never on directive selectors; has a `prefers-reduced-motion`
    branch for any motion. Published through a package `exports`
    entry with the `style` condition.
 
 5. **Tokens:** _input_ custom properties named
-   `--ngp-table-<part>-<property>` (e.g.
-   `--ngp-table-row-flip-duration`,
-   `--ngp-table-row-flip-easing`). An input token exists only
+   `--ng-table-<part>-<property>` (e.g.
+   `--ng-table-row-flip-duration`,
+   `--ng-table-row-flip-easing`). An input token exists only
    in the shipped sheet that reads it; each sheet lists its
    tokens; every read carries a literal fallback
-   (`var(--ngp-table-row-flip-duration, 300ms)`,
+   (`var(--ng-table-row-flip-duration, 300ms)`,
    Material-style). No shipped system/semantic layer:
    consumers map tokens onto their own design system. Unlike
    Material, overriding tokens in plain CSS is officially
@@ -82,7 +82,7 @@ ngp-table` so unlayered consumer rules win without
   default look).** Rejected: its premise (in-house DS
   component) no longer holds.
 
-- **Classes for state** (e.g. keep `ngp-table-row--flip`).
+- **Classes for state** (e.g. keep `ng-table-row--flip`).
   Rejected: mixes two state channels; ng-primitives binds no
   classes; data attributes compose with Tailwind
   data-variants.
@@ -109,10 +109,10 @@ ngp-table` so unlayered consumer rules win without
 
 - Row animation (plan
   `docs/3-ui/work/row-animation/1-plan-grouping-moves.md`,
-  D3-D6) complies: offset as `--ngp-table-row-flip-offset`,
+  D3-D6) complies: offset as `--ng-table-row-flip-offset`,
   gliding as `data-row-flipping` (replacing the class
-  `ngp-table-row--flip`), preset `row-animation.css` in
-  `@layer ngp-table` with duration/easing input tokens.
+  `ng-table-row--flip`), preset `row-animation.css` in
+  `@layer ng-table` with duration/easing input tokens.
 
 - The library needs a package `exports` entry for its
   stylesheets; `ng-signal-table/row-flip.css`, as documented
@@ -140,7 +140,7 @@ ngp-table` so unlayered consumer rules win without
 ## Amendment 2026-09-23 — row FLIP animates in the directive
 
 The row reorder (FLIP) move is now played by
-`ngpTableRowMove` (renamed from `ngpTableRowAnimation` in
+`ngTableRowMove` (renamed from `ngTableRowAnimation` in
 #223) through the Web Animations API
 (`element.animate()`), not by a consumer CSS transition over
 an offset custom property. A CSS transition needs the
@@ -155,13 +155,13 @@ Animations".
 What changes for this capability only:
 
 - **Removed:** the output property
-  `--ngp-table-row-flip-offset` (and the directive's
+  `--ng-table-row-flip-offset` (and the directive's
   `flipOffsetFor()`). The Consequences bullet naming it as the
   offset carrier, and the note that row animation "will ship"
   output properties, no longer hold — no output property ships.
 - **Removed:** the input tokens
-  `--ngp-table-row-flip-duration` /
-  `--ngp-table-row-flip-easing`. Timing is the directive input
+  `--ng-table-row-flip-duration` /
+  `--ng-table-row-flip-easing`. Timing is the directive input
   `flipTiming: KeyframeAnimationOptions` (default
   `{ duration: 300, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' }`),
   passed straight to `animate()`. **An explicit exception to

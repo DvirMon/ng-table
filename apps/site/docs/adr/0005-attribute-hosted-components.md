@@ -27,8 +27,8 @@ element the component exists to style. That shape:
 
 It also diverges from the repo's own idiom. `libs/shared/design-system` places its primitives on the
 consumer's element (`button[acmeDropdown]`, `input[acmeAutocompleteInput]`,
-`li[acmeDropdownOption]`) and `libs/shared/table` does the same (`table[ngpTable]`,
-`td[ngpTableCell]`) under a locked invariant: attribute-only, never insert or reorder DOM.
+`li[acmeDropdownOption]`) and `libs/shared/table` does the same (`table[ngTable]`,
+`td[ngTableCell]`) under a locked invariant: attribute-only, never insert or reorder DOM.
 
 `@ng-icons` is not the cause. `NgIcon` renders an `<svg>` — it _is_ content, with no native element
 to sit on — so it is a legitimate component. It was an enabler: modelling the glyph as

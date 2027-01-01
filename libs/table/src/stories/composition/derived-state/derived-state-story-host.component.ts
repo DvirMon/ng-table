@@ -18,7 +18,7 @@ import { DerivedStateToolbarComponent } from './derived-state-toolbar.component'
  * trailing block reads back `hiddenSelected` — a member an earlier argument declared.
  */
 @Component({
-  selector: 'ngp-derived-state-story-host',
+  selector: 'ng-derived-state-story-host',
   templateUrl: './derived-state-story-host.component.html',
   styleUrls: ['../../styles/story-host.css'],
   imports: [DerivedStateToolbarComponent],

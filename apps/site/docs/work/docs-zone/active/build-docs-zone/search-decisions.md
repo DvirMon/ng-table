@@ -49,7 +49,7 @@ Sources: `apps/site/docs/design-handoff/specs/Search Index.md` (record shape and
 ## Not needed for search
 
 Scores, keywords or a separate API-name list. Ranking is computed at query time from title position and
-body matches, and inline code such as `ngpTableSort` is already found through body text.
+body matches, and inline code such as `ngTableSort` is already found through body text.
 
 ## Open (not decided)
 

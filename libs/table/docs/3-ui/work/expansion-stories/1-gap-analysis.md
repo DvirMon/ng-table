@@ -119,7 +119,7 @@ src/stories/expansion/
 ```
 
 No _panel_ toggle directive ships, so every host binds `aria-expanded`/`aria-controls` by hand on
-a `<button>`. The tree has one: `ngpTableTreeToggle` (`directives/ngp-table-tree-toggle.directive.ts`,
+a `<button>`. The tree has one: `ngTableTreeToggle` (`directives/ng-table-tree-toggle.directive.ts`,
 exported from `index.ts`), used by `grouping-collapsible/`'s group headers — only its data-row
 line-item chevron is still hand-written.
 
@@ -181,7 +181,7 @@ Composes `withGrouping()` + `withTree({ parentId })` + `withExpansion()` over `g
 | Product story covered                                                                                   | Covered by                                                                                                                                                                                                                                                   |
 | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | E-G1 Panel under a collapsed group ([`grouping.md`](../../../0-product/grouping.md) §5, grouping-owned) | **new** — open a deal's panel, collapse its group: the panel goes with its row. Reopen: still open                                                                                                                                                           |
-| E-T1 Panel and child rows on one row                                                                    | **new** — d4 (parent of d4-a, d4-b) has both chevrons, visibly different: the tree chevron is `ngpTableTreeToggle` inside `ngpTableTreeRow`, in the name cell with indent; the panel chevron is hand-written (no panel directive yet), in the leading column |
+| E-T1 Panel and child rows on one row                                                                    | **new** — d4 (parent of d4-a, d4-b) has both chevrons, visibly different: the tree chevron is `ngTableTreeToggle` inside `ngTableTreeRow`, in the name cell with indent; the panel chevron is hand-written (no panel directive yet), in the leading column |
 
 **Why standalone:** it composes three features, and its lesson is how two expansion-shaped
 features coexist — which neither `grouping-collapsible/` (tree only) nor A (panel only) can show
@@ -214,7 +214,7 @@ table. Bundling it into A would teach that one feature is two UIs at once.
 | Row click to toggle                             | No peer defaults to it; collides with selection (`mui/mui-x#19149`)                                                                                 |
 | Step to next/previous row (in D or A)           | OQ-exp-9 resolved: core keyboard navigation (ADR-0029 cat. 5), built in [#201](https://github.com/DvirMon/ng-table/issues/201); not a story concern |
 | Esc-to-close on the inline panel                | Side-panel convention; the inline panel closes from its button                                                                                      |
-| Panel + row-reorder animation (U6)              | Unverified interaction; `ngpTableRowAnimation` is not composed in any target story. Verify separately before a story shows it                       |
+| Panel + row-reorder animation (U6)              | Unverified interaction; `ngTableRowAnimation` is not composed in any target story. Verify separately before a story shows it                       |
 | The panel a11y directives (E41)                 | Library UI work (`3-ui/directives/expansion.md` rewrite), not a story. Built in #199, which blocks #190; the stories use its directives             |
 
 ## Also owed — doc fixes, not stories

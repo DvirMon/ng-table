@@ -46,7 +46,7 @@ TestBed API usage across the suite:
  1  TestBed.flushEffects
 ```
 
-`src/directives/ngp-table-row-field.directive.spec.ts` is the **only** file that renders (11 `createComponent`/`detectChanges` hits, 4 tests). The other 32 files are signal/injector tests that need an injection context, not a document.
+`src/directives/ng-table-row-field.directive.spec.ts` is the **only** file that renders (11 `createComponent`/`detectChanges` hits, 4 tests). The other 32 files are signal/injector tests that need an injection context, not a document.
 
 **F3 — coverage is unconditionally on.**
 `project.json` hardcodes `"coverage": true` on the `test` target. Every local run pays v8 instrumentation + the remap over 1400 statements, even when nobody reads the report.

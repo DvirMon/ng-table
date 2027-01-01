@@ -18,15 +18,15 @@ Evidence: [`discovery-core-composition.md`](discovery-core-composition.md),
 
 ## Current source (grounding)
 
-- `libs/table/src/directives/ngp-table-tree-toggle.directive.ts` —
+- `libs/table/src/directives/ng-table-tree-toggle.directive.ts` —
   host block binds `(click)`, `aria-expanded` (null on leaf),
   `data-expanded`, `disabled`, `aria-hidden`, `data-disabled`;
   `isLeaf`/`isOpen`/`ariaExpanded` computeds from
-  `NGP_TABLE_ROW.ngpTableRow()`; constructor runs
+  `NG_TABLE_ROW.ngTableRow()`; constructor runs
   `assertTreeComposed` and `warnWhenNameless` (`afterNextRender` +
   `console.warn`).
-- `libs/table/src/directives/table.tokens.ts` — `NGP_TABLE_STORE`,
-  `NGP_TABLE_ROW` (types erased to `unknown`).
+- `libs/table/src/directives/table.tokens.ts` — `NG_TABLE_STORE`,
+  `NG_TABLE_ROW` (types erased to `unknown`).
 - `libs/table/src/index.ts` — the only barrel; exports each
   `directives/*.directive.ts` file explicitly (`export *`).
 - `libs/table/project.json` — project `shared-table`; `build` uses
@@ -37,7 +37,7 @@ Evidence: [`discovery-core-composition.md`](discovery-core-composition.md),
 
 ## Types and contracts
 
-New file `libs/table/src/directives/ngp-table-collapsible-trigger.directive.ts`:
+New file `libs/table/src/directives/ng-table-collapsible-trigger.directive.ts`:
 
 ```ts
 import { Directive, type Signal } from '@angular/core';
@@ -54,7 +54,7 @@ import { Directive, type Signal } from '@angular/core';
     '[attr.data-expanded]': 'isOpen() ? "" : null',
   },
 })
-export abstract class NgpTableCollapsibleTrigger {
+export abstract class NgTableCollapsibleTrigger {
   protected abstract readonly isOpen: Signal<boolean>;
   protected abstract toggle(): void;
 }
@@ -64,21 +64,21 @@ Tree toggle after the retrofit (shape, not final code):
 
 ```ts
 @Directive({
-  selector: 'button[ngpTableTreeToggle]',
+  selector: 'button[ngTableTreeToggle]',
   host: {
     '[attr.disabled]': 'isLeaf() ? "" : null',
     '[attr.aria-hidden]': 'isLeaf() ? "true" : null',
     '[attr.data-disabled]': 'isLeaf() ? "" : null',
   },
 })
-export class NgpTableTreeToggleDirective extends NgpTableCollapsibleTrigger {
+export class NgTableTreeToggleDirective extends NgTableCollapsibleTrigger {
   // row/table injection, isLeaf, isOpen as today
   protected override toggle(): void {
     /* table.tree.toggle(id) */
   }
   constructor() {
     super();
-    assertTreeComposed(() => this.table.ngpTable());
+    assertTreeComposed(() => this.table.ngTable());
   }
 }
 ```
@@ -92,12 +92,12 @@ if nothing else uses it.
 
 | File                                                                                    | Change                                                                                                  |
 | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `libs/table/src/directives/ngp-table-collapsible-trigger.directive.ts`                  | **new** — the abstract core above                                                                       |
-| `libs/table/src/directives/ngp-table-tree-toggle.directive.ts`                          | extend the core; drop moved bindings, `ariaExpanded`, name warning; update JSDoc                        |
-| `libs/table/src/directives/ngp-table-tree-toggle.directive.spec.ts`                     | add `type` cases; leaf `aria-expanded="false"`; delete warning cases                                    |
+| `libs/table/src/directives/ng-table-collapsible-trigger.directive.ts`                  | **new** — the abstract core above                                                                       |
+| `libs/table/src/directives/ng-table-tree-toggle.directive.ts`                          | extend the core; drop moved bindings, `ariaExpanded`, name warning; update JSDoc                        |
+| `libs/table/src/directives/ng-table-tree-toggle.directive.spec.ts`                     | add `type` cases; leaf `aria-expanded="false"`; delete warning cases                                    |
 | `libs/table/src/index.ts`                                                               | **unchanged** — core stays out                                                                          |
 | `libs/table/docs/3-ui/directives/tree.md`                                               | toggle section: type forced, leaf `aria-expanded="false"`, no warning; drop the warning test-list lines |
-| `libs/table/src/stories/tree/**/*.html`, `stories/grouping/grouping-collapsible/*.html` | drop manual `type="button"` on `ngpTableTreeToggle`                                                     |
+| `libs/table/src/stories/tree/**/*.html`, `stories/grouping/grouping-collapsible/*.html` | drop manual `type="button"` on `ngTableTreeToggle`                                                     |
 
 ## Acceptance checks
 

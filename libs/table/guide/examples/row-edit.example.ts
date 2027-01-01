@@ -5,15 +5,15 @@ import {
   createColumns,
   createTable,
   endEdit,
-  NgpTableCellDirective,
-  NgpTableDirective,
-  NgpTableRowDirective,
+  NgTableCellDirective,
+  NgTableDirective,
+  NgTableRowDirective,
   releaseEdit,
   type RowId,
   revertEdit,
   withRowEdit,
 } from 'ng-signal-table';
-import { NgpTableRowFieldDirective } from 'ng-signal-table/forms';
+import { NgTableRowFieldDirective } from 'ng-signal-table/forms';
 
 interface Contact {
   id: number;
@@ -25,27 +25,27 @@ interface Contact {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FormField,
-    NgpTableDirective,
-    NgpTableRowDirective,
-    NgpTableCellDirective,
-    NgpTableRowFieldDirective,
+    NgTableDirective,
+    NgTableRowDirective,
+    NgTableCellDirective,
+    NgTableRowFieldDirective,
   ],
   template: `
-    <table [ngpTable]="table" aria-label="Contacts">
+    <table [ngTable]="table" aria-label="Contacts">
       <tbody>
         @for (row of table.renderRows(); track row.id) {
           @let isEditing = table.editing().has(row.id);
-          <tr [ngpTableRow]="row">
-            <td [ngpTableCell]="0">
+          <tr [ngTableRow]="row">
+            <td [ngTableCell]="0">
               @if (isEditing) {
-                <ng-container *ngpTableRowField="row; from: fields; let field">
+                <ng-container *ngTableRowField="row; from: fields; let field">
                   <input [formField]="field.name" aria-label="Name" />
                 </ng-container>
               } @else {
                 {{ row.data?.name }}
               }
             </td>
-            <td [ngpTableCell]="1">
+            <td [ngTableCell]="1">
               @if (isEditing) {
                 <button type="button" (click)="save(row.id, row.sourceIndex)">Save</button>
                 <button type="button" (click)="cancel(row.id)">Cancel</button>

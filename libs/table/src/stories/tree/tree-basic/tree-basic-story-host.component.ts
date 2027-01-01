@@ -2,10 +2,10 @@ import { Component, computed, signal } from '@angular/core';
 import {
   createTable,
   withTree,
-  NgpTableDirective,
-  NgpTableRowDirective,
-  NgpTableTreeRowDirective,
-  NgpTableTreeToggleDirective,
+  NgTableDirective,
+  NgTableRowDirective,
+  NgTableTreeRowDirective,
+  NgTableTreeToggleDirective,
 } from '../../../index';
 import { TREE_ROWS_MOCK } from '../fixtures/mock';
 import { treeConfig } from '../fixtures/schema';
@@ -16,15 +16,15 @@ import { TreeBasicToolbarComponent } from './tree-basic-toolbar.component';
  * (TR34, TR36, TR38, TR39, TR41).
  */
 @Component({
-  selector: 'ngp-tree-basic-story-host',
+  selector: 'ng-tree-basic-story-host',
   templateUrl: './tree-basic-story-host.component.html',
   styleUrls: ['../../styles/story-host.css', '../../styles/tree-recipe.css'],
   imports: [
     TreeBasicToolbarComponent,
-    NgpTableDirective,
-    NgpTableRowDirective,
-    NgpTableTreeRowDirective,
-    NgpTableTreeToggleDirective,
+    NgTableDirective,
+    NgTableRowDirective,
+    NgTableTreeRowDirective,
+    NgTableTreeToggleDirective,
   ],
 })
 export class TreeBasicStoryHostComponent {

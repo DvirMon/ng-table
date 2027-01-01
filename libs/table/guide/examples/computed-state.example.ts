@@ -4,9 +4,9 @@ import {
   createColumns,
   createTable,
   insertRow,
-  NgpTableCellDirective,
-  NgpTableDirective,
-  NgpTableRowDirective,
+  NgTableCellDirective,
+  NgTableDirective,
+  NgTableRowDirective,
   patchRow,
   type RowId,
   withComputed,
@@ -23,15 +23,15 @@ interface Line {
 @Component({
   selector: 'app-computed-state',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CurrencyPipe, NgpTableDirective, NgpTableRowDirective, NgpTableCellDirective],
+  imports: [CurrencyPipe, NgTableDirective, NgTableRowDirective, NgTableCellDirective],
   template: `
     <button type="button" (click)="add()">Add line</button>
 
-    <table [ngpTable]="table" aria-label="Cart">
+    <table [ngTable]="table" aria-label="Cart">
       <tbody>
         @for (row of table.renderRows(); track row.id) {
-          <tr [ngpTableRow]="row">
-            <td [ngpTableCell]="0">
+          <tr [ngTableRow]="row">
+            <td [ngTableCell]="0">
               <input
                 type="checkbox"
                 [checked]="table.selectedRows().has(row.id)"
@@ -40,7 +40,7 @@ interface Line {
               />
               {{ row.data?.item }}
             </td>
-            <td [ngpTableCell]="1">
+            <td [ngTableCell]="1">
               {{ row.data?.qty }}
               <button type="button" (click)="addOne(row.id, row.data?.qty ?? 0)">+1</button>
             </td>

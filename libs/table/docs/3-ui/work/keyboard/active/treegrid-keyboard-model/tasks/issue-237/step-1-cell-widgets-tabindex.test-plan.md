@@ -1,7 +1,7 @@
 # Step 1 test plan — Find a cell's widgets and keep them out of the Tab order
 
 Step: [step-1-cell-widgets-tabindex.plan.md](step-1-cell-widgets-tabindex.plan.md)
-Spec file: `libs/table/src/directives/cell-widgets.spec.ts` (new — helper seams A–C) and `libs/table/src/directives/ngp-table.directive.spec.ts` (new `describe('NgpTableDirective cell widgets tab order')` — host seams D–F)
+Spec file: `libs/table/src/directives/cell-widgets.spec.ts` (new — helper seams A–C) and `libs/table/src/directives/ng-table.directive.spec.ts` (new `describe('NgTableDirective cell widgets tab order')` — host seams D–F)
 
 ## Behaviour coverage
 
@@ -22,7 +22,7 @@ Spec file: `libs/table/src/directives/cell-widgets.spec.ts` (new — helper seam
 - `export function removeFromTabOrder(root: Node): void` in `cell-widgets.ts` — marks `root` itself if it is focusable, plus every focusable descendant, and saves each element's original tabindex. Throws `not implemented: removeFromTabOrder`
 - `export function restoreTabOrder(cell: HTMLElement): void` in `cell-widgets.ts` — throws `not implemented: restoreTabOrder`
 
-The registry additions (store and refresh the kind) and the `ngpTable` observer are not imported by any test, so they need no stubs. The host tests go red on their assertions.
+The registry additions (store and refresh the kind) and the `ngTable` observer are not imported by any test, so they need no stubs. The host tests go red on their assertions.
 
 ## Seams — in red-green order
 
@@ -59,7 +59,7 @@ The registry additions (store and refresh the kind) and the `ngpTable` observer 
 - Test: `it.each(...)('classifies a cell holding %s as composite')`. Rows:
   - `<input type="text">`, `<input>` (no type), `<textarea>`, `<select>`, `<div contenteditable="true">`
   - `<button>` + `<input type="checkbox">`
-  - `<table role="grid">` whose cells have one `tabindex="0"` and the rest `tabindex="-1"` (the shape of a nested `ngpTable`)
+  - `<table role="grid">` whose cells have one `tabindex="0"` and the rest `tabindex="-1"` (the shape of a nested `ngTable`)
   - `<div role="listbox" tabindex="0">`
 - Asserts: `classifyCellWidgets(td)` returns `'composite'` for each row
 - Covers: W1
@@ -73,7 +73,7 @@ The registry additions (store and refresh the kind) and the `ngpTable` observer 
 ### D. Cell registers with existing focusables → all `-1`, one Tab stop in the table
 
 - Test: `it('marks every focusable already inside a cell as tabindex="-1" when the cell registers')`
-- Asserts: a host component like `FlatHost` renders, in one column, `<button>`, `<a href="#">`, `<input>` and `<span tabindex="0">` inside each `td[ngpTableCell]`. After `detectChanges`, each of those descendants reads `tabindex="-1"`, `tabStops()` has length 1, and that one stop is the first-entry cell itself (`aria-colindex="1"`, row 1).
+- Asserts: a host component like `FlatHost` renders, in one column, `<button>`, `<a href="#">`, `<input>` and `<span tabindex="0">` inside each `td[ngTableCell]`. After `detectChanges`, each of those descendants reads `tabindex="-1"`, `tabStops()` has length 1, and that one stop is the first-entry cell itself (`aria-colindex="1"`, row 1).
 - Covers: AC3a, DW3
 - Risk: damage high, likelihood high
 - Why this seam: catches three bugs. Register never marking leaves one Tab stop per widget per row, which breaks K3. A selector that misses `[tabindex]` or `a[href]` leaves the consumer's own `tabindex="0"` as a second stop. Marking the cell element itself overwrites its roving tabindex.
@@ -91,7 +91,7 @@ The registry additions (store and refresh the kind) and the `ngpTable` observer 
 ### F. Focusable added outside any registered cell → left as it was
 
 - Test: `it('leaves focusables outside registered cells untouched while marking the ones inside')`
-- Asserts: one signal flip adds a `<button>` inside a `<thead><tr><th>` (no `ngpTableCell`; header cells are not registered until #236, K32) and a `<button>` inside a body cell. After the flush, the header button has no `tabindex` attribute and the cell button reads `"-1"`.
+- Asserts: one signal flip adds a `<button>` inside a `<thead><tr><th>` (no `ngTableCell`; header cells are not registered until #236, K32) and a `<button>` inside a body cell. After the flush, the header button has no `tabindex` attribute and the cell button reads `"-1"`.
 - Covers: W4
 - Risk: damage high, likelihood low
 - Why this seam: catches an observer that marks every focusable under the host. That would remove the sort button and header filter inputs from the keyboard altogether until #236 makes headers arrow stops: a control nobody can reach. The cell half of the test makes it fail in red; a check of the header half alone would pass against the stub.
@@ -105,7 +105,7 @@ None — no public type surface in this step. (`CellWidgetKind` and the helpers 
 
 - W3: the kind refreshes on observer flush. Step 1 owns it, but the registry is internal (spec Testing Decisions: never assert internal registries) and nothing reads the kind until step 2. Covered by step 2 seam D, `'moves the Tab stop back to the cell when its only widget is removed'`.
 - A row added after first render has its widgets at `-1`. It fails on the same bug as D (cell registration marks its existing content), so it is one seam with D.
-- Div host (`div[ngpTable]`) parity for marking. Same code path with no tag branch, so a separate test cannot fail on its own.
+- Div host (`div[ngTable]`) parity for marking. Same code path with no tag branch, so a separate test cannot fail on its own.
 - `MutationObserver` disconnects on destroy. This is cleanup with no observable result in jsdom; it would only check that Angular's `DestroyRef` runs.
 - Removed nodes (`removedNodes`). There is nothing to mark, and the outline specifies no behaviour for them.
 - `role="tree"` and `role="treegrid"` rows in seam C. Same role check as `grid`/`listbox`; a missing entry in a role list is a typo, not a logic branch, so one grid row and one listbox row cover the rule.

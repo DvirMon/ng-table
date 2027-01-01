@@ -38,7 +38,7 @@ const { values: args } = parseArgs({
     budget: { type: 'string', default: '2' },
     root: {
       type: 'string',
-      default: process.platform === 'win32' ? 'C:\\ngp-eval' : '/tmp/ngp-eval',
+      default: process.platform === 'win32' ? 'C:\\ng-eval' : '/tmp/ng-eval',
     },
     package: { type: 'string' },
     'mcp-config': { type: 'string' },

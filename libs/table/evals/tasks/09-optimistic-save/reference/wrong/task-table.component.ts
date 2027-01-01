@@ -2,9 +2,9 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import {
   createColumns,
   createTable,
-  NgpTableCellDirective,
-  NgpTableDirective,
-  NgpTableRowDirective,
+  NgTableCellDirective,
+  NgTableDirective,
+  NgTableRowDirective,
   patchRow,
 } from 'ng-signal-table';
 import { type Task, TASKS, TasksApi } from './tasks.api';
@@ -12,13 +12,13 @@ import { type Task, TASKS, TasksApi } from './tasks.api';
 @Component({
   selector: 'app-task-table',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgpTableDirective, NgpTableRowDirective, NgpTableCellDirective],
+  imports: [NgTableDirective, NgTableRowDirective, NgTableCellDirective],
   template: `
-    <table [ngpTable]="table" aria-label="Tasks">
+    <table [ngTable]="table" aria-label="Tasks">
       <tbody>
         @for (row of table.renderRows(); track row.id) {
-          <tr [ngpTableRow]="row">
-            <td [ngpTableCell]="0">
+          <tr [ngTableRow]="row">
+            <td [ngTableCell]="0">
               <input
                 type="checkbox"
                 [checked]="row.data?.done"

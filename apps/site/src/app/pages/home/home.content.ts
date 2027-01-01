@@ -28,7 +28,7 @@ export const HOME_CONTENT: HomeContent = {
         icon: 'lucideTag',
         title: 'Attribute-only directives',
         description:
-          'ngp-prefixed directives style your table — never insert, remove, or reorder DOM.',
+          'ng-prefixed directives style your table — never insert, remove, or reorder DOM.',
       },
       {
         icon: 'lucideColumns3',

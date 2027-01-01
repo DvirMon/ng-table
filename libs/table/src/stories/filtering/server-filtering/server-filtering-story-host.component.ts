@@ -6,8 +6,8 @@ import { createTableFeature } from '../../../api/create-table-feature';
 import { withFiltering } from '../../../api/features/with-filtering';
 import type { FilteringMembers } from '../../../api/features/with-filtering';
 import type { ColumnValues, TableStore } from '../../../api/types';
-import { NgpTableDirective } from '../../../directives/ngp-table.directive';
-import { NgpTableRowDirective } from '../../../directives/ngp-table-row.directive';
+import { NgTableDirective } from '../../../directives/ng-table.directive';
+import { NgTableRowDirective } from '../../../directives/ng-table-row.directive';
 import { injectInvoiceApi } from '../fixtures/http';
 import { STATUS_OPTIONS, TAG_OPTIONS } from '../fixtures/mock';
 import { narrowColumns, serverInvoiceConfig } from '../fixtures/schema';
@@ -71,8 +71,8 @@ function toQueryParams(active: Partial<Record<string, unknown>>): Record<string,
  * request keeps the last page on screen instead of blanking it.
  */
 @Component({
-  selector: 'ngp-server-filtering-story-host',
-  imports: [NgpTableDirective, NgpTableRowDirective, ServerFilteringToolbarComponent],
+  selector: 'ng-server-filtering-story-host',
+  imports: [NgTableDirective, NgTableRowDirective, ServerFilteringToolbarComponent],
   templateUrl: './server-filtering-story-host.component.html',
   styleUrls: ['../../styles/story-host.css', '../filtering-story.css'],
 })

@@ -6,8 +6,8 @@ Architecture: [`3-architecture.md`](3-architecture.md).
 
 ## Problem Statement
 
-The tree toggle (`ngpTableTreeToggle`) and the coming detail-panel
-toggle (`ngpTablePanelToggle`, #212) do the same job: a button that
+The tree toggle (`ngTableTreeToggle`) and the coming detail-panel
+toggle (`ngTablePanelToggle`, #212) do the same job: a button that
 opens and closes something tied to a row. Each would carry its own
 copy of the same trigger behavior — click-to-toggle, `aria-expanded`,
 `data-expanded` — and the copies would drift.
@@ -78,7 +78,7 @@ before).
 16. As a library maintainer, I want the core kept out of the public
     barrel, so that it is not API surface.
 17. As the #212 implementer, I want a ready core to build
-    `ngpTablePanelToggle` on, so that the panel toggle only adds its
+    `ngTablePanelToggle` on, so that the panel toggle only adds its
     own relations (`aria-controls`, registry).
 
 ## Implementation Decisions
@@ -131,7 +131,7 @@ before).
 
 ## Out of Scope
 
-- `ngpTablePanelToggle` and panel content (#212, #199).
+- `ngTablePanelToggle` and panel content (#212, #199).
 - Whole-row click on the row directive (D5; TR36/TR44 stand).
 - `hidden="until-found"` / `beforematch` for kept-mounted panels
   (D0; `inert` per #199).

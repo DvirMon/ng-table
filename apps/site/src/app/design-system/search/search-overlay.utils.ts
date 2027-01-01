@@ -55,7 +55,7 @@ const UPPER = /\p{Lu}/u;
 
 /**
  * A word starts at the text's start, after a non-letter/digit, or at a camelCase hump
- * (`ngpTableSort` has word starts at `ngp`, `Table`, `Sort`). Needs the original case.
+ * (`ngTableSort` has word starts at `ng`, `Table`, `Sort`). Needs the original case.
  */
 function isWordStart(text: string, index: number): boolean {
   if (index === 0) {

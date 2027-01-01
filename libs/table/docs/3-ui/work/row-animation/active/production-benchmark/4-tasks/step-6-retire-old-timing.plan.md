@@ -11,8 +11,8 @@ deterministic gates.
 
 | File                                                                    | Action                                                              |
 | ----------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `libs/table/src/directives/ngp-table-row-animation.bench.spec.ts`       | edit — drop timing, keep counts                                     |
-| `libs/table/src/directives/ngp-table-row-animation.trace.bench.spec.ts` | delete                                                              |
+| `libs/table/src/directives/ng-table-row-animation.bench.spec.ts`       | edit — drop timing, keep counts                                     |
+| `libs/table/src/directives/ng-table-row-animation.trace.bench.spec.ts` | delete                                                              |
 | `libs/table/project.json`                                               | edit — delete `bench-trace` target; keep `bench` (counts only)      |
 | `libs/table/tsconfig.bench.json`                                        | keep — still isolates the bench from other specs                    |
 | `libs/table/src/stories/row-animation/`                                 | delete (profile story, host, CSS)                                   |

@@ -4,20 +4,20 @@ type: code
 commit: feat
 depends_on: [1, 2]
 files:
-  - libs/table/src/directives/ngp-table-tree-toggle.directive.ts
-  - libs/table/src/directives/ngp-table-tree-toggle.directive.spec.ts
+  - libs/table/src/directives/ng-table-tree-toggle.directive.ts
+  - libs/table/src/directives/ng-table-tree-toggle.directive.spec.ts
 ---
 
 # Step 3 — Tree toggle extends the core
 
-Makes `NgpTableTreeToggleDirective` extend `NgpTableCollapsibleTrigger`, so the core owns `type`, click and the expanded attributes.
+Makes `NgTableTreeToggleDirective` extend `NgTableCollapsibleTrigger`, so the core owns `type`, click and the expanded attributes.
 Steps 4 and 5 then update stories and docs.
 
 Decisions: [D2, D9, D10](../../1-decisions.md) · [TR37, TR48](../../../../../../../decisions/tree.md)
 
 ## Do
 
-- Extend `NgpTableCollapsibleTrigger`. Call `super()` first in the constructor.
+- Extend `NgTableCollapsibleTrigger`. Call `super()` first in the constructor.
 - Remove `(click)`, `[attr.aria-expanded]` and `[attr.data-expanded]` from the host.
 - Remove the `ariaExpanded` computed.
 - Make `isOpen` and `toggle` `protected override`.
@@ -26,14 +26,14 @@ Decisions: [D2, D9, D10](../../1-decisions.md) · [TR37, TR48](../../../../../..
 
 ```ts
 @Directive({
-  selector: 'button[ngpTableTreeToggle]',
+  selector: 'button[ngTableTreeToggle]',
   host: {
     '[attr.disabled]': 'isLeaf() ? "" : null',
     '[attr.aria-hidden]': 'isLeaf() ? "true" : null',
     '[attr.data-disabled]': 'isLeaf() ? "" : null',
   },
 })
-export class NgpTableTreeToggleDirective extends NgpTableCollapsibleTrigger {
+export class NgTableTreeToggleDirective extends NgTableCollapsibleTrigger {
   protected override readonly isOpen: Signal<boolean> = computed(/* as today */);
   protected override toggle(): void {
     /* table.tree.toggle(id), as today */

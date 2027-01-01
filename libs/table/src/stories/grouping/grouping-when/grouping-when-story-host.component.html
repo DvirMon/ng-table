@@ -5,7 +5,7 @@
     only its own column. Both must pass, so they read as AND.
   </p>
 
-  <ngp-grouping-when-toolbar
+  <ng-grouping-when-toolbar
     [minCategoryRowCount]="minCategoryRowCountValue()"
     (setMinCategorySize)="minCategoryRowCountValue.set($event)"
   />
@@ -38,7 +38,7 @@
     >. A rejected cluster leaves its rows in the table — it never hides them.
   </p>
 
-  <table [ngpTable]="table" class="story-host__table grouping-story__table">
+  <table [ngTable]="table" class="story-host__table grouping-story__table">
     <thead>
       <tr>
         @for (column of table.renderColumns(); track column.id) {
@@ -48,11 +48,11 @@
     </thead>
     <tbody>
       @for (row of table.renderRows(); track row.id) {
-        <tr [ngpTableRow]="row">
+        <tr [ngTableRow]="row">
           @if (row.kind === 'group') {
             <td
               class="story-host__cell grouping-story__cell--label"
-              [ngpTableCell]="0"
+              [ngTableCell]="0"
               [attr.colspan]="table.renderColumns().length"
             >
               @if (row.groupKey?.value | isBlankGroup) {

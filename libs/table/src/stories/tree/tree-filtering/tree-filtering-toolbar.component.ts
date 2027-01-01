@@ -7,7 +7,7 @@ import { FormField } from '@angular/forms/signals';
  * Emits `clearFilter` → the host calls `table.filters().reset(null)`.
  */
 @Component({
-  selector: 'ngp-tree-filtering-toolbar',
+  selector: 'ng-tree-filtering-toolbar',
   imports: [FormField],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './tree-filtering-toolbar.component.html',

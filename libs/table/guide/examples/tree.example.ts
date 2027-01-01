@@ -2,11 +2,11 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import {
   createColumns,
   createTable,
-  NgpTableCellDirective,
-  NgpTableDirective,
-  NgpTableRowDirective,
-  NgpTableTreeRowDirective,
-  NgpTableTreeToggleDirective,
+  NgTableCellDirective,
+  NgTableDirective,
+  NgTableRowDirective,
+  NgTableTreeRowDirective,
+  NgTableTreeToggleDirective,
   removeRow,
   withTree,
 } from 'ng-signal-table';
@@ -21,30 +21,30 @@ interface FileNode {
   selector: 'app-tree',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    NgpTableDirective,
-    NgpTableRowDirective,
-    NgpTableCellDirective,
-    NgpTableTreeRowDirective,
-    NgpTableTreeToggleDirective,
+    NgTableDirective,
+    NgTableRowDirective,
+    NgTableCellDirective,
+    NgTableTreeRowDirective,
+    NgTableTreeToggleDirective,
   ],
   template: `
     <button type="button" (click)="table.tree.expand()">Expand all</button>
     <button type="button" (click)="table.tree.collapse()">Collapse all</button>
 
-    <table [ngpTable]="table" aria-label="Files">
+    <table [ngTable]="table" aria-label="Files">
       <tbody>
         @for (row of table.renderRows(); track row.id) {
-          <tr [ngpTableRow]="row" ngpTableTreeRow>
+          <tr [ngTableRow]="row" ngTableTreeRow>
             <td
-              [ngpTableCell]="0"
-              style="padding-inline-start: calc(var(--ngp-table-row-depth) * 1.5rem)"
+              [ngTableCell]="0"
+              style="padding-inline-start: calc(var(--ng-table-row-depth) * 1.5rem)"
             >
-              <button type="button" ngpTableTreeToggle>
+              <button type="button" ngTableTreeToggle>
                 {{ row.isExpanded ? '▾' : '▸' }}
               </button>
               {{ row.data?.name }}
             </td>
-            <td [ngpTableCell]="1">
+            <td [ngTableCell]="1">
               <button type="button" (click)="deleteSubtree(row.id)">Delete</button>
             </td>
           </tr>

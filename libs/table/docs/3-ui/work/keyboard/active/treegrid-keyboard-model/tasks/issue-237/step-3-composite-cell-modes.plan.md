@@ -4,10 +4,10 @@ type: code
 commit: feat
 depends_on: [2]
 files:
-  - libs/table/src/directives/ngp-table.directive.ts
+  - libs/table/src/directives/ng-table.directive.ts
   - libs/table/src/directives/cell-widgets.ts
   - libs/table/src/directives/focus-registry.ts
-  - libs/table/src/directives/ngp-table.directive.spec.ts
+  - libs/table/src/directives/ng-table.directive.spec.ts
 ---
 
 # Step 3 — Enter and leave a cell with text inputs or several widgets

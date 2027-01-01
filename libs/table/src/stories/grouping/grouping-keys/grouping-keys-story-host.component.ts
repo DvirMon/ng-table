@@ -2,9 +2,9 @@ import { Component, input, signal } from '@angular/core';
 import {
   createTable,
   groupKey,
-  NgpTableDirective,
-  NgpTableCellDirective,
-  NgpTableRowDirective,
+  NgTableDirective,
+  NgTableCellDirective,
+  NgTableRowDirective,
   withGrouping,
 } from '../../../index';
 import { GROUPING_ROWS_MOCK } from '../fixtures/mock';
@@ -29,15 +29,10 @@ function monthOf(date: Date): string {
  * ("Region"). `Closed` has none, so it falls back to the `closedAt` column's own label.
  */
 @Component({
-  selector: 'ngp-grouping-keys-story-host',
+  selector: 'ng-grouping-keys-story-host',
   templateUrl: './grouping-keys-story-host.component.html',
   styleUrls: ['../../styles/story-host.css', '../grouping-story.css'],
-  imports: [
-    NgpTableDirective,
-    NgpTableRowDirective,
-    NgpTableCellDirective,
-    ...GROUPING_STORY_PIPES,
-  ],
+  imports: [NgTableDirective, NgTableRowDirective, NgTableCellDirective, ...GROUPING_STORY_PIPES],
 })
 export class GroupingKeysStoryHostComponent {
   readonly bucketClosedAtByMonth = input(true);

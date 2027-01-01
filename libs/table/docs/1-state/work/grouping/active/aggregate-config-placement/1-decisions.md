@@ -51,7 +51,7 @@ r.first + ' ' + r.last }`) is itself a computation, not a bare
   against columns today — see `MISSING_GROUPING_LEVEL` fixture, D7a).
   Accepted consequence: an aggregate naming a field no column displays
   computes successfully but has nowhere to render (`buildGroupCells`
-  produces a `cells[field]` entry no `ngpTableCell` binds to) — silently
+  produces a `cells[field]` entry no `ngTableCell` binds to) — silently
   orphaned, not a construction-time error. Consistency with every other
   grouping rule won out over catching this one case early.
 - 2026-09-19 — Sequencing with related issues: this migration

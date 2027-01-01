@@ -14,7 +14,7 @@ graph LR
   S5 --> S6
 ```
 
-Parallel-safe: [S4] alongside S2 → S3 → S5 after S1; S2, S3, S5 share ngp-table.directive.ts, so they are chained; S6 after all.
+Parallel-safe: [S4] alongside S2 → S3 → S5 after S1; S2, S3, S5 share ng-table.directive.ts, so they are chained; S6 after all.
 
 | Step | Title                                                                        | Status       |
 | ---- | ---------------------------------------------------------------------------- | ------------ |

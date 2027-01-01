@@ -1,9 +1,9 @@
 import { Component, computed, input, signal } from '@angular/core';
 import {
   createTable,
-  NgpTableDirective,
-  NgpTableCellDirective,
-  NgpTableRowDirective,
+  NgTableDirective,
+  NgTableCellDirective,
+  NgTableRowDirective,
   setGroupLevels,
   withFiltering,
   withGrouping,
@@ -28,13 +28,13 @@ import type { CascadeMode } from './grouping-selection.types';
  * and is therefore not a mode.
  */
 @Component({
-  selector: 'ngp-grouping-selection-story-host',
+  selector: 'ng-grouping-selection-story-host',
   templateUrl: './grouping-selection-story-host.component.html',
   styleUrls: ['../../styles/story-host.css', '../grouping-story.css'],
   imports: [
-    NgpTableDirective,
-    NgpTableRowDirective,
-    NgpTableCellDirective,
+    NgTableDirective,
+    NgTableRowDirective,
+    NgTableCellDirective,
     ...GROUPING_STORY_PIPES,
     GroupingSelectionToolbarComponent,
   ],

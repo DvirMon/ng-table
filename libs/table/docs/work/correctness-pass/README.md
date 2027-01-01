@@ -69,7 +69,7 @@ today — but each is reachable through public API.
 | --- | ------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
 | C14 | synthesized `group:` ids enter `expandedRows` but are never in `indexById`, so ADR-0006 pruning structurally cannot reach them  | engine §8 = features F8 — `compose-table.ts:212-224` |
 | C15 | `withSorting()` never completes `sortChanged`; every sibling feature completes its Subject                                      | features F5 — `with-sorting.ts:201,225`              |
-| C16 | `NgpTableRowDirective` registers in an `effect()` with no `onCleanup`, relying on a `track` the consumer is never told to write | schema F5 — `ngp-table-row.directive.ts:48-54`       |
+| C16 | `NgTableRowDirective` registers in an `effect()` with no `onCleanup`, relying on a `track` the consumer is never told to write | schema F5 — `ng-table-row.directive.ts:48-54`       |
 
 C14 also contradicts ADR-0006's stated consequence: re-add a deleted id
 and a group returns pre-expanded.
@@ -89,7 +89,7 @@ and a group returns pre-expanded.
 | C20 | **ADR-0014's 2026-09-24 amendment is implemented at exactly one site** — `engine/columns.ts:51`. Roughly a dozen construction checks still throw in production | all four reviewers: engine §10, features F9, schema F4, api-core §3 |
 | C21 | CLAUDE.md's "everything in `engine/` except `compose-table.ts` is pure" is false in five files, and its own file table describes those files as signal-owning  | engine, purity section                                              |
 | C22 | CLAUDE.md points at `api/features/editing-state.ts`; the file is `api/features/editing/state.ts`                                                               | api-core, scope note                                                |
-| C23 | `ngp-table-row-field.directive.ts` is a structural directive against the attribute-only locked invariant — an intentional carve-out recorded in no ADR         | schema, considered-not-reported                                     |
+| C23 | `ng-table-row-field.directive.ts` is a structural directive against the attribute-only locked invariant — an intentional carve-out recorded in no ADR         | schema, considered-not-reported                                     |
 | C24 | `toggleColumnVisibility()` is silently inert on any column governed by `applyVisible()`                                                                        | schema, considered-not-reported                                     |
 
 **C20 is owed work, not a bug.** The amendment landed the same day as

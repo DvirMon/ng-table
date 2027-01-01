@@ -2,7 +2,7 @@ import { Component, computed, signal } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
 import { beginEdit, endEdit } from '../../../mutations/row-edit-mutations';
 import { releaseEdit, revertEdit } from '../../../mutations/optimistic-mutations';
-import { NgpTableRowFieldDirective } from '../../../directives/ngp-table-row-field.directive';
+import { NgTableRowFieldDirective } from '../../../directives/ng-table-row-field.directive';
 import type { RowId } from '../../../api/types';
 import { DEPT_OPTIONS, EDIT_ROWS_MOCK } from '../fixtures/mock';
 import { createTable } from '../../../api/create-table';
@@ -23,8 +23,8 @@ import { FormWriteMutationsToolbarComponent } from './form-write-mutations-toolb
  * A raw form write has no snapshot to roll back to on failure.
  */
 @Component({
-  selector: 'ngp-form-write-mutations-story-host',
-  imports: [FormField, NgpTableRowFieldDirective, FormWriteMutationsToolbarComponent],
+  selector: 'ng-form-write-mutations-story-host',
+  imports: [FormField, NgTableRowFieldDirective, FormWriteMutationsToolbarComponent],
   templateUrl: './form-write-mutations-story-host.component.html',
   styleUrl: '../../styles/story-host.css',
 })

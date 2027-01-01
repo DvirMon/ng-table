@@ -3,29 +3,29 @@
 Trimmed: none.
 
 Step: [step-2-toggle-aria-controls.plan.md](step-2-toggle-aria-controls.plan.md)
-Spec file: `libs/table/src/directives/ngp-table-panel-toggle.directive.spec.ts`
+Spec file: `libs/table/src/directives/ng-table-panel-toggle.directive.spec.ts`
 
 ## Stubs (red phase)
 
 - None. The tests import no new symbol from this step.
-  `NgpTablePanelToggleDirective` comes from Step 1.
-  `NGP_TABLE_PANEL_REGISTRY` and `NgpTablePanelDirective` already ship.
+  `NgTablePanelToggleDirective` comes from Step 1.
+  `NG_TABLE_PANEL_REGISTRY` and `NgTablePanelDirective` already ship.
   `aria-controls` is a host binding, so red fails on assertions.
   Each seam asserts that the attribute is _present_ at least once.
   Without that, a test could pass against the unimplemented
   directive.
 
 Host shape for every seam: follow the hosts in
-`ngp-table-panel.directive.spec.ts`. Inside
-`<table [ngpTable]>`, each `@for` row renders a
-`<tr [ngpTableRow]="row">` holding
-`<button ngpTablePanelToggle [attr.aria-label]="'Toggle ' + row.id">`.
+`ng-table-panel.directive.spec.ts`. Inside
+`<table [ngTable]>`, each `@for` row renders a
+`<tr [ngTableRow]="row">` holding
+`<button ngTablePanelToggle [attr.aria-label]="'Toggle ' + row.id">`.
 After it comes a sibling `<tr>` holding
-`<div [ngpTablePanel]="row.id" [attr.aria-label]="'Details ' + row.id">`.
+`<div [ngTablePanel]="row.id" [attr.aria-label]="'Details ' + row.id">`.
 That sibling `<tr>` sits behind an `@if`, and the `@if` gate
 changes per host.
-Imports: `NgpTableDirective`, `NgpTableRowDirective`,
-`NgpTablePanelToggleDirective`, `NgpTablePanelDirective`.
+Imports: `NgTableDirective`, `NgTableRowDirective`,
+`NgTablePanelToggleDirective`, `NgTablePanelDirective`.
 Rows come from `table.renderRows()`, as in the tree toggle spec.
 If Step 1's hosts don't render a panel yet, extend them.
 Don't add a second set of hosts.
@@ -132,10 +132,10 @@ None — no public type surface in this step.
   through the directives.
 - Panel id format, stability across close/reopen, URI encoding,
   per-table prefix. Already pinned in
-  `ngp-table-panel.directive.spec.ts`. Re-asserting them here
+  `ng-table-panel.directive.spec.ts`. Re-asserting them here
   would test another domain.
 - Two tables sharing row ids, where each toggle resolves its own
-  table's registry. DI resolves the nearest `ngpTable` provider.
+  table's registry. DI resolves the nearest `ngTable` provider.
   That is the framework's job (unit-test skip: "the framework
   itself"). Id uniqueness across tables is minted, and tested,
   on the panel side.
