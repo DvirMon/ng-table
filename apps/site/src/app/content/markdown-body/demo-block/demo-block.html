@@ -1,7 +1,7 @@
 @if (demoComponent.error() || source.error()) {
 <p role="alert">This demo could not be loaded.</p>
 } @else {
-<ngpt-preview-window [code]="code()" language="typescript">
+<ngpt-preview-window [code]="code()" language="angular-ts">
   @if (demoComponent.value(); as component) {
   <ng-container *ngComponentOutlet="component" />
   }
