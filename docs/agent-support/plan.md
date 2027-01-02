@@ -28,17 +28,17 @@ publish to npm with a full package page.
 
 ### npm decisions
 
-| Decision                                                                                                            | Reason                                                                                      |
-| ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Build with `@angular/build:library`                                                                                 | `ng-packagr` is marked deprecated on npm and names this builder as its replacement          |
-| Raise Angular from 22.2.2 to 22.3; Nx 23.3.0 to 23.3.3                                                              | The builder first ships in 22.3. The Nx major upgrade is separate work                      |
-| Entries: `.`, `./forms`, `./row-animation.css`                                                                      | Matches the existing split; features already tree-shake                                     |
-| Peers: `@angular/core`, `rxjs`; `@angular/forms` optional                                                           | `rxjs` is imported at runtime; forms is used only by `/forms`                               |
-| The MCP is its own package, `ng-signal-table-mcp`                                                                   | Keeps server dependencies out of the library                                                |
-| The MCP reads docs from the installed `ng-signal-table`, and falls back to a bundled copy labelled with its version | Answers match the version in use                                                            |
-| Start at 0.1.0; release with Nx version plans                                                                       | Already in the repo; commit headers start with an emoji, so commit parsing is unreliable    |
-| No `ng add` in 0.1                                                                                                  | There are no providers or required styles to set up                                         |
-| Package page: 14 sections, about 200 lines, code first                                                              | Modelled on TanStack Table, Motion and Zod. The `ng-primitives` page is only about 19 lines |
+| Decision                                                                                                            | Reason                                                                                                |
+| ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Build with `@angular/build:library`                                                                                 | `ng-packagr` is marked deprecated on npm and names this builder as its replacement                    |
+| Raise Angular from 22.2.2 to 22.3; Nx 23.3.0 to 23.3.3                                                              | The builder first ships in 22.3. The Nx major upgrade is separate work                                |
+| Entries: `.`, `./forms`, `./row-animation.css`                                                                      | Matches the existing split; features already tree-shake                                               |
+| Peers: `@angular/core`, `rxjs`; `@angular/forms` optional                                                           | `rxjs` is imported at runtime; forms is used only by `/forms`                                         |
+| The MCP is its own package, `ng-signal-table-mcp`                                                                   | Keeps server dependencies out of the library                                                          |
+| The MCP reads docs from the installed `ng-signal-table`, and falls back to a bundled copy labelled with its version | Answers match the version in use                                                                      |
+| Start at 0.1.0; release with Nx version plans                                                                       | Already in the repo; commit headers start with an emoji, so commit parsing is unreliable              |
+| `ng add ng-signal-table` ships in 0.1.0 (decided 2027-01-02)                                                        | One command installs the library and offers the AI setup. Replaces the earlier choice to leave it out |
+| Package page: 14 sections, about 200 lines, code first                                                              | Modelled on TanStack Table, Motion and Zod. The `ng-primitives` page is only about 19 lines           |
 
 Decided 2027-01-01: the package is `ng-signal-table`, the server is
 `ng-signal-table-mcp`, and the code prefix is `ng`. The earlier name,
@@ -52,6 +52,67 @@ checkout still has Angular 22.2.2 and Nx 23.3.0. Nx needed the 23.3.3 patch:
 longer exports. Before installing in another worktree, check that
 `node_modules` is not a link: the repo's `post-checkout` hook links it to the
 primary checkout in some worktrees.
+
+### Work before 0.1.0
+
+Decided on 2027-01-02. None of it is built yet. Order: the docs automation is
+its own pull request; the agent-first install comes after `ng add`, because
+both use the same install command.
+
+#### One-command setup with `ng add`
+
+`ng add ng-signal-table` installs the library, then asks whether to set up AI
+agent support. On yes, it:
+
+- adds the MCP server to the project config of the chosen clients: Claude Code,
+  Cursor or VS Code;
+- adds the docs block to `CLAUDE.md` or `AGENTS.md`;
+- copies the agent skill into the project.
+
+Done when:
+
+- Existing settings and text are kept, and a second run changes nothing.
+- A flag such as `--ai=claude` skips the questions. Without a terminal, it
+  changes no AI files unless the flag is given.
+- The Windows form of the MCP command is correct.
+- Tests cover new, existing and repeated setups, and a trial works in a new
+  Angular app.
+- The README and the agent setup page start with this command. Plain
+  `npm install` still works.
+
+Not done through `npm install`: that needs a `postinstall` script. npm normally
+hides its output, and newer versions can block it.
+
+#### Agent-first install
+
+| Entry point | The user does                              | What happens                                                                 |
+| ----------- | ------------------------------------------ | ---------------------------------------------------------------------------- |
+| Angular CLI | Runs `ng add ng-signal-table`              | Installs the library and offers to set up the MCP server                     |
+| AI agent    | Adds the MCP server, then asks for a table | The agent sees that the library is missing, installs it and builds the table |
+
+The agent runs the install, not the server. The user sees and approves the
+command, and the server stays read-only. Without the library, the server
+already answers from its bundled copy and says that the library is missing.
+
+Done when:
+
+- With the library missing, the server gives the exact `ng add` command, with
+  the flag that skips the questions.
+- After the install, the server uses the installed version's docs without a
+  restart.
+- The README and the docs site show both options side by side at the top. The
+  agent option shows the MCP setup command and an example request. The site adds
+  copy buttons.
+- Tests cover the library missing, then installed while the server runs. A trial
+  starts from an Angular app without the library.
+
+#### Keep the agent docs current
+
+- `agent-docs:check` compares the public exports with the guide. It reports
+  removed names in the text and new features with no page or example. Exports
+  that need no page go on an ignore list, each with a reason.
+- An agent step before the pull request fills the gaps it reports.
+- The same check is required in CI.
 
 ### First release checklist
 
