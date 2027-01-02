@@ -293,9 +293,10 @@
           <td>same as <code ngptCodeChip>beginEdit</code> with <code ngptCodeChip>insert</code></td>
         </tr>
         <tr>
-          <td><code ngptCodeChip>endEdit(id)</code></td>
+          <td><code ngptCodeChip>endEdit(id, partial?)</code></td>
           <td>
-            Closes the row, keeping its data and restore point. The row becomes
+            Patches the row with <code ngptCodeChip>partial</code> when given, then closes it and
+            keeps its restore point. The row becomes
             <code ngptCodeChip>pending</code>
           </td>
           <td>not open</td>

@@ -54,7 +54,7 @@ Bind each input to its row's field through `sourceIndex`:
 
 ```html
 @if (row.sourceIndex !== undefined) {
-<td><input [field]="rows[row.sourceIndex].name" /></td>
+<td><input [formField]="rows[row.sourceIndex].name" /></td>
 }
 ```
 
@@ -229,12 +229,12 @@ throws.
 
 `withRowEdit` updaters, gated tables only:
 
-| Updater                           | Effect                                                                           | No-op when                                    |
-| --------------------------------- | -------------------------------------------------------------------------------- | --------------------------------------------- |
-| `beginEdit(id, { insert?, at? })` | Opens the row. Captures its value only if no restore point is held               | already open, or `insert` collides with an id |
-| `createRow(id, row, { at? })`     | `beginEdit` with `insert`, under the name you look for on a create path          | same as `beginEdit` with `insert`             |
-| `endEdit(id)`                     | Closes the row, keeping its data and restore point. The row becomes `pending`    | not open                                      |
-| `clearEdit()`                     | Closes every open row and drops their restore points. Pending rows are untouched | nothing open                                  |
+| Updater                           | Effect                                                                                                           | No-op when                                    |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| `beginEdit(id, { insert?, at? })` | Opens the row. Captures its value only if no restore point is held                                               | already open, or `insert` collides with an id |
+| `createRow(id, row, { at? })`     | `beginEdit` with `insert`, under the name you look for on a create path                                          | same as `beginEdit` with `insert`             |
+| `endEdit(id, partial?)`           | Patches the row with `partial` when given, then closes it and keeps its restore point. The row becomes `pending` | not open                                      |
+| `clearEdit()`                     | Closes every open row and drops their restore points. Pending rows are untouched                                 | nothing open                                  |
 
 Three rules to keep in mind:
 

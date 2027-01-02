@@ -18,7 +18,7 @@ readonly rows = form(this.data, (path) =>
 );`;
 
 export const BIND_INPUT = `@if (row.sourceIndex !== undefined) {
-<td><input [field]="rows[row.sourceIndex].name" /></td>
+<td><input [formField]="rows[row.sourceIndex].name" /></td>
 }`;
 
 export const LIVE_ROLLBACK = `const table = createTable(
