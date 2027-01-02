@@ -17,7 +17,7 @@ export const SELECTABLE: RowMetaKey<boolean> = createRowMetaKey<boolean>(and());
  * ```ts
  * withSelection({
  *   schema: (p) => {
- *     selectable(p, { when: ({ value }) => value().status !== 'locked' });
+ *     selectable(p, { when: ({ value }) => value().name !== 'admin' });
  *   },
  * })
  * ```

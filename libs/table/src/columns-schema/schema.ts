@@ -51,7 +51,7 @@ export function runColumnsSchemaFn<TRow, TId extends string, TRule = ColumnRule<
  * @example
  * ```ts
  * const schema = columnSchema<Person, 'salary'>((path) => {
- *   visible(path.salary, { when: () => showSalary() });
+ *   hidden(path.salary, { when: () => !showSalary() });
  * });
  * const columns = createColumns(data, (col) => [col('name'), col('salary')], schema);
  * ```

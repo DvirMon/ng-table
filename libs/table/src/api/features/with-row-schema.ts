@@ -14,7 +14,7 @@ import { createTableFeature } from '../create-table-feature';
  * @example
  * ```ts
  * withRowSchema((p) => {
- *   hidden(p, { when: ({ value }) => value().status === 'archived' });
+ *   hidden(p, { when: ({ value }) => value().name === '' });
  * })
  * ```
  */

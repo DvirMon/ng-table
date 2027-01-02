@@ -29,7 +29,7 @@ export function createColumnMetaKey<T>(): ColumnMetaKey<T> {
  * `(column, key)` pair throws (single-writer, no reducer/combine story).
  *
  * Also takes a row path and a `createRowMetaKey()` key inside `withRowSchema()`; the value
- * reads back as `row.meta(key)()` (one word for both, P2).
+ * reads back as `row.meta(key)()`.
  */
 export function metadata<TRow, K extends string, T>(
   path: ColumnHandle<TRow, K>,

@@ -5,12 +5,12 @@ import { runRecordedSchema } from './run';
 
 // See docs/adr/0027 (amendment) and docs/adr/0031; decisions D5 and D19.
 
-/** @internal Brand that keeps a row handle apart from a column handle (P2). */
+/** @internal Brand that keeps a row handle apart from a column handle. */
 export const ROW_PATH: unique symbol = Symbol('ROW_PATH');
 
 /**
- * The whole row, as a path. Handed only to a feature's `schema` callback (D19); it has no child
- * field paths (D5), so a hand-made object cannot stand in for it.
+ * The whole row, as a path. Handed only to a feature's `schema` callback; it has no child
+ * field paths, so a hand-made object cannot stand in for it.
  */
 export interface RowPath<TRow> {
   /** @internal */
