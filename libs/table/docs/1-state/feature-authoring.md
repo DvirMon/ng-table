@@ -38,6 +38,8 @@ A feature author imports only these from `@ngp/table`:
 - **Row ids:** `pruneByIds`, `resolveIndex`
 - **Render stages:** `RenderNode`, `mapNodes`
 - **Stage declaration:** `stageSchema`, `stage`
+- **Stage functions:** `RowTransform`, `RenderNodeTransform`
+- **Stage names:** `PipelineStage`, `RenderStage`
 - **Registries** (extended by `declare module`): `PipelineStageRegistry`,
   `RenderStageRegistry`, `ColumnRuleEntry`, `ColumnRuleRegistry`
 
@@ -73,6 +75,18 @@ declare module '@ngp/table' {
 
 The anchors are fixed: pipeline `filter`, `group`, `sort`; render `group`,
 `tree`. A declared stage can itself be the anchor for another stage.
+
+To write a stage function outside the `stage()` call, type it with
+`RowTransform<TRow>` (pipeline) or `RenderNodeTransform<TRow>` (render):
+
+```ts
+function dropWhere<TRow>(drop: (row: TRow) => boolean): RowTransform<TRow> {
+  return (rows) => (rows.some(drop) ? rows.filter((row) => !drop(row)) : rows);
+}
+```
+
+`PipelineStage` and `RenderStage` are the unions of the registered stage names,
+including the ones you add with `declare module`.
 
 Set `synthesizesRows: true` on a render stage that adds rows not present in the
 data (group headers, for example). It must land at or after `'group'`.
