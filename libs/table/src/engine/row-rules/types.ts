@@ -1,10 +1,10 @@
 // See docs/adr/0031-row-rule-state-is-a-signal-per-row.md.
 
-/** The values a key may write as a `data-*` attribute (D10). */
+/** The values a key may write as a `data-*` attribute. */
 export type RowMetaAttrValue = string | number | boolean | null | undefined;
 
 /**
- * How a key merges the values of several writers. Must be commutative (ADR-0020 §137), so
+ * How a key merges the values of several writers. Must be commutative, so
  * feature order never changes the result.
  */
 export interface RowMetaReducer<T> {
@@ -30,7 +30,7 @@ export interface RowMetaKey<T> {
   readonly _type?: T;
 }
 
-/** `attr` is allowed only for string, number or boolean values (D10). */
+/** `attr` is allowed only for string, number or boolean values. */
 export type RowMetaKeyOptions<T> = [T] extends [RowMetaAttrValue]
   ? { readonly attr?: string }
   : { readonly attr?: never };
@@ -44,6 +44,6 @@ export interface RowRuleContext<TRow> {
 /** One rule a feature writes to a key, through `TableFeatureSpec.rowRules`. */
 export interface RowRuleEntry<TRow, T = unknown> {
   readonly key: RowMetaKey<T>;
-  /** A consumer callback: a throw degrades the value to the key's default (ADR-0014). */
+  /** A consumer callback: a throw degrades the value to the key's default. */
   readonly rule: (ctx: RowRuleContext<TRow>) => T;
 }

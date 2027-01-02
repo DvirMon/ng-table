@@ -122,7 +122,7 @@ type RuleOutcome = { readonly ok: true; readonly value: unknown } | { readonly o
  * `rules` is read on the first `fieldsFor` call, once the fold has filled it. Each row's node
  * reads its data through `rowOf`, so a rule re-runs only when that row's data object changes.
  * A throwing rule degrades: its value is left out of the merge, and it reports once until a
- * later evaluation of it succeeds (ADR-0014, P5).
+ * later evaluation of it succeeds.
  */
 export function createRowRuleState<TRow>(
   rules: readonly OwnedRowRule<TRow>[],

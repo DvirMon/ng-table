@@ -10,7 +10,7 @@ import {
 // See docs/adr/0032-can-expand-is-a-row-rule.md; decisions D12, D13, P9.
 
 /** What `expandable()` records. Never registered: each feature re-keys it to its own key, so
- *  a panel rule never limits the tree, and the reverse (one key per feature, P9). */
+ *  a panel rule never limits the tree, and the reverse (one key per feature). */
 const EXPANDABLE_DECLARATION: RowMetaKey<boolean> = createRowMetaKey<boolean>(and());
 
 /** The panel's can-expand state, read as `row.meta(PANEL_EXPANDABLE)()`. Unwritten: `undefined`. */
@@ -28,7 +28,7 @@ export const TREE_EXPANDABLE: RowMetaKey<boolean> = createRowMetaKey<boolean>(an
  * `when` reports once and reads as if no rule were declared.
  *
  * @example
- * withExpansion({ schema: (p) => expandable(p, { when: ({ value }) => value().hasDetail }) })
+ * withExpansion({ schema: (p) => expandable(p, { when: ({ value }) => value().name !== '' }) })
  */
 export function expandable<TRow>(
   path: RowPath<TRow>,
