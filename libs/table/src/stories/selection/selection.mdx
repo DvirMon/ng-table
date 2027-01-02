@@ -29,6 +29,25 @@ argument rather than a toggle — `enableMultiRowSelection: false` is passed to 
 at construction, so a single host switching between them would carry a dead branch. `Filtering ×
 Selection` is where selection meets row churn from another feature.
 
+Which rows can be selected is a row rule, not a config callback. `withSelection({ schema })`
+declares `selectable(p, { when })`, replacing the removed `enableRowSelection`:
+
+```ts
+withSelection({
+  schema: (p) => {
+    selectable(p, { when: ({ value }) => !value().locked });
+  },
+});
+
+// read: table.isSelectable(id)
+```
+
+The name is positive and means "only when": with no rule every row is selectable, and several
+rules on one row must all allow it. The rule gates the write path only — a row already selected
+when the rule starts rejecting it stays selected, because selection is the user's data. Rows the
+rule rejects stay in the tab order and keep showing their state; they are rendered disabled, never
+hidden. See [Row Schema](?path=/docs/table-row-schema--docs) for the rule language itself.
+
 Shared across `Multi`/`Single`: `fixtures/schema.ts` and `selection-story.css`, at the bottom of
 this page. Both configs have the same shape — the mode is the `withSelection()` argument, not a
 config field. `Filtering × Selection` uses the filtering domain's own invoice fixtures and
@@ -41,6 +60,10 @@ config field. `Filtering × Selection` uses the filtering domain's own invoice f
 The whole read/write surface of `withSelection()` on one screen, including a `selectionChanged`
 event log — the only place a single-delta clear and a silent reconciliation prune are
 distinguishable from each other.
+
+This is also the `selectable` rule's story: locked rows reject the write and keep any mark they
+already carry, and the header checkbox counts only the rows a select-all would actually write —
+`selectAllIds()` filtered by `isSelectable()`, rather than the rule re-derived in the host.
 
 <Canvas of={MultiStories.Multi} />
 

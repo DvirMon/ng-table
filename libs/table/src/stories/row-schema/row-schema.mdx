@@ -1,0 +1,171 @@
+import { Meta, Canvas, Source } from '@storybook/addon-docs/blocks';
+import * as RowSchemaDemoStories from './row-schema-demo/row-schema-demo.stories';
+import * as HiddenRowsStories from './hidden-rows/hidden-rows.stories';
+import demoClass from './row-schema-demo/row-schema-demo-story-host.component.ts?raw';
+import demoTemplate from './row-schema-demo/row-schema-demo-story-host.component.html?raw';
+import hiddenRowsClass from './hidden-rows/hidden-rows-story-host.component.ts?raw';
+import hiddenRowsTemplate from './hidden-rows/hidden-rows-story-host.component.html?raw';
+import rowSchemaKeys from './fixtures/keys.ts?raw';
+import rowSchemaTypes from './fixtures/types.ts?raw';
+import rowSchemaStyles from './row-schema-story.css?raw';
+import sharedStyles from '../styles/story-host.css?raw';
+import '../styles/code-tabs.css';
+
+<Meta title="Table / Row Schema" name="Docs" />
+
+# Row Schema
+
+Per-row rules, written in one language. A rule is a named function taking the row path and a
+`when` predicate; the row exposes the result as a signal, and the row directive reflects it as a
+`data-*` attribute.
+
+Where a rule is written depends on who owns its state:
+
+| Rule | Written in | Owned by |
+| --- | --- | --- |
+| `hidden(p, { when })` | `withRowSchema()` | the core — four places in the library read it |
+| `metadata(p, KEY, …)` | `withRowSchema()` | the consumer — the library never reads a custom key |
+| `selectable(p, { when })` | `withSelection({ schema })` | selection |
+| `expandable(p, { when })` | `withExpansion({ schema })`, `withTree({ schema })` | expansion and tree |
+
+A feature's rule sits with its feature, so a rule cannot be written without the feature that
+gives it meaning. `withRowSchema()` keeps only what the core owns: `hidden`, and custom keys.
+
+Positive names mean "only when". Several rules on one row must all allow it, and a row with no
+rule is allowed. There is no built-in `readonly`: readonly for editing comes from Signal Forms, in
+the consumer's own form schema, and any other lock-style flag is a custom key.
+
+`hidden` only marks the row. The row stays in `rows()`, `row.hidden()` is true, and the directive
+writes `data-hidden`; the consumer decides whether to render it. That is not the same "hidden" as
+a collapsed parent's children, which are removed from `rows()` altogether.
+
+---
+
+## Row Schema
+
+Every rule on one table: `hidden` and a custom key in `withRowSchema()`, `selectable` from
+selection, `expandable` from expansion. Archived rows carry `data-hidden`; locked rows cannot be
+selected; sealed rows keep a disabled panel toggle; `data-priority` comes from a custom key created
+with `createRowMetaKey({ attr: 'priority' })`.
+
+Select a row and hide it: it leaves the screen and stays selected. A rule marks a row, it does not
+edit the user's data.
+
+<Canvas of={RowSchemaDemoStories.RowSchema} />
+
+<div className="code-tabs">
+  <div className="code-tabs-list">
+    <label className="code-tabs-tab">
+      <input type="radio" name="row-schema-demo-source" defaultChecked />
+      TS
+    </label>
+    <label className="code-tabs-tab">
+      <input type="radio" name="row-schema-demo-source" />
+      HTML
+    </label>
+    <label className="code-tabs-tab">
+      <input type="radio" name="row-schema-demo-source" />
+      CSS
+    </label>
+    <label className="code-tabs-tab">
+      <input type="radio" name="row-schema-demo-source" />
+      fixtures/keys.ts
+    </label>
+    <label className="code-tabs-tab">
+      <input type="radio" name="row-schema-demo-source" />
+      fixtures/types.ts
+    </label>
+    <label className="code-tabs-tab">
+      <input type="radio" name="row-schema-demo-source" />
+      story-host.css
+    </label>
+  </div>
+  <div className="code-tabs-panels">
+    <div className="code-tabs-panel">
+      <Source code={demoClass} language="tsx" />
+    </div>
+    <div className="code-tabs-panel">
+      <Source code={demoTemplate} language="html" />
+    </div>
+    <div className="code-tabs-panel">
+      <Source code={rowSchemaStyles} language="css" />
+    </div>
+    <div className="code-tabs-panel">
+      <Source code={rowSchemaKeys} language="ts" />
+    </div>
+    <div className="code-tabs-panel">
+      <Source code={rowSchemaTypes} language="ts" />
+    </div>
+    <div className="code-tabs-panel">
+      <Source code={sharedStyles} language="css" />
+    </div>
+  </div>
+</div>
+
+### Custom keys
+
+A custom key is created once at module level — object identity is the key, so it needs no name and
+cannot clash with a built-in row field — and read back through the key itself:
+
+```ts
+const PRIORITY = createRowMetaKey<TicketPriority>({ attr: 'priority' });
+
+withRowSchema<TicketRow>((p) => {
+  metadata(p, PRIORITY, ({ value }) => value().priority);
+});
+
+// read: row.meta(PRIORITY)()
+```
+
+`attr` is opt-in and allowed only where the value is a string, number or boolean. The directive
+writes it as an attribute, never a class: `true` present, `false`/`undefined`/`null` absent, a
+string or number as the value. A custom key never writes `aria-*` — directives own accessibility.
+
+---
+
+## Hidden Rows
+
+What the library itself reads `hidden` for. The demo above shows the consumer's side; this story
+shows the two readers inside the library.
+
+- `expand()` called with no ids leaves out hidden rows, on top of skipping rows the `expandable`
+  rule rejects. The readout names what stayed closed.
+- `aria-rowcount` subtracts the hidden rows that are rendered. `totalRowCount()` does not, so
+  paging and row counts are unaffected.
+
+Hiding a row that is already open does not close it, the same way hiding a selected row does not
+deselect it.
+
+The other two readers are harder to show in a canvas and are covered by the library's own specs:
+keyboard navigation skips hidden rows, and select-all and the header checkbox state ignore them —
+the latter is visible in the demo above, via `selectAllIds()`.
+
+<Canvas of={HiddenRowsStories.HiddenRows} />
+
+<div className="code-tabs">
+  <div className="code-tabs-list">
+    <label className="code-tabs-tab">
+      <input type="radio" name="row-schema-hidden-rows-source" defaultChecked />
+      TS
+    </label>
+    <label className="code-tabs-tab">
+      <input type="radio" name="row-schema-hidden-rows-source" />
+      HTML
+    </label>
+    <label className="code-tabs-tab">
+      <input type="radio" name="row-schema-hidden-rows-source" />
+      CSS
+    </label>
+  </div>
+  <div className="code-tabs-panels">
+    <div className="code-tabs-panel">
+      <Source code={hiddenRowsClass} language="tsx" />
+    </div>
+    <div className="code-tabs-panel">
+      <Source code={hiddenRowsTemplate} language="html" />
+    </div>
+    <div className="code-tabs-panel">
+      <Source code={rowSchemaStyles} language="css" />
+    </div>
+  </div>
+</div>
