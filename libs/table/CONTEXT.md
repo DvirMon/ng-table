@@ -1,12 +1,12 @@
 ---
 title: Table
-summary: 'Standalone `ng-signal-table` headless table primitive, extracted from Design System (ADR-0009).'
+summary: 'Standalone `ngs-table` headless table primitive, extracted from Design System (ADR-0009).'
 depends-on: []
 ---
 
 # Table — context
 
-Glossary and cross-domain vocabulary for `ng-signal-table`.
+Glossary and cross-domain vocabulary for `ngs-table`.
 
 Extracted from the acme monorepo's `libs/shared/design-system` — see
 [ADR-0009](docs/adr/0009-table-standalone-package.md) for
@@ -83,19 +83,19 @@ a resolver reading it must also name the subject.
 
 ## Third-party feature
 
-A `with-*()` feature written by the consumer's own teams while using `ng-signal-table` (e.g. a
+A `with-*()` feature written by the consumer's own teams while using `ngs-table` (e.g. a
 design-system team and an app team in one company). Not an outside publisher shipping packages
 into the library. Frame extensibility scenarios as in-house: whoever hits a composition error
 can edit both features, so strict construction throws are acceptable.
 
-## Selector prefix: `ng`
+## Selector prefix: `ngs`
 
-All directives use the `ng` prefix (`ngTable`, `ngTableRow`, `ngTableCell`,
-`ngTableHeaderCell`). The library does not depend on ng-primitives — this package's only runtime
-dependencies are `@angular/core` and `rxjs`, plus `@angular/forms` for `ng-signal-table/forms` (verified: no `ng-primitives`, `@angular/cdk`, or
-state-management imports anywhere in `src/`). The prefix changed when the package became
-`ng-signal-table`: the earlier one is the ng-primitives prefix. Do not harmonize it
-with the acme design-system's `acme` prefix.
+All directives use the `ngs` prefix (`ngsTable`, `ngsTableRow`, `ngsTableCell`,
+`ngsTableHeaderCell`). The library does not depend on ng-primitives — this package's only runtime
+dependencies are `@angular/core` and `rxjs`, plus `@angular/forms` for `ngs-table/forms` (verified: no `ng-primitives`, `@angular/cdk`, or
+state-management imports anywhere in `src/`). Angular keeps
+`ng` for itself, so never shorten the prefix to it. Do not harmonize it with the acme
+design-system's `acme` prefix.
 
 ## Related
 

@@ -1,8 +1,8 @@
-# Plan: make `ng-signal-table` easy for agents and ready for npm
+# Plan: make `ngs-table` easy for agents and ready for npm
 
 ## Goal
 
-An agent in another project can install `ng-signal-table`, find correct docs for
+An agent in another project can install `ngs-table`, find correct docs for
 the installed version, and write working table code. The library is ready to
 publish to npm with a full package page.
 
@@ -28,21 +28,23 @@ publish to npm with a full package page.
 
 ### npm decisions
 
-| Decision                                                                                                            | Reason                                                                                                |
-| ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| Build with `@angular/build:library`                                                                                 | `ng-packagr` is marked deprecated on npm and names this builder as its replacement                    |
-| Raise Angular from 22.2.2 to 22.3; Nx 23.3.0 to 23.3.3                                                              | The builder first ships in 22.3. The Nx major upgrade is separate work                                |
-| Entries: `.`, `./forms`, `./row-animation.css`                                                                      | Matches the existing split; features already tree-shake                                               |
-| Peers: `@angular/core`, `rxjs`; `@angular/forms` optional                                                           | `rxjs` is imported at runtime; forms is used only by `/forms`                                         |
-| The MCP is its own package, `ng-signal-table-mcp`                                                                   | Keeps server dependencies out of the library                                                          |
-| The MCP reads docs from the installed `ng-signal-table`, and falls back to a bundled copy labelled with its version | Answers match the version in use                                                                      |
-| Start at 0.1.0; release with Nx version plans                                                                       | Already in the repo; commit headers start with an emoji, so commit parsing is unreliable              |
-| `ng add ng-signal-table` ships in 0.1.0 (decided 2027-01-02)                                                        | One command installs the library and offers the AI setup. Replaces the earlier choice to leave it out |
-| Package page: 14 sections, about 200 lines, code first                                                              | Modelled on TanStack Table, Motion and Zod. The `ng-primitives` page is only about 19 lines           |
+| Decision                                                                                                      | Reason                                                                                                |
+| ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Build with `@angular/build:library`                                                                           | `ng-packagr` is marked deprecated on npm and names this builder as its replacement                    |
+| Raise Angular from 22.2.2 to 22.3; Nx 23.3.0 to 23.3.3                                                        | The builder first ships in 22.3. The Nx major upgrade is separate work                                |
+| Entries: `.`, `./forms`, `./row-animation.css`                                                                | Matches the existing split; features already tree-shake                                               |
+| Peers: `@angular/core`, `rxjs`; `@angular/forms` optional                                                     | `rxjs` is imported at runtime; forms is used only by `/forms`                                         |
+| The MCP is its own package, `ngs-table-mcp`                                                                   | Keeps server dependencies out of the library                                                          |
+| The MCP reads docs from the installed `ngs-table`, and falls back to a bundled copy labelled with its version | Answers match the version in use                                                                      |
+| Start at 0.1.0; release with Nx version plans                                                                 | Already in the repo; commit headers start with an emoji, so commit parsing is unreliable              |
+| `ng add ngs-table` ships in 0.1.0 (decided 2027-01-02)                                                        | One command installs the library and offers the AI setup. Replaces the earlier choice to leave it out |
+| Package page: 14 sections, about 200 lines, code first                                                        | Modelled on TanStack Table, Motion and Zod. The `ng-primitives` page is only about 19 lines           |
 
-Decided 2027-01-01: the package is `ng-signal-table`, the server is
-`ng-signal-table-mcp`, and the code prefix is `ng`. The earlier name,
-`@ngp/table`, read as part of `ng-primitives`. `ng-table` is taken on npm.
+Decided 2027-01-02: the package is `ngs-table`, the server is
+`ngs-table-mcp`, and the code prefix is `ngs`. Two earlier names were dropped
+before any release. `@ngp/table` read as part of `ng-primitives`.
+`ng-signal-table` used the code prefix `ng`, which Angular keeps for itself.
+`ng-table` is taken on npm, and the `@ngs` scope belongs to another publisher.
 
 ### Install constraint
 
@@ -61,7 +63,7 @@ both use the same install command.
 
 #### One-command setup with `ng add`
 
-`ng add ng-signal-table` installs the library, then asks whether to set up AI
+`ng add ngs-table` installs the library, then asks whether to set up AI
 agent support. On yes, it:
 
 - adds the MCP server to the project config of the chosen clients: Claude Code,
@@ -87,7 +89,7 @@ hides its output, and newer versions can block it.
 
 | Entry point | The user does                              | What happens                                                                 |
 | ----------- | ------------------------------------------ | ---------------------------------------------------------------------------- |
-| Angular CLI | Runs `ng add ng-signal-table`              | Installs the library and offers to set up the MCP server                     |
+| Angular CLI | Runs `ng add ngs-table`                    | Installs the library and offers to set up the MCP server                     |
 | AI agent    | Adds the MCP server, then asks for a table | The agent sees that the library is missing, installs it and builds the table |
 
 The agent runs the install, not the server. The user sees and approves the
@@ -116,10 +118,10 @@ Done when:
 
 ### First release checklist
 
-- Publish `ng-signal-table` and `ng-signal-table-mcp` together, by hand. The README and
-  the agent setup page tell users to run `npx -y ng-signal-table-mcp`, which fails
+- Publish `ngs-table` and `ngs-table-mcp` together, by hand. The README and
+  the agent setup page tell users to run `npx -y ngs-table-mcp`, which fails
   until it is on npm.
-- `release.yml` and the Nx release config cover `ng-signal-table` only. The MCP
+- `release.yml` and the Nx release config cover `ngs-table` only. The MCP
   package has no automated release yet.
 - After `nx release version`, run `npm run table:catalog`.
 - Rename "Unreleased" in `libs/table/CHANGELOG.md` to the version.
@@ -206,11 +208,11 @@ Rules:
 
 ## Risks
 
-| Risk                                          | Response                                                            |
-| --------------------------------------------- | ------------------------------------------------------------------- |
-| The API is still changing                     | Generate the reference and check it for drift in CI                 |
-| Someone else may take `ng-signal-table` first | Names are only reserved by publishing; both were free on 2027-01-01 |
-| The docs MCP adds no measured value           | Evals decide how much to invest in it                               |
+| Risk                                    | Response                                                            |
+| --------------------------------------- | ------------------------------------------------------------------- |
+| The API is still changing               | Generate the reference and check it for drift in CI                 |
+| Someone else may take `ngs-table` first | Names are only reserved by publishing; both were free on 2027-01-02 |
+| The docs MCP adds no measured value     | Evals decide how much to invest in it                               |
 
 ## Not included
 
