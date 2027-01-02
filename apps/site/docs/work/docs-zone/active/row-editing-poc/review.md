@@ -9,16 +9,16 @@ Not read yet: `0-product/row-editing.md` (780 lines), `decisions/row-editing.md`
 
 ## Public surface (verified against `src/index.ts`)
 
-| Kind                               | Names                                                                                                                                                                                                                       |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Features                           | `withRowEdit(config?, derive?)`, `withOptimistic(derive?)`                                                                                                                                                                  |
-| Config                             | `WithRowEditConfig { multiple?: boolean \| (() => boolean) }`                                                                                                                                                               |
-| Members                            | `editing` (writable view), `pending`, `pendingOps`, `unconfirmed`; `draft` (`withRowEdit` only)                                                                                                                             |
-| Gated updaters                     | `beginEdit`, `createRow`, `endEdit`, `clearEdit`                                                                                                                                                                            |
-| Rollback updaters                  | `captureEdit`, `releaseEdit`, `revertEdit`, `discardEdit`, `removeEdit`, `patchEdit`, `swapRowId`                                                                                                                           |
-| Row writers (shared)               | `insertRow`, `removeRow`, `patchRow`                                                                                                                                                                                        |
-| Types                              | `EditingState`, `EditingUpdater`, `EditingUpdaterContext`, `PendingOp`, `RowRestorePoint`, `RowSnapshot`, `SnapshotMap`, `BeginEditOptions`, `PatchEditOptions`, `WithRowEditConfig`, `RowEditMembers`, `OptimisticMembers` |
-| Secondary entry `ng-signal-table/forms` | `NgTableRowFieldDirective`, `NgTableRowFieldContext`                                                                                                                                                                      |
+| Kind                                    | Names                                                                                                                                                                                                                       |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Features                                | `withRowEdit(config?, derive?)`, `withOptimistic(derive?)`                                                                                                                                                                  |
+| Config                                  | `WithRowEditConfig { multiple?: boolean \| (() => boolean) }`                                                                                                                                                               |
+| Members                                 | `editing` (writable view), `pending`, `pendingOps`, `unconfirmed`; `draft` (`withRowEdit` only)                                                                                                                             |
+| Gated updaters                          | `beginEdit`, `createRow`, `endEdit`, `clearEdit`                                                                                                                                                                            |
+| Rollback updaters                       | `captureEdit`, `releaseEdit`, `revertEdit`, `discardEdit`, `removeEdit`, `patchEdit`, `swapRowId`                                                                                                                           |
+| Row writers (shared)                    | `insertRow`, `removeRow`, `patchRow`                                                                                                                                                                                        |
+| Types                                   | `EditingState`, `EditingUpdater`, `EditingUpdaterContext`, `PendingOp`, `RowRestorePoint`, `RowSnapshot`, `SnapshotMap`, `BeginEditOptions`, `PatchEditOptions`, `WithRowEditConfig`, `RowEditMembers`, `OptimisticMembers` |
+| Secondary entry `ng-signal-table/forms` | `NgTableRowFieldDirective`, `NgTableRowFieldContext`                                                                                                                                                                        |
 
 The spec's "eleven updaters" matches the exports (7 rollback + 4 gated).
 
@@ -52,7 +52,7 @@ Order follows the archetype rule: eyebrow, H1, lede, then H2s. The page needs 2 
 | Recipes                          | Cancel, add blank row, delete with rollback, pessimistic save, optimistic save, external write. One code block each.          | spec §5                                       |
 | Combining with other features    | Sorting and grouping while a row is open.                                                                                     | stories `sorting-editing`, `grouping-editing` |
 | Limits                           | No triggers, no form, no actions, no keyboard, no move rollback, `multiple` is optimistic-only.                               | spec §7, §9                                   |
-| Reading the form field for a row | `NgTableRowFieldDirective` from `ng-signal-table/forms`, `sourceIndex`.                                                           | spec §1                                       |
+| Reading the form field for a row | `NgTableRowFieldDirective` from `ng-signal-table/forms`, `sourceIndex`.                                                       | spec §1                                       |
 
 Two page-level questions: the API tables (updaters, members, config) may belong on a
 separate API Reference page (its archetype spec exists in the handoff); and live demos can
