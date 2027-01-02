@@ -5,7 +5,7 @@ export default {
     {
       id: 'library-visibility',
       message: 'columns are hidden outside the table (renderColumns() never changes)',
-      ok: (f) => f.uses('toggleColumnVisibility', 'setColumns'),
+      ok: (f) => f.uses('toggleColumnHidden', 'setColumns'),
     },
     {
       id: 'render-columns',

@@ -1,4 +1,4 @@
-- `withSelection({ enableRowSelection })`.
+- `withSelection({ schema })` with `selectable(p, { when })`.
 - Header checkbox is checked / indeterminate, computed over selectable ids
   only, otherwise it stays mixed forever.
 - Likely mistake: passing `selectAllIds(table)` unfiltered to

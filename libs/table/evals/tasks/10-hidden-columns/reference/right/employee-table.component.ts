@@ -6,8 +6,8 @@ import {
   NgpTableDirective,
   NgpTableHeaderCellDirective,
   NgpTableRowDirective,
-  toggleColumnVisibility,
-  visible,
+  hidden,
+  toggleColumnHidden,
 } from '@ngp/table';
 import { type Employee, EMPLOYEES } from './employees';
 
@@ -52,12 +52,12 @@ export class EmployeeTableComponent {
     this.data,
     (col) => [col('name'), col('email'), col('team'), col('salary')],
     (path) => {
-      visible(path.salary, { when: () => this.isAdmin() });
+      hidden(path.salary, { when: () => !this.isAdmin() });
     },
   );
   protected readonly table = createTable(this.data, { trackBy: 'id', columns: this.columns });
 
   protected toggle(id: 'email' | 'team'): void {
-    this.table.columns.update(toggleColumnVisibility(id));
+    this.table.columns.update(toggleColumnHidden(id));
   }
 }
