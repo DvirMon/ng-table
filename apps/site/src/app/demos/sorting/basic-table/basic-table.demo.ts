@@ -1,11 +1,21 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { createColumns, createTable, withSorting } from 'ng-signal-table';
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import {
+  createColumns,
+  createTable,
+  NgTableCellDirective,
+  NgTableDirective,
+  NgTableHeaderCellDirective,
+  NgTableRowDirective,
+  withSorting,
+} from 'ng-signal-table';
 import { PEOPLE } from './basic-table.mock';
 import type { Person } from './basic-table.types';
 
-// Binds the row type for `createColumns`; the function is never called.
-const personWitness = (): readonly Person[] | undefined => undefined;
-const columns = createColumns(personWitness, (col) => [col('name'), col('dept'), col('age')]);
+const SORT_VIEW = {
+  asc: { ariaSort: 'ascending', arrow: '▲' },
+  desc: { ariaSort: 'descending', arrow: '▼' },
+  none: { ariaSort: 'none', arrow: '' },
+} as const;
 
 /**
  * A basic sortable table. `withSorting()` is composed into `createTable()`, and each header button
@@ -14,14 +24,21 @@ const columns = createColumns(personWitness, (col) => [col('name'), col('dept'),
 @Component({
   selector: 'ngpt-sorting-basic-table-demo',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    NgTableDirective,
+    NgTableRowDirective,
+    NgTableCellDirective,
+    NgTableHeaderCellDirective,
+  ],
   template: `
-    <table>
+    <table [ngTable]="table" aria-label="People">
       <thead>
         <tr>
-          @for (column of headers; track column.id) {
-            <th [attr.aria-sort]="ariaSort(column.id)">
-              <button type="button" (click)="table.toggleSort(column.id)">
-                {{ column.label }} {{ indicator(column.id) }}
+          @for (header of headers(); track header.id) {
+            <th [ngTableHeaderCell]="$index" [attr.aria-sort]="header.ariaSort">
+              <button type="button" (click)="table.toggleSort(header.id)">
+                {{ header.label }}
+                <span aria-hidden="true">{{ header.arrow }}</span>
               </button>
             </th>
           }
@@ -29,13 +46,11 @@ const columns = createColumns(personWitness, (col) => [col('name'), col('dept'),
       </thead>
       <tbody>
         @for (row of table.renderRows(); track row.id) {
-          @if (row.sourceIndex !== undefined) {
-            <tr>
-              <td>{{ data()[row.sourceIndex].name }}</td>
-              <td>{{ data()[row.sourceIndex].dept }}</td>
-              <td>{{ data()[row.sourceIndex].age }}</td>
-            </tr>
-          }
+          <tr [ngTableRow]="row">
+            <td [ngTableCell]="0">{{ row.data?.name }}</td>
+            <td [ngTableCell]="1">{{ row.data?.dept }}</td>
+            <td [ngTableCell]="2">{{ row.data?.age }}</td>
+          </tr>
         }
       </tbody>
     </table>
@@ -67,21 +82,26 @@ const columns = createColumns(personWitness, (col) => [col('name'), col('dept'),
   `,
 })
 export class SortingBasicTableDemo {
-  protected readonly headers = [
-    { id: 'name', label: 'Name' },
-    { id: 'dept', label: 'Department' },
-    { id: 'age', label: 'Age' },
-  ] as const;
   protected readonly data = signal<Person[]>(PEOPLE);
-  protected readonly table = createTable(this.data, { trackBy: 'id', columns }, withSorting());
 
-  protected ariaSort(id: string): 'ascending' | 'descending' | 'none' {
-    const direction = this.table.sortDirections().get(id);
-    return direction === 'asc' ? 'ascending' : direction === 'desc' ? 'descending' : 'none';
-  }
+  protected readonly columns = createColumns(this.data, (col) => [
+    col('name', { label: 'Name' }),
+    col('dept', { label: 'Department' }),
+    col('age', { label: 'Age' }),
+  ]);
 
-  protected indicator(id: string): string {
-    const direction = this.table.sortDirections().get(id);
-    return direction === 'asc' ? '▲' : direction === 'desc' ? '▼' : '';
-  }
+  protected readonly table = createTable(
+    this.data,
+    { trackBy: 'id', columns: this.columns },
+    withSorting(),
+  );
+
+  protected readonly headers = computed(() => {
+    const directions = this.table.sortDirections();
+    return this.table.renderColumns().map(({ id, label }) => ({
+      id,
+      label,
+      ...SORT_VIEW[directions.get(id) ?? 'none'],
+    }));
+  });
 }

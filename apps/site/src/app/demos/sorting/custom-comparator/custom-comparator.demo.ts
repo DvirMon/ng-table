@@ -1,11 +1,22 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { createColumns, createTable, sortFn, withSorting } from 'ng-signal-table';
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import {
+  createColumns,
+  createTable,
+  NgTableCellDirective,
+  NgTableDirective,
+  NgTableHeaderCellDirective,
+  NgTableRowDirective,
+  sortFn,
+  withSorting,
+} from 'ng-signal-table';
 import { PRIORITY_RANK, TICKETS } from './custom-comparator.mock';
 import type { Ticket } from './custom-comparator.types';
 
-// Binds the row type for `createColumns`; the function is never called.
-const ticketWitness = (): readonly Ticket[] | undefined => undefined;
-const columns = createColumns(ticketWitness, (col) => [col('title'), col('priority')]);
+const SORT_VIEW = {
+  asc: { ariaSort: 'ascending', arrow: '▲' },
+  desc: { ariaSort: 'descending', arrow: '▼' },
+  none: { ariaSort: 'none', arrow: '' },
+} as const;
 
 /**
  * `sortFn()` replaces the automatic comparison for one column. Priority sorts by its rank, not
@@ -14,14 +25,21 @@ const columns = createColumns(ticketWitness, (col) => [col('title'), col('priori
 @Component({
   selector: 'ngpt-sorting-custom-comparator-demo',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    NgTableDirective,
+    NgTableRowDirective,
+    NgTableCellDirective,
+    NgTableHeaderCellDirective,
+  ],
   template: `
-    <table>
+    <table [ngTable]="table" aria-label="Tickets">
       <thead>
         <tr>
-          @for (column of headers; track column.id) {
-            <th [attr.aria-sort]="ariaSort(column.id)">
-              <button type="button" (click)="table.toggleSort(column.id)">
-                {{ column.label }} {{ indicator(column.id) }}
+          @for (header of headers(); track header.id) {
+            <th [ngTableHeaderCell]="$index" [attr.aria-sort]="header.ariaSort">
+              <button type="button" (click)="table.toggleSort(header.id)">
+                {{ header.label }}
+                <span aria-hidden="true">{{ header.arrow }}</span>
               </button>
             </th>
           }
@@ -29,12 +47,10 @@ const columns = createColumns(ticketWitness, (col) => [col('title'), col('priori
       </thead>
       <tbody>
         @for (row of table.renderRows(); track row.id) {
-          @if (row.sourceIndex !== undefined) {
-            <tr>
-              <td>{{ data()[row.sourceIndex].title }}</td>
-              <td>{{ data()[row.sourceIndex].priority }}</td>
-            </tr>
-          }
+          <tr [ngTableRow]="row">
+            <td [ngTableCell]="0">{{ row.data?.title }}</td>
+            <td [ngTableCell]="1">{{ row.data?.priority }}</td>
+          </tr>
         }
       </tbody>
     </table>
@@ -66,14 +82,16 @@ const columns = createColumns(ticketWitness, (col) => [col('title'), col('priori
   `,
 })
 export class SortingCustomComparatorDemo {
-  protected readonly headers = [
-    { id: 'title', label: 'Title' },
-    { id: 'priority', label: 'Priority' },
-  ] as const;
   protected readonly data = signal<Ticket[]>(TICKETS);
+
+  protected readonly columns = createColumns(this.data, (col) => [
+    col('title', { label: 'Title' }),
+    col('priority', { label: 'Priority' }),
+  ]);
+
   protected readonly table = createTable(
     this.data,
-    { trackBy: 'id', columns },
+    { trackBy: 'id', columns: this.columns },
     withSorting({
       schema: (path) => {
         sortFn(path.priority, (a, b) => PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority]);
@@ -81,13 +99,12 @@ export class SortingCustomComparatorDemo {
     }),
   );
 
-  protected ariaSort(id: string): 'ascending' | 'descending' | 'none' {
-    const direction = this.table.sortDirections().get(id);
-    return direction === 'asc' ? 'ascending' : direction === 'desc' ? 'descending' : 'none';
-  }
-
-  protected indicator(id: string): string {
-    const direction = this.table.sortDirections().get(id);
-    return direction === 'asc' ? '▲' : direction === 'desc' ? '▼' : '';
-  }
+  protected readonly headers = computed(() => {
+    const directions = this.table.sortDirections();
+    return this.table.renderColumns().map(({ id, label }) => ({
+      id,
+      label,
+      ...SORT_VIEW[directions.get(id) ?? 'none'],
+    }));
+  });
 }

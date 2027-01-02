@@ -1,12 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { applyEach, debounce, form, FormField } from '@angular/forms/signals';
-import { createColumns, createTable } from 'ng-signal-table';
+import {
+  createColumns,
+  createTable,
+  NgTableCellDirective,
+  NgTableDirective,
+  NgTableHeaderCellDirective,
+  NgTableRowDirective,
+} from 'ng-signal-table';
 import { DEPARTMENTS, PEOPLE } from './live-table.mock';
 import type { Person } from './live-table.types';
-
-// Binds the row type for `createColumns`; the function is never called.
-const personWitness = (): readonly Person[] | undefined => undefined;
-const columns = createColumns(personWitness, (col) => [col('name'), col('dept')]);
 
 /**
  * A live table: every row is always editable and no editing feature is composed. The form is
@@ -15,22 +18,31 @@ const columns = createColumns(personWitness, (col) => [col('name'), col('dept')]
  */
 @Component({
   selector: 'ngpt-row-editing-live-table-demo',
-  imports: [FormField],
+  imports: [
+    FormField,
+    NgTableDirective,
+    NgTableRowDirective,
+    NgTableCellDirective,
+    NgTableHeaderCellDirective,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <table>
+    <table [ngTable]="table" aria-label="People">
       <thead>
         <tr>
-          <th>Name</th>
-          <th>Department</th>
+          @for (column of table.renderColumns(); track column.id) {
+            <th [ngTableHeaderCell]="$index">{{ column.label }}</th>
+          }
         </tr>
       </thead>
       <tbody>
         @for (row of table.renderRows(); track row.id) {
           @if (row.sourceIndex !== undefined) {
-            <tr>
-              <td><input type="text" [formField]="rows[row.sourceIndex].name" /></td>
-              <td>
+            <tr [ngTableRow]="row">
+              <td [ngTableCell]="0">
+                <input type="text" [formField]="rows[row.sourceIndex].name" />
+              </td>
+              <td [ngTableCell]="1">
                 <select [formField]="rows[row.sourceIndex].dept">
                   @for (dept of departments; track dept) {
                     <option [value]="dept">{{ dept }}</option>
@@ -81,7 +93,13 @@ const columns = createColumns(personWitness, (col) => [col('name'), col('dept')]
 export class RowEditingLiveTableDemo {
   protected readonly departments = DEPARTMENTS;
   protected readonly data = signal<Person[]>(PEOPLE);
-  protected readonly table = createTable(this.data, { trackBy: 'id', columns });
+
+  protected readonly columns = createColumns(this.data, (col) => [
+    col('name', { label: 'Name' }),
+    col('dept', { label: 'Department' }),
+  ]);
+
+  protected readonly table = createTable(this.data, { trackBy: 'id', columns: this.columns });
   protected readonly rows = form(this.data, (path) =>
     applyEach(path, (row) => {
       debounce(row.name, 'blur');
