@@ -48,20 +48,33 @@ const columns = createColumns(personWitness, (col) => [col('name'), col('dept')]
     table {
       border-collapse: collapse;
       width: 100%;
+      background: #1f2937;
+      color: #e5e7eb;
+      font-family: system-ui, sans-serif;
     }
     th,
     td {
-      padding: 0.375rem 0.5rem;
+      border: 1px solid #374151;
+      padding: 0.75rem 1rem;
       text-align: start;
+      font-size: 0.9rem;
     }
     input,
     select {
+      color-scheme: dark;
+      background: #111827;
+      color: #e5e7eb;
+      border: 1px solid #374151;
+      border-radius: 0.3rem;
       font: inherit;
+      padding: 0.2rem 0.3rem;
       width: 100%;
+      box-sizing: border-box;
     }
     p {
       margin-block: 0.75rem 0;
-      font-size: 0.875rem;
+      font-size: 0.85rem;
+      color: #9ca3af;
     }
   `,
 })

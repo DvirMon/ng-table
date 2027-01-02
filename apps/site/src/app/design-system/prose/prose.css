@@ -83,6 +83,7 @@
   margin: 0 0 var(--ngpt-sys-space-600);
 }
 
+.ngpt-prose h1 + p,
 .ngpt-prose h1 + ngpt-markdown-body > .markdown-html:first-child > p:first-child {
   font: var(--ngpt-sys-typescale-body-large);
   margin-block-end: var(--ngpt-sys-space-700);
@@ -114,6 +115,31 @@
 .ngpt-prose :is(ul, ol) :is(ul, ol) {
   margin: var(--ngpt-sys-space-150) 0 0;
   padding-inline-start: var(--ngpt-sys-space-500);
+}
+
+/* ---------------------------------------------------------------------- */
+/* Tables — no table component exists yet, so the cell treatment lives here.  */
+/* ---------------------------------------------------------------------- */
+
+.ngpt-prose table {
+  inline-size: 100%;
+  margin: 0 0 var(--ngpt-sys-space-600);
+  border-collapse: collapse;
+  font: var(--ngpt-sys-typescale-body-medium);
+}
+
+.ngpt-prose :is(th, td) {
+  padding: var(--ngpt-sys-space-250) var(--ngpt-sys-space-400);
+  border-block-end: 1px solid var(--ngpt-border-subtle);
+  text-align: start;
+  vertical-align: top;
+  line-height: 1.6;
+}
+
+.ngpt-prose th {
+  font: var(--ngpt-sys-typescale-label-large);
+  color: var(--ngpt-text-tertiary);
+  border-block-end-color: var(--ngpt-border-strong);
 }
 
 /* ---------------------------------------------------------------------- */

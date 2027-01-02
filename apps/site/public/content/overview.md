@@ -1,3 +1,4 @@
+
 NG Signal Table is a headless data table for Angular. You bring the markup and the styles; the table
 brings the state: sorting, filtering, grouping, selection, expansion and row editing, all as
 signals.

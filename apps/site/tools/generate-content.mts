@@ -23,6 +23,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import type { Token, Tokens } from 'marked';
+import { format } from 'prettier';
 import { parse as parseYaml } from 'yaml';
 import { createPageAnchors } from '../src/app/content/heading-anchor.ts';
 import {
@@ -277,16 +278,32 @@ interface DemoSourceFile {
 }
 
 /** A demo's `.ts` files, sorted by name; reports a `::demo` that names no folder. */
-function readDemoSources(page: SourcePage, demo: string): DemoSourceFile[] {
+async function readDemoSources(page: SourcePage, demo: string): Promise<DemoSourceFile[]> {
   const dir = join(DEMOS_DIR, demo);
   if (!existsSync(dir)) {
     report(page.file, `\`::demo ${demo}\` has no folder at ${displayPath(dir)}`);
     return [];
   }
-  return readdirSync(dir)
+  const names = readdirSync(dir)
     .filter((name) => name.endsWith('.ts') && !name.endsWith('.spec.ts'))
-    .sort()
-    .map((name) => ({ name, code: readFileSync(join(dir, name), 'utf8').replaceAll('\r\n', '\n') }));
+    .sort();
+  return Promise.all(
+    names.map(async (name) => ({
+      name,
+      code: await formatForPreview(readFileSync(join(dir, name), 'utf8').replaceAll('\r\n', '\n')),
+    })),
+  );
+}
+
+/** The preview window is narrower than the repo's 100-column source, so wrap at its width. */
+const PREVIEW_PRINT_WIDTH = 72;
+
+function formatForPreview(code: string): Promise<string> {
+  return format(code, {
+    parser: 'typescript',
+    singleQuote: true,
+    printWidth: PREVIEW_PRINT_WIDTH,
+  });
 }
 
 /**
@@ -450,7 +467,7 @@ function readIfExists(file: string): string | null {
   }
 }
 
-function main(): void {
+async function main(): Promise<void> {
   const isCheck = process.argv.includes('--check');
   const pages = readPages();
   const tree = readNav();
@@ -478,7 +495,7 @@ function main(): void {
   const demoSources = new Map<string, DemoSourceFile[]>();
   for (const page of lexed) {
     for (const demo of listDemos(page.source)) {
-      demoSources.set(demo, readDemoSources(page.source, demo));
+      demoSources.set(demo, await readDemoSources(page.source, demo));
     }
   }
 
@@ -538,4 +555,4 @@ function main(): void {
   );
 }
 
-main();
+await main();

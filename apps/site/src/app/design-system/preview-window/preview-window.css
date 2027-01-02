@@ -14,7 +14,7 @@
 .preview-window__canvas {
   display: flex;
   justify-content: center;
-  padding: var(--ngpt-sys-space-1000) var(--ngpt-sys-space-800);
+  padding: var(--ngpt-sys-space-600) var(--ngpt-sys-space-500);
   border-radius: var(--ngpt-sys-shape-corner-medium);
   background: var(--ngpt-bg-surface);
   border: 1px solid var(--ngpt-border-subtle);

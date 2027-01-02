@@ -27,7 +27,13 @@
 }
 
 .toc__item {
-  padding: var(--ngpt-sys-space-225) var(--ngpt-sys-space-250);
+  display: flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 var(--ngpt-sys-space-250);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   border-radius: var(--ngpt-sys-shape-corner-small-alt);
   color: var(--ngpt-text-muted);
   text-decoration: none;

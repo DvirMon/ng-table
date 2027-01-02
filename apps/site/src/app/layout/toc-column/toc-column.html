@@ -3,7 +3,9 @@
   @for (heading of headings(); track heading.anchor) {
   <a
     class="toc__item"
-    [href]="'#' + heading.anchor"
+    [routerLink]="[]"
+    [fragment]="heading.anchor"
+    (click)="scrollTo(heading.anchor)"
     [attr.data-nested]="heading.level === 3 ? '' : null"
     [attr.data-active]="heading.anchor === activeId() ? '' : null"
     [attr.aria-current]="heading.anchor === activeId() ? 'location' : null"

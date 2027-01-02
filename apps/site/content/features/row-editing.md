@@ -72,7 +72,7 @@ Editing is tied to Signal Forms. Writing to `data` from an `(input)` handler, or
 The code above is the whole recipe. Per-cell `readonly` and `disabled` come from your form schema
 (`applyEach` with `disabled()` or `applyWhen`). No column option exists for it.
 
-### Live table with rollback
+### Live with rollback
 
 Compose `withOptimistic()`. The focused row is the row being edited, so nothing opens or closes:
 
@@ -164,7 +164,7 @@ this.service.delete(id).subscribe({
 });
 ```
 
-### A server push under an open row
+### Server push
 
 The table cannot tell an outside write from any other `data` change, so tell it. Re-capture the
 restore point at the write site:
