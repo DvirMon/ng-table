@@ -13,6 +13,9 @@ audience: developers
 
 Accepted — 2026-08-19.
 
+> **Names changed on 2027-01-02.** The prefix is now `ngs` and the package is `ngs-table`. The
+> `ngp` prefix and `@acme/table` below are the names at the time of this decision.
+
 ## Context
 
 The table (`src/ui/table/`) has always had zero runtime dependencies beyond `@angular/core` —
