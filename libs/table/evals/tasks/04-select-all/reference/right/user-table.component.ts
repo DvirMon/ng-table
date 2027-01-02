@@ -5,6 +5,7 @@ import {
   NgpTableCellDirective,
   NgpTableDirective,
   NgpTableRowDirective,
+  selectable,
   selectAllIds,
   withSelection,
 } from '@ngp/table';
@@ -52,7 +53,11 @@ export class UserTableComponent {
   protected readonly table = createTable(
     this.data,
     { trackBy: 'id', columns: this.columns },
-    withSelection({ enableRowSelection: (user) => !user.isAdmin }),
+    withSelection({
+      schema: (p) => {
+        selectable(p, { when: ({ value }) => !value().isAdmin });
+      },
+    }),
   );
   private readonly selectableIds = computed(() =>
     selectAllIds(this.table).filter((id) => this.table.isSelectable(id)),

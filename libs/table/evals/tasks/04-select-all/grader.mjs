@@ -9,8 +9,8 @@ export default {
     },
     {
       id: 'row-rule',
-      message: 'admins are not excluded through enableRowSelection',
-      ok: (f) => /enableRowSelection/.test(f.code),
+      message: 'admins are not excluded through a selectable row rule',
+      ok: (f) => f.uses('selectable'),
     },
     {
       id: 'mixed-state',
