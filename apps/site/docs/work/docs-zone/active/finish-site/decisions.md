@@ -97,6 +97,11 @@ the approved frames to `apps/site/docs/design-handoff/frames/`.
 - Only the components that need a frame wait. Landing the branch, the page
   generator, demo data and API text go on.
 
+**Changed on 2027-01-02:** a session draws the first drafts on a Claude Design canvas
+that the user owns. The user edits and approves them there. The feature page comes
+first; the other frames start only after the user approves it. Approved frames are
+still exported to the same folder.
+
 ## 8. The site can launch before the npm release (2027-01-02)
 
 The site goes public with a "not on npm yet" label on Home and on the
@@ -193,6 +198,9 @@ The user accepted all ten recommendations in `plan.md`, section 10.
 
 1. **Row rules pull request (#302):** merge #305 first. Then fix #302 with the same
    rename script and merge it before plan steps 11 and 23.
+   **Changed the same day:** #302 merged first (11:10 UTC). The rename now has to be
+   rebuilt on top of it. Both npm names were free when checked on 2027-01-02.
+   Done: #305 was rebuilt and merged on 2027-01-02.
 2. **Row rules on the site:** an H2 on "Rows and rendering". They get their own page
    only if the text grows past the rest of that page.
 3. **"Resources" in Guides:** one page with common mistakes, TanStack names, the
