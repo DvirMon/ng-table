@@ -10,8 +10,8 @@ import {
   NgpTableRowDirective,
   readColumnMeta,
   reorderColumns,
-  toggleColumnVisibility,
-  visible,
+  hidden,
+  toggleColumnHidden,
 } from '@ngp/table';
 
 interface Employee {
@@ -76,7 +76,7 @@ export class ColumnSchemaExample {
       col('salary', { label: 'Salary' }),
     ],
     (path) => {
-      visible(path.salary, { when: () => this.isAdmin() });
+      hidden(path.salary, { when: () => !this.isAdmin() });
       metadata(path.salary, ALIGN, 'end');
     },
   );
@@ -88,7 +88,7 @@ export class ColumnSchemaExample {
   }
 
   protected toggleName(): void {
-    this.table.columns.update(toggleColumnVisibility('name'));
+    this.table.columns.update(toggleColumnHidden('name'));
   }
 
   protected salaryFirst(): void {

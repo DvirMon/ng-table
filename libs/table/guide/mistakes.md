@@ -13,6 +13,11 @@ symbols:
     withOptimistic,
     withTree,
     withExpansion,
+    withSelection,
+    withRowSchema,
+    selectable,
+    expandable,
+    hidden,
   ]
 example: null
 ---
@@ -45,6 +50,29 @@ example: null
 | `row.cells.name` in a template                           | `row.cells['name']`                                    | `cells` is an index type. Strict projects reject the dot.      |
 | Directive used but not in `imports`                      | Add the class to `imports`                             | Standalone directives.                                         |
 
+## Removed names
+
+Older versions and older examples used these. They no longer exist.
+
+| Removed                                 | Use                                                                  |
+| --------------------------------------- | -------------------------------------------------------------------- |
+| `visible(path.x, { when })`             | `hidden(path.x, { when })`. Reverse the condition.                   |
+| `visibleAsync(...)`                     | `hiddenAsync(...)`. `onSuccess` and `onError` return `true` to hide. |
+| `col(id, { visible: false })`           | `col(id, { hidden: true })`                                          |
+| `column.visible`                        | `column.hidden`, reversed                                            |
+| `toggleColumnVisibility(id)`            | `toggleColumnHidden(id)`                                             |
+| `withSelection({ enableRowSelection })` | `withSelection({ schema })` with `selectable(p, { when })`           |
+| `withTree({ isExpandable })`            | `withTree({ schema })` with `expandable(p, { when })`                |
+
+## Row rules
+
+| Wrong                                 | Right                                           | Why                                          |
+| ------------------------------------- | ----------------------------------------------- | -------------------------------------------- |
+| A `hidden` row rule and nothing else  | `@if (!row.hidden())` or CSS on `[data-hidden]` | The rule only marks. The row is still drawn. |
+| `row.hidden`                          | `row.hidden()`                                  | It is a signal.                              |
+| `row.meta(KEY)`                       | `row.meta(KEY)()`                               | `meta(KEY)` returns a signal.                |
+| `expandable` inside `withRowSchema()` | In the `withTree()` or `withExpansion()` schema | It does nothing there.                       |
+
 ## Feature compatibility
 
 | Feature          | Requires                            | Conflicts                                      |
@@ -52,6 +80,7 @@ example: null
 | `withSorting`    | none                                | another feature that claims the `sort` stage   |
 | `withFiltering`  | none                                | another feature that claims the `filter` stage |
 | `withSelection`  | none                                | none                                           |
+| `withRowSchema`  | none                                | none                                           |
 | `withExpansion`  | none                                | none                                           |
 | `withTree`       | none                                | another parent link or `tree` stage            |
 | `withGrouping`   | `withTree()` only to collapse       | another feature that claims `group`            |
@@ -59,7 +88,8 @@ example: null
 | `withOptimistic` | none                                | `withRowEdit`                                  |
 | `withComputed`   | features it reads, listed before it | repeated member names                          |
 
-Using the same feature twice also conflicts. Any repeated member name throws.
+Using the same feature twice also conflicts, except `withRowSchema`. Any
+repeated member name throws.
 
 ## TanStack Table names
 
@@ -79,7 +109,9 @@ Using the same feature twice also conflicts. Any repeated member name throws.
 | `row.original`, `row.getValue(id)`         | `row.data`, `row.cells[id]`                   |
 | `row.getIsSelected()`                      | `table.selectedRows().has(row.id)`            |
 | `column.toggleSorting()`                   | `table.toggleSort(id)`                        |
-| `columnVisibility`, `columnOrder`          | `toggleColumnVisibility`, `reorderColumns`    |
+| `columnVisibility`, `columnOrder`          | `toggleColumnHidden`, `reorderColumns`        |
+| `enableRowSelection`                       | `selectable`                                  |
+| `getRowCanExpand`                          | `expandable`                                  |
 | `flexRender`                               | your template                                 |
 | `onSortingChange` and similar              | `sortChanged`, `selectionChanged`, `.changed` |
 | pagination, pinning, resizing              | not provided                                  |

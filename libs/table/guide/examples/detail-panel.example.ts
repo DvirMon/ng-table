@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import {
   createColumns,
   createTable,
+  expandable,
   NgpTableCellDirective,
   NgpTableDirective,
   NgpTablePanelDirective,
@@ -64,6 +65,7 @@ export class DetailPanelExample {
   protected readonly data = signal<Order[]>([
     { id: 1, customer: 'Acme', note: 'Deliver to dock 4.' },
     { id: 2, customer: 'Globex', note: 'Fragile.' },
+    { id: 3, customer: 'Initech', note: '' },
   ]);
 
   protected readonly columns = createColumns(this.data, (col) => [
@@ -74,6 +76,12 @@ export class DetailPanelExample {
   protected readonly table = createTable(
     this.data,
     { trackBy: 'id', columns: this.columns },
-    withExpansion({ multi: false }),
+    withExpansion({
+      multi: false,
+      // A row with no note has nothing to show: its button is disabled.
+      schema: (p) => {
+        expandable(p, { when: ({ value }) => value().note !== '' });
+      },
+    }),
   );
 }

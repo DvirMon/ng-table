@@ -3,7 +3,7 @@ id: selection
 title: Selection
 summary: Single or multi row selection kept as a set of row ids.
 keywords: [select, checkbox, select all, indeterminate, multi select, single select]
-symbols: [withSelection, selectAllIds]
+symbols: [withSelection, selectable, selectAllIds]
 example: examples/selection.example.ts
 ---
 
@@ -17,9 +17,25 @@ Example: [selection.example.ts](examples/selection.example.ts)
 
 | Field                     | Default | Meaning                         |
 | ------------------------- | ------- | ------------------------------- |
-| `enableRowSelection`      | `true`  | boolean or `(row) => boolean`.  |
+| `schema`                  | none    | Row rules: `selectable`, below. |
 | `enableMultiRowSelection` | `true`  | `false` gives single selection. |
 | `initialSelection`        | `[]`    | Ids selected at start.          |
+
+## Which rows can be selected
+
+```ts
+withSelection({
+  schema: (p) => {
+    selectable(p, { when: ({ value }) => !value().locked });
+  },
+});
+```
+
+- No rule: every row can be selected.
+- Several rules: all must be true.
+- The rules stop `toggle`, `select` and `initialSelection` from adding a row.
+  `deselect` and `clearSelection` are not limited.
+- A row that stops passing stays selected.
 
 ## Members added
 
@@ -31,24 +47,24 @@ Example: [selection.example.ts](examples/selection.example.ts)
 | `select(ids)`                       | Add rows.                                |
 | `deselect(ids)`, `clearSelection()` | Remove rows.                             |
 | `selectionStateOf(ids)`             | `'none'`, `'some'` or `'all'`.           |
-| `isSelectable(id)`                  | Result of `enableRowSelection`.          |
+| `isSelectable(id)`                  | Result of the `selectable` rules.        |
 
 Write methods accept `{ emitEvent: false }`, for restoring saved state.
 
 ## Companion
 
-`selectAllIds(table)` returns ids of the filtered rows. Pass
-`{ includeHidden: true }` for all data rows. Filter the result with
+`selectAllIds(table)` returns ids of the filtered rows, without rows a
+`hidden` rule marks. Pass `{ includeHidden: true }` for all data rows. Filter the result with
 `isSelectable` before `selectionStateOf`, or a locked row keeps the header
 at `'some'`.
 
-`isSelectable(id)` knows only the filtered rows and returns true for any other
-id. With `includeHidden`, apply your own rule to `table.value()` instead, or a
-locked row hidden by a filter gets selected.
+`isSelectable(id)` works for every data row, filtered out or not. It returns
+true for an id that is not in the data.
 
 ## Limits
 
-- Filtering does not deselect hidden rows. Removing a row from data does.
+- Filtering and `hidden` rules do not deselect rows. Removing a row from data
+  does. `select(ids)` still adds a hidden row.
 - One `select()` call with two or more rows that forbid multi selection
   throws.
 - Group rows are not selectable. For a group checkbox use

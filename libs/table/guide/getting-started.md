@@ -56,7 +56,7 @@ Config is read once. Only the data signal is reactive.
 
 ## Columns
 
-`col(id, { label?, visible?, accessor? })`. Without `accessor`, the value is
+`col(id, { label?, hidden?, accessor? })`. Without `accessor`, the value is
 `row[id]`. Without `label`, the label is the id.
 
 ## Members on every table
@@ -70,11 +70,13 @@ Config is read once. Only the data signal is reactive.
 | `columns()` / `columns.update(updater)` | All columns, and column writes.             |
 | `totalRowCount()`                       | Used for `aria-rowcount`.                   |
 | `trackBy(row)`, `indexById()`           | Row id, and id to data index.               |
+| `rowStateOf(id)`                        | A row's `hidden()` and `meta(KEY)()`.       |
 | `focus()` / `focus.moveTo(target)`      | Keyboard focus position.                    |
 
 A render row has `id`, `kind` (`'row'` or `'group'`), `data` (`null` for
 group rows), `depth`, `index`, `sourceIndex`, `parentId` and `cells`
-(value per column id). Tree and grouping add `isExpanded`, `hasChildren`,
+(value per column id). `hidden()` and `meta(KEY)()` hold row rule results (see
+[row-schema.md](row-schema.md)). Tree and grouping add `isExpanded`, `hasChildren`,
 `groupKey` and `aggregates`.
 
 ## Writing rows

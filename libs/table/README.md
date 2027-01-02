@@ -165,6 +165,7 @@ Import each one from `@ngp/table`. Every guide page below links a complete compo
 | Row editing      | `withRowEdit()`        | Draft, Save and Cancel, ready for Signal Forms                | [Row editing](https://github.com/DvirMon/ng-table/blob/main/libs/table/guide/row-edit.md)           |
 | Optimistic edits | `withOptimistic()`     | Write first, then confirm or roll back per row                | [Optimistic updates](https://github.com/DvirMon/ng-table/blob/main/libs/table/guide/optimistic.md)  |
 | Columns          | `createColumns()`      | Show, hide, reorder and annotate columns at run time          | [Columns](https://github.com/DvirMon/ng-table/blob/main/libs/table/guide/column-schema.md)          |
+| Row rules        | `withRowSchema()`      | Hide or mark rows from their data                             | [Row rules](https://github.com/DvirMon/ng-table/blob/main/libs/table/guide/row-schema.md)           |
 | Derived values   | `withComputed()`       | Your own computed signals on the table                        | [Derived values](https://github.com/DvirMon/ng-table/blob/main/libs/table/guide/computed-state.md)  |
 | Your own         | `createTableFeature()` | New members and row transforms, such as paging                | [Custom features](https://github.com/DvirMon/ng-table/blob/main/libs/table/guide/custom-feature.md) |
 

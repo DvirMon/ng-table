@@ -36,6 +36,7 @@ Pages, in `node_modules/@ngp/table/docs/`:
 - `withSorting()`: `sorting.md`
 - `withFiltering()`: `filtering.md`
 - `withSelection()`: `selection.md`
+- `withRowSchema()` (hide or mark rows): `row-schema.md`
 - `withExpansion()` (detail panels): `detail-panel.md`
 - `withTree()` (nested rows): `tree.md`
 - `withGrouping()`: `grouping.md`
