@@ -36,7 +36,7 @@ export const FOREIGN_NAMES: readonly ForeignName[] = [
   alias('createColumnHelper', 'use createColumns()', 'createColumns'),
   alias('columnHelper', 'use createColumns()', 'createColumns'),
   alias('flexRender', 'write the cell in your own template', 'createColumns'),
-  alias('columnVisibility', 'use toggleColumnVisibility', 'toggleColumnVisibility'),
+  alias('columnVisibility', 'use toggleColumnHidden', 'toggleColumnHidden'),
   alias('columnOrder', 'use reorderColumns', 'reorderColumns'),
   alias(
     'getPaginationRowModel',
@@ -51,6 +51,8 @@ export const FOREIGN_NAMES: readonly ForeignName[] = [
   alias('gridOptions', 'pass config and features to createTable()', 'createTable'),
   alias('AgGridAngular', 'use createTable() with your own markup', 'createTable'),
   alias('rowSelection', 'add withSelection()', 'withSelection'),
+  alias('enableRowSelection', 'use selectable() in the withSelection() schema', 'selectable'),
+  alias('getRowCanExpand', 'use expandable() in the tree or expansion schema', 'expandable'),
   alias('rowGroup', 'add withGrouping()', 'withGrouping'),
   alias('treeData', 'add withTree()', 'withTree'),
   alias('masterDetail', 'add withExpansion()', 'withExpansion'),
