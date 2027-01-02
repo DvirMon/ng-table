@@ -8,12 +8,12 @@ symbols:
   [
     createColumns,
     columnSchema,
-    visible,
-    visibleAsync,
+    hidden,
+    hiddenAsync,
     metadata,
     createColumnMetaKey,
     readColumnMeta,
-    toggleColumnVisibility,
+    toggleColumnHidden,
     reorderColumns,
     setColumns,
   ]
@@ -34,20 +34,21 @@ createColumns(
   data,
   (col) => [col('name', { label: 'Name', accessor: (row) => row.first + ' ' + row.last })],
   (path) => {
-    visible(path.name, { when: () => true });
+    hidden(path.name, { when: () => false });
   },
 );
 ```
 
-`col.from(declaration, { id?, label?, visible?, accessor? })` copies a
+`col.from(declaration, { id?, label?, hidden?, accessor? })` copies a
 column. `columnSchema<Row>(fn)` makes a reusable schema you can pass as the
 third argument.
 
 ## Rules
 
-- `visible(path.x, { when: (ctx) => boolean })`. Several rules: all must pass.
-- `visibleAsync(path.x, { params, factory, onSuccess, onError })`. Backed by
-  a resource.
+- `hidden(path.x, { when: (ctx) => boolean })`. `true` hides the column.
+  Several rules: any one hides it.
+- `hiddenAsync(path.x, { params, factory, onSuccess, onError })`. Backed by
+  a resource. `onSuccess` and `onError` return `true` to hide.
 - `metadata(path.x, key, value | (ctx) => value)`. One per column and key.
 
 `ctx` has `columns()` and `stateOf(path.y)`.
@@ -61,15 +62,17 @@ readColumnMeta(column, ALIGN); // value or undefined
 
 ## Column writes (`table.columns.update`)
 
-| Updater                      | Effect                                                     |
-| ---------------------------- | ---------------------------------------------------------- |
-| `toggleColumnVisibility(id)` | Flip `visible`.                                            |
-| `reorderColumns(ids)`        | New order.                                                 |
-| `setColumns(defs)`           | Replace the list: `{ id, label?, visible?, accessor? }[]`. |
+| Updater                  | Effect                                                    |
+| ------------------------ | --------------------------------------------------------- |
+| `toggleColumnHidden(id)` | Flip `hidden`.                                            |
+| `reorderColumns(ids)`    | New order.                                                |
+| `setColumns(defs)`       | Replace the list: `{ id, label?, hidden?, accessor? }[]`. |
 
 Draw headers and cells from `renderColumns()` so changes show up.
 
 ## Limits
 
-- A `visible` rule wins over `toggleColumnVisibility` for that column.
+- A `hidden` rule decides alone for its column. `toggleColumnHidden` and the
+  `hidden` option have no effect there.
+- These rules hide columns. To hide rows, see [row-schema.md](row-schema.md).
 - `row.cells[id]` holds raw values, typed `unknown`. Format in the template.

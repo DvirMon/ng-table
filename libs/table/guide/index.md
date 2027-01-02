@@ -26,6 +26,7 @@ through directives.
 | [row-edit.md](row-edit.md)               | How do I edit a row with Save and Cancel?                                 |
 | [optimistic.md](optimistic.md)           | How do I update the UI first and roll back on failure?                    |
 | [column-schema.md](column-schema.md)     | How do I hide, reorder and annotate columns?                              |
+| [row-schema.md](row-schema.md)           | How do I hide or mark rows?                                               |
 | [computed-state.md](computed-state.md)   | How do I add derived values to the table?                                 |
 | [custom-feature.md](custom-feature.md)   | How do I write my own feature?                                            |
 | [mistakes.md](mistakes.md)               | What goes wrong, what conflicts, and how does it map from TanStack Table? |

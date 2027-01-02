@@ -70,3 +70,5 @@ value `row.groupKey?.value`.
   `table.tree.expand(table.groupIds())`.
 - Without `withTree()`, groups are always open.
 - Data rows still contain the grouped column. Hide it yourself if needed.
+- Rows marked by a `hidden` row rule stay in their group and in aggregates.
+  Group rows skip row rules.

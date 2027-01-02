@@ -92,7 +92,7 @@
       "kind": "interface",
       "area": "core",
       "importPath": "@ngp/table",
-      "signature": "export interface ColumnDecl<TRow, K extends string, V> {\n    readonly [COLUMN_DECL]: true;\n    readonly id: K;\n    readonly label?: string;\n    readonly visible?: boolean;\n    readonly accessor?: (row: TRow) => V;\n}",
+      "signature": "export interface ColumnDecl<TRow, K extends string, V> {\n    readonly [COLUMN_DECL]: true;\n    readonly id: K;\n    readonly label?: string;\n    readonly hidden?: boolean;\n    readonly accessor?: (row: TRow) => V;\n}",
       "summary": "A single column declaration minted by `createColumns()`'s `col()` builder. Not hand-built —\nthe brand member has no runtime counterpart.",
       "members": [
         {
@@ -108,7 +108,7 @@
           "doc": ""
         },
         {
-          "name": "visible",
+          "name": "hidden",
           "type": "boolean",
           "optional": true,
           "doc": ""
@@ -126,7 +126,7 @@
       "kind": "interface",
       "area": "core",
       "importPath": "@ngp/table",
-      "signature": "export interface ColumnDef<TRow = unknown, TId extends string = string> {\n    id: TId;\n    accessor: (row: TRow) => unknown;\n    visible: boolean;\n    order: number;\n    label: string;\n    meta?: ReadonlyMap<ColumnMetaKey<unknown>, unknown>;\n}",
+      "signature": "export interface ColumnDef<TRow = unknown, TId extends string = string> {\n    id: TId;\n    accessor: (row: TRow) => unknown;\n    hidden: boolean;\n    order: number;\n    label: string;\n    meta?: ReadonlyMap<ColumnMetaKey<unknown>, unknown>;\n}",
       "summary": "",
       "members": [
         {
@@ -142,7 +142,7 @@
           "doc": ""
         },
         {
-          "name": "visible",
+          "name": "hidden",
           "type": "boolean",
           "optional": false,
           "doc": ""
@@ -173,7 +173,7 @@
       "area": "core",
       "importPath": "@ngp/table",
       "signature": "export type ColumnDefInput<TRow = unknown, TId extends string = string> = Pick<ColumnDef<TRow, TId>, 'id'> & Partial<Omit<ColumnDef<TRow, TId>, 'id'>>;",
-      "summary": "Sparse column shape that `resolveColumnDefs` resolves to a full `ColumnDef`. Only `id` is\nrequired — `accessor`, `visible`, `order` and `label` default to `(row) => row[id]`, `true`,\nthe array index, and `id`.",
+      "summary": "Sparse column shape that `resolveColumnDefs` resolves to a full `ColumnDef`. Only `id` is\nrequired — `accessor`, `hidden`, `order` and `label` default to `(row) => row[id]`, `false`,\nthe array index, and `id`.",
       "members": [
         {
           "name": "id",
@@ -182,14 +182,20 @@
           "doc": ""
         },
         {
-          "name": "accessor",
-          "type": "(row: TRow) => unknown",
+          "name": "hidden",
+          "type": "boolean",
           "optional": true,
           "doc": ""
         },
         {
-          "name": "visible",
-          "type": "boolean",
+          "name": "meta",
+          "type": "ReadonlyMap<ColumnMetaKey<unknown>, unknown>",
+          "optional": true,
+          "doc": "Consumer-registered side-channel data, keyed by `ColumnMetaKey<T>` identity; never read\nby the engine. Read via `readColumnMeta()`, written via `metadata()`."
+        },
+        {
+          "name": "accessor",
+          "type": "(row: TRow) => unknown",
           "optional": true,
           "doc": ""
         },
@@ -204,12 +210,6 @@
           "type": "string",
           "optional": true,
           "doc": ""
-        },
-        {
-          "name": "meta",
-          "type": "ReadonlyMap<ColumnMetaKey<unknown>, unknown>",
-          "optional": true,
-          "doc": "Consumer-registered side-channel data, keyed by `ColumnMetaKey<T>` identity; never read\nby the engine. Read via `readColumnMeta()`, written via `metadata()`."
         }
       ]
     },
@@ -272,7 +272,7 @@
       "kind": "interface",
       "area": "column",
       "importPath": "@ngp/table",
-      "signature": "export interface ColumnRuleContext<TRow> {\n    readonly columns: () => ColumnDef<TRow>[];\n    stateOf<K extends string>(handle: ColumnHandle<TRow, K, unknown>): Pick<ColumnDef<TRow>, 'visible' | 'label' | 'meta'>;\n}",
+      "signature": "export interface ColumnRuleContext<TRow> {\n    readonly columns: () => ColumnDef<TRow>[];\n    stateOf<K extends string>(handle: ColumnHandle<TRow, K, unknown>): Pick<ColumnDef<TRow>, 'hidden' | 'label' | 'meta'>;\n}",
       "summary": "Read-only reactive context handed to a rule's `when`/`params` callback.",
       "members": [
         {
@@ -283,7 +283,7 @@
         },
         {
           "name": "stateOf",
-          "type": "<K extends string>(handle: ColumnHandle<TRow, K, unknown>): Pick<ColumnDef<TRow>, 'visible' | 'label' | 'meta'>",
+          "type": "<K extends string>(handle: ColumnHandle<TRow, K, unknown>): Pick<ColumnDef<TRow>, 'hidden' | 'label' | 'meta'>",
           "optional": false,
           "doc": "Another column's current declared state, named by handle instead of a string-keyed lookup."
         }
@@ -406,7 +406,7 @@
           "doc": ""
         },
         {
-          "name": "visible",
+          "name": "hidden",
           "type": "boolean",
           "optional": true,
           "doc": ""
@@ -1113,7 +1113,7 @@
           "name": "ariaRowCount",
           "type": "Signal<number>",
           "optional": false,
-          "doc": "The total row count bound to `aria-rowcount`."
+          "doc": "The row count bound to `aria-rowcount`: `totalRowCount` minus the rendered rows a row rule\nhides. A `totalRowCount` a feature overrode (it no longer equals `rows().length`) is a count\nof something else, such as a server total, so it is left as is. A hidden child under a\ncollapsed parent is not rendered and not subtracted."
         },
         {
           "name": "ariaColCount",
@@ -1203,7 +1203,7 @@
       "importPath": "@ngp/table",
       "signature": "class NgpTablePanelToggleDirective",
       "summary": "Opens and closes its row's detail panel through `table.expansion.toggle()`.",
-      "remarks": "The type is always `button`. Sets `aria-expanded` and `data-expanded` from the table's\nexpansion state, so the button follows a row opened by any other path. Note: throws in dev\nmode unless the table composes `withExpansion()`.",
+      "remarks": "The type is always `button`. Sets `aria-expanded` and `data-expanded` from the table's\nexpansion state, so the button follows a row opened by any other path. On a row the\n`expandable` rule rejects it is `disabled`, writes `data-expandable=\"false\"` and does nothing\non click. Note: throws in dev mode unless the table composes `withExpansion()`.",
       "examples": [
         {
           "lang": "html",
@@ -1222,7 +1222,7 @@
       "area": "directive",
       "importPath": "@ngp/table",
       "signature": "class NgpTableRowDirective<TRow = unknown>",
-      "summary": "Marks a `<tr>` or `<div>` as a table row and binds its kind, depth and `aria-rowindex`.",
+      "summary": "Marks a `<tr>` or `<div>` as a table row and binds its kind, depth, `aria-rowindex`,\n`data-hidden` and the `data-<attr>` of every row rule key that opted in to an `attr`.",
       "remarks": "Sets `role=\"row\"` on either host tag. Under a treegrid the row is also a focus target and\ncarries the roving `tabindex`; group rows are not. Registers its element with\n`ngpTableRowMove` when the host table has one.",
       "examples": [
         {
@@ -1437,7 +1437,7 @@
       "kind": "interface",
       "area": "core",
       "importPath": "@ngp/table",
-      "signature": "export interface Presentation {\n    readonly label?: string;\n    readonly visible?: boolean;\n}",
+      "signature": "export interface Presentation {\n    readonly label?: string;\n    readonly hidden?: boolean;\n}",
       "summary": "Presentation-only column options — no id, no value source.",
       "members": [
         {
@@ -1447,7 +1447,7 @@
           "doc": ""
         },
         {
-          "name": "visible",
+          "name": "hidden",
           "type": "boolean",
           "optional": true,
           "doc": ""
@@ -1467,8 +1467,8 @@
       "kind": "interface",
       "area": "engine",
       "importPath": "@ngp/table",
-      "signature": "export interface RenderNode<TRow> extends Omit<RenderRow<TRow>, 'depth' | 'index' | 'isExpanded' | 'sourceIndex' | 'parentId' | 'cells' | 'hasChildren' | 'isContextRow'> {\n    readonly hasChildren?: boolean;\n    readonly children: readonly RenderNode<TRow>[];\n}",
-      "summary": "Engine-internal render IR, never exported from `index.ts`. A node states structure, never\n position: `depth`, `parentId`, `index`, `sourceIndex` and `cells` are stamped later. Other\n fields are shared with `RenderRow` by construction.",
+      "signature": "export interface RenderNode<TRow> extends Omit<RenderRow<TRow>, 'depth' | 'index' | 'isExpanded' | 'sourceIndex' | 'parentId' | 'cells' | 'hasChildren' | 'isContextRow' | 'hidden' | 'meta'> {\n    readonly hasChildren?: boolean;\n    readonly children: readonly RenderNode<TRow>[];\n}",
+      "summary": "Engine-internal render IR, never exported from `index.ts`. A node states structure, never\n position: `depth`, `parentId`, `index`, `sourceIndex`, `cells` and the row rule state\n (`hidden`, `meta`) are stamped later. Other\n fields are shared with `RenderRow` by construction.",
       "members": [
         {
           "name": "hasChildren",
@@ -1519,7 +1519,7 @@
       "kind": "interface",
       "area": "core",
       "importPath": "@ngp/table",
-      "signature": "export interface RenderRow<TRow> {\n    readonly id: RowId;\n    readonly depth: number;\n    readonly kind: RowKind;\n    readonly data: TRow | null;\n    readonly index: number;\n    readonly groupKey?: {\n        columnId: string;\n        value: unknown;\n        label: string;\n    };\n    readonly aggregates?: Record<string, unknown>;\n    readonly isExpanded?: boolean;\n    readonly hasChildren?: boolean;\n    readonly sourceIndex?: number;\n    readonly parentId?: RowId;\n    readonly isContextRow?: boolean;\n    readonly cells: Readonly<Record<string, unknown>>;\n}",
+      "signature": "export interface RenderRow<TRow> {\n    readonly id: RowId;\n    readonly depth: number;\n    readonly kind: RowKind;\n    readonly data: TRow | null;\n    readonly index: number;\n    readonly groupKey?: {\n        columnId: string;\n        value: unknown;\n        label: string;\n    };\n    readonly aggregates?: Record<string, unknown>;\n    readonly isExpanded?: boolean;\n    readonly hasChildren?: boolean;\n    readonly sourceIndex?: number;\n    readonly parentId?: RowId;\n    readonly isContextRow?: boolean;\n    readonly cells: Readonly<Record<string, unknown>>;\n    readonly hidden: Signal<boolean>;\n    readonly meta: <T>(key: RowMetaKey<T>) => Signal<T | undefined>;\n}",
       "summary": "",
       "members": [
         {
@@ -1599,6 +1599,18 @@
           "type": "Readonly<Record<string, unknown>>",
           "optional": false,
           "doc": "The resolved value per column, keyed by declared column id. Values are raw and ignore\ncolumn visibility/order — format with a pipe."
+        },
+        {
+          "name": "hidden",
+          "type": "Signal<boolean>",
+          "optional": false,
+          "doc": "Whether a row rule marks this row hidden. The row stays in `renderRows()`; skip it in\nthe template. `false` when no rule writes it, and on synthesized rows."
+        },
+        {
+          "name": "meta",
+          "type": "<T>(key: RowMetaKey<T>) => Signal<T | undefined>",
+          "optional": false,
+          "doc": "Reads a row rule key's value for this row. An unwritten key reads its reducer's empty\nvalue, or `undefined`; synthesized rows always read that default."
         }
       ]
     },
@@ -1682,12 +1694,97 @@
       "summary": "Discriminates a `RenderRow` as sourced from `TRow` data (`'row'`) or synthesized by a\nfeature, e.g. `withGrouping()`'s group header (`'group'`)."
     },
     {
+      "name": "RowMetaKey",
+      "kind": "interface",
+      "area": "engine",
+      "importPath": "@ngp/table",
+      "signature": "export interface RowMetaKey<T> {\n    readonly kind: 'row-meta-key';\n    readonly reducer?: RowMetaReducer<T>;\n    readonly attr?: string;\n    readonly _type?: T;\n}",
+      "summary": "Unique typed key for per-row rule state, read as `row.meta(KEY)()`. Object identity is the\nkey: create it once, at module level, and share it.",
+      "members": [
+        {
+          "name": "kind",
+          "type": "'row-meta-key'",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "reducer",
+          "type": "RowMetaReducer<T>",
+          "optional": true,
+          "doc": "Merge policy for several writers. Absent: the key takes one writer."
+        },
+        {
+          "name": "attr",
+          "type": "string",
+          "optional": true,
+          "doc": "The `data-*` suffix the row directive writes, when the key opted in."
+        },
+        {
+          "name": "_type",
+          "type": "T",
+          "optional": true,
+          "doc": ""
+        }
+      ],
+      "related": ["withRowSchema"]
+    },
+    {
+      "name": "RowMetaKeyOptions",
+      "kind": "type",
+      "area": "engine",
+      "importPath": "@ngp/table",
+      "signature": "export type RowMetaKeyOptions<T> = [\n    T\n] extends [\n    RowMetaAttrValue\n] ? {\n    readonly attr?: string;\n} : {\n    readonly attr?: never;\n};",
+      "summary": "`attr` is allowed only for string, number or boolean values.",
+      "members": [
+        {
+          "name": "attr",
+          "type": "string",
+          "optional": true,
+          "doc": ""
+        }
+      ],
+      "related": ["withRowSchema"]
+    },
+    {
+      "name": "RowMetaReducer",
+      "kind": "interface",
+      "area": "engine",
+      "importPath": "@ngp/table",
+      "signature": "export interface RowMetaReducer<T> {\n    readonly empty?: T;\n    combine(a: T, b: T): T;\n}",
+      "summary": "How a key merges the values of several writers. Must be commutative, so\nfeature order never changes the result.",
+      "members": [
+        {
+          "name": "empty",
+          "type": "T",
+          "optional": true,
+          "doc": "The value an unwritten key reads. Absent: an unwritten key reads `undefined`."
+        },
+        {
+          "name": "combine",
+          "type": "(a: T, b: T): T",
+          "optional": false,
+          "doc": ""
+        }
+      ],
+      "related": ["withRowSchema"]
+    },
+    {
       "name": "RowOf",
       "kind": "type",
       "area": "engine",
       "importPath": "@ngp/table",
       "signature": "export type RowOf<S> = S extends {\n    rows: Signal<readonly (infer R)[]>;\n} ? R : never;",
       "summary": ""
+    },
+    {
+      "name": "RowPath",
+      "kind": "interface",
+      "area": "engine",
+      "importPath": "@ngp/table",
+      "signature": "export interface RowPath<TRow> {\n    readonly [ROW_PATH]: true;\n    readonly [PATH_RECORDER]: PathRecorder<TRow, RowRuleEntry<TRow>>;\n}",
+      "summary": "The whole row, as a path. Handed only to a feature's `schema` callback; it has no child\nfield paths, so a hand-made object cannot stand in for it.",
+      "members": [],
+      "related": ["withRowSchema"]
     },
     {
       "name": "RowRestorePoint",
@@ -1717,6 +1814,32 @@
         }
       ],
       "related": ["withOptimistic"]
+    },
+    {
+      "name": "RowRuleContext",
+      "kind": "interface",
+      "area": "engine",
+      "importPath": "@ngp/table",
+      "signature": "export interface RowRuleContext<TRow> {\n    readonly value: () => TRow;\n}",
+      "summary": "What a row rule receives.",
+      "members": [
+        {
+          "name": "value",
+          "type": "() => TRow",
+          "optional": false,
+          "doc": "The row's current data."
+        }
+      ],
+      "related": ["withRowSchema"]
+    },
+    {
+      "name": "RowSchemaFn",
+      "kind": "type",
+      "area": "engine",
+      "importPath": "@ngp/table",
+      "signature": "export type RowSchemaFn<TRow> = (path: RowPath<TRow>) => void;",
+      "summary": "A feature's `schema` callback: declares row rules by calling `hidden`/`metadata` on `path`.",
+      "related": ["withRowSchema"]
     },
     {
       "name": "RowSnapshot",
@@ -1832,7 +1955,7 @@
           "name": "isSelectable",
           "type": "(id: RowId): boolean",
           "optional": false,
-          "doc": "The row-selectability gate, read-side — `enableRowSelection` for one id, permissive for\n an unresolvable id. Lets a caller pre-filter its own denominator (e.g. before\n `selectionStateOf()`) against the same predicate `select()` enforces, instead of\n duplicating `enableRowSelection`'s logic at the call site."
+          "doc": "The row-selectability gate, read-side — the `selectable` rules for one id, permissive for\n an unresolvable id. Lets a caller pre-filter its own denominator (e.g. before\n `selectionStateOf()`) against the same gate `select()` enforces, instead of\n duplicating the rules at the call site."
         }
       ],
       "related": ["withSelection"]
@@ -2093,7 +2216,7 @@
       "kind": "interface",
       "area": "engine",
       "importPath": "@ngp/table",
-      "signature": "export interface TableFeatureSpec<TRow, Members extends object = {}> {\n    members?: Members;\n    stages?: readonly StageRule<RowTransform<TRow>>[];\n    renderStages?: readonly StageRule<RenderNodeTransform<TRow>>[];\n    expandedRows?: Signal<ReadonlySet<RowId>>;\n    contextRows?: Signal<ReadonlySet<RowId>>;\n    parentLink?: ParentLink<TRow>;\n    columnRules?: ColumnRuleRegistry<TRow>;\n    setup?: () => void;\n    onDestroy?: () => void;\n    onRowsRemoved?: (ids: readonly RowId[]) => void;\n}",
+      "signature": "export interface TableFeatureSpec<TRow, Members extends object = {}> {\n    members?: Members;\n    stages?: readonly StageRule<RowTransform<TRow>>[];\n    renderStages?: readonly StageRule<RenderNodeTransform<TRow>>[];\n    expandedRows?: Signal<ReadonlySet<RowId>>;\n    contextRows?: Signal<ReadonlySet<RowId>>;\n    parentLink?: ParentLink<TRow>;\n    columnRules?: ColumnRuleRegistry<TRow>;\n    rowRules?: readonly RowRuleEntry<TRow>[];\n    setup?: () => void;\n    onDestroy?: () => void;\n    onRowsRemoved?: (ids: readonly RowId[]) => void;\n}",
       "summary": "What a feature contributes — features declare rather than mutate the store; this return\ntype is the whole contract.",
       "members": [
         {
@@ -2137,6 +2260,12 @@
           "type": "ColumnRuleRegistry<TRow>",
           "optional": true,
           "doc": "Rule entries this feature contributes to the `columns` fold. Additive only — not claimed\nvia `SlotRegistry`, so two features touching the same column both apply."
+        },
+        {
+          "name": "rowRules",
+          "type": "readonly RowRuleEntry<TRow>[]",
+          "optional": true,
+          "doc": "Per-row rules, each writing one key. Accumulates across features: writers of a key with\na reducer merge through it; a key without one takes a single writer, and a second throws\nat construction."
         },
         {
           "name": "setup",
@@ -2185,7 +2314,7 @@
       "kind": "interface",
       "area": "core",
       "importPath": "@ngp/table",
-      "signature": "export interface TableStore<TRow, TValues extends ColumnValueMap = ColumnValueMap> {\n    readonly columns: WritableView<ColumnDef<TRow, ColumnIdIn<TValues>>[], ColumnsUpdater<TRow, ColumnIdIn<TValues>>>;\n    readonly rows: Signal<TRow[]>;\n    readonly renderRows: Signal<RenderRow<TRow>[]>;\n    readonly renderColumns: Signal<ColumnDef<TRow, ColumnIdIn<TValues>>[]>;\n    readonly trackBy: TrackByFn<TRow>;\n    readonly indexById: Signal<ReadonlyMap<RowId, number>>;\n    readonly totalRowCount: Signal<number>;\n    readonly value: WritableView<TRow[], RowUpdater<TRow>>;\n    readonly focus: TableFocus<ColumnIdIn<TValues>>;\n    readonly __columnValues?: TValues;\n}",
+      "signature": "export interface TableStore<TRow, TValues extends ColumnValueMap = ColumnValueMap> {\n    readonly columns: WritableView<ColumnDef<TRow, ColumnIdIn<TValues>>[], ColumnsUpdater<TRow, ColumnIdIn<TValues>>>;\n    readonly rows: Signal<TRow[]>;\n    readonly renderRows: Signal<RenderRow<TRow>[]>;\n    readonly renderColumns: Signal<ColumnDef<TRow, ColumnIdIn<TValues>>[]>;\n    readonly trackBy: TrackByFn<TRow>;\n    readonly indexById: Signal<ReadonlyMap<RowId, number>>;\n    readonly totalRowCount: Signal<number>;\n    readonly rowAttrKeys: readonly RowMetaKey<unknown>[];\n    readonly rowStateOf: (id: RowId) => RowRuleFields;\n    readonly value: WritableView<TRow[], RowUpdater<TRow>>;\n    readonly focus: TableFocus<ColumnIdIn<TValues>>;\n    readonly __columnValues?: TValues;\n}",
       "summary": "Public surface of a store returned by `createTable()` — the contract consumers program\nagainst. Never references engine types, so swapping the internal implementation is not a\nbreaking change.",
       "members": [
         {
@@ -2229,6 +2358,18 @@
           "type": "Signal<number>",
           "optional": false,
           "doc": "Row count feeding `aria-rowcount` on `ngpTable`; distinct from `renderRows().length`\nunder virtualization/pagination. Equals `rows().length` until a virtualization feature\noverrides it."
+        },
+        {
+          "name": "rowAttrKeys",
+          "type": "readonly RowMetaKey<unknown>[]",
+          "optional": false,
+          "doc": "The row rule keys this table declared with an `attr`, each written as `data-<attr>` on\nits row. Read-only; complete once the table is constructed."
+        },
+        {
+          "name": "rowStateOf",
+          "type": "(id: RowId) => RowRuleFields",
+          "optional": false,
+          "doc": "A data row's rule state by id: `hidden()` and `meta(KEY)()`. Complete for every row in\n`value()`, including rows `renderRows()` leaves out under a collapsed parent. An id not in\n`value()` reads the rule defaults."
         },
         {
           "name": "value",
@@ -2305,9 +2446,15 @@
       "kind": "interface",
       "area": "feature",
       "importPath": "@ngp/table",
-      "signature": "export interface WithExpansionConfig {\n    initial?: readonly RowId[];\n    multi?: boolean | (() => boolean);\n}",
+      "signature": "export interface WithExpansionConfig<TRow = unknown> {\n    schema?: RowSchemaFn<TRow>;\n    initial?: readonly RowId[];\n    multi?: boolean | (() => boolean);\n}",
       "summary": "",
       "members": [
+        {
+          "name": "schema",
+          "type": "RowSchemaFn<TRow>",
+          "optional": true,
+          "doc": "Declares row rules for the panel: `expandable(p, { when })` limits which rows `expand()`\n with no ids opens, and which rows' toggle works. Explicit ids are not filtered."
+        },
         {
           "name": "initial",
           "type": "readonly RowId[]",
@@ -2402,15 +2549,9 @@
       "kind": "interface",
       "area": "feature",
       "importPath": "@ngp/table",
-      "signature": "export interface WithSelectionConfig<TRow> {\n    enableRowSelection?: boolean | ((row: TRow) => boolean);\n    enableMultiRowSelection?: boolean | ((row: TRow) => boolean);\n    initialSelection?: RowId[];\n}",
+      "signature": "export interface WithSelectionConfig<TRow> {\n    enableMultiRowSelection?: boolean | ((row: TRow) => boolean);\n    initialSelection?: RowId[];\n    schema?: RowSchemaFn<TRow>;\n}",
       "summary": "",
       "members": [
-        {
-          "name": "enableRowSelection",
-          "type": "boolean | ((row: TRow) => boolean)",
-          "optional": true,
-          "doc": "Whether a row may be selected at all. Default: `true`."
-        },
         {
           "name": "enableMultiRowSelection",
           "type": "boolean | ((row: TRow) => boolean)",
@@ -2422,6 +2563,12 @@
           "type": "RowId[]",
           "optional": true,
           "doc": ""
+        },
+        {
+          "name": "schema",
+          "type": "RowSchemaFn<TRow>",
+          "optional": true,
+          "doc": "Declares row rules for selection, such as `selectable(p, { when })`."
         }
       ],
       "related": ["withSelection"]
@@ -2459,14 +2606,14 @@
       "kind": "interface",
       "area": "feature",
       "importPath": "@ngp/table",
-      "signature": "export interface WithTreeConfig<TRow> {\n    isExpandable?: (row: TRow) => boolean;\n    initial?: readonly RowId[];\n    parentId?: (row: TRow) => RowId | null | undefined;\n    revealContextRow?: (row: TRow) => boolean;\n}",
+      "signature": "export interface WithTreeConfig<TRow> {\n    schema?: RowSchemaFn<TRow>;\n    initial?: readonly RowId[];\n    parentId?: (row: TRow) => RowId | null | undefined;\n    revealContextRow?: (row: TRow) => boolean;\n}",
       "summary": "",
       "members": [
         {
-          "name": "isExpandable",
-          "type": "(row: TRow) => boolean",
+          "name": "schema",
+          "type": "RowSchemaFn<TRow>",
           "optional": true,
-          "doc": "Renders the toggle independently of whether children are loaded — lazy children.\n Default: some other row's `parentId` resolves to this row."
+          "doc": "Declares row rules for the tree. `expandable(p, { when })` replaces the structural check\n (some other row's `parentId` resolves to this row), so a lazy row can render a toggle\n before its children load. No rule: the structure decides."
         },
         {
           "name": "initial",
@@ -2550,6 +2697,16 @@
         }
       ],
       "related": ["withGrouping"]
+    },
+    {
+      "name": "and",
+      "kind": "function",
+      "area": "engine",
+      "importPath": "@ngp/table",
+      "signature": "and(): RowMetaReducer<boolean>",
+      "summary": "True when every writer is true; reads `undefined` when unwritten.",
+      "params": [],
+      "related": ["withRowSchema"]
     },
     {
       "name": "anyOf",
@@ -2636,7 +2793,7 @@
       "examples": [
         {
           "lang": "ts",
-          "code": "const schema = columnSchema<Person, 'salary'>((path) => {\n  visible(path.salary, { when: () => showSalary() });\n});\nconst columns = createColumns(data, (col) => [col('name'), col('salary')], schema);"
+          "code": "const schema = columnSchema<Person, 'salary'>((path) => {\n  hidden(path.salary, { when: () => !showSalary() });\n});\nconst columns = createColumns(data, (col) => [col('name'), col('salary')], schema);"
         }
       ],
       "params": [
@@ -2760,6 +2917,36 @@
         }
       ],
       "related": ["withRowEdit"]
+    },
+    {
+      "name": "createRowMetaKey",
+      "kind": "function",
+      "area": "engine",
+      "importPath": "@ngp/table",
+      "signature": "createRowMetaKey<T>(opts?: RowMetaKeyOptions<T>): RowMetaKey<T>\ncreateRowMetaKey<T>(reducer: RowMetaReducer<T>, opts?: RowMetaKeyOptions<T>): RowMetaKey<T>",
+      "summary": "Creates a row rule key, read as `row.meta(KEY)()`. Object identity is the key: create it\nonce, at module level, and share it.",
+      "remarks": "Without a reducer the key takes one writer and reads `undefined` until written; a second\nwriter throws at table construction. With one, writers merge through it. `attr` opts in to\na `data-<attr>` attribute on the row; a name the library already writes is refused.",
+      "examples": [
+        {
+          "lang": "ts",
+          "code": "const BADGE = createRowMetaKey<string>({ attr: 'badge' });\nconst LOCKED = createRowMetaKey<boolean>(or(), { attr: 'locked' });"
+        }
+      ],
+      "params": [
+        {
+          "name": "reducer",
+          "type": "RowMetaReducer<T>",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "opts",
+          "type": "RowMetaKeyOptions<T>",
+          "optional": true,
+          "doc": ""
+        }
+      ],
+      "related": ["withRowSchema"]
     },
     {
       "name": "createTable",
@@ -2890,6 +3077,36 @@
         }
       ],
       "related": ["withFiltering"]
+    },
+    {
+      "name": "expandable",
+      "kind": "function",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "expandable<TRow>(path: RowPath<TRow>, options: {\n    when: (ctx: RowRuleContext<TRow>) => boolean;\n}): void",
+      "summary": "Declares which rows can expand, inside `withExpansion({ schema })` or `withTree({ schema })`.",
+      "remarks": "Several rules must all allow (AND). In `withTree`, a declared rule replaces the structural\n\"has children\" check, so a lazy row can show a toggle before its children load. A throwing\n`when` reports once and reads as if no rule were declared.",
+      "examples": [
+        {
+          "lang": "ts",
+          "code": "withExpansion({ schema: (p) => expandable(p, { when: ({ value }) => value().name !== '' }) })"
+        }
+      ],
+      "params": [
+        {
+          "name": "path",
+          "type": "RowPath<TRow>",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "options",
+          "type": "{\n    when: (ctx: RowRuleContext<TRow>) => boolean;\n}",
+          "optional": false,
+          "doc": ""
+        }
+      ],
+      "related": ["withExpansion", "withTree"]
     },
     {
       "name": "filter",
@@ -3112,6 +3329,51 @@
       "related": ["withFiltering"]
     },
     {
+      "name": "hidden",
+      "kind": "function",
+      "area": "column",
+      "importPath": "@ngp/table",
+      "signature": "hidden<TRow, K extends string>(path: ColumnHandle<TRow, K>, hidden: {\n    when: (ctx: ColumnRuleContext<TRow>) => boolean;\n}): void\nhidden<TRow>(path: RowPath<TRow>, hidden: {\n    when: (ctx: RowRuleContext<TRow>) => boolean;\n}): void",
+      "summary": "Reactive show/hide rule. A static hidden flag never goes through the schema\n— set `hidden` directly on the `columns` array literal instead.\n\nConvenience wrapper over `metadata()` writing to the internal `HIDDEN` key\n(`engine/columns.ts`). Multiple `hidden()` calls on the same column OR-combine\n(`HIDDEN` is exempted from `metadata()`'s single-writer rule).\n\nAlso takes a row path inside `withRowSchema()`, where it hides the rows `when` matches.\nA column handle never passes as a row path, nor the reverse.",
+      "params": [
+        {
+          "name": "path",
+          "type": "ColumnHandle<TRow, K>",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "hidden",
+          "type": "{\n    when: (ctx: ColumnRuleContext<TRow>) => boolean;\n}",
+          "optional": false,
+          "doc": ""
+        }
+      ],
+      "related": ["withRowSchema"]
+    },
+    {
+      "name": "hiddenAsync",
+      "kind": "function",
+      "area": "column",
+      "importPath": "@ngp/table",
+      "signature": "hiddenAsync<TRow, K extends string, TParams, TResult>(path: ColumnHandle<TRow, K>, opts: HiddenAsyncOpts<TRow, TParams, TResult>): void",
+      "summary": "Convenience wrapper over `metadataAsync()` writing to `HIDDEN` — the resource-backed\ncounterpart to `hidden()` above.",
+      "params": [
+        {
+          "name": "path",
+          "type": "ColumnHandle<TRow, K>",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "opts",
+          "type": "HiddenAsyncOpts<TRow, TParams, TResult>",
+          "optional": false,
+          "doc": ""
+        }
+      ]
+    },
+    {
       "name": "inDateRange",
       "kind": "function",
       "area": "rule",
@@ -3281,6 +3543,16 @@
       "related": ["withFiltering"]
     },
     {
+      "name": "list",
+      "kind": "function",
+      "area": "engine",
+      "importPath": "@ngp/table",
+      "signature": "list<T>(): RowMetaReducer<readonly T[]>",
+      "summary": "Every writer's items in one list; reads `[]` when unwritten. Item order follows feature\norder, so read it as a set.",
+      "params": [],
+      "related": ["withRowSchema"]
+    },
+    {
       "name": "mapNodes",
       "kind": "function",
       "area": "engine",
@@ -3304,13 +3576,23 @@
       ]
     },
     {
+      "name": "max",
+      "kind": "function",
+      "area": "engine",
+      "importPath": "@ngp/table",
+      "signature": "max(): RowMetaReducer<number>",
+      "summary": "The largest written value; reads `undefined` when unwritten.",
+      "params": [],
+      "related": ["withRowSchema"]
+    },
+    {
       "name": "metadata",
       "kind": "function",
       "area": "column",
       "importPath": "@ngp/table",
-      "signature": "metadata<TRow, K extends string, T>(path: ColumnHandle<TRow, K>, key: ColumnMetaKey<T>, logic: NoInfer<T> | ((ctx: ColumnRuleContext<TRow>) => NoInfer<T>)): void",
-      "summary": "Registers a metadata value for one column under `key`, called inside a\n`columnSchema()` body alongside `visible()`/`visibleAsync()`.",
-      "remarks": "`logic` is a plain value or a closure over `ColumnRuleContext<TRow>` —\nboth resolve the same way, at wiring time. A second call for the same\n`(column, key)` pair throws (single-writer, no reducer/combine story).",
+      "signature": "metadata<TRow, K extends string, T>(path: ColumnHandle<TRow, K>, key: ColumnMetaKey<T>, logic: NoInfer<T> | ((ctx: ColumnRuleContext<TRow>) => NoInfer<T>)): void\nmetadata<TRow, T>(path: RowPath<TRow>, key: RowMetaKey<T>, logic: NoInfer<T> | ((ctx: RowRuleContext<TRow>) => NoInfer<T>)): void",
+      "summary": "Registers a metadata value for one column under `key`, called inside a\n`columnSchema()` body alongside `hidden()`/`hiddenAsync()`.",
+      "remarks": "`logic` is a plain value or a closure over `ColumnRuleContext<TRow>` —\nboth resolve the same way, at wiring time. A second call for the same\n`(column, key)` pair throws (single-writer, no reducer/combine story).\n\nAlso takes a row path and a `createRowMetaKey()` key inside `withRowSchema()`; the value\nreads back as `row.meta(key)()`.",
       "params": [
         {
           "name": "path",
@@ -3330,7 +3612,28 @@
           "optional": false,
           "doc": ""
         }
-      ]
+      ],
+      "related": ["withRowSchema"]
+    },
+    {
+      "name": "min",
+      "kind": "function",
+      "area": "engine",
+      "importPath": "@ngp/table",
+      "signature": "min(): RowMetaReducer<number>",
+      "summary": "The smallest written value; reads `undefined` when unwritten.",
+      "params": [],
+      "related": ["withRowSchema"]
+    },
+    {
+      "name": "or",
+      "kind": "function",
+      "area": "engine",
+      "importPath": "@ngp/table",
+      "signature": "or(): RowMetaReducer<boolean>",
+      "summary": "True when any writer is true; reads `false` when unwritten.",
+      "params": [],
+      "related": ["withRowSchema"]
     },
     {
       "name": "patchEdit",
@@ -3609,7 +3912,7 @@
       "area": "feature",
       "importPath": "@ngp/table",
       "signature": "selectAllIds<TRow>(table: SelectAllIdsInput<TRow>, opts?: {\n    includeHidden?: boolean;\n}): RowId[]",
-      "summary": "Ids for every currently-visible/matching row (default), or every row when `includeHidden` is\nset. Reads only core `TableStore` members. Pass the result straight to `select()`/`deselect()`.",
+      "summary": "Ids for every currently-visible/matching row (default), or every row when `includeHidden` is\nset. Default leaves out filtered-out rows and rows a `hidden` rule marks; `includeHidden`\nreturns both. Reads only core `TableStore` members. Pass the result straight to\n`select()`/`deselect()`.",
       "params": [
         {
           "name": "table",
@@ -3621,6 +3924,35 @@
           "name": "opts",
           "type": "{\n    includeHidden?: boolean;\n}",
           "optional": true,
+          "doc": ""
+        }
+      ],
+      "related": ["withSelection"]
+    },
+    {
+      "name": "selectable",
+      "kind": "function",
+      "area": "rule",
+      "importPath": "@ngp/table",
+      "signature": "selectable<TRow>(path: RowPath<TRow>, opts: {\n    when: (ctx: RowRuleContext<TRow>) => boolean;\n}): void",
+      "summary": "Marks a row selectable only while `when` is true. Written inside `withSelection({ schema })`;\nseveral rules must all allow the row. `deselect` and `clearSelection` stay ungated.",
+      "examples": [
+        {
+          "lang": "ts",
+          "code": "withSelection({\n  schema: (p) => {\n    selectable(p, { when: ({ value }) => value().name !== 'admin' });\n  },\n})"
+        }
+      ],
+      "params": [
+        {
+          "name": "path",
+          "type": "RowPath<TRow>",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "opts",
+          "type": "{\n    when: (ctx: RowRuleContext<TRow>) => boolean;\n}",
+          "optional": false,
           "doc": ""
         }
       ],
@@ -3836,60 +4168,16 @@
       "related": ["withOptimistic"]
     },
     {
-      "name": "toggleColumnVisibility",
+      "name": "toggleColumnHidden",
       "kind": "function",
       "area": "mutation",
       "importPath": "@ngp/table",
-      "signature": "toggleColumnVisibility<TRow, TId extends string = string>(id: string): ColumnsUpdater<TRow, TId>",
-      "summary": "Flips one column's `visible` flag by id. Unknown id is a no-op.",
+      "signature": "toggleColumnHidden<TRow, TId extends string = string>(id: string): ColumnsUpdater<TRow, TId>",
+      "summary": "Flips one column's `hidden` flag by id. Unknown id is a no-op.",
       "params": [
         {
           "name": "id",
           "type": "string",
-          "optional": false,
-          "doc": ""
-        }
-      ]
-    },
-    {
-      "name": "visible",
-      "kind": "function",
-      "area": "column",
-      "importPath": "@ngp/table",
-      "signature": "visible<TRow, K extends string>(path: ColumnHandle<TRow, K>, visible: {\n    when: (ctx: ColumnRuleContext<TRow>) => boolean;\n}): void",
-      "summary": "Reactive show/hide rule. Static visibility never goes through the schema\n— set `visible` directly on the `columns` array literal instead.\n\nConvenience wrapper over `metadata()` writing to the internal `VISIBLE` key\n(`engine/columns.ts`). Multiple `visible()` calls on the same column AND-combine\n(`VISIBLE` is exempted from `metadata()`'s single-writer rule).",
-      "params": [
-        {
-          "name": "path",
-          "type": "ColumnHandle<TRow, K>",
-          "optional": false,
-          "doc": ""
-        },
-        {
-          "name": "visible",
-          "type": "{\n    when: (ctx: ColumnRuleContext<TRow>) => boolean;\n}",
-          "optional": false,
-          "doc": ""
-        }
-      ]
-    },
-    {
-      "name": "visibleAsync",
-      "kind": "function",
-      "area": "column",
-      "importPath": "@ngp/table",
-      "signature": "visibleAsync<TRow, K extends string, TParams, TResult>(path: ColumnHandle<TRow, K>, opts: VisibleAsyncOpts<TRow, TParams, TResult>): void",
-      "summary": "Convenience wrapper over `metadataAsync()` writing to `VISIBLE` — the resource-backed\ncounterpart to `visible()` above.",
-      "params": [
-        {
-          "name": "path",
-          "type": "ColumnHandle<TRow, K>",
-          "optional": false,
-          "doc": ""
-        },
-        {
-          "name": "opts",
-          "type": "VisibleAsyncOpts<TRow, TParams, TResult>",
           "optional": false,
           "doc": ""
         }
@@ -3923,7 +4211,7 @@
       "kind": "function",
       "area": "feature",
       "importPath": "@ngp/table",
-      "signature": "withExpansion<In extends ExpansionInput<In>, D extends DerivedDict>(derive: Feature<NoInfer<In> & ExpansionMembers, D>): Feature<In, ExpansionMembers & D>\nwithExpansion<In extends ExpansionInput<In>>(config?: WithExpansionConfig): Feature<In, ExpansionMembers>\nwithExpansion<In extends ExpansionInput<In>, D extends DerivedDict>(config: WithExpansionConfig | undefined, derive: Feature<NoInfer<In> & ExpansionMembers, D>): Feature<In, ExpansionMembers & D>",
+      "signature": "withExpansion<In extends ExpansionInput<In>, D extends DerivedDict>(derive: Feature<NoInfer<In> & ExpansionMembers, D>): Feature<In, ExpansionMembers & D>\nwithExpansion<In extends ExpansionInput<In>>(config?: WithExpansionConfig<RowOf<In>>): Feature<In, ExpansionMembers>\nwithExpansion<In extends ExpansionInput<In>, D extends DerivedDict>(config: WithExpansionConfig<RowOf<In>> | undefined, derive: Feature<NoInfer<In> & ExpansionMembers, D>): Feature<In, ExpansionMembers & D>",
       "summary": "Adds open/closed id tracking for a detail panel to `createTable()` — no row synthesis, no\nrender stage.",
       "remarks": "Composes with a tree/group feature without affecting which rows they reveal — opening a\npanel never changes `renderRows()`. Pass `multi: false` for accordion behavior.",
       "examples": [
@@ -3935,7 +4223,7 @@
       "params": [
         {
           "name": "config",
-          "type": "WithExpansionConfig | undefined",
+          "type": "WithExpansionConfig<RowOf<In>> | undefined",
           "optional": false,
           "doc": ""
         },
@@ -3952,7 +4240,8 @@
         "ExpansionWriteOptions",
         "NgpTablePanelDirective",
         "NgpTablePanelToggleDirective",
-        "WithExpansionConfig"
+        "WithExpansionConfig",
+        "expandable"
       ]
     },
     {
@@ -4132,6 +4421,45 @@
       ]
     },
     {
+      "name": "withRowSchema",
+      "kind": "function",
+      "area": "feature",
+      "importPath": "@ngp/table",
+      "signature": "withRowSchema<In extends Shape>(schema: RowSchemaFn<RowOf<In>>): Feature<In, {}>",
+      "summary": "Declares row rules for a table: `hidden(p, { when })` and `metadata(p, KEY, logic)`, where `p`\nis the whole-row path.",
+      "remarks": "The row type comes from the table (`RowOf<In>`), never from the call site. Several\n`withRowSchema()` features may share one table; their rules for the same key merge through\nthe key's reducer. Adds no store members.",
+      "examples": [
+        {
+          "lang": "ts",
+          "code": "withRowSchema((p) => {\n  hidden(p, { when: ({ value }) => value().name === '' });\n})"
+        }
+      ],
+      "params": [
+        {
+          "name": "schema",
+          "type": "RowSchemaFn<RowOf<In>>",
+          "optional": false,
+          "doc": ""
+        }
+      ],
+      "related": [
+        "RowMetaKey",
+        "RowMetaKeyOptions",
+        "RowMetaReducer",
+        "RowPath",
+        "RowRuleContext",
+        "RowSchemaFn",
+        "and",
+        "createRowMetaKey",
+        "hidden",
+        "list",
+        "max",
+        "metadata",
+        "min",
+        "or"
+      ]
+    },
+    {
       "name": "withSelection",
       "kind": "function",
       "area": "feature",
@@ -4163,7 +4491,8 @@
         "SelectionMembers",
         "SelectionWriteOptions",
         "WithSelectionConfig",
-        "selectAllIds"
+        "selectAllIds",
+        "selectable"
       ]
     },
     {
@@ -4241,7 +4570,8 @@
         "ParentLink",
         "TreeMembers",
         "TreeWriteOptions",
-        "WithTreeConfig"
+        "WithTreeConfig",
+        "expandable"
       ]
     },
     {

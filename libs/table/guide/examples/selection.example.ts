@@ -6,6 +6,7 @@ import {
   NgpTableCellDirective,
   NgpTableDirective,
   NgpTableRowDirective,
+  selectable,
   selectAllIds,
   withSelection,
 } from '@ngp/table';
@@ -41,7 +42,7 @@ interface User {
               <input
                 type="checkbox"
                 [checked]="isSelected"
-                [disabled]="row.data?.locked"
+                [disabled]="!table.isSelectable(row.id)"
                 [attr.aria-label]="'Select ' + row.data?.name"
                 (change)="table.toggle(row.id)"
               />
@@ -69,7 +70,11 @@ export class SelectionExample {
   protected readonly table = createTable(
     this.data,
     { trackBy: 'id', columns: this.columns },
-    withSelection({ enableRowSelection: (user) => !user.locked }),
+    withSelection({
+      schema: (p) => {
+        selectable(p, { when: ({ value }) => !value().locked });
+      },
+    }),
   );
 
   private readonly selectableIds = computed(() =>
