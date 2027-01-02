@@ -1,3 +1,4 @@
+
 Row editing is three shapes, not one feature. Pick the shape first, then add only what it needs.
 
 | Shape                                                 | Compose            | Use it when                                      |

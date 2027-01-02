@@ -1,3 +1,4 @@
+
 `withSorting()` adds sorting to a table. The sort state is an ordered array of rules. An earlier
 rule takes priority over a later one. Clicking a column cycles it through ascending, descending and
 unsorted.

@@ -1,3 +1,4 @@
+
 NGP Table separates what a table _knows_ from what it _shows_.
 
 ## Three layers
