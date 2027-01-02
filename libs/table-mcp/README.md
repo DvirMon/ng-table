@@ -42,6 +42,9 @@ claude mcp add --transport stdio --scope project ngs-table -- npx -y ngs-table-m
 }
 ```
 
+On native Windows, use `"command": "cmd"` with
+`"args": ["/c", "npx", "-y", "ngs-table-mcp"]`.
+
 ### Codex (`~/.codex/config.toml` or `.codex/config.toml`)
 
 ```toml

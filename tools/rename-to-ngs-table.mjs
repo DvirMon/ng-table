@@ -1,6 +1,8 @@
 // Renames the package (@ngp/table -> ngs-table) and the code prefix (ngp -> ngs).
 // For a branch that still has the `ngp` names. Usage: node tools/rename-to-ngs-table.mjs
 // Works on tracked files only and is safe to run again. Regenerate generated files afterwards.
+// Names on the short-lived `ng` prefix are not converted. Afterwards, search for `ngp`: a new
+// library name without "table" in it has to be added to RULES.
 
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';

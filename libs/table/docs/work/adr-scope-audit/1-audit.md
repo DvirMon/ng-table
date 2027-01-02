@@ -61,6 +61,9 @@ rather than misfiled.
 
 ## BORDERLINE — ADR-0009, table extracted to a standalone package
 
+> Written before 2027-01-02, when the prefix changed from `ngp` to `ngs`. The table no longer
+> shares a prefix with `ng-primitives`.
+
 - **What it constrains.** Two things at once. (a) The move itself — `src/ui/table/` →
   `libs/shared/table`, alias `@acme/table` — a completed one-time action whose paths are now
   stale: the lib is `libs/table` (`libs/table/project.json:2` still names the Nx project

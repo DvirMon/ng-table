@@ -276,9 +276,9 @@ the same hooks: `data-[row-kind=group]:font-semibold` (styling-tokens.md, still 
    [R2].
 7. `row-animation.md`: "border-collapse cannot be shipped". D5's host attribute makes it
    shippable [R9][R11].
-8. The `ngp` prefix is shared with ng-primitives' own `--ngp-*` variables and `ngp*`
-   selectors. There is no collision today (no `table` primitive, and no `--ngs-table` in
-   0.130.3) [S12][S31].
+8. Resolved on 2027-01-02: the prefix is now `ngs`. It was `ngp`, shared with ng-primitives'
+   own `--ngp-*` variables and `ngp*` selectors, though nothing collided (0.130.3 has no
+   `table` primitive) [S12][S31].
 
 ## Against
 
