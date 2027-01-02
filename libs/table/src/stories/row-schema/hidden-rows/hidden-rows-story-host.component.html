@@ -1,0 +1,79 @@
+<div class="story-host">
+  <p class="story-host__hint">
+    Two archived rows are hidden by the rule. Press "Expand all": it calls
+    <code>expand()</code> with no ids, and the feature itself leaves out the hidden rows and the
+    sealed ones — the readout names what stayed closed. <code>aria-rowcount</code> drops the hidden
+    rows while <code>totalRowCount()</code> keeps counting them, so paging and row counts are
+    unaffected. Open a panel, then press "Hide the first open row": the panel's row leaves the
+    screen and <code>aria-rowcount</code> falls, but the row stays open.
+  </p>
+
+  <div class="row-schema-story__toolbar">
+    <label>
+      <input type="checkbox" [checked]="revealHidden()" (change)="setReveal($event)" />
+      Show hidden rows (dimmed)
+    </label>
+    <button type="button" (click)="expandAll()">Expand all</button>
+    <button type="button" (click)="collapseAll()">Collapse all</button>
+    <button type="button" (click)="hideOpenRow()" [disabled]="openCount() === 0">
+      Hide the first open row
+    </button>
+    <button type="button" (click)="showAllManuallyHidden()">Unhide manually hidden</button>
+  </div>
+
+  <div class="row-schema-story__banner" role="status">
+    aria-rowcount {{ ariaRowCount() }} · totalRowCount() {{ totalRowCount() }} ·
+    {{ hiddenCount() }} hidden · {{ openCount() }} open
+    @if (closedRowNames().length > 0) {
+      · still closed: {{ closedRowNames().join(', ') }}
+    }
+  </div>
+
+  <table
+    [ngpTable]="table"
+    class="story-host__table row-schema-story__table"
+    [class.row-schema-story__table--reveal]="revealHidden()"
+  >
+    <thead>
+      <tr>
+        @for (column of table.renderColumns(); track column.id) {
+          <th class="story-host__cell">{{ column.label }}</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of table.renderRows(); track row.id) {
+        <tr [ngpTableRow]="row">
+          @for (column of table.renderColumns(); track column.id) {
+            <td class="story-host__cell">
+              @if (column.id === 'name') {
+                <button
+                  ngpTablePanelToggle
+                  class="row-schema-story__toggle"
+                  [attr.aria-label]="'Details of ' + row.data?.name"
+                >
+                  ▸
+                </button>
+              }
+              {{ row.cells[column.id] }}
+            </td>
+          }
+        </tr>
+        @if (table.expansion().has(row.id)) {
+          <tr>
+            <td class="story-host__cell" [attr.colspan]="table.renderColumns().length">
+              <div
+                [ngpTablePanel]="row.id"
+                class="row-schema-story__panel"
+                role="region"
+                [attr.aria-label]="'Details of ' + row.data?.name"
+              >
+                {{ row.data?.detail }}
+              </div>
+            </td>
+          </tr>
+        }
+      }
+    </tbody>
+  </table>
+</div>

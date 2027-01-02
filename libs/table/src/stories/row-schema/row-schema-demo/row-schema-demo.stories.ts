@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { RowSchemaDemoStoryHostComponent } from './row-schema-demo-story-host.component';
 
 const meta: Meta<RowSchemaDemoStoryHostComponent> = {
-  title: 'Table / Row Schema',
+  title: 'Table / Row Schema / Demo',
   component: RowSchemaDemoStoryHostComponent,
   parameters: { layout: 'padded' },
 };

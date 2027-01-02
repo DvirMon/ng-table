@@ -1,0 +1,60 @@
+<div class="story-host">
+  <p class="story-host__hint">
+    The same data and the same seed as the basic tree story, with one rule added:
+    <code>expandable(p, &#123; when &#125;)</code> inside
+    <code>withTree(&#123; schema &#125;)</code>, rejecting any parent still <em>Pending</em>. A
+    rejected parent renders as a leaf — the recipe hides its toggle, because the directive writes no
+    <code>data-expandable</code> — and "Expand all" walks past it. Untick the rule to get the plain
+    structural behaviour back on the same rows.
+  </p>
+
+  <div class="story-host__toolbar">
+    <label>
+      <input type="checkbox" [checked]="ruleOn()" (change)="toggleRule($event)" />
+      Pending parents cannot expand
+    </label>
+    <button type="button" (click)="expandAll()">Expand all</button>
+    <button type="button" (click)="collapseAll()">Collapse all</button>
+  </div>
+
+  <p class="story-host__counter" role="status">
+    State: <strong>{{ treeState() }}</strong> · {{ openCount() }} open
+    @if (blockedParentNames().length > 0) {
+      · the rule blocks: {{ blockedParentNames().join(', ') }}
+    }
+  </p>
+
+  <table [ngpTable]="table" class="story-host__table">
+    <thead>
+      <tr>
+        @for (column of table.renderColumns(); track column.id) {
+          <th class="story-host__cell">{{ column.label }}</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of table.renderRows(); track row.id) {
+        <tr [ngpTableRow]="row" ngpTableTreeRow>
+          @for (column of table.renderColumns(); track column.id) {
+            <td class="story-host__cell">
+              @if (column.id === 'name') {
+                <button ngpTableTreeToggle [attr.aria-label]="'Children of ' + row.data?.name">
+                  ▸
+                </button>
+              }
+              {{ row.cells[column.id] }}
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  <p class="story-host__hint">
+    The rule replaces the removed <code>isExpandable</code> config callback. It narrows the
+    structural check rather than overriding it: a row with no children stays a leaf whatever the
+    rule says, so a rejected parent and a true leaf are indistinguishable to the template — both
+    report <code>hasChildren === false</code>. The readout above therefore names the blocked parents
+    from the data's own <code>parentId</code> links, not from the render rows.
+  </p>
+</div>
