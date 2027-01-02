@@ -1,0 +1,26 @@
+<!-- page: /overview -->
+<ngpt-docs-shell [pageState]="pageState()">
+  <article ngptProse>
+    @if (pageState().eyebrow; as eyebrow) {
+    <span ngptCategoryBadge>{{ eyebrow }}</span>
+    }
+    <h1>{{ pageState().h1 }}</h1>
+
+    <p>
+      NG Signal Table is a headless data table for Angular. You bring the markup and the styles; the
+      table brings the state: sorting, filtering, grouping, selection, expansion and row editing,
+      all as signals.
+    </p>
+
+    <h2 id="how-the-docs-are-organized">How the docs are organized</h2>
+    <ul>
+      <li>
+        <strong>Getting Started</strong> — what the table is and how a first table fits together.
+      </li>
+      <li>
+        <strong>State Layer</strong> — <code ngptCodeChip>createTable()</code> and the
+        <code ngptCodeChip>with*()</code> features that add behavior to it.
+      </li>
+    </ul>
+  </article>
+</ngpt-docs-shell>

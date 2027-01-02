@@ -1,0 +1,384 @@
+<!-- page: /features/row-editing -->
+<ngpt-docs-shell [pageState]="pageState()">
+  <article ngptProse>
+    @if (pageState().eyebrow; as eyebrow) {
+    <span ngptCategoryBadge>{{ eyebrow }}</span>
+    }
+    <h1>{{ pageState().h1 }}</h1>
+
+    <p>
+      Row editing is three shapes, not one feature. Pick the shape first, then add only what it
+      needs.
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>Shape</th>
+          <th>Compose</th>
+          <th>Use it when</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Live table</strong>: every row is always editable</td>
+          <td>nothing</td>
+          <td>the default; start here</td>
+        </tr>
+        <tr>
+          <td><strong>Live table with rollback</strong>: saves can fail</td>
+          <td><code ngptCodeChip>withOptimistic()</code></td>
+          <td>an async save that must be undoable</td>
+        </tr>
+        <tr>
+          <td><strong>Gated table</strong>: rows show text until Edit opens them</td>
+          <td><code ngptCodeChip>withRowEdit()</code></td>
+          <td>a Cancel button, or a button-triggered edit mode</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      The table never builds or owns a form. You create the form with Angular Signal Forms and keep
+      its full API. The table tracks two things only: which rows are open, and what to restore when
+      a write has to be undone.
+    </p>
+
+    <h2 id="import">Import</h2>
+    <ngpt-code-block [code]="snippets.IMPORT" language="ts" />
+
+    <h2 id="usage">Usage</h2>
+    <p>
+      A live table needs no editing feature. One Signal Forms array form over the same signal the
+      table reads:
+    </p>
+    <ngpt-code-block [code]="snippets.LIVE_FORM" language="ts" />
+    <p>
+      <code ngptCodeChip>debounce()</code> is the commit boundary. Typing changes the input's
+      <code ngptCodeChip>controlValue</code>, not <code ngptCodeChip>data</code>, so the table does
+      not recompute and the row cannot move under the cursor. On blur the value reaches
+      <code ngptCodeChip>data</code>, the table recomputes, and the row moves to its new place.
+    </p>
+    <p>Bind each input to its row's field through <code ngptCodeChip>sourceIndex</code>:</p>
+    <ngpt-code-block [code]="snippets.BIND_INPUT" language="html" />
+    <aside ngptCallout kind="note">
+      <p>
+        Editing is tied to Signal Forms. Writing to <code ngptCodeChip>data</code> from an
+        <code ngptCodeChip>(input)</code> handler, or using <code ngptCodeChip>[(ngModel)]</code>,
+        gives rows that jump while the user types. The table has no fix for that.
+      </p>
+    </aside>
+
+    <h2 id="recipes">Recipes</h2>
+
+    <h3 id="live-table">Live table</h3>
+    <ngpt-demo-block demo="row-editing/live-table" />
+    <p>
+      The code above is the whole recipe. Per-cell <code ngptCodeChip>readonly</code> and
+      <code ngptCodeChip>disabled</code> come from your form schema (<code ngptCodeChip
+        >applyEach</code
+      >
+      with <code ngptCodeChip>disabled()</code> or <code ngptCodeChip>applyWhen</code>). No column
+      option exists for it.
+    </p>
+
+    <h3 id="live-with-rollback">Live with rollback</h3>
+    <p>
+      Compose <code ngptCodeChip>withOptimistic()</code>. The focused row is the row being edited,
+      so nothing opens or closes:
+    </p>
+    <ngpt-code-block [code]="snippets.LIVE_ROLLBACK" language="ts" />
+    <p>
+      <code ngptCodeChip>table.pending()</code> holds every row with a save in flight.
+      <code ngptCodeChip>table.editing()</code> is always empty on a live table, because nothing is
+      ever open.
+    </p>
+
+    <h3 id="gated-table">Gated table</h3>
+    <p>
+      Compose <code ngptCodeChip>withRowEdit()</code>. Rows render inputs only while they are open:
+    </p>
+    <ngpt-code-block [code]="snippets.GATED" language="ts" />
+    <p>
+      Opening a second row closes the first, keeping what blur already committed. Pass
+      <code ngptCodeChip>withRowEdit(&#123; multiple: true &#125;)</code> to allow several open
+      rows.
+    </p>
+
+    <h3 id="add-a-blank-row">Add a blank row</h3>
+    <ngpt-code-block [code]="snippets.BLANK_ROW" language="ts" />
+
+    <h3 id="save-pessimistic">Save, pessimistic</h3>
+    <p>The row stays open for the whole round trip:</p>
+    <ngpt-code-block [code]="snippets.SAVE_PESSIMISTIC" language="ts" />
+    <aside ngptCallout kind="warning">
+      <p>
+        Pessimistic save is not supported with <code ngptCodeChip>multiple: true</code>. Bulk edit
+        is optimistic-only.
+      </p>
+    </aside>
+
+    <h3 id="save-optimistic">Save, optimistic</h3>
+    <p>Close the row before the server answers:</p>
+    <ngpt-code-block [code]="snippets.SAVE_OPTIMISTIC" language="ts" />
+
+    <h3 id="delete-with-rollback">Delete with rollback</h3>
+    <p>
+      <code ngptCodeChip>removeEdit</code> captures the row and removes it in one call.
+      <code ngptCodeChip>revertEdit</code>
+      puts it back at its old index:
+    </p>
+    <ngpt-code-block [code]="snippets.DELETE_ROLLBACK" language="ts" />
+
+    <h3 id="server-push">Server push</h3>
+    <p>
+      The table cannot tell an outside write from any other <code ngptCodeChip>data</code> change,
+      so tell it. Re-capture the restore point at the write site:
+    </p>
+    <ngpt-code-block [code]="snippets.SERVER_PUSH" language="ts" />
+    <p>
+      Without a <code ngptCodeChip>captureEdit</code>, Cancel restores what
+      <code ngptCodeChip>beginEdit</code> captured.
+    </p>
+
+    <h2 id="api-reference">API Reference</h2>
+
+    <h3 id="config">Config</h3>
+    <ngpt-code-block [code]="snippets.CONFIG" language="ts" />
+    <p><code ngptCodeChip>withOptimistic()</code> takes no config.</p>
+    <aside ngptCallout kind="warning">
+      <p>
+        Composing <code ngptCodeChip>withOptimistic()</code> and
+        <code ngptCodeChip>withRowEdit()</code> together throws at construction, in either order.
+        Both provide the <code ngptCodeChip>editing</code> member, and only one feature may.
+      </p>
+    </aside>
+
+    <h3 id="members">Members</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Member</th>
+          <th>Provided by</th>
+          <th>Meaning</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code ngptCodeChip>editing</code></td>
+          <td><code ngptCodeChip>withOptimistic</code>, <code ngptCodeChip>withRowEdit</code></td>
+          <td>The one view every updater writes to. Reads the set of open rows</td>
+        </tr>
+        <tr>
+          <td><code ngptCodeChip>pending</code></td>
+          <td><code ngptCodeChip>withOptimistic</code>, <code ngptCodeChip>withRowEdit</code></td>
+          <td>Rows holding a restore point that are not open</td>
+        </tr>
+        <tr>
+          <td><code ngptCodeChip>pendingOps</code></td>
+          <td><code ngptCodeChip>withOptimistic</code>, <code ngptCodeChip>withRowEdit</code></td>
+          <td>
+            <code ngptCodeChip>pending</code>, paired with the operation:
+            <code ngptCodeChip>'create'</code>, <code ngptCodeChip>'update'</code> or
+            <code ngptCodeChip>'delete'</code>
+          </td>
+        </tr>
+        <tr>
+          <td><code ngptCodeChip>unconfirmed</code></td>
+          <td><code ngptCodeChip>withOptimistic</code>, <code ngptCodeChip>withRowEdit</code></td>
+          <td>Client ids the server never acknowledged</td>
+        </tr>
+        <tr>
+          <td><code ngptCodeChip>draft</code></td>
+          <td><code ngptCodeChip>withRowEdit</code></td>
+          <td>The per-row draft copy the gated commit boundary needs</td>
+        </tr>
+      </tbody>
+    </table>
+    <aside ngptCallout kind="warning">
+      <p>
+        <code ngptCodeChip>draft</code> may change. Its shape has no decision record yet, and an
+        accepted ADR would move it onto <code ngptCodeChip>table.editing</code>. Treat it as
+        unsettled.
+      </p>
+    </aside>
+
+    <h3 id="updaters">Updaters</h3>
+    <p>
+      Every write goes through <code ngptCodeChip>table.editing.update(updater)</code>. Updaters are
+      free, pure functions, so they tree-shake and can be tested without a table. Every updater is a
+      no-op on a miss and never throws.
+    </p>
+    <p><code ngptCodeChip>withOptimistic</code> updaters, available on both shapes:</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Updater</th>
+          <th>Effect</th>
+          <th>No-op when</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code ngptCodeChip>captureEdit(id, row?)</code></td>
+          <td>
+            Captures a restore point, overwriting any existing one. Omit
+            <code ngptCodeChip>row</code> to re-read <code ngptCodeChip>data()</code>
+          </td>
+          <td>the row is not found</td>
+        </tr>
+        <tr>
+          <td><code ngptCodeChip>releaseEdit(id)</code></td>
+          <td>Drops the restore point: the server confirmed</td>
+          <td>no restore point held</td>
+        </tr>
+        <tr>
+          <td><code ngptCodeChip>revertEdit(id, row?)</code></td>
+          <td>
+            Restores the snapshot; re-inserts the row at its captured index if it was removed.
+            Closes the row either way
+          </td>
+          <td>no restore point held</td>
+        </tr>
+        <tr>
+          <td><code ngptCodeChip>discardEdit(id)</code></td>
+          <td>Drops the restore point and removes the row</td>
+          <td>no restore point held</td>
+        </tr>
+        <tr>
+          <td><code ngptCodeChip>removeEdit(id)</code></td>
+          <td>
+            Captures a restore point if none is held, removes the row and closes it.
+            <code ngptCodeChip>revertEdit</code> undoes it
+          </td>
+          <td>the id is not in <code ngptCodeChip>data</code></td>
+        </tr>
+        <tr>
+          <td><code ngptCodeChip>patchEdit(id, partial, options?)</code></td>
+          <td>
+            Captures a restore point (<code ngptCodeChip>capture: 'if-absent'</code> by default, or
+            <code ngptCodeChip>'always'</code>), then patches the row
+          </td>
+          <td>the id is not in <code ngptCodeChip>data</code></td>
+        </tr>
+        <tr>
+          <td><code ngptCodeChip>swapRowId(from, to)</code></td>
+          <td>
+            Re-keys a temporary id to the server id on an optimistic create. You write the row's new
+            id to <code ngptCodeChip>data</code> yourself
+          </td>
+          <td><code ngptCodeChip>from</code> holds no open row or restore point</td>
+        </tr>
+      </tbody>
+    </table>
+    <p><code ngptCodeChip>withRowEdit</code> updaters, gated tables only:</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Updater</th>
+          <th>Effect</th>
+          <th>No-op when</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code ngptCodeChip>beginEdit(id, &#123; insert?, at? &#125;)</code></td>
+          <td>Opens the row. Captures its value only if no restore point is held</td>
+          <td>already open, or <code ngptCodeChip>insert</code> collides with an id</td>
+        </tr>
+        <tr>
+          <td><code ngptCodeChip>createRow(id, row, &#123; at? &#125;)</code></td>
+          <td>
+            <code ngptCodeChip>beginEdit</code> with <code ngptCodeChip>insert</code>, under the
+            name you look for on a create path
+          </td>
+          <td>same as <code ngptCodeChip>beginEdit</code> with <code ngptCodeChip>insert</code></td>
+        </tr>
+        <tr>
+          <td><code ngptCodeChip>endEdit(id, partial?)</code></td>
+          <td>
+            Patches the row with <code ngptCodeChip>partial</code> when given, then closes it and
+            keeps its restore point. The row becomes
+            <code ngptCodeChip>pending</code>
+          </td>
+          <td>not open</td>
+        </tr>
+        <tr>
+          <td><code ngptCodeChip>clearEdit()</code></td>
+          <td>Closes every open row and drops their restore points. Pending rows are untouched</td>
+          <td>nothing open</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>Three rules to keep in mind:</p>
+    <ul>
+      <li>
+        <code ngptCodeChip>beginEdit</code> never re-captures and
+        <code ngptCodeChip>captureEdit</code> always does. The oldest restore point wins, so Cancel
+        returns to the true pre-edit state.
+      </li>
+      <li>
+        <code ngptCodeChip>endEdit(id)</code> and <code ngptCodeChip>releaseEdit(id)</code> always
+        take an id. Neither has a bulk form.
+      </li>
+      <li>
+        Save is something you compose, never a table verb. With
+        <code ngptCodeChip>debounce('blur')</code> the value is already in
+        <code ngptCodeChip>data</code> before Save runs, so Save only closes the row and releases
+        its restore point.
+      </li>
+    </ul>
+    <aside ngptCallout kind="warning">
+      <p>
+        Some updater names may change. <code ngptCodeChip>removeEdit</code> and
+        <code ngptCodeChip>patchEdit</code> may be renamed. <code ngptCodeChip>endEdit</code> may
+        split into <code ngptCodeChip>commitEdit</code> and <code ngptCodeChip>closeEdit</code>, and
+        <code ngptCodeChip>beginEdit</code> may lose
+        <code ngptCodeChip>&#123; insert &#125;</code> so
+        <code ngptCodeChip>createRow</code> becomes the only way to add a row. Write against the
+        names on this page, and do not adopt new names early.
+      </p>
+    </aside>
+
+    <h3 id="types">Types</h3>
+    <ngpt-code-block [code]="snippets.TYPES" language="ts" />
+    <p>
+      A row is never open and pending at once, and <code ngptCodeChip>open</code> is always a subset
+      of the rows with a restore point.
+    </p>
+
+    <h2 id="limitations">Limitations</h2>
+    <ul>
+      <li>
+        <strong>No keyboard handling ships.</strong> No Escape to cancel and no Enter to save. Bind
+        them yourself.
+      </li>
+      <li>
+        <strong>No form.</strong> The table owns no form and no validation state. Your form owns
+        dirty, touched and validity.
+      </li>
+      <li>
+        <strong>No row actions.</strong> Every action is already expressible with the updaters. You
+        write the actions cell.
+      </li>
+      <li>
+        <strong>No trigger detection.</strong> There is no blur listener or dirty check in the
+        table. You call the updaters.
+      </li>
+      <li>
+        <strong>No move rollback.</strong> Rollback covers update, create and delete. It does not
+        cover moving a row.
+      </li>
+      <li>
+        <strong>Multiple open rows and optimistic save together are unsupported.</strong> Bulk edit
+        is optimistic-only, and its full design is open.
+      </li>
+      <li>
+        <strong>Row removal shifts field state.</strong> Signal Forms arrays are index-keyed, so
+        removing row 3 hands its dirty and touched state to row 4. This is an upstream limit.
+      </li>
+      <li>
+        <strong>Expansion children have no <code ngptCodeChip>sourceIndex</code>.</strong> A nested
+        child row renders no input through <code ngptCodeChip>sourceIndex</code>.
+      </li>
+    </ul>
+  </article>
+</ngpt-docs-shell>

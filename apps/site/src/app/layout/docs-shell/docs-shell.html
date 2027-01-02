@@ -1,6 +1,6 @@
 <ngpt-navbar variant="docs" [searchOpen]="search.open()" (openSearch)="search.show()" />
 
-<div class="docs-shell__grid">
+<div class="docs-shell__grid" [attr.data-toc]="showToc() ? null : 'hidden'">
   <ngpt-sidebar-navigation [root]="navRoot" [sections]="navSections" [activeSlug]="activeSlug()" />
 
   <main class="docs-shell__content">
@@ -17,7 +17,7 @@
     }
   </main>
 
-  @if (pageState().headings.length > 0) {
+  @if (showToc()) {
   <ngpt-toc-column [headings]="pageState().headings" />
   }
 </div>

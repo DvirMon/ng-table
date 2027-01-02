@@ -1,0 +1,3589 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet>
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Sorting · State Layer · NGP Table (v3)</title>
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap"
+          rel="stylesheet"
+        />
+        <style>
+          body {
+            margin: 0;
+            background: oklch(0.11 0.004 260);
+            font-family: Inter, sans-serif;
+            -webkit-font-smoothing: antialiased;
+          }
+          a {
+            color: oklch(0.66 0.23 328);
+            text-decoration: none;
+          }
+          a:hover {
+            color: oklch(0.74 0.19 328);
+          }
+          [data-skip]:focus {
+            transform: translateY(0) !important;
+            opacity: 1 !important;
+          }
+          ::selection {
+            background: oklch(0.66 0.23 328 / 0.3);
+          }
+          @supports not (backdrop-filter: blur(1px)) {
+            [data-glass] {
+              background: oklch(0.11 0.004 260) !important;
+            }
+          }
+          @media (prefers-reduced-transparency: reduce) {
+            [data-glass] {
+              background: oklch(0.11 0.004 260) !important;
+              backdrop-filter: none !important;
+            }
+          }
+          @media (prefers-reduced-motion: reduce) {
+            * {
+              transition-duration: 120ms !important;
+            }
+            [data-press] {
+              transform: none !important;
+            }
+          }
+        </style>
+      </helmet>
+
+      <div
+        style="min-height: 100vh; background: oklch(0.11 0.004 260); color: oklch(0.92 0.005 260)"
+      >
+        <div
+          style="
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 24px;
+            background: oklch(0.21 0.03 85);
+            border-bottom: 1px solid oklch(0.34 0.06 85);
+          "
+        >
+          <span
+            style="
+              font:
+                700 11px Inter,
+                sans-serif;
+              letter-spacing: 0.08em;
+              text-transform: uppercase;
+              color: oklch(0.8 0.12 85);
+            "
+            >Reference frame · v3</span
+          >
+          <span
+            style="
+              flex: 1;
+              min-width: 260px;
+              font:
+                400 13px/1.5 Inter,
+                sans-serif;
+              color: oklch(0.85 0.06 85);
+            "
+            >Doc Article, v3 article style. Content from
+            <code>content/state-layer/sorting.md</code>; demo block is a static mock of
+            <code>::demo sorting/basic-table</code>.</span
+          >
+          <button
+            type="button"
+            data-press
+            onClick="{{ toggleAnnotations }}"
+            style="
+              flex: none;
+              padding: 6px 12px;
+              border-radius: 20px;
+              border: 1px solid oklch(0.5 0.1 85);
+              background: transparent;
+              color: oklch(0.85 0.06 85);
+              font:
+                500 12.5px Inter,
+                sans-serif;
+              cursor: pointer;
+              transition:
+                transform 120ms cubic-bezier(0.2, 0, 0.2, 1),
+                background 120ms ease;
+              white-space: nowrap;
+            "
+            style-hover="background:oklch(0.28 0.04 85);color:white;"
+            style-active="transform:scale(0.97);"
+          >
+            {{ annotationLabel }}
+          </button>
+        </div>
+
+        <a
+          data-skip
+          href="#main"
+          style="
+            position: fixed;
+            top: 8px;
+            left: 8px;
+            z-index: 80;
+            padding: 8px 14px;
+            border-radius: 10px;
+            background: oklch(0.2 0.005 260);
+            border: 1px solid oklch(0.66 0.23 328);
+            color: white;
+            font:
+              500 13px Inter,
+              sans-serif;
+            transform: translateY(-200%);
+            opacity: 0;
+            transition:
+              transform 120ms ease,
+              opacity 120ms ease;
+          "
+          >Skip to content</a
+        >
+
+        <header
+          data-glass
+          data-role="navbar"
+          data-spec="APPLE-2026-REVIEW.md §2"
+          data-purpose="GLASS APPROVED, unchanged from v2. Now reads as a bar the panels slide under, which is what the inset shell buys."
+          data-content="derived"
+          role="banner"
+          style="
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            height: 56px;
+            padding: 0 20px;
+            background: oklch(0.11 0.004 260 / 0.72);
+            backdrop-filter: blur(20px) saturate(1.4);
+            -webkit-backdrop-filter: blur(20px) saturate(1.4);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+          "
+        >
+          <div style="display: flex; align-items: center; gap: 10px">
+            <button
+              type="button"
+              data-press
+              onClick="{{ toggleDrawer }}"
+              aria-label="Open navigation"
+              aria-expanded="{{ drawerExpanded }}"
+              style="position:relative;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;border:1px solid oklch(0.3 0.005 260);background:oklch(0.17 0.005 260);color:oklch(0.78 0.005 260);font-size:15px;line-height:1;cursor:pointer;transition:transform 120ms cubic-bezier(0.2,0,0.2,1),border-color 120ms ease,color 120ms ease;display:{{ hamburgerDisplay }};"
+              style-hover="border-color:oklch(0.45 0.005 260);color:white;"
+              style-active="transform:scale(0.94);"
+              style-after="content:'';position:absolute;inset:-5px;"
+            >
+              <span aria-hidden="true">☰</span>
+            </button>
+            <div
+              style="
+                width: 22px;
+                height: 22px;
+                border-radius: 7px;
+                background: oklch(0.66 0.23 328);
+              "
+            ></div>
+            <span
+              style="
+                font:
+                  600 15px/1.2 Inter,
+                  sans-serif;
+                color: white;
+                letter-spacing: -0.01em;
+                white-space: nowrap;
+              "
+              >NGP Table</span
+            >
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px">
+            <button
+              type="button"
+              data-press
+              style="
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                width: 220px;
+                height: 36px;
+                padding: 0 11px;
+                border-radius: 10px;
+                border: 1px solid oklch(0.3 0.005 260);
+                background: oklch(0.17 0.005 260);
+                color: oklch(0.62 0.01 260);
+                font:
+                  400 13px Inter,
+                  sans-serif;
+                cursor: pointer;
+                transition:
+                  transform 120ms cubic-bezier(0.2, 0, 0.2, 1),
+                  border-color 120ms ease;
+              "
+              style-hover="border-color:oklch(0.45 0.005 260);"
+              style-active="transform:scale(0.98);"
+            >
+              <span aria-hidden="true" style="font-size: 15px; line-height: 1">⌕</span>
+              <span style="flex: 1; text-align: left">Search docs</span>
+              <span
+                style="
+                  font:
+                    400 11px 'JetBrains Mono',
+                    monospace;
+                  color: oklch(0.62 0.01 260);
+                  background: oklch(0.24 0.005 260);
+                  border-radius: 5px;
+                  padding: 2px 5px;
+                "
+                >⌘K</span
+              >
+            </button>
+
+            <div style="position: relative">
+              <button
+                type="button"
+                data-press
+                onClick="{{ toggleMenu }}"
+                aria-haspopup="menu"
+                aria-expanded="{{ menuExpanded }}"
+                aria-label="Page actions"
+                title="Page actions"
+                style="
+                  position: relative;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  width: 36px;
+                  height: 36px;
+                  border-radius: 10px;
+                  border: 1px solid oklch(0.3 0.005 260);
+                  background: oklch(0.17 0.005 260);
+                  color: oklch(0.78 0.005 260);
+                  font-size: 15px;
+                  line-height: 1;
+                  cursor: pointer;
+                  transition:
+                    transform 120ms cubic-bezier(0.2, 0, 0.2, 1),
+                    border-color 120ms ease,
+                    color 120ms ease;
+                "
+                style-hover="border-color:oklch(0.45 0.005 260);color:white;"
+                style-active="transform:scale(0.94);"
+                style-after="content:'';position:absolute;inset:-4px;"
+              >
+                <span aria-hidden="true">⋯</span>
+              </button>
+              <div
+                data-role="dropdown-menu"
+                data-spec="specs/Dropdown Menu.md + §1.3"
+                data-purpose="NO GLASS. Opaque bg-elevated — this panel carries disabled text at 2.1:1, exempt only over a known opaque surface. Panel 18px, items 10px: concentric with the new container radius."
+                data-content="MOCK"
+                role="menu"
+                aria-label="Page actions"
+                onKeyDown="{{ menuKeyDown }}"
+                style="position:absolute;top:44px;right:0;z-index:40;min-width:216px;padding:7px;border-radius:18px;border:1px solid oklch(0.26 0.005 260);background:oklch(0.2 0.005 260);box-shadow:0 8px 24px oklch(0 0 0 / 0.35);display:{{ menuDisplay }};flex-direction:column;gap:2px;"
+              >
+                <div
+                  style="
+                    font:
+                      600 11px Inter,
+                      sans-serif;
+                    letter-spacing: 0.05em;
+                    text-transform: uppercase;
+                    color: oklch(0.6 0.01 260);
+                    padding: 8px 11px 4px;
+                  "
+                >
+                  This page
+                </div>
+                <a
+                  href="#"
+                  role="menuitem"
+                  style="
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: 10px;
+                    padding: 10px 11px;
+                    border-radius: 10px;
+                    font:
+                      400 13px Inter,
+                      sans-serif;
+                    color: oklch(0.78 0.01 260);
+                  "
+                  style-hover="background:oklch(0.24 0.005 260);color:white;"
+                  ><span>Copy link</span
+                  ><span aria-hidden="true" style="font-size: 12px">⧉</span></a
+                >
+                <a
+                  href="#"
+                  role="menuitem"
+                  style="
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: 10px;
+                    padding: 10px 11px;
+                    border-radius: 10px;
+                    font:
+                      400 13px Inter,
+                      sans-serif;
+                    color: oklch(0.78 0.01 260);
+                  "
+                  style-hover="background:oklch(0.24 0.005 260);color:white;"
+                  ><span>Edit on GitHub</span
+                  ><span aria-hidden="true" style="font-size: 12px">↗</span></a
+                >
+                <a
+                  href="#"
+                  role="menuitem"
+                  style="
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: 10px;
+                    padding: 10px 11px;
+                    border-radius: 10px;
+                    font:
+                      400 13px Inter,
+                      sans-serif;
+                    color: oklch(0.78 0.01 260);
+                  "
+                  style-hover="background:oklch(0.24 0.005 260);color:white;"
+                  ><span>Report an issue</span
+                  ><span aria-hidden="true" style="font-size: 12px">↗</span></a
+                >
+                <div style="height: 1px; margin: 5px 9px; background: oklch(0.26 0.005 260)"></div>
+                <div
+                  role="menuitem"
+                  aria-disabled="true"
+                  style="
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: 10px;
+                    padding: 10px 11px;
+                    border-radius: 10px;
+                    font:
+                      400 13px Inter,
+                      sans-serif;
+                    color: oklch(0.42 0.005 260);
+                    cursor: default;
+                  "
+                >
+                  <span>Print page</span
+                  ><span aria-hidden="true" style="font-size: 11px">soon</span>
+                </div>
+              </div>
+            </div>
+
+            <a
+              href="#"
+              data-press
+              style="
+                padding: 8px 14px;
+                border-radius: 10px;
+                border: 1px solid oklch(0.3 0.005 260);
+                color: oklch(0.78 0.005 260);
+                font:
+                  500 13px Inter,
+                  sans-serif;
+                white-space: nowrap;
+                transition:
+                  transform 120ms cubic-bezier(0.2, 0, 0.2, 1),
+                  background 120ms ease,
+                  border-color 120ms ease,
+                  color 120ms ease;
+              "
+              style-hover="border-color:oklch(0.45 0.005 260);color:white;background:oklch(0.2 0.005 260);"
+              style-active="transform:scale(0.97);"
+              >GitHub</a
+            >
+          </div>
+        </header>
+
+        <div
+          onClick="{{ closeDrawer }}"
+          aria-hidden="true"
+          style="position:fixed;inset:0;z-index:25;background:oklch(0 0 0 / 0.5);backdrop-filter:blur(2px);display:{{ scrimDisplay }};"
+        ></div>
+
+        <div
+          data-role="inset-shell"
+          data-spec="APPLE-2026-REVIEW.md v3 move 1"
+          data-purpose="MOVE 1. The page plane drops to bg-deep and sidebar / content / TOC become three floating panels at 18px radius with 12px gutters. Pure layout — no new color, no new depth cue beyond the 1px border the system already uses."
+          data-content="derived"
+          style="display:grid;max-width:1560px;margin:0 auto;align-items:start;padding:12px;gap:12px;grid-template-columns:{{ gridColumns }};"
+        >
+          <nav
+            data-glass="{{ drawerGlass }}"
+            data-role="sidebar-panel"
+            data-spec="specs/layout/Sidebar Navigation.md"
+            data-purpose="Floating panel. As a mobile drawer it becomes the second approved glass surface, where the 0.5 scrim guarantees separation."
+            data-content="derived"
+            aria-label="Docs navigation"
+            style="top:68px;max-height:calc(100vh - 80px);overflow-y:auto;padding:22px 14px;background:oklch(0.16 0.005 260);border:1px solid oklch(0.26 0.005 260);border-radius:18px;position:{{ sidebarPosition }};display:{{ sidebarDisplay }};width:{{ sidebarWidth }};z-index:{{ sidebarZ }};left:{{ sidebarLeft }};bottom:{{ sidebarBottom }};"
+          >
+            <div data-role="nav-pills" style="display: flex; flex-direction: column; gap: 3px">
+              <a
+                href="#"
+                style="
+                  padding: 10px 12px;
+                  border-radius: 10px;
+                  color: oklch(0.78 0.005 260);
+                  font:
+                    400 13.5px Inter,
+                    sans-serif;
+                "
+                style-hover="background:oklch(0.2 0.005 260);color:white;"
+                >Overview</a
+              >
+            </div>
+            <div
+              style="
+                font:
+                  600 11px Inter,
+                  sans-serif;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+                color: oklch(0.6 0.01 260);
+                margin: 22px 0 8px;
+                padding: 0 12px;
+              "
+            >
+              Getting Started
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 3px">
+              <a
+                href="#"
+                style="
+                  padding: 10px 12px;
+                  border-radius: 10px;
+                  color: oklch(0.78 0.005 260);
+                  font:
+                    400 13.5px Inter,
+                    sans-serif;
+                "
+                style-hover="background:oklch(0.2 0.005 260);color:white;"
+                >Introduction</a
+              >
+            </div>
+            <div
+              style="
+                font:
+                  600 11px Inter,
+                  sans-serif;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+                color: oklch(0.6 0.01 260);
+                margin: 22px 0 8px;
+                padding: 0 12px;
+              "
+            >
+              State Layer
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 3px">
+              <a
+                href="#"
+                aria-current="page"
+                style="
+                  padding: 10px 12px;
+                  border-radius: 10px;
+                  background: oklch(0.24 0.06 328);
+                  color: oklch(0.74 0.19 328);
+                  font:
+                    600 13.5px Inter,
+                    sans-serif;
+                "
+                >Sorting</a
+              >
+            </div>
+            <div
+              style="
+                font:
+                  600 11px Inter,
+                  sans-serif;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+                color: oklch(0.6 0.01 260);
+                margin: 22px 0 8px;
+                padding: 0 12px;
+              "
+            >
+              Features
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 3px">
+              <a
+                href="#"
+                style="
+                  padding: 10px 12px;
+                  border-radius: 10px;
+                  color: oklch(0.78 0.005 260);
+                  font:
+                    400 13.5px Inter,
+                    sans-serif;
+                "
+                style-hover="background:oklch(0.2 0.005 260);color:white;"
+                >Row editing</a
+              >
+            </div>
+          </nav>
+
+          <main
+            data-role="content-panel"
+            data-spec="APPLE-2026-REVIEW.md v3 moves 1–2"
+            data-purpose="MOVE 2. Gutters 40px → clamp up to 64px, section rhythm 40px → 56px. Type is unchanged from v2: 36 / 22 / 17 headings, 16px body at 11.6:1."
+            data-content="MOCK"
+            id="main"
+            role="main"
+            tabindex="-1"
+            style="
+              min-width: 0;
+              background: oklch(0.16 0.005 260);
+              border: 1px solid oklch(0.26 0.005 260);
+              border-radius: 18px;
+              padding: clamp(32px, 4.5vw, 64px);
+              outline: none;
+            "
+          >
+            <div style="max-width: 720px">
+              <div
+                style="
+                  font:
+                    600 11px Inter,
+                    sans-serif;
+                  letter-spacing: 0.05em;
+                  text-transform: uppercase;
+                  color: oklch(0.6 0.01 260);
+                  margin-bottom: 10px;
+                "
+              >
+                State Layer
+              </div>
+              <h1
+                style="
+                  margin: 0 0 16px;
+                  font:
+                    700 36px/1.15 Inter,
+                    sans-serif;
+                  letter-spacing: -0.015em;
+                  color: white;
+                  text-wrap: balance;
+                "
+              >
+                Sorting
+              </h1>
+              <p
+                style="
+                  margin: 0;
+                  font:
+                    400 17px/1.65 Inter,
+                    sans-serif;
+                  color: oklch(0.85 0.01 260);
+                  text-wrap: pretty;
+                "
+              >
+                <code
+                  style="
+                    font:
+                      400 13px 'JetBrains Mono',
+                      monospace;
+                    background: oklch(0.24 0.005 260);
+                    border-radius: 5px;
+                    padding: 2px 6px;
+                    color: oklch(0.85 0.01 260);
+                  "
+                  >withSorting()</code
+                >
+                adds sorting to a table. The sort state is an ordered array of rules. An earlier
+                rule takes priority over a later one. Clicking a column cycles it through ascending,
+                descending and unsorted.
+              </p>
+              <div
+                data-role="preview-window"
+                data-content="MOCK"
+                style="
+                  margin: 32px 0 0;
+                  border: 1px solid oklch(0.26 0.005 260);
+                  border-radius: 18px;
+                  overflow: hidden;
+                  background: oklch(0.14 0.005 260);
+                "
+              >
+                <div
+                  style="
+                    padding: 10px 16px;
+                    border-bottom: 1px solid oklch(0.26 0.005 260);
+                    font:
+                      600 11px Inter,
+                      sans-serif;
+                    letter-spacing: 0.05em;
+                    text-transform: uppercase;
+                    color: oklch(0.6 0.01 260);
+                  "
+                >
+                  Demo · sorting/basic-table
+                </div>
+                <div style="overflow-x: auto">
+                  <table style="width: 100%; border-collapse: collapse">
+                    <caption
+                      style="
+                        position: absolute;
+                        width: 1px;
+                        height: 1px;
+                        overflow: hidden;
+                        clip: rect(0 0 0 0);
+                      "
+                    >
+                      Employees, sorted by name ascending
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th
+                          scope="col"
+                          aria-sort="ascending"
+                          style="
+                            text-align: left;
+                            padding: 0;
+                            border-bottom: 1px solid oklch(0.26 0.005 260);
+                          "
+                        >
+                          <button
+                            type="button"
+                            data-press
+                            style="
+                              display: flex;
+                              align-items: center;
+                              gap: 8px;
+                              width: 100%;
+                              padding: 12px 16px;
+                              border: 0;
+                              background: transparent;
+                              color: oklch(0.74 0.19 328);
+                              font:
+                                600 12px Inter,
+                                sans-serif;
+                              letter-spacing: 0.04em;
+                              text-transform: uppercase;
+                              cursor: pointer;
+                            "
+                            style-hover="color:white;"
+                          >
+                            Name<span aria-hidden="true">▲</span>
+                          </button>
+                        </th>
+                        <th
+                          scope="col"
+                          aria-sort="none"
+                          style="
+                            text-align: left;
+                            padding: 0;
+                            border-bottom: 1px solid oklch(0.26 0.005 260);
+                          "
+                        >
+                          <button
+                            type="button"
+                            data-press
+                            style="
+                              display: flex;
+                              align-items: center;
+                              gap: 8px;
+                              width: 100%;
+                              padding: 12px 16px;
+                              border: 0;
+                              background: transparent;
+                              color: oklch(0.78 0.01 260);
+                              font:
+                                600 12px Inter,
+                                sans-serif;
+                              letter-spacing: 0.04em;
+                              text-transform: uppercase;
+                              cursor: pointer;
+                            "
+                            style-hover="color:white;"
+                          >
+                            Dept<span aria-hidden="true">↕</span>
+                          </button>
+                        </th>
+                        <th
+                          scope="col"
+                          aria-sort="none"
+                          style="
+                            text-align: left;
+                            padding: 0;
+                            border-bottom: 1px solid oklch(0.26 0.005 260);
+                          "
+                        >
+                          <button
+                            type="button"
+                            data-press
+                            style="
+                              display: flex;
+                              align-items: center;
+                              gap: 8px;
+                              width: 100%;
+                              padding: 12px 16px;
+                              border: 0;
+                              background: transparent;
+                              color: oklch(0.78 0.01 260);
+                              font:
+                                600 12px Inter,
+                                sans-serif;
+                              letter-spacing: 0.04em;
+                              text-transform: uppercase;
+                              cursor: pointer;
+                            "
+                            style-hover="color:white;"
+                          >
+                            Joined<span aria-hidden="true">↕</span>
+                          </button>
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td
+                          style="
+                            padding: 12px 16px;
+                            font:
+                              400 14px Inter,
+                              sans-serif;
+                            color: oklch(0.85 0.01 260);
+                            border-bottom: 1px solid oklch(0.22 0.005 260);
+                          "
+                        >
+                          Ada Lovelace
+                        </td>
+                        <td
+                          style="
+                            padding: 12px 16px;
+                            font:
+                              400 14px Inter,
+                              sans-serif;
+                            color: oklch(0.85 0.01 260);
+                            border-bottom: 1px solid oklch(0.22 0.005 260);
+                          "
+                        >
+                          Engineering
+                        </td>
+                        <td
+                          style="
+                            padding: 12px 16px;
+                            font:
+                              400 14px Inter,
+                              sans-serif;
+                            color: oklch(0.85 0.01 260);
+                            border-bottom: 1px solid oklch(0.22 0.005 260);
+                          "
+                        >
+                          2021-03-14
+                        </td>
+                      </tr>
+                      <tr>
+                        <td
+                          style="
+                            padding: 12px 16px;
+                            font:
+                              400 14px Inter,
+                              sans-serif;
+                            color: oklch(0.85 0.01 260);
+                            border-bottom: 1px solid oklch(0.22 0.005 260);
+                          "
+                        >
+                          Grace Hopper
+                        </td>
+                        <td
+                          style="
+                            padding: 12px 16px;
+                            font:
+                              400 14px Inter,
+                              sans-serif;
+                            color: oklch(0.85 0.01 260);
+                            border-bottom: 1px solid oklch(0.22 0.005 260);
+                          "
+                        >
+                          Engineering
+                        </td>
+                        <td
+                          style="
+                            padding: 12px 16px;
+                            font:
+                              400 14px Inter,
+                              sans-serif;
+                            color: oklch(0.85 0.01 260);
+                            border-bottom: 1px solid oklch(0.22 0.005 260);
+                          "
+                        >
+                          2019-07-02
+                        </td>
+                      </tr>
+                      <tr>
+                        <td
+                          style="
+                            padding: 12px 16px;
+                            font:
+                              400 14px Inter,
+                              sans-serif;
+                            color: oklch(0.85 0.01 260);
+                            border-bottom: 1px solid oklch(0.22 0.005 260);
+                          "
+                        >
+                          Alan Turing
+                        </td>
+                        <td
+                          style="
+                            padding: 12px 16px;
+                            font:
+                              400 14px Inter,
+                              sans-serif;
+                            color: oklch(0.85 0.01 260);
+                            border-bottom: 1px solid oklch(0.22 0.005 260);
+                          "
+                        >
+                          Research
+                        </td>
+                        <td
+                          style="
+                            padding: 12px 16px;
+                            font:
+                              400 14px Inter,
+                              sans-serif;
+                            color: oklch(0.85 0.01 260);
+                            border-bottom: 1px solid oklch(0.22 0.005 260);
+                          "
+                        >
+                          2020-11-23
+                        </td>
+                      </tr>
+                      <tr>
+                        <td
+                          style="
+                            padding: 12px 16px;
+                            font:
+                              400 14px Inter,
+                              sans-serif;
+                            color: oklch(0.85 0.01 260);
+                            border-bottom: 1px solid oklch(0.22 0.005 260);
+                          "
+                        >
+                          Katherine Johnson
+                        </td>
+                        <td
+                          style="
+                            padding: 12px 16px;
+                            font:
+                              400 14px Inter,
+                              sans-serif;
+                            color: oklch(0.85 0.01 260);
+                            border-bottom: 1px solid oklch(0.22 0.005 260);
+                          "
+                        >
+                          Research
+                        </td>
+                        <td
+                          style="
+                            padding: 12px 16px;
+                            font:
+                              400 14px Inter,
+                              sans-serif;
+                            color: oklch(0.85 0.01 260);
+                            border-bottom: 1px solid oklch(0.22 0.005 260);
+                          "
+                        >
+                          2018-01-09
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <h2
+                id="sec-import"
+                style="
+                  margin: 56px 0 12px;
+                  font:
+                    600 22px/1.3 Inter,
+                    sans-serif;
+                  color: white;
+                "
+              >
+                Import
+              </h2>
+              <div
+                data-role="code-block"
+                style="
+                  display: flex;
+                  margin: 0 0 24px;
+                  border: 1px solid oklch(0.26 0.005 260);
+                  border-radius: 18px;
+                  background: oklch(0.11 0.004 260);
+                  overflow: hidden;
+                "
+              >
+                <div
+                  aria-hidden="true"
+                  style="
+                    flex: none;
+                    width: 48px;
+                    padding: 20px 0;
+                    text-align: right;
+                    font:
+                      400 13px/1.7 'JetBrains Mono',
+                      monospace;
+                    color: oklch(0.58 0.005 260);
+                    user-select: none;
+                  "
+                >
+                  1
+                </div>
+                <pre
+                  tabindex="0"
+                  style="
+                    margin: 0;
+                    flex: 1;
+                    min-width: 0;
+                    padding: 20px;
+                    overflow-x: auto;
+                    font:
+                      400 13px/1.7 'JetBrains Mono',
+                      monospace;
+                    color: oklch(0.85 0.01 260);
+                  "
+                >
+import { createTable, withSorting } from '@ngp/table';</pre>
+              </div>
+              <h2
+                id="sec-usage"
+                style="
+                  margin: 56px 0 12px;
+                  font:
+                    600 22px/1.3 Inter,
+                    sans-serif;
+                  color: white;
+                "
+              >
+                Usage
+              </h2>
+              <p
+                style="
+                  margin: 0 0 24px;
+                  font:
+                    400 16px/1.7 Inter,
+                    sans-serif;
+                  color: oklch(0.85 0.01 260);
+                  text-wrap: pretty;
+                "
+              >
+                Compose
+                <code
+                  style="
+                    font:
+                      400 13px 'JetBrains Mono',
+                      monospace;
+                    background: oklch(0.24 0.005 260);
+                    border-radius: 5px;
+                    padding: 2px 6px;
+                    color: oklch(0.85 0.01 260);
+                  "
+                  >withSorting()</code
+                >
+                into
+                <code
+                  style="
+                    font:
+                      400 13px 'JetBrains Mono',
+                      monospace;
+                    background: oklch(0.24 0.005 260);
+                    border-radius: 5px;
+                    padding: 2px 6px;
+                    color: oklch(0.85 0.01 260);
+                  "
+                  >createTable()</code
+                >. Call
+                <code
+                  style="
+                    font:
+                      400 13px 'JetBrains Mono',
+                      monospace;
+                    background: oklch(0.24 0.005 260);
+                    border-radius: 5px;
+                    padding: 2px 6px;
+                    color: oklch(0.85 0.01 260);
+                  "
+                  >toggleSort()</code
+                >
+                from a header click. Each call advances the column: ascending, descending, unsorted.
+                Toggling another column replaces the sort with that column alone. Without a
+                comparator, strings, numbers and dates compare automatically.
+              </p>
+              <div
+                data-role="code-block"
+                style="
+                  display: flex;
+                  margin: 0 0 24px;
+                  border: 1px solid oklch(0.26 0.005 260);
+                  border-radius: 18px;
+                  background: oklch(0.11 0.004 260);
+                  overflow: hidden;
+                "
+              >
+                <div
+                  aria-hidden="true"
+                  style="
+                    flex: none;
+                    width: 48px;
+                    padding: 20px 0;
+                    text-align: right;
+                    font:
+                      400 13px/1.7 'JetBrains Mono',
+                      monospace;
+                    color: oklch(0.58 0.005 260);
+                    user-select: none;
+                  "
+                >
+                  1<br />2<br />3<br />4<br />5<br />6<br />7<br />8
+                </div>
+                <pre
+                  tabindex="0"
+                  style="
+                    margin: 0;
+                    flex: 1;
+                    min-width: 0;
+                    padding: 20px;
+                    overflow-x: auto;
+                    font:
+                      400 13px/1.7 'JetBrains Mono',
+                      monospace;
+                    color: oklch(0.85 0.01 260);
+                  "
+                >
+const table = createTable(
+  data,
+  {
+    trackBy: 'id',
+    columns,
+  },
+  withSorting(),
+);</pre>
+              </div>
+              <p
+                style="
+                  margin: 0 0 24px;
+                  font:
+                    400 16px/1.7 Inter,
+                    sans-serif;
+                  color: oklch(0.85 0.01 260);
+                  text-wrap: pretty;
+                "
+              >
+                Set the sort from code with
+                <code
+                  style="
+                    font:
+                      400 13px 'JetBrains Mono',
+                      monospace;
+                    background: oklch(0.24 0.005 260);
+                    border-radius: 5px;
+                    padding: 2px 6px;
+                    color: oklch(0.85 0.01 260);
+                  "
+                  >setSorting()</code
+                >, and remove it with
+                <code
+                  style="
+                    font:
+                      400 13px 'JetBrains Mono',
+                      monospace;
+                    background: oklch(0.24 0.005 260);
+                    border-radius: 5px;
+                    padding: 2px 6px;
+                    color: oklch(0.85 0.01 260);
+                  "
+                  >clearSorting()</code
+                >:
+              </p>
+              <div
+                data-role="code-block"
+                style="
+                  display: flex;
+                  margin: 0 0 24px;
+                  border: 1px solid oklch(0.26 0.005 260);
+                  border-radius: 18px;
+                  background: oklch(0.11 0.004 260);
+                  overflow: hidden;
+                "
+              >
+                <div
+                  aria-hidden="true"
+                  style="
+                    flex: none;
+                    width: 48px;
+                    padding: 20px 0;
+                    text-align: right;
+                    font:
+                      400 13px/1.7 'JetBrains Mono',
+                      monospace;
+                    color: oklch(0.58 0.005 260);
+                    user-select: none;
+                  "
+                >
+                  1<br />2<br />3<br />4<br />5<br />6
+                </div>
+                <pre
+                  tabindex="0"
+                  style="
+                    margin: 0;
+                    flex: 1;
+                    min-width: 0;
+                    padding: 20px;
+                    overflow-x: auto;
+                    font:
+                      400 13px/1.7 'JetBrains Mono',
+                      monospace;
+                    color: oklch(0.85 0.01 260);
+                  "
+                >
+table.setSorting([
+  { columnId: 'dept', direction: 'asc' },
+  { columnId: 'name', direction: 'desc' },
+]);
+
+table.clearSorting();</pre>
+              </div>
+              <p
+                style="
+                  margin: 0 0 24px;
+                  font:
+                    400 16px/1.7 Inter,
+                    sans-serif;
+                  color: oklch(0.85 0.01 260);
+                  text-wrap: pretty;
+                "
+              >
+                Each rule names a column and a direction.
+                <code
+                  style="
+                    font:
+                      400 13px 'JetBrains Mono',
+                      monospace;
+                    background: oklch(0.24 0.005 260);
+                    border-radius: 5px;
+                    padding: 2px 6px;
+                    color: oklch(0.85 0.01 260);
+                  "
+                  >table.sorting()</code
+                >
+                reads the current rules. It is
+                <code
+                  style="
+                    font:
+                      400 13px 'JetBrains Mono',
+                      monospace;
+                    background: oklch(0.24 0.005 260);
+                    border-radius: 5px;
+                    padding: 2px 6px;
+                    color: oklch(0.85 0.01 260);
+                  "
+                  >[]</code
+                >
+                when the table is unsorted:
+              </p>
+              <div
+                data-role="code-block"
+                style="
+                  display: flex;
+                  margin: 0 0 24px;
+                  border: 1px solid oklch(0.26 0.005 260);
+                  border-radius: 18px;
+                  background: oklch(0.11 0.004 260);
+                  overflow: hidden;
+                "
+              >
+                <div
+                  aria-hidden="true"
+                  style="
+                    flex: none;
+                    width: 48px;
+                    padding: 20px 0;
+                    text-align: right;
+                    font:
+                      400 13px/1.7 'JetBrains Mono',
+                      monospace;
+                    color: oklch(0.58 0.005 260);
+                    user-select: none;
+                  "
+                >
+                  1<br />2<br />3<br />4
+                </div>
+                <pre
+                  tabindex="0"
+                  style="
+                    margin: 0;
+                    flex: 1;
+                    min-width: 0;
+                    padding: 20px;
+                    overflow-x: auto;
+                    font:
+                      400 13px/1.7 'JetBrains Mono',
+                      monospace;
+                    color: oklch(0.85 0.01 260);
+                  "
+                >
+interface SortRule {
+  columnId: string;
+  direction: 'asc' | 'desc';
+}</pre>
+              </div>
+              <h2
+                id="sec-recipes"
+                style="
+                  margin: 56px 0 12px;
+                  font:
+                    600 22px/1.3 Inter,
+                    sans-serif;
+                  color: white;
+                "
+              >
+                Recipes
+              </h2>
+              <h3
+                id="sec-multi"
+                style="
+                  margin: 40px 0 10px;
+                  font:
+                    600 17px/1.4 Inter,
+                    sans-serif;
+                  color: white;
+                "
+              >
+                Multi-column sort
+              </h3>
+              <p
+                style="
+                  margin: 0 0 24px;
+                  font:
+                    400 16px/1.7 Inter,
+                    sans-serif;
+                  color: oklch(0.85 0.01 260);
+                  text-wrap: pretty;
+                "
+              >
+                Pass
+                <code
+                  style="
+                    font:
+                      400 13px 'JetBrains Mono',
+                      monospace;
+                    background: oklch(0.24 0.005 260);
+                    border-radius: 5px;
+                    padding: 2px 6px;
+                    color: oklch(0.85 0.01 260);
+                  "
+                  >multi: true</code
+                >
+                to add each clicked column to the rules instead, in click order:
+              </p>
+              <div
+                data-role="code-block"
+                style="
+                  display: flex;
+                  margin: 0 0 24px;
+                  border: 1px solid oklch(0.26 0.005 260);
+                  border-radius: 18px;
+                  background: oklch(0.11 0.004 260);
+                  overflow: hidden;
+                "
+              >
+                <div
+                  aria-hidden="true"
+                  style="
+                    flex: none;
+                    width: 48px;
+                    padding: 20px 0;
+                    text-align: right;
+                    font:
+                      400 13px/1.7 'JetBrains Mono',
+                      monospace;
+                    color: oklch(0.58 0.005 260);
+                    user-select: none;
+                  "
+                >
+                  1<br />2<br />3<br />4<br />5<br />6<br />7<br />8<br />9<br />10<br />11
+                </div>
+                <pre
+                  tabindex="0"
+                  style="
+                    margin: 0;
+                    flex: 1;
+                    min-width: 0;
+                    padding: 20px;
+                    overflow-x: auto;
+                    font:
+                      400 13px/1.7 'JetBrains Mono',
+                      monospace;
+                    color: oklch(0.85 0.01 260);
+                  "
+                >
+const table = createTable(
+  data,
+  {
+    trackBy: 'id',
+    columns,
+  },
+  withSorting({ multi: true }),
+);
+
+table.toggleSort('dept');
+table.toggleSort('name'); // sorted by `dept`, then `name`</pre>
+              </div>
+              <h3
+                id="sec-server"
+                style="
+                  margin: 40px 0 10px;
+                  font:
+                    600 17px/1.4 Inter,
+                    sans-serif;
+                  color: white;
+                "
+              >
+                Server-side sorting
+              </h3>
+              <p
+                style="
+                  margin: 0 0 24px;
+                  font:
+                    400 16px/1.7 Inter,
+                    sans-serif;
+                  color: oklch(0.85 0.01 260);
+                  text-wrap: pretty;
+                "
+              >
+                With
+                <code
+                  style="
+                    font:
+                      400 13px 'JetBrains Mono',
+                      monospace;
+                    background: oklch(0.24 0.005 260);
+                    border-radius: 5px;
+                    padding: 2px 6px;
+                    color: oklch(0.85 0.01 260);
+                  "
+                  >manual: true</code
+                >, the table updates its sort state but does not sort rows itself. Its data must
+                arrive already sorted.
+                <code
+                  style="
+                    font:
+                      400 13px 'JetBrains Mono',
+                      monospace;
+                    background: oklch(0.24 0.005 260);
+                    border-radius: 5px;
+                    padding: 2px 6px;
+                    color: oklch(0.85 0.01 260);
+                  "
+                  >sortChanged</code
+                >
+                fires on every change. Fetch sorted data and write it to your
+                <code
+                  style="
+                    font:
+                      400 13px 'JetBrains Mono',
+                      monospace;
+                    background: oklch(0.24 0.005 260);
+                    border-radius: 5px;
+                    padding: 2px 6px;
+                    color: oklch(0.85 0.01 260);
+                  "
+                  >data</code
+                >
+                signal:
+              </p>
+              <div
+                data-role="code-block"
+                style="
+                  display: flex;
+                  margin: 0 0 24px;
+                  border: 1px solid oklch(0.26 0.005 260);
+                  border-radius: 18px;
+                  background: oklch(0.11 0.004 260);
+                  overflow: hidden;
+                "
+              >
+                <div
+                  aria-hidden="true"
+                  style="
+                    flex: none;
+                    width: 48px;
+                    padding: 20px 0;
+                    text-align: right;
+                    font:
+                      400 13px/1.7 'JetBrains Mono',
+                      monospace;
+                    color: oklch(0.58 0.005 260);
+                    user-select: none;
+                  "
+                >
+                  1<br />2<br />3<br />4<br />5<br />6<br />7<br />8<br />9<br />10<br />11<br />12<br />13<br />14
+                </div>
+                <pre
+                  tabindex="0"
+                  style="
+                    margin: 0;
+                    flex: 1;
+                    min-width: 0;
+                    padding: 20px;
+                    overflow-x: auto;
+                    font:
+                      400 13px/1.7 'JetBrains Mono',
+                      monospace;
+                    color: oklch(0.85 0.01 260);
+                  "
+                >
+const table = createTable(
+  data,
+  {
+    trackBy: 'id',
+    columns,
+  },
+  withSorting({ manual: true }),
+);
+
+table.sortChanged.pipe(takeUntilDestroyed()).subscribe((rules) =&gt; {
+  this.service.load(rules).subscribe((rows) =&gt; {
+    data.set(rows);
+  });
+});</pre>
+              </div>
+              <h3
+                id="sec-comparator"
+                style="
+                  margin: 40px 0 10px;
+                  font:
+                    600 17px/1.4 Inter,
+                    sans-serif;
+                  color: white;
+                "
+              >
+                Custom comparator
+              </h3>
+              <p
+                style="
+                  margin: 0 0 24px;
+                  font:
+                    400 16px/1.7 Inter,
+                    sans-serif;
+                  color: oklch(0.85 0.01 260);
+                  text-wrap: pretty;
+                "
+              >
+                <code
+                  style="
+                    font:
+                      400 13px 'JetBrains Mono',
+                      monospace;
+                    background: oklch(0.24 0.005 260);
+                    border-radius: 5px;
+                    padding: 2px 6px;
+                    color: oklch(0.85 0.01 260);
+                  "
+                  >sortFn</code
+                >
+                sets one column's comparator. Without one, the column uses the automatic comparison:
+              </p>
+              <div
+                data-role="code-block"
+                style="
+                  display: flex;
+                  margin: 0 0 24px;
+                  border: 1px solid oklch(0.26 0.005 260);
+                  border-radius: 18px;
+                  background: oklch(0.11 0.004 260);
+                  overflow: hidden;
+                "
+              >
+                <div
+                  aria-hidden="true"
+                  style="
+                    flex: none;
+                    width: 48px;
+                    padding: 20px 0;
+                    text-align: right;
+                    font:
+                      400 13px/1.7 'JetBrains Mono',
+                      monospace;
+                    color: oklch(0.58 0.005 260);
+                    user-select: none;
+                  "
+                >
+                  1<br />2<br />3<br />4<br />5<br />6<br />7
+                </div>
+                <pre
+                  tabindex="0"
+                  style="
+                    margin: 0;
+                    flex: 1;
+                    min-width: 0;
+                    padding: 20px;
+                    overflow-x: auto;
+                    font:
+                      400 13px/1.7 'JetBrains Mono',
+                      monospace;
+                    color: oklch(0.85 0.01 260);
+                  "
+                >
+withSorting({
+  schema: (path) =&gt; {
+    sortFn(path.amount, (a, b) =&gt; {
+      return a.amount - b.amount;
+    });
+  },
+});</pre>
+              </div>
+              <p
+                style="
+                  margin: 0 0 24px;
+                  font:
+                    400 16px/1.7 Inter,
+                    sans-serif;
+                  color: oklch(0.85 0.01 260);
+                  text-wrap: pretty;
+                "
+              >
+                The comparator receives two rows. Its optional third argument,
+                <code
+                  style="
+                    font:
+                      400 13px 'JetBrains Mono',
+                      monospace;
+                    background: oklch(0.24 0.005 260);
+                    border-radius: 5px;
+                    padding: 2px 6px;
+                    color: oklch(0.85 0.01 260);
+                  "
+                  >ctx</code
+                >, reads another declared column's value for a row:
+              </p>
+              <div
+                data-role="code-block"
+                style="
+                  display: flex;
+                  margin: 0 0 24px;
+                  border: 1px solid oklch(0.26 0.005 260);
+                  border-radius: 18px;
+                  background: oklch(0.11 0.004 260);
+                  overflow: hidden;
+                "
+              >
+                <div
+                  aria-hidden="true"
+                  style="
+                    flex: none;
+                    width: 48px;
+                    padding: 20px 0;
+                    text-align: right;
+                    font:
+                      400 13px/1.7 'JetBrains Mono',
+                      monospace;
+                    color: oklch(0.58 0.005 260);
+                    user-select: none;
+                  "
+                >
+                  1<br />2<br />3
+                </div>
+                <pre
+                  tabindex="0"
+                  style="
+                    margin: 0;
+                    flex: 1;
+                    min-width: 0;
+                    padding: 20px;
+                    overflow-x: auto;
+                    font:
+                      400 13px/1.7 'JetBrains Mono',
+                      monospace;
+                    color: oklch(0.85 0.01 260);
+                  "
+                >
+sortFn(path.amount, (a, b, ctx) =&gt; {
+  return ctx.valueOf(path.total, a) - ctx.valueOf(path.total, b);
+});</pre>
+              </div>
+              <h3
+                id="sec-nulls"
+                style="
+                  margin: 40px 0 10px;
+                  font:
+                    600 17px/1.4 Inter,
+                    sans-serif;
+                  color: white;
+                "
+              >
+                Place empty values
+              </h3>
+              <p
+                style="
+                  margin: 0 0 24px;
+                  font:
+                    400 16px/1.7 Inter,
+                    sans-serif;
+                  color: oklch(0.85 0.01 260);
+                  text-wrap: pretty;
+                "
+              >
+                <code
+                  style="
+                    font:
+                      400 13px 'JetBrains Mono',
+                      monospace;
+                    background: oklch(0.24 0.005 260);
+                    border-radius: 5px;
+                    padding: 2px 6px;
+                    color: oklch(0.85 0.01 260);
+                  "
+                  >sortNulls</code
+                >
+                puts
+                <code
+                  style="
+                    font:
+                      400 13px 'JetBrains Mono',
+                      monospace;
+                    background: oklch(0.24 0.005 260);
+                    border-radius: 5px;
+                    padding: 2px 6px;
+                    color: oklch(0.85 0.01 260);
+                  "
+                  >null</code
+                >
+                and
+                <code
+                  style="
+                    font:
+                      400 13px 'JetBrains Mono',
+                      monospace;
+                    background: oklch(0.24 0.005 260);
+                    border-radius: 5px;
+                    padding: 2px 6px;
+                    color: oklch(0.85 0.01 260);
+                  "
+                  >undefined</code
+                >
+                first or last, whatever the direction. The default is
+                <code
+                  style="
+                    font:
+                      400 13px 'JetBrains Mono',
+                      monospace;
+                    background: oklch(0.24 0.005 260);
+                    border-radius: 5px;
+                    padding: 2px 6px;
+                    color: oklch(0.85 0.01 260);
+                  "
+                  >'last'</code
+                >. An empty string
+                <code
+                  style="
+                    font:
+                      400 13px 'JetBrains Mono',
+                      monospace;
+                    background: oklch(0.24 0.005 260);
+                    border-radius: 5px;
+                    padding: 2px 6px;
+                    color: oklch(0.85 0.01 260);
+                  "
+                  >''</code
+                >
+                is a normal value unless you opt it in:
+              </p>
+              <div
+                data-role="code-block"
+                style="
+                  display: flex;
+                  margin: 0 0 24px;
+                  border: 1px solid oklch(0.26 0.005 260);
+                  border-radius: 18px;
+                  background: oklch(0.11 0.004 260);
+                  overflow: hidden;
+                "
+              >
+                <div
+                  aria-hidden="true"
+                  style="
+                    flex: none;
+                    width: 48px;
+                    padding: 20px 0;
+                    text-align: right;
+                    font:
+                      400 13px/1.7 'JetBrains Mono',
+                      monospace;
+                    color: oklch(0.58 0.005 260);
+                    user-select: none;
+                  "
+                >
+                  1<br />2<br />3<br />4<br />5<br />6
+                </div>
+                <pre
+                  tabindex="0"
+                  style="
+                    margin: 0;
+                    flex: 1;
+                    min-width: 0;
+                    padding: 20px;
+                    overflow-x: auto;
+                    font:
+                      400 13px/1.7 'JetBrains Mono',
+                      monospace;
+                    color: oklch(0.85 0.01 260);
+                  "
+                >
+withSorting({
+  schema: (path) =&gt; {
+    sortNulls(path.deletedAt, { order: 'last' });
+    sortNulls(path.note, { order: 'first', emptyString: 'is-empty' });
+  },
+});</pre>
+              </div>
+              <p
+                style="
+                  margin: 0 0 24px;
+                  font:
+                    400 16px/1.7 Inter,
+                    sans-serif;
+                  color: oklch(0.85 0.01 260);
+                  text-wrap: pretty;
+                "
+              >
+                This applies to your own
+                <code
+                  style="
+                    font:
+                      400 13px 'JetBrains Mono',
+                      monospace;
+                    background: oklch(0.24 0.005 260);
+                    border-radius: 5px;
+                    padding: 2px 6px;
+                    color: oklch(0.85 0.01 260);
+                  "
+                  >sortFn</code
+                >
+                too. A comparator does not need its own null checks.
+              </p>
+              <h3
+                id="sec-disable"
+                style="
+                  margin: 40px 0 10px;
+                  font:
+                    600 17px/1.4 Inter,
+                    sans-serif;
+                  color: white;
+                "
+              >
+                Disable a column
+              </h3>
+              <p
+                style="
+                  margin: 0 0 24px;
+                  font:
+                    400 16px/1.7 Inter,
+                    sans-serif;
+                  color: oklch(0.85 0.01 260);
+                  text-wrap: pretty;
+                "
+              >
+                <code
+                  style="
+                    font:
+                      400 13px 'JetBrains Mono',
+                      monospace;
+                    background: oklch(0.24 0.005 260);
+                    border-radius: 5px;
+                    padding: 2px 6px;
+                    color: oklch(0.85 0.01 260);
+                  "
+                  >sortable</code
+                >
+                decides whether
+                <code
+                  style="
+                    font:
+                      400 13px 'JetBrains Mono',
+                      monospace;
+                    background: oklch(0.24 0.005 260);
+                    border-radius: 5px;
+                    padding: 2px 6px;
+                    color: oklch(0.85 0.01 260);
+                  "
+                  >toggleSort()</code
+                >
+                affects the column. Columns are sortable by default.
+                <code
+                  style="
+                    font:
+                      400 13px 'JetBrains Mono',
+                      monospace;
+                    background: oklch(0.24 0.005 260);
+                    border-radius: 5px;
+                    padding: 2px 6px;
+                    color: oklch(0.85 0.01 260);
+                  "
+                  >enable</code
+                >
+                is read each time
+                <code
+                  style="
+                    font:
+                      400 13px 'JetBrains Mono',
+                      monospace;
+                    background: oklch(0.24 0.005 260);
+                    border-radius: 5px;
+                    padding: 2px 6px;
+                    color: oklch(0.85 0.01 260);
+                  "
+                  >toggleSort()</code
+                >
+                runs:
+              </p>
+              <div
+                data-role="code-block"
+                style="
+                  display: flex;
+                  margin: 0 0 24px;
+                  border: 1px solid oklch(0.26 0.005 260);
+                  border-radius: 18px;
+                  background: oklch(0.11 0.004 260);
+                  overflow: hidden;
+                "
+              >
+                <div
+                  aria-hidden="true"
+                  style="
+                    flex: none;
+                    width: 48px;
+                    padding: 20px 0;
+                    text-align: right;
+                    font:
+                      400 13px/1.7 'JetBrains Mono',
+                      monospace;
+                    color: oklch(0.58 0.005 260);
+                    user-select: none;
+                  "
+                >
+                  1<br />2<br />3<br />4<br />5
+                </div>
+                <pre
+                  tabindex="0"
+                  style="
+                    margin: 0;
+                    flex: 1;
+                    min-width: 0;
+                    padding: 20px;
+                    overflow-x: auto;
+                    font:
+                      400 13px/1.7 'JetBrains Mono',
+                      monospace;
+                    color: oklch(0.85 0.01 260);
+                  "
+                >
+withSorting({
+  schema: (path) =&gt; {
+    sortable(path.id, { enable: () =&gt; false });
+  },
+});</pre>
+              </div>
+              <h3
+                id="sec-shared"
+                style="
+                  margin: 40px 0 10px;
+                  font:
+                    600 17px/1.4 Inter,
+                    sans-serif;
+                  color: white;
+                "
+              >
+                Shared rules
+              </h3>
+              <p
+                style="
+                  margin: 0 0 24px;
+                  font:
+                    400 16px/1.7 Inter,
+                    sans-serif;
+                  color: oklch(0.85 0.01 260);
+                  text-wrap: pretty;
+                "
+              >
+                <code
+                  style="
+                    font:
+                      400 13px 'JetBrains Mono',
+                      monospace;
+                    background: oklch(0.24 0.005 260);
+                    border-radius: 5px;
+                    padding: 2px 6px;
+                    color: oklch(0.85 0.01 260);
+                  "
+                  >sortingSchema</code
+                >
+                is an identity helper. It only types the column handle:
+              </p>
+              <div
+                data-role="code-block"
+                style="
+                  display: flex;
+                  margin: 0 0 24px;
+                  border: 1px solid oklch(0.26 0.005 260);
+                  border-radius: 18px;
+                  background: oklch(0.11 0.004 260);
+                  overflow: hidden;
+                "
+              >
+                <div
+                  aria-hidden="true"
+                  style="
+                    flex: none;
+                    width: 48px;
+                    padding: 20px 0;
+                    text-align: right;
+                    font:
+                      400 13px/1.7 'JetBrains Mono',
+                      monospace;
+                    color: oklch(0.58 0.005 260);
+                    user-select: none;
+                  "
+                >
+                  1<br />2<br />3<br />4<br />5<br />6<br />7<br />8
+                </div>
+                <pre
+                  tabindex="0"
+                  style="
+                    margin: 0;
+                    flex: 1;
+                    min-width: 0;
+                    padding: 20px;
+                    overflow-x: auto;
+                    font:
+                      400 13px/1.7 'JetBrains Mono',
+                      monospace;
+                    color: oklch(0.85 0.01 260);
+                  "
+                >
+const money = sortingSchema&lt;Row&gt;((col) =&gt; sortNulls(col, { order: 'last' }));
+
+withSorting({
+  schema: (path) =&gt; {
+    money(path.total);
+    money(path.balance);
+  },
+});</pre>
+              </div>
+              <h2
+                id="sec-api"
+                style="
+                  margin: 56px 0 12px;
+                  font:
+                    600 22px/1.3 Inter,
+                    sans-serif;
+                  color: white;
+                "
+              >
+                API Reference
+              </h2>
+              <h3
+                id="sec-config"
+                style="
+                  margin: 40px 0 10px;
+                  font:
+                    600 17px/1.4 Inter,
+                    sans-serif;
+                  color: white;
+                "
+              >
+                Config
+              </h3>
+              <div
+                data-role="code-block"
+                style="
+                  display: flex;
+                  margin: 0 0 24px;
+                  border: 1px solid oklch(0.26 0.005 260);
+                  border-radius: 18px;
+                  background: oklch(0.11 0.004 260);
+                  overflow: hidden;
+                "
+              >
+                <div
+                  aria-hidden="true"
+                  style="
+                    flex: none;
+                    width: 48px;
+                    padding: 20px 0;
+                    text-align: right;
+                    font:
+                      400 13px/1.7 'JetBrains Mono',
+                      monospace;
+                    color: oklch(0.58 0.005 260);
+                    user-select: none;
+                  "
+                >
+                  1<br />2<br />3<br />4<br />5<br />6<br />7<br />8
+                </div>
+                <pre
+                  tabindex="0"
+                  style="
+                    margin: 0;
+                    flex: 1;
+                    min-width: 0;
+                    padding: 20px;
+                    overflow-x: auto;
+                    font:
+                      400 13px/1.7 'JetBrains Mono',
+                      monospace;
+                    color: oklch(0.85 0.01 260);
+                  "
+                >
+interface WithSortingConfig&lt;TRow, TValues&gt; {
+  /** Skips the client-side sort. Your data must arrive sorted. Default `false`. */
+  manual?: boolean;
+  /** Accumulates sorted columns in click order. Default `false`. */
+  multi?: boolean;
+  /** Per-column rules, keyed by declared column id. */
+  schema?: SortingSchemaFn&lt;TRow, TValues&gt;;
+}</pre>
+              </div>
+              <p
+                style="
+                  margin: 0 0 24px;
+                  font:
+                    400 16px/1.7 Inter,
+                    sans-serif;
+                  color: oklch(0.85 0.01 260);
+                  text-wrap: pretty;
+                "
+              >
+                <code
+                  style="
+                    font:
+                      400 13px 'JetBrains Mono',
+                      monospace;
+                    background: oklch(0.24 0.005 260);
+                    border-radius: 5px;
+                    padding: 2px 6px;
+                    color: oklch(0.85 0.01 260);
+                  "
+                  >path</code
+                >
+                in
+                <code
+                  style="
+                    font:
+                      400 13px 'JetBrains Mono',
+                      monospace;
+                    background: oklch(0.24 0.005 260);
+                    border-radius: 5px;
+                    padding: 2px 6px;
+                    color: oklch(0.85 0.01 260);
+                  "
+                  >schema</code
+                >
+                is keyed by the column ids your
+                <code
+                  style="
+                    font:
+                      400 13px 'JetBrains Mono',
+                      monospace;
+                    background: oklch(0.24 0.005 260);
+                    border-radius: 5px;
+                    padding: 2px 6px;
+                    color: oklch(0.85 0.01 260);
+                  "
+                  >columns</code
+                >
+                declare. An unknown id throws at construction.
+              </p>
+              <div
+                data-role="callout.warning"
+                style="
+                  display: grid;
+                  grid-template-columns: 20px 1fr;
+                  gap: 14px;
+                  align-items: start;
+                  padding: 20px 22px;
+                  margin: 0 0 24px;
+                  border-radius: 18px;
+                  border: 1px solid oklch(0.34 0.06 85);
+                  background: oklch(0.21 0.03 85);
+                "
+              >
+                <span
+                  aria-hidden="true"
+                  style="font-size: 16px; line-height: 1.5; color: oklch(0.8 0.12 85)"
+                  >⚠</span
+                >
+                <div>
+                  <div
+                    style="
+                      font:
+                        600 14.5px Inter,
+                        sans-serif;
+                      color: oklch(0.8 0.12 85);
+                      margin-bottom: 6px;
+                    "
+                  >
+                    One declarator per kind
+                  </div>
+                  <div
+                    style="
+                      font:
+                        400 16px/1.7 Inter,
+                        sans-serif;
+                      color: oklch(0.85 0.01 260);
+                      text-wrap: pretty;
+                    "
+                  >
+                    Two declarators of the same kind on one column throw at construction. Different
+                    kinds on one column are fine.
+                  </div>
+                </div>
+              </div>
+              <h3
+                id="sec-members"
+                style="
+                  margin: 40px 0 10px;
+                  font:
+                    600 17px/1.4 Inter,
+                    sans-serif;
+                  color: white;
+                "
+              >
+                Members
+              </h3>
+              <div
+                style="
+                  margin: 0 0 24px;
+                  border: 1px solid oklch(0.26 0.005 260);
+                  border-radius: 18px;
+                  overflow-x: auto;
+                  background: oklch(0.14 0.005 260);
+                "
+              >
+                <table style="width: 100%; border-collapse: collapse">
+                  <thead>
+                    <tr>
+                      <th
+                        scope="col"
+                        style="
+                          text-align: left;
+                          padding: 12px 16px;
+                          font:
+                            600 12px Inter,
+                            sans-serif;
+                          letter-spacing: 0.04em;
+                          text-transform: uppercase;
+                          color: oklch(0.7 0.01 260);
+                          border-bottom: 1px solid oklch(0.26 0.005 260);
+                          white-space: nowrap;
+                        "
+                      >
+                        Member
+                      </th>
+                      <th
+                        scope="col"
+                        style="
+                          text-align: left;
+                          padding: 12px 16px;
+                          font:
+                            600 12px Inter,
+                            sans-serif;
+                          letter-spacing: 0.04em;
+                          text-transform: uppercase;
+                          color: oklch(0.7 0.01 260);
+                          border-bottom: 1px solid oklch(0.26 0.005 260);
+                          white-space: nowrap;
+                        "
+                      >
+                        Meaning
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td
+                        style="
+                          padding: 12px 16px;
+                          vertical-align: top;
+                          font:
+                            400 14px/1.6 Inter,
+                            sans-serif;
+                          color: oklch(0.85 0.01 260);
+                          border-bottom: 1px solid oklch(0.22 0.005 260);
+                          white-space: nowrap;
+                        "
+                      >
+                        <code
+                          style="
+                            font:
+                              400 13px 'JetBrains Mono',
+                              monospace;
+                            background: oklch(0.24 0.005 260);
+                            border-radius: 5px;
+                            padding: 2px 6px;
+                            color: oklch(0.85 0.01 260);
+                          "
+                          >sorting</code
+                        >
+                      </td>
+                      <td
+                        style="
+                          padding: 12px 16px;
+                          vertical-align: top;
+                          font:
+                            400 14px/1.6 Inter,
+                            sans-serif;
+                          color: oklch(0.85 0.01 260);
+                          border-bottom: 1px solid oklch(0.22 0.005 260);
+                        "
+                      >
+                        Signal of the current rules. Earlier rules take priority.
+                        <code
+                          style="
+                            font:
+                              400 13px 'JetBrains Mono',
+                              monospace;
+                            background: oklch(0.24 0.005 260);
+                            border-radius: 5px;
+                            padding: 2px 6px;
+                            color: oklch(0.85 0.01 260);
+                          "
+                          >[]</code
+                        >
+                        when unsorted
+                      </td>
+                    </tr>
+                    <tr>
+                      <td
+                        style="
+                          padding: 12px 16px;
+                          vertical-align: top;
+                          font:
+                            400 14px/1.6 Inter,
+                            sans-serif;
+                          color: oklch(0.85 0.01 260);
+                          border-bottom: 1px solid oklch(0.22 0.005 260);
+                          white-space: nowrap;
+                        "
+                      >
+                        <code
+                          style="
+                            font:
+                              400 13px 'JetBrains Mono',
+                              monospace;
+                            background: oklch(0.24 0.005 260);
+                            border-radius: 5px;
+                            padding: 2px 6px;
+                            color: oklch(0.85 0.01 260);
+                          "
+                          >sortDirections</code
+                        >
+                      </td>
+                      <td
+                        style="
+                          padding: 12px 16px;
+                          vertical-align: top;
+                          font:
+                            400 14px/1.6 Inter,
+                            sans-serif;
+                          color: oklch(0.85 0.01 260);
+                          border-bottom: 1px solid oklch(0.22 0.005 260);
+                        "
+                      >
+                        Signal of a map from column id to direction. An unsorted column is absent
+                      </td>
+                    </tr>
+                    <tr>
+                      <td
+                        style="
+                          padding: 12px 16px;
+                          vertical-align: top;
+                          font:
+                            400 14px/1.6 Inter,
+                            sans-serif;
+                          color: oklch(0.85 0.01 260);
+                          border-bottom: 1px solid oklch(0.22 0.005 260);
+                          white-space: nowrap;
+                        "
+                      >
+                        <code
+                          style="
+                            font:
+                              400 13px 'JetBrains Mono',
+                              monospace;
+                            background: oklch(0.24 0.005 260);
+                            border-radius: 5px;
+                            padding: 2px 6px;
+                            color: oklch(0.85 0.01 260);
+                          "
+                          >sortChanged</code
+                        >
+                      </td>
+                      <td
+                        style="
+                          padding: 12px 16px;
+                          vertical-align: top;
+                          font:
+                            400 14px/1.6 Inter,
+                            sans-serif;
+                          color: oklch(0.85 0.01 260);
+                          border-bottom: 1px solid oklch(0.22 0.005 260);
+                        "
+                      >
+                        Observable that fires on every sort change. It is the trigger for
+                        <code
+                          style="
+                            font:
+                              400 13px 'JetBrains Mono',
+                              monospace;
+                            background: oklch(0.24 0.005 260);
+                            border-radius: 5px;
+                            padding: 2px 6px;
+                            color: oklch(0.85 0.01 260);
+                          "
+                          >manual</code
+                        >
+                      </td>
+                    </tr>
+                    <tr>
+                      <td
+                        style="
+                          padding: 12px 16px;
+                          vertical-align: top;
+                          font:
+                            400 14px/1.6 Inter,
+                            sans-serif;
+                          color: oklch(0.85 0.01 260);
+                          border-bottom: 1px solid oklch(0.22 0.005 260);
+                          white-space: nowrap;
+                        "
+                      >
+                        <code
+                          style="
+                            font:
+                              400 13px 'JetBrains Mono',
+                              monospace;
+                            background: oklch(0.24 0.005 260);
+                            border-radius: 5px;
+                            padding: 2px 6px;
+                            color: oklch(0.85 0.01 260);
+                          "
+                          >toggleSort(id)</code
+                        >
+                      </td>
+                      <td
+                        style="
+                          padding: 12px 16px;
+                          vertical-align: top;
+                          font:
+                            400 14px/1.6 Inter,
+                            sans-serif;
+                          color: oklch(0.85 0.01 260);
+                          border-bottom: 1px solid oklch(0.22 0.005 260);
+                        "
+                      >
+                        Advances the column: ascending, descending, unsorted. No-op if not
+                        <code
+                          style="
+                            font:
+                              400 13px 'JetBrains Mono',
+                              monospace;
+                            background: oklch(0.24 0.005 260);
+                            border-radius: 5px;
+                            padding: 2px 6px;
+                            color: oklch(0.85 0.01 260);
+                          "
+                          >sortable</code
+                        >
+                      </td>
+                    </tr>
+                    <tr>
+                      <td
+                        style="
+                          padding: 12px 16px;
+                          vertical-align: top;
+                          font:
+                            400 14px/1.6 Inter,
+                            sans-serif;
+                          color: oklch(0.85 0.01 260);
+                          border-bottom: 1px solid oklch(0.22 0.005 260);
+                          white-space: nowrap;
+                        "
+                      >
+                        <code
+                          style="
+                            font:
+                              400 13px 'JetBrains Mono',
+                              monospace;
+                            background: oklch(0.24 0.005 260);
+                            border-radius: 5px;
+                            padding: 2px 6px;
+                            color: oklch(0.85 0.01 260);
+                          "
+                          >setSorting(rules)</code
+                        >
+                      </td>
+                      <td
+                        style="
+                          padding: 12px 16px;
+                          vertical-align: top;
+                          font:
+                            400 14px/1.6 Inter,
+                            sans-serif;
+                          color: oklch(0.85 0.01 260);
+                          border-bottom: 1px solid oklch(0.22 0.005 260);
+                        "
+                      >
+                        Replaces the whole sort state, whatever
+                        <code
+                          style="
+                            font:
+                              400 13px 'JetBrains Mono',
+                              monospace;
+                            background: oklch(0.24 0.005 260);
+                            border-radius: 5px;
+                            padding: 2px 6px;
+                            color: oklch(0.85 0.01 260);
+                          "
+                          >multi</code
+                        >
+                        says
+                      </td>
+                    </tr>
+                    <tr>
+                      <td
+                        style="
+                          padding: 12px 16px;
+                          vertical-align: top;
+                          font:
+                            400 14px/1.6 Inter,
+                            sans-serif;
+                          color: oklch(0.85 0.01 260);
+                          border-bottom: 1px solid oklch(0.22 0.005 260);
+                          white-space: nowrap;
+                        "
+                      >
+                        <code
+                          style="
+                            font:
+                              400 13px 'JetBrains Mono',
+                              monospace;
+                            background: oklch(0.24 0.005 260);
+                            border-radius: 5px;
+                            padding: 2px 6px;
+                            color: oklch(0.85 0.01 260);
+                          "
+                          >clearSorting()</code
+                        >
+                      </td>
+                      <td
+                        style="
+                          padding: 12px 16px;
+                          vertical-align: top;
+                          font:
+                            400 14px/1.6 Inter,
+                            sans-serif;
+                          color: oklch(0.85 0.01 260);
+                          border-bottom: 1px solid oklch(0.22 0.005 260);
+                        "
+                      >
+                        Removes every rule
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <h3
+                id="sec-declarators"
+                style="
+                  margin: 40px 0 10px;
+                  font:
+                    600 17px/1.4 Inter,
+                    sans-serif;
+                  color: white;
+                "
+              >
+                Declarators
+              </h3>
+              <p
+                style="
+                  margin: 0 0 24px;
+                  font:
+                    400 16px/1.7 Inter,
+                    sans-serif;
+                  color: oklch(0.85 0.01 260);
+                  text-wrap: pretty;
+                "
+              >
+                Call these inside
+                <code
+                  style="
+                    font:
+                      400 13px 'JetBrains Mono',
+                      monospace;
+                    background: oklch(0.24 0.005 260);
+                    border-radius: 5px;
+                    padding: 2px 6px;
+                    color: oklch(0.85 0.01 260);
+                  "
+                  >schema</code
+                >. Each takes a column handle from
+                <code
+                  style="
+                    font:
+                      400 13px 'JetBrains Mono',
+                      monospace;
+                    background: oklch(0.24 0.005 260);
+                    border-radius: 5px;
+                    padding: 2px 6px;
+                    color: oklch(0.85 0.01 260);
+                  "
+                  >path</code
+                >.
+              </p>
+              <div
+                style="
+                  margin: 0 0 24px;
+                  border: 1px solid oklch(0.26 0.005 260);
+                  border-radius: 18px;
+                  overflow-x: auto;
+                  background: oklch(0.14 0.005 260);
+                "
+              >
+                <table style="width: 100%; border-collapse: collapse">
+                  <thead>
+                    <tr>
+                      <th
+                        scope="col"
+                        style="
+                          text-align: left;
+                          padding: 12px 16px;
+                          font:
+                            600 12px Inter,
+                            sans-serif;
+                          letter-spacing: 0.04em;
+                          text-transform: uppercase;
+                          color: oklch(0.7 0.01 260);
+                          border-bottom: 1px solid oklch(0.26 0.005 260);
+                          white-space: nowrap;
+                        "
+                      >
+                        Declarator
+                      </th>
+                      <th
+                        scope="col"
+                        style="
+                          text-align: left;
+                          padding: 12px 16px;
+                          font:
+                            600 12px Inter,
+                            sans-serif;
+                          letter-spacing: 0.04em;
+                          text-transform: uppercase;
+                          color: oklch(0.7 0.01 260);
+                          border-bottom: 1px solid oklch(0.26 0.005 260);
+                          white-space: nowrap;
+                        "
+                      >
+                        Effect
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td
+                        style="
+                          padding: 12px 16px;
+                          vertical-align: top;
+                          font:
+                            400 14px/1.6 Inter,
+                            sans-serif;
+                          color: oklch(0.85 0.01 260);
+                          border-bottom: 1px solid oklch(0.22 0.005 260);
+                          white-space: nowrap;
+                        "
+                      >
+                        <code
+                          style="
+                            font:
+                              400 13px 'JetBrains Mono',
+                              monospace;
+                            background: oklch(0.24 0.005 260);
+                            border-radius: 5px;
+                            padding: 2px 6px;
+                            color: oklch(0.85 0.01 260);
+                          "
+                          >sortFn(path.x, compare)</code
+                        >
+                      </td>
+                      <td
+                        style="
+                          padding: 12px 16px;
+                          vertical-align: top;
+                          font:
+                            400 14px/1.6 Inter,
+                            sans-serif;
+                          color: oklch(0.85 0.01 260);
+                          border-bottom: 1px solid oklch(0.22 0.005 260);
+                        "
+                      >
+                        Sets the column's comparator. Default: automatic string, number, date
+                      </td>
+                    </tr>
+                    <tr>
+                      <td
+                        style="
+                          padding: 12px 16px;
+                          vertical-align: top;
+                          font:
+                            400 14px/1.6 Inter,
+                            sans-serif;
+                          color: oklch(0.85 0.01 260);
+                          border-bottom: 1px solid oklch(0.22 0.005 260);
+                          white-space: nowrap;
+                        "
+                      >
+                        <code
+                          style="
+                            font:
+                              400 13px 'JetBrains Mono',
+                              monospace;
+                            background: oklch(0.24 0.005 260);
+                            border-radius: 5px;
+                            padding: 2px 6px;
+                            color: oklch(0.85 0.01 260);
+                          "
+                          >sortable(path.x, { enable })</code
+                        >
+                      </td>
+                      <td
+                        style="
+                          padding: 12px 16px;
+                          vertical-align: top;
+                          font:
+                            400 14px/1.6 Inter,
+                            sans-serif;
+                          color: oklch(0.85 0.01 260);
+                          border-bottom: 1px solid oklch(0.22 0.005 260);
+                        "
+                      >
+                        Gates
+                        <code
+                          style="
+                            font:
+                              400 13px 'JetBrains Mono',
+                              monospace;
+                            background: oklch(0.24 0.005 260);
+                            border-radius: 5px;
+                            padding: 2px 6px;
+                            color: oklch(0.85 0.01 260);
+                          "
+                          >toggleSort()</code
+                        >
+                        for the column. Default: sortable
+                      </td>
+                    </tr>
+                    <tr>
+                      <td
+                        style="
+                          padding: 12px 16px;
+                          vertical-align: top;
+                          font:
+                            400 14px/1.6 Inter,
+                            sans-serif;
+                          color: oklch(0.85 0.01 260);
+                          border-bottom: 1px solid oklch(0.22 0.005 260);
+                          white-space: nowrap;
+                        "
+                      >
+                        <code
+                          style="
+                            font:
+                              400 13px 'JetBrains Mono',
+                              monospace;
+                            background: oklch(0.24 0.005 260);
+                            border-radius: 5px;
+                            padding: 2px 6px;
+                            color: oklch(0.85 0.01 260);
+                          "
+                          >sortNulls(path.x, { order?, emptyString? })</code
+                        >
+                      </td>
+                      <td
+                        style="
+                          padding: 12px 16px;
+                          vertical-align: top;
+                          font:
+                            400 14px/1.6 Inter,
+                            sans-serif;
+                          color: oklch(0.85 0.01 260);
+                          border-bottom: 1px solid oklch(0.22 0.005 260);
+                        "
+                      >
+                        Places empty values.
+                        <code
+                          style="
+                            font:
+                              400 13px 'JetBrains Mono',
+                              monospace;
+                            background: oklch(0.24 0.005 260);
+                            border-radius: 5px;
+                            padding: 2px 6px;
+                            color: oklch(0.85 0.01 260);
+                          "
+                          >order</code
+                        >
+                        is
+                        <code
+                          style="
+                            font:
+                              400 13px 'JetBrains Mono',
+                              monospace;
+                            background: oklch(0.24 0.005 260);
+                            border-radius: 5px;
+                            padding: 2px 6px;
+                            color: oklch(0.85 0.01 260);
+                          "
+                          >'first'</code
+                        >
+                        or
+                        <code
+                          style="
+                            font:
+                              400 13px 'JetBrains Mono',
+                              monospace;
+                            background: oklch(0.24 0.005 260);
+                            border-radius: 5px;
+                            padding: 2px 6px;
+                            color: oklch(0.85 0.01 260);
+                          "
+                          >'last'</code
+                        >, default
+                        <code
+                          style="
+                            font:
+                              400 13px 'JetBrains Mono',
+                              monospace;
+                            background: oklch(0.24 0.005 260);
+                            border-radius: 5px;
+                            padding: 2px 6px;
+                            color: oklch(0.85 0.01 260);
+                          "
+                          >'last'</code
+                        >
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <h3
+                id="sec-types"
+                style="
+                  margin: 40px 0 10px;
+                  font:
+                    600 17px/1.4 Inter,
+                    sans-serif;
+                  color: white;
+                "
+              >
+                Types
+              </h3>
+              <div
+                data-role="code-block"
+                style="
+                  display: flex;
+                  margin: 0 0 24px;
+                  border: 1px solid oklch(0.26 0.005 260);
+                  border-radius: 18px;
+                  background: oklch(0.11 0.004 260);
+                  overflow: hidden;
+                "
+              >
+                <div
+                  aria-hidden="true"
+                  style="
+                    flex: none;
+                    width: 48px;
+                    padding: 20px 0;
+                    text-align: right;
+                    font:
+                      400 13px/1.7 'JetBrains Mono',
+                      monospace;
+                    color: oklch(0.58 0.005 260);
+                    user-select: none;
+                  "
+                >
+                  1<br />2<br />3<br />4<br />5<br />6<br />7<br />8<br />9<br />10
+                </div>
+                <pre
+                  tabindex="0"
+                  style="
+                    margin: 0;
+                    flex: 1;
+                    min-width: 0;
+                    padding: 20px;
+                    overflow-x: auto;
+                    font:
+                      400 13px/1.7 'JetBrains Mono',
+                      monospace;
+                    color: oklch(0.85 0.01 260);
+                  "
+                >
+type SortDirection = 'asc' | 'desc';
+
+interface SortNullsOpts {
+  order?: 'first' | 'last';
+  emptyString?: 'is-empty'; // opt `''` into the empty branch
+}
+
+interface SortableOpts {
+  enable: () =&gt; boolean;
+}</pre>
+              </div>
+              <h3
+                id="sec-errors"
+                style="
+                  margin: 40px 0 10px;
+                  font:
+                    600 17px/1.4 Inter,
+                    sans-serif;
+                  color: white;
+                "
+              >
+                Error handling
+              </h3>
+              <p
+                style="
+                  margin: 0 0 24px;
+                  font:
+                    400 16px/1.7 Inter,
+                    sans-serif;
+                  color: oklch(0.85 0.01 260);
+                  text-wrap: pretty;
+                "
+              >
+                A failure in one column does not crash the table. Each is reported once per column
+                per evaluation with
+                <code
+                  style="
+                    font:
+                      400 13px 'JetBrains Mono',
+                      monospace;
+                    background: oklch(0.24 0.005 260);
+                    border-radius: 5px;
+                    padding: 2px 6px;
+                    color: oklch(0.85 0.01 260);
+                  "
+                  >console.error</code
+                >:
+              </p>
+              <ul
+                style="
+                  margin: 0 0 24px;
+                  padding-left: 22px;
+                  font:
+                    400 16px/1.7 Inter,
+                    sans-serif;
+                  color: oklch(0.85 0.01 260);
+                "
+              >
+                <li style="margin: 0 0 8px; padding-left: 4px; text-wrap: pretty">
+                  A column
+                  <code
+                    style="
+                      font:
+                        400 13px 'JetBrains Mono',
+                        monospace;
+                      background: oklch(0.24 0.005 260);
+                      border-radius: 5px;
+                      padding: 2px 6px;
+                      color: oklch(0.85 0.01 260);
+                    "
+                    >accessor</code
+                  >
+                  that throws sorts that row as empty.
+                </li>
+                <li style="margin: 0 0 8px; padding-left: 4px; text-wrap: pretty">
+                  A
+                  <code
+                    style="
+                      font:
+                        400 13px 'JetBrains Mono',
+                        monospace;
+                      background: oklch(0.24 0.005 260);
+                      border-radius: 5px;
+                      padding: 2px 6px;
+                      color: oklch(0.85 0.01 260);
+                    "
+                    >sortFn</code
+                  >
+                  that throws leaves that comparison unordered, so the column falls back to input
+                  order.
+                </li>
+                <li style="margin: 0 0 8px; padding-left: 4px; text-wrap: pretty">
+                  A
+                  <code
+                    style="
+                      font:
+                        400 13px 'JetBrains Mono',
+                        monospace;
+                      background: oklch(0.24 0.005 260);
+                      border-radius: 5px;
+                      padding: 2px 6px;
+                      color: oklch(0.85 0.01 260);
+                    "
+                    >sortable</code
+                  >
+                  <code
+                    style="
+                      font:
+                        400 13px 'JetBrains Mono',
+                        monospace;
+                      background: oklch(0.24 0.005 260);
+                      border-radius: 5px;
+                      padding: 2px 6px;
+                      color: oklch(0.85 0.01 260);
+                    "
+                    >enable</code
+                  >
+                  that throws counts as sortable.
+                </li>
+              </ul>
+              <h2
+                id="sec-a11y"
+                style="
+                  margin: 56px 0 12px;
+                  font:
+                    600 22px/1.3 Inter,
+                    sans-serif;
+                  color: white;
+                "
+              >
+                Accessibility
+              </h2>
+              <p
+                style="
+                  margin: 0 0 24px;
+                  font:
+                    400 16px/1.7 Inter,
+                    sans-serif;
+                  color: oklch(0.85 0.01 260);
+                  text-wrap: pretty;
+                "
+              >
+                The library ships no sort header directive yet, and it sets no
+                <code
+                  style="
+                    font:
+                      400 13px 'JetBrains Mono',
+                      monospace;
+                    background: oklch(0.24 0.005 260);
+                    border-radius: 5px;
+                    padding: 2px 6px;
+                    color: oklch(0.85 0.01 260);
+                  "
+                  >aria-sort</code
+                >. Set it yourself from
+                <code
+                  style="
+                    font:
+                      400 13px 'JetBrains Mono',
+                      monospace;
+                    background: oklch(0.24 0.005 260);
+                    border-radius: 5px;
+                    padding: 2px 6px;
+                    color: oklch(0.85 0.01 260);
+                  "
+                  >sortDirections</code
+                >:
+              </p>
+              <div
+                data-role="code-block"
+                style="
+                  display: flex;
+                  margin: 0 0 24px;
+                  border: 1px solid oklch(0.26 0.005 260);
+                  border-radius: 18px;
+                  background: oklch(0.11 0.004 260);
+                  overflow: hidden;
+                "
+              >
+                <div
+                  aria-hidden="true"
+                  style="
+                    flex: none;
+                    width: 48px;
+                    padding: 20px 0;
+                    text-align: right;
+                    font:
+                      400 13px/1.7 'JetBrains Mono',
+                      monospace;
+                    color: oklch(0.58 0.005 260);
+                    user-select: none;
+                  "
+                >
+                  1
+                </div>
+                <pre
+                  tabindex="0"
+                  style="
+                    margin: 0;
+                    flex: 1;
+                    min-width: 0;
+                    padding: 20px;
+                    overflow-x: auto;
+                    font:
+                      400 13px/1.7 'JetBrains Mono',
+                      monospace;
+                    color: oklch(0.85 0.01 260);
+                  "
+                >
+&lt;th [attr.aria-sort]="ariaSort('name')"&gt;Name&lt;/th&gt;</pre>
+              </div>
+              <div
+                data-role="code-block"
+                style="
+                  display: flex;
+                  margin: 0 0 24px;
+                  border: 1px solid oklch(0.26 0.005 260);
+                  border-radius: 18px;
+                  background: oklch(0.11 0.004 260);
+                  overflow: hidden;
+                "
+              >
+                <div
+                  aria-hidden="true"
+                  style="
+                    flex: none;
+                    width: 48px;
+                    padding: 20px 0;
+                    text-align: right;
+                    font:
+                      400 13px/1.7 'JetBrains Mono',
+                      monospace;
+                    color: oklch(0.58 0.005 260);
+                    user-select: none;
+                  "
+                >
+                  1<br />2<br />3<br />4
+                </div>
+                <pre
+                  tabindex="0"
+                  style="
+                    margin: 0;
+                    flex: 1;
+                    min-width: 0;
+                    padding: 20px;
+                    overflow-x: auto;
+                    font:
+                      400 13px/1.7 'JetBrains Mono',
+                      monospace;
+                    color: oklch(0.85 0.01 260);
+                  "
+                >
+ariaSort(id: string): 'ascending' | 'descending' | 'none' {
+  const direction = this.table.sortDirections().get(id);
+  return direction === 'asc' ? 'ascending' : direction === 'desc' ? 'descending' : 'none';
+}</pre>
+              </div>
+              <p
+                style="
+                  margin: 0 0 24px;
+                  font:
+                    400 16px/1.7 Inter,
+                    sans-serif;
+                  color: oklch(0.85 0.01 260);
+                  text-wrap: pretty;
+                "
+              >
+                Render the header control as a button so keyboard users can reach
+                <code
+                  style="
+                    font:
+                      400 13px 'JetBrains Mono',
+                      monospace;
+                    background: oklch(0.24 0.005 260);
+                    border-radius: 5px;
+                    padding: 2px 6px;
+                    color: oklch(0.85 0.01 260);
+                  "
+                  >toggleSort()</code
+                >.
+              </p>
+              <h2
+                id="sec-limits"
+                style="
+                  margin: 56px 0 12px;
+                  font:
+                    600 22px/1.3 Inter,
+                    sans-serif;
+                  color: white;
+                "
+              >
+                Limitations
+              </h2>
+              <ul
+                style="
+                  margin: 0 0 24px;
+                  padding-left: 22px;
+                  font:
+                    400 16px/1.7 Inter,
+                    sans-serif;
+                  color: oklch(0.85 0.01 260);
+                "
+              >
+                <li style="margin: 0 0 8px; padding-left: 4px; text-wrap: pretty">
+                  <strong style="font-weight: 600; color: white">No sort UI ships.</strong> There is
+                  no header directive, sort icon or priority badge. You call
+                  <code
+                    style="
+                      font:
+                        400 13px 'JetBrains Mono',
+                        monospace;
+                      background: oklch(0.24 0.005 260);
+                      border-radius: 5px;
+                      padding: 2px 6px;
+                      color: oklch(0.85 0.01 260);
+                    "
+                    >toggleSort()</code
+                  >
+                  from your own markup.
+                </li>
+                <li style="margin: 0 0 8px; padding-left: 4px; text-wrap: pretty">
+                  <strong style="font-weight: 600; color: white">No per-click modifier.</strong>
+                  <code
+                    style="
+                      font:
+                        400 13px 'JetBrains Mono',
+                        monospace;
+                      background: oklch(0.24 0.005 260);
+                      border-radius: 5px;
+                      padding: 2px 6px;
+                      color: oklch(0.85 0.01 260);
+                    "
+                    >multi</code
+                  >
+                  is fixed when the table is created. You cannot choose between replace and
+                  accumulate on each click.
+                </li>
+                <li style="margin: 0 0 8px; padding-left: 4px; text-wrap: pretty">
+                  <strong style="font-weight: 600; color: white"
+                    >No table-wide null placement.</strong
+                  >
+                  <code
+                    style="
+                      font:
+                        400 13px 'JetBrains Mono',
+                        monospace;
+                      background: oklch(0.24 0.005 260);
+                      border-radius: 5px;
+                      padding: 2px 6px;
+                      color: oklch(0.85 0.01 260);
+                    "
+                    >sortNulls</code
+                  >
+                  is set per column. There is no
+                  <code
+                    style="
+                      font:
+                        400 13px 'JetBrains Mono',
+                        monospace;
+                      background: oklch(0.24 0.005 260);
+                      border-radius: 5px;
+                      padding: 2px 6px;
+                      color: oklch(0.85 0.01 260);
+                    "
+                    >withSorting({ nulls })</code
+                  >.
+                </li>
+                <li style="margin: 0 0 8px; padding-left: 4px; text-wrap: pretty">
+                  <strong style="font-weight: 600; color: white"
+                    >No escape from the null rule.</strong
+                  >
+                  A
+                  <code
+                    style="
+                      font:
+                        400 13px 'JetBrains Mono',
+                        monospace;
+                      background: oklch(0.24 0.005 260);
+                      border-radius: 5px;
+                      padding: 2px 6px;
+                      color: oklch(0.85 0.01 260);
+                    "
+                    >sortFn</code
+                  >
+                  that orders empty values itself is overridden by
+                  <code
+                    style="
+                      font:
+                        400 13px 'JetBrains Mono',
+                        monospace;
+                      background: oklch(0.24 0.005 260);
+                      border-radius: 5px;
+                      padding: 2px 6px;
+                      color: oklch(0.85 0.01 260);
+                    "
+                    >sortNulls</code
+                  >.
+                </li>
+              </ul>
+              <nav
+                data-role="pagination"
+                aria-label="Page navigation"
+                style="
+                  display: flex;
+                  flex-wrap: wrap;
+                  gap: 12px;
+                  padding-top: 28px;
+                  margin-top: 56px;
+                  border-top: 1px solid oklch(0.26 0.005 260);
+                "
+              >
+                <a
+                  href="#"
+                  data-press
+                  style="
+                    flex: 1;
+                    min-width: 200px;
+                    padding: 18px 20px;
+                    border: 1px solid oklch(0.28 0.005 260);
+                    border-radius: 18px;
+                    transition:
+                      transform 120ms cubic-bezier(0.2, 0, 0.2, 1),
+                      background 120ms ease;
+                  "
+                  style-hover="background:oklch(0.2 0.005 260);"
+                  style-active="transform:scale(0.99);"
+                  ><span
+                    style="
+                      display: flex;
+                      align-items: center;
+                      gap: 6px;
+                      font:
+                        400 12.5px Inter,
+                        sans-serif;
+                      color: oklch(0.6 0.01 260);
+                      margin-bottom: 6px;
+                    "
+                    ><span aria-hidden="true">←</span> Previous</span
+                  ><span
+                    style="
+                      display: block;
+                      font:
+                        600 15px Inter,
+                        sans-serif;
+                      color: oklch(0.9 0.005 260);
+                    "
+                    >Introduction</span
+                  ></a
+                >
+                <a
+                  href="#"
+                  data-press
+                  style="
+                    flex: 1;
+                    min-width: 200px;
+                    padding: 18px 20px;
+                    border: 1px solid oklch(0.28 0.005 260);
+                    border-radius: 18px;
+                    text-align: right;
+                    transition:
+                      transform 120ms cubic-bezier(0.2, 0, 0.2, 1),
+                      background 120ms ease;
+                  "
+                  style-hover="background:oklch(0.2 0.005 260);"
+                  style-active="transform:scale(0.99);"
+                  ><span
+                    style="
+                      display: flex;
+                      align-items: center;
+                      justify-content: flex-end;
+                      gap: 6px;
+                      font:
+                        400 12.5px Inter,
+                        sans-serif;
+                      color: oklch(0.6 0.01 260);
+                      margin-bottom: 6px;
+                    "
+                    >Next <span aria-hidden="true">→</span></span
+                  ><span
+                    style="
+                      display: block;
+                      font:
+                        600 15px Inter,
+                        sans-serif;
+                      color: oklch(0.9 0.005 260);
+                    "
+                    >Row editing</span
+                  ></a
+                >
+              </nav>
+            </div>
+          </main>
+
+          <aside
+            data-role="toc-panel"
+            data-spec="specs/layout/TOC Column.md"
+            data-purpose="Third floating panel. Entries become 10px pills to match the sidebar; the current entry stays accent text without a fill, so only one filled pill exists on screen at a time."
+            data-content="derived"
+            aria-label="On this page"
+            style="position:sticky;top:68px;max-height:calc(100vh - 80px);overflow-y:auto;padding:22px 14px;background:oklch(0.16 0.005 260);border:1px solid oklch(0.26 0.005 260);border-radius:18px;display:{{ tocDisplay }};"
+          >
+            <div
+              style="
+                font:
+                  600 11px Inter,
+                  sans-serif;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+                color: oklch(0.6 0.01 260);
+                margin-bottom: 10px;
+                padding: 0 12px;
+              "
+            >
+              On this page
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 3px">
+              <a
+                href="#sec-import"
+                style="
+                  padding: 9px 12px 9px 12px;
+                  border-radius: 10px;
+                  color: oklch(0.62 0.01 260);
+                  font-size: 13px;
+                "
+                style-hover="color:white;background:oklch(0.2 0.005 260);"
+                >Import</a
+              >
+              <a
+                href="#sec-usage"
+                aria-current="location"
+                style="
+                  padding: 9px 12px;
+                  border-radius: 10px;
+                  color: oklch(0.74 0.19 328);
+                  font:
+                    600 13px Inter,
+                    sans-serif;
+                "
+                >Usage</a
+              >
+              <a
+                href="#sec-recipes"
+                style="
+                  padding: 9px 12px 9px 12px;
+                  border-radius: 10px;
+                  color: oklch(0.62 0.01 260);
+                  font-size: 13px;
+                "
+                style-hover="color:white;background:oklch(0.2 0.005 260);"
+                >Recipes</a
+              >
+              <a
+                href="#sec-multi"
+                style="
+                  padding: 9px 12px 9px 24px;
+                  border-radius: 10px;
+                  color: oklch(0.62 0.01 260);
+                  font-size: 12.5px;
+                "
+                style-hover="color:white;background:oklch(0.2 0.005 260);"
+                >Multi-column sort</a
+              >
+              <a
+                href="#sec-server"
+                style="
+                  padding: 9px 12px 9px 24px;
+                  border-radius: 10px;
+                  color: oklch(0.62 0.01 260);
+                  font-size: 12.5px;
+                "
+                style-hover="color:white;background:oklch(0.2 0.005 260);"
+                >Server-side sorting</a
+              >
+              <a
+                href="#sec-comparator"
+                style="
+                  padding: 9px 12px 9px 24px;
+                  border-radius: 10px;
+                  color: oklch(0.62 0.01 260);
+                  font-size: 12.5px;
+                "
+                style-hover="color:white;background:oklch(0.2 0.005 260);"
+                >Custom comparator</a
+              >
+              <a
+                href="#sec-nulls"
+                style="
+                  padding: 9px 12px 9px 24px;
+                  border-radius: 10px;
+                  color: oklch(0.62 0.01 260);
+                  font-size: 12.5px;
+                "
+                style-hover="color:white;background:oklch(0.2 0.005 260);"
+                >Place empty values</a
+              >
+              <a
+                href="#sec-disable"
+                style="
+                  padding: 9px 12px 9px 24px;
+                  border-radius: 10px;
+                  color: oklch(0.62 0.01 260);
+                  font-size: 12.5px;
+                "
+                style-hover="color:white;background:oklch(0.2 0.005 260);"
+                >Disable a column</a
+              >
+              <a
+                href="#sec-shared"
+                style="
+                  padding: 9px 12px 9px 24px;
+                  border-radius: 10px;
+                  color: oklch(0.62 0.01 260);
+                  font-size: 12.5px;
+                "
+                style-hover="color:white;background:oklch(0.2 0.005 260);"
+                >Shared rules</a
+              >
+              <a
+                href="#sec-api"
+                style="
+                  padding: 9px 12px 9px 12px;
+                  border-radius: 10px;
+                  color: oklch(0.62 0.01 260);
+                  font-size: 13px;
+                "
+                style-hover="color:white;background:oklch(0.2 0.005 260);"
+                >API Reference</a
+              >
+              <a
+                href="#sec-a11y"
+                style="
+                  padding: 9px 12px 9px 12px;
+                  border-radius: 10px;
+                  color: oklch(0.62 0.01 260);
+                  font-size: 13px;
+                "
+                style-hover="color:white;background:oklch(0.2 0.005 260);"
+                >Accessibility</a
+              >
+              <a
+                href="#sec-limits"
+                style="
+                  padding: 9px 12px 9px 12px;
+                  border-radius: 10px;
+                  color: oklch(0.62 0.01 260);
+                  font-size: 13px;
+                "
+                style-hover="color:white;background:oklch(0.2 0.005 260);"
+                >Limitations</a
+              >
+            </div>
+          </aside>
+        </div>
+
+        <footer
+          role="contentinfo"
+          style="padding: 24px 12px 32px; display: flex; justify-content: center"
+        >
+          <span
+            style="
+              font:
+                400 13px Inter,
+                sans-serif;
+              color: oklch(0.6 0.01 260);
+            "
+            >© 2026 NGP Table. All rights reserved.</span
+          >
+        </footer>
+      </div>
+    </x-dc>
+    <script type="text/x-dc" data-dc-script>
+      class Component extends DCLogic {
+        state = { annotated: false, narrow: false, drawerOpen: false, menuOpen: false };
+
+        componentDidMount() {
+          this._mq = window.matchMedia('(max-width: 1099px)');
+          this._onMQ = (e) => this.setState({ narrow: e.matches, drawerOpen: false });
+          this._mq.addEventListener('change', this._onMQ);
+          this.setState({ narrow: this._mq.matches });
+        }
+
+        componentWillUnmount() {
+          this._mq?.removeEventListener('change', this._onMQ);
+        }
+
+        toggleDrawer = () => this.setState((s) => ({ drawerOpen: !s.drawerOpen }));
+        closeDrawer = () => this.setState({ drawerOpen: false });
+        toggleMenu = () => this.setState((s) => ({ menuOpen: !s.menuOpen }));
+
+        menuKeyDown = (e) => {
+          if (e.key === 'Escape') {
+            this.setState({ menuOpen: false });
+            e.currentTarget.parentElement?.querySelector('button')?.focus();
+          }
+        };
+
+        toggleAnnotations = () => {
+          const on = !this.state.annotated;
+          this.setState({ annotated: on });
+          document.querySelectorAll('[data-role]').forEach((el) => {
+            const existing = el.querySelector(':scope > [data-annotation-tag]');
+            if (!on) { if (existing) existing.remove(); el.style.outline = ''; return; }
+            if (existing) return;
+            el.style.outline = '1px dashed oklch(0.66 0.23 328 / 0.55)';
+            if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+            const tag = document.createElement('div');
+            tag.setAttribute('data-annotation-tag', '');
+            tag.textContent = el.getAttribute('data-role');
+            tag.title = el.getAttribute('data-purpose') || '';
+            tag.style.cssText = 'position:absolute;top:-9px;left:10px;z-index:40;padding:1px 6px;border-radius:5px;background:oklch(0.66 0.23 328);color:oklch(0.18 0.04 328);font:600 10px Inter,sans-serif;letter-spacing:0.04em;text-transform:uppercase;pointer-events:auto;cursor:help;white-space:nowrap;';
+            el.appendChild(tag);
+          });
+        };
+
+        renderVals() {
+          const { narrow, drawerOpen, menuOpen } = this.state;
+          return {
+            toggleAnnotations: this.toggleAnnotations,
+            annotationLabel: this.state.annotated ? 'Hide roles' : 'Show roles',
+            toggleDrawer: this.toggleDrawer,
+            closeDrawer: this.closeDrawer,
+            toggleMenu: this.toggleMenu,
+            menuKeyDown: this.menuKeyDown,
+            menuDisplay: menuOpen ? 'flex' : 'none',
+            menuExpanded: menuOpen ? 'true' : 'false',
+            gridColumns: narrow ? 'minmax(0,1fr)' : '264px minmax(0,1fr) 232px',
+            tocDisplay: narrow ? 'none' : 'block',
+            hamburgerDisplay: narrow ? 'flex' : 'none',
+            sidebarPosition: narrow ? 'fixed' : 'sticky',
+            sidebarDisplay: narrow && !drawerOpen ? 'none' : 'block',
+            sidebarWidth: narrow ? '296px' : 'auto',
+            sidebarZ: narrow ? 30 : 'auto',
+            // Longhands only: an `inset` shorthand here would reset the authored `top:68px` to auto and kill sticky
+            sidebarLeft: narrow ? '12px' : 'auto',
+            sidebarBottom: narrow ? '12px' : 'auto',
+            scrimDisplay: narrow && drawerOpen ? 'block' : 'none',
+            drawerExpanded: narrow && drawerOpen ? 'true' : 'false',
+            drawerGlass: narrow && drawerOpen ? '' : null,
+          };
+        }
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Docs design values: three options</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+        background: #24262b;
+        color: #e9eaec;
+        font:
+          400 13px/1.4 Inter,
+          system-ui,
+          sans-serif;
+      }
+      .bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 20px;
+        align-items: center;
+        padding: 10px 14px;
+        background: #181a1e;
+        border-bottom: 1px solid #3a3d44;
+      }
+      .group {
+        display: flex;
+        gap: 4px;
+        align-items: center;
+      }
+      .group > span {
+        color: #a5a9b1;
+        margin-inline-end: 4px;
+      }
+      button {
+        font:
+          500 13px Inter,
+          system-ui,
+          sans-serif;
+        color: #e9eaec;
+        background: #2a2d33;
+        border: 1px solid #454951;
+        border-radius: 7px;
+        padding: 6px 11px;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #353941;
+      }
+      button[aria-pressed='true'] {
+        background: #f2f3f5;
+        color: #15171a;
+        border-color: #f2f3f5;
+      }
+      button:focus-visible {
+        outline: 2px solid #8ab4ff;
+        outline-offset: 2px;
+      }
+      .facts {
+        padding: 8px 14px;
+        background: #1e2025;
+        color: #c6c9cf;
+        border-bottom: 1px solid #3a3d44;
+        min-height: 36px;
+      }
+      .facts b {
+        color: #fff;
+      }
+      .stage {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        gap: 12px;
+        padding: 12px;
+      }
+      .pane {
+        flex: 1;
+        min-width: 0;
+        display: none;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .pane.on {
+        display: flex;
+      }
+      .pane h2 {
+        margin: 0;
+        font:
+          600 13px Inter,
+          system-ui,
+          sans-serif;
+      }
+      .box {
+        flex: 1;
+        min-height: 0;
+        position: relative;
+        overflow: hidden;
+        border: 1px solid #454951;
+        border-radius: 8px;
+        background: #0b0c0e;
+      }
+      iframe {
+        position: absolute;
+        top: 0;
+        border: 0;
+        transform-origin: 0 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bar">
+      <div class="group" id="views">
+        <span>Show</span>
+        <button data-view="current">A. Current site</button>
+        <button data-view="v3">B. Sorting v3</button>
+        <button data-view="suggested">C. Suggested</button>
+        <button data-view="all">Side by side</button>
+      </div>
+      <div class="group" id="widths">
+        <span>Screen width</span>
+        <button data-w="0">This window</button>
+        <button data-w="1440">1440 laptop</button>
+        <button data-w="1200">1200</button>
+        <button data-w="1060">1060</button>
+        <button data-w="390">390 phone</button>
+      </div>
+    </div>
+    <div class="facts" id="facts" aria-live="polite"></div>
+    <div class="stage" id="stage"></div>
+
+    <template id="page">
+      <header class="nav">
+        <button class="burger" aria-label="Open navigation" aria-expanded="false">☰</button
+        ><i class="logo"></i><b>NG Signal Table</b
+        ><span class="search">Search docs <kbd>Ctrl K</kbd></span>
+      </header>
+      <div class="scrim"></div>
+      <div class="grid">
+        <nav class="panel side" aria-label="Docs navigation">
+          <h6>Getting Started</h6>
+          <a>Introduction</a><a>Installation</a><a>First table</a><a>AI agent setup</a>
+          <h6>Core</h6>
+          <a>Table</a><a>Columns</a><a>Rows and rendering</a><a>Writing rows</a>
+          <h6>Features</h6>
+          <a class="on" aria-current="page">Sorting</a><a>Filtering</a><a>Selection</a
+          ><a>Row editing</a><a>Grouping</a><a>Detail panel</a><a>Tree</a><a>Optimistic updates</a
+          ><a>Computed values</a><a>Row animation</a>
+          <h6>Guides</h6>
+          <a>Styling</a><a>Server data</a><a>Combining features</a><a>Custom features</a
+          ><a>Accessibility</a>
+        </nav>
+        <main class="panel content">
+          <article>
+            <div class="eyebrow">Features</div>
+            <h1>Sorting</h1>
+            <p class="lede">
+              <code>withSorting()</code> adds sorting to a table. The sort state is an ordered array
+              of rules. Clicking a column cycles it through ascending, descending and unsorted.
+            </p>
+            <div class="tools">
+              <div class="tabs"><span class="sel">Preview</span><span>Source</span></div>
+              <span class="copy">Copy</span>
+            </div>
+            <div class="demo">
+              <table class="people">
+                <thead>
+                  <tr>
+                    <th>
+                      <button data-k="0">Name <i></i></button>
+                    </th>
+                    <th>
+                      <button data-k="1">Department <i></i></button>
+                    </th>
+                    <th>
+                      <button data-k="2">Location <i></i></button>
+                    </th>
+                    <th>
+                      <button data-k="3">Age <i></i></button>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <h2 id="usage">Usage</h2>
+            <p>
+              Compose <code>withSorting()</code> into <code>createTable()</code>. Call
+              <code>toggleSort()</code> from a header click. Each call advances the column:
+              ascending, descending, unsorted. Toggling another column replaces the sort with that
+              column alone.
+            </p>
+            <pre><code>protected readonly table = createTable(
+  this.data,
+  { trackBy: 'id', columns },
+  withSorting(),
+);</code></pre>
+            <p>
+              Without a comparator, strings, numbers and dates compare automatically. Set the sort
+              from code with <code>setSorting()</code>, and remove it with
+              <code>clearSorting()</code>.
+            </p>
+            <aside>
+              <b>Note</b> You draw the header button and set <code>aria-sort</code>. The library
+              does not render markup.
+            </aside>
+            <h2 id="recipes">Recipes</h2>
+            <p>Each recipe changes one thing about the basic table above.</p>
+            <h3 id="multi">Multi-column sort</h3>
+            <p>
+              Keep several rules at once, in click order. The first rule has the highest priority,
+              and later rules decide between equal rows.
+            </p>
+            <pre><code>withSorting({ multi: true });</code></pre>
+            <h3 id="empty">Place empty values</h3>
+            <p>
+              Empty values stay at the end you choose, in both directions. This keeps missing data
+              out of the way.
+            </p>
+            <h2 id="api">API reference</h2>
+            <p>Options for <code>withSorting()</code>.</p>
+            <div class="wide">
+              <table class="api">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Type</th>
+                    <th>Default</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>multi</code></td>
+                    <td><code>boolean</code></td>
+                    <td><code>false</code></td>
+                    <td>Keep several sort rules, in click order.</td>
+                  </tr>
+                  <tr>
+                    <td><code>manual</code></td>
+                    <td><code>boolean</code></td>
+                    <td><code>false</code></td>
+                    <td>Do not sort locally. Use it when the server sorts.</td>
+                  </tr>
+                  <tr>
+                    <td><code>schema</code></td>
+                    <td><code>SortingSchema</code></td>
+                    <td>none</td>
+                    <td>Rules per column, such as a comparator.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <h2 id="a11y">Accessibility</h2>
+            <p>Use a real button in each sortable header, and give the table a name.</p>
+          </article>
+        </main>
+        <nav class="panel toc" aria-label="On this page">
+          <h6>On this page</h6>
+          <a href="#usage">Usage</a><a href="#recipes">Recipes</a
+          ><a class="sub" href="#multi">Multi-column sort</a
+          ><a class="sub" href="#empty">Place empty values</a><a href="#api">API reference</a
+          ><a href="#a11y">Accessibility</a>
+        </nav>
+      </div>
+    </template>
+
+    <script>
+      const BASE = `
+*{box-sizing:border-box}html{scroll-behavior:smooth;color-scheme:dark;scrollbar-width:thin}
+body{margin:0;background:var(--app);color:oklch(.92 .005 260);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none;cursor:pointer}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid oklch(.68 .22 328/.6);outline-offset:2px}
+.nav{position:sticky;top:0;z-index:10;height:56px;padding:0 20px;display:flex;align-items:center;gap:10px;background:var(--nav);border-bottom:var(--navline);backdrop-filter:var(--navblur);font-size:15px;white-space:nowrap}
+.logo{width:22px;height:22px;border-radius:7px;background:oklch(.66 .23 328)}
+.burger{display:none;width:34px;height:34px;border:1px solid oklch(.3 .005 260);border-radius:10px}
+.search{margin-left:auto;width:220px;height:34px;padding:0 11px;display:flex;align-items:center;justify-content:space-between;border:1px solid oklch(.3 .005 260);border-radius:10px;background:oklch(.17 .005 260);color:oklch(.62 .01 260);font-size:13px}
+kbd{font:11px 'JetBrains Mono',monospace}
+.grid{display:grid;align-items:start;max-width:var(--max);margin:0 auto;gap:var(--gap);padding:var(--gridpad);grid-template-columns:var(--cols)}
+.panel{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:18px}
+.side,.toc{position:sticky;top:72px;max-height:calc(100vh - 88px);overflow-y:auto;padding:var(--sidepad);scrollbar-width:none}
+h6{margin:18px 0 8px;padding:0 var(--itemx);font:600 11px Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:oklch(.6 .01 260)}h6:first-child{margin-top:0}
+.side a,.toc a{display:flex;align-items:center;min-height:var(--itemh);margin-bottom:var(--itemgap);padding:0 var(--itemx);border-radius:10px;font-size:var(--itemfs);color:oklch(.78 .005 260)}
+.side a:hover,.toc a:hover{background:oklch(.2 .005 260);color:#fff}
+.side .on{background:var(--onbg);color:var(--on);font-weight:600}
+.toc a{min-height:32px;font-size:13px;color:oklch(.6 .01 260)}.toc .sub{padding-left:22px;font-size:12.5px}.toc .on{color:oklch(.74 .19 328);background:var(--tocon)}
+.content{padding:var(--contentpad)}article{max-width:var(--measure);margin:var(--measurem)}
+.eyebrow{font:var(--eyef);letter-spacing:var(--eyels);text-transform:uppercase;color:var(--eyec);margin-bottom:12px}
+h1{font:var(--h1);letter-spacing:-.015em;color:#fff;margin:0 0 var(--h1b)}
+h2{font:var(--h2);color:#fff;margin:var(--h2m);scroll-margin-top:72px}h3{font:var(--h3);color:#fff;margin:var(--h3m);scroll-margin-top:72px}
+p{font:var(--p);color:var(--pc);margin:0 0 var(--pb)}.lede{font:var(--lede);margin-bottom:var(--ledeb)}
+code{font-family:'JetBrains Mono',monospace;font-size:13px;color:oklch(.85 .01 260)}p code,td code,aside code{padding:2px 6px;border-radius:5px;background:oklch(.24 .005 260)}
+pre{margin:var(--prem);padding:16px 18px;overflow-x:auto;border:1px solid oklch(.26 .005 260);border-radius:var(--prer);background:oklch(.11 .004 260);line-height:1.6}
+aside{margin:0 0 var(--pb);padding:14px 16px;border:1px solid oklch(.3 .005 260);border-radius:10px;background:oklch(.19 .005 260);font:var(--p);color:var(--pc)}aside b{color:#fff;margin-right:6px}
+.tools{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:13px}.tabs{display:flex;padding:3px;border-radius:8px;background:oklch(.22 .005 260)}.tabs span{padding:6px 14px;border-radius:6px;color:oklch(.65 .01 260)}.tabs .sel{background:oklch(.3 .005 260);color:#fff;font-weight:500}.copy{padding:6px 12px;border:1px solid oklch(.3 .005 260);border-radius:8px;color:oklch(.78 .005 260)}
+.demo{overflow-x:auto;min-height:var(--demoh);padding:20px;border:1px solid oklch(.26 .005 260);border-radius:12px;background:var(--demobg)}
+.wide{overflow-x:auto;margin-bottom:var(--pb)}table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.6;color:oklch(.85 .01 260)}.people{min-width:460px}.api{min-width:580px}
+th,td{padding:10px 16px;text-align:left;vertical-align:top;border-bottom:1px solid oklch(.26 .005 260)}th{font-weight:500;font-size:13px;color:oklch(.7 .01 260)}th button{padding:0}th button:hover{color:#fff}th i{font-style:normal;color:oklch(.74 .19 328)}
+.scrim{display:none;position:fixed;inset:0;z-index:25;background:oklch(0 0 0/.5)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}`;
+      const drawer = (
+        max,
+      ) => `@media(max-width:${max}px){.grid{grid-template-columns:minmax(0,1fr);padding:var(--gridpads)}.toc{display:none}.burger{display:block}.search{width:150px}
+.side{display:none}.open .side{display:block;position:fixed;z-index:30;top:8px;bottom:8px;left:8px;width:300px;max-height:none}.open .scrim{display:block}}
+@media(max-width:640px){.content{padding:var(--contentpads)}.search{width:auto;font-size:0}.search::before{content:'Search';font-size:13px}.search kbd{display:none}}`;
+      const V = {
+        current: {
+          name: 'A. Current site',
+          facts:
+            '<b>A. Current site.</b> Title 28, section 18, H3 15, body 14 and dim. Sidebar and contents list both hide below 1024.',
+          css:
+            `:root{--app:oklch(.16 .005 260);--panel:oklch(.13 .004 260);--line:oklch(.24 .005 260);--nav:oklch(.11 .004 260);--navline:1px solid oklch(.26 .005 260);--navblur:none;
+--max:1440px;--gap:20px;--gridpad:16px 32px 32px;--gridpads:16px;--cols:270px minmax(0,1fr) 220px;--sidepad:28px 20px;--itemx:10px;--itemh:36px;--itemgap:4px;--itemfs:13px;--onbg:oklch(.24 .005 260);--on:#fff;--tocon:oklch(.2 .05 328);
+--contentpad:36px 40px;--contentpads:36px 24px;--measure:760px;--measurem:0 auto;--eyef:700 12px/1.3 Inter,sans-serif;--eyels:.08em;--eyec:oklch(.68 .22 328);
+--h1:700 28px/1.2 Inter,sans-serif;--h1b:14px;--h2:600 18px/1.35 Inter,sans-serif;--h2m:32px 0 10px;--h3:600 15px/1.4 Inter,sans-serif;--h3m:28px 0 8px;
+--p:400 14px/1.65 Inter,sans-serif;--pc:oklch(.62 .01 260);--pb:24px;--lede:400 14.5px/1.7 Inter,sans-serif;--ledeb:28px;--prem:0 0 28px;--prer:10px;--demoh:0;--demobg:oklch(.13 .004 260)}` +
+            drawer(1023),
+        },
+        v3: {
+          name: 'B. Sorting v3',
+          facts:
+            '<b>B. Sorting v3.</b> Title 36, section 22, H3 17, body 16 and bright. Widest spacing. Sidebar and contents list both hide below 1100.',
+          css:
+            `:root{--app:oklch(.11 .004 260);--panel:oklch(.16 .005 260);--line:oklch(.26 .005 260);--nav:oklch(.11 .004 260/.72);--navline:0;--navblur:blur(20px) saturate(1.4);
+--max:1560px;--gap:12px;--gridpad:12px;--gridpads:12px;--cols:264px minmax(0,1fr) 232px;--sidepad:22px 14px;--itemx:12px;--itemh:38px;--itemgap:3px;--itemfs:13.5px;--onbg:oklch(.24 .06 328);--on:oklch(.74 .19 328);--tocon:none;
+--contentpad:clamp(32px,4.5vw,64px);--contentpads:32px;--measure:720px;--measurem:0;--eyef:600 11px/1.3 Inter,sans-serif;--eyels:.05em;--eyec:oklch(.6 .01 260);
+--h1:700 36px/1.15 Inter,sans-serif;--h1b:16px;--h2:600 22px/1.3 Inter,sans-serif;--h2m:56px 0 12px;--h3:600 17px/1.4 Inter,sans-serif;--h3m:40px 0 10px;
+--p:400 16px/1.7 Inter,sans-serif;--pc:oklch(.85 .01 260);--pb:24px;--lede:400 17px/1.65 Inter,sans-serif;--ledeb:32px;--prem:0 0 24px;--prer:18px;--demoh:0;--demobg:oklch(.14 .005 260)}` +
+            drawer(1099),
+        },
+        suggested: {
+          name: 'C. Suggested',
+          facts:
+            '<b>C. Suggested.</b> Title 30, section 20, H3 16, body 15 and bright. Contents list hides below 1280, sidebar below 1100.',
+          css:
+            `:root{--app:oklch(.11 .004 260);--panel:oklch(.16 .005 260);--line:oklch(.26 .005 260);--nav:oklch(.11 .004 260/.72);--navline:0;--navblur:blur(20px) saturate(1.4);
+--max:1560px;--gap:12px;--gridpad:12px;--gridpads:8px;--cols:264px minmax(0,1fr) 232px;--sidepad:22px 14px;--itemx:12px;--itemh:32px;--itemgap:2px;--itemfs:13px;--onbg:oklch(.24 .06 328);--on:oklch(.74 .19 328);--tocon:oklch(.2 .05 328);
+--contentpad:40px 44px 48px;--contentpads:24px 12px;--measure:760px;--measurem:0 auto;--eyef:600 11px/1.3 Inter,sans-serif;--eyels:.05em;--eyec:oklch(.6 .01 260);
+--h1:600 30px/1.15 Inter,sans-serif;--h1b:12px;--h2:600 20px/28px Inter,sans-serif;--h2m:32px 0 8px;--h3:600 16px/25px Inter,sans-serif;--h3m:24px 0 8px;
+--p:400 15px/1.65 Inter,sans-serif;--pc:oklch(.85 .01 260);--pb:16px;--lede:400 16px/1.65 Inter,sans-serif;--ledeb:32px;--prem:20px 0;--prer:12px;--demoh:280px;--demobg:oklch(.13 .004 260)}
+@media(max-width:1279px){.grid{grid-template-columns:264px minmax(0,1fr)}.toc{display:none}}` +
+            drawer(1099),
+        },
+      };
+      function boot() {
+        const rows = [
+          ['Ada Lovelace', 'Engineering', 'London', 36],
+          ['Alan Turing', 'Research', 'Manchester', 41],
+          ['Katherine Johnson', 'Operations', 'Hampton', 101],
+          ['Grace Hopper', 'Engineering', 'New York', 85],
+          ['Margaret Hamilton', 'Engineering', 'Boston', 88],
+        ];
+        const body = document.querySelector('.people tbody'),
+          ths = [...document.querySelectorAll('.people th')];
+        let key = 0,
+          dir = 1;
+        const draw = () => {
+          const list = dir
+            ? [...rows].sort((a, b) => (a[key] > b[key] ? 1 : a[key] < b[key] ? -1 : 0) * dir)
+            : rows;
+          body.replaceChildren(
+            ...list.map((r) => {
+              const tr = document.createElement('tr');
+              r.forEach((c) => {
+                tr.insertCell().textContent = c;
+              });
+              return tr;
+            }),
+          );
+          ths.forEach((th, i) => {
+            const on = dir && i === key;
+            th.setAttribute('aria-sort', on ? (dir > 0 ? 'ascending' : 'descending') : 'none');
+            th.querySelector('i').textContent = on ? (dir > 0 ? '▲' : '▼') : '';
+          });
+        };
+        ths.forEach((th, i) =>
+          th.querySelector('button').addEventListener('click', () => {
+            dir = i !== key ? 1 : dir === 1 ? -1 : dir === -1 ? 0 : 1;
+            key = i;
+            draw();
+          }),
+        );
+        draw();
+        const root = document.documentElement,
+          burger = document.querySelector('.burger');
+        const open = (v) => {
+          root.classList.toggle('open', v);
+          burger.setAttribute('aria-expanded', v);
+        };
+        burger.addEventListener('click', () => open(true));
+        document.querySelector('.scrim').addEventListener('click', () => open(false));
+        addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') open(false);
+        });
+        const links = [...document.querySelectorAll('.toc a')];
+        links.forEach((a) =>
+          a.addEventListener('click', (e) => {
+            e.preventDefault();
+            document.querySelector(a.getAttribute('href')).scrollIntoView();
+          }),
+        );
+        const spy = () => {
+          let cur = links[0];
+          for (const a of links)
+            if (document.querySelector(a.getAttribute('href')).getBoundingClientRect().top < 120)
+              cur = a;
+          if (innerHeight + scrollY >= document.body.scrollHeight - 4) cur = links.at(-1);
+          links.forEach((a) => a.classList.toggle('on', a === cur));
+        };
+        addEventListener('scroll', spy, { passive: true });
+        spy();
+      }
+      const stage = document.getElementById('stage'),
+        facts = document.getElementById('facts');
+      const fonts = document.querySelector('link').outerHTML,
+        html = document.getElementById('page').innerHTML;
+      for (const [id, v] of Object.entries(V)) {
+        const pane = document.createElement('section');
+        pane.className = 'pane';
+        pane.dataset.id = id;
+        const h = document.createElement('h2');
+        h.textContent = v.name;
+        const box = document.createElement('div');
+        box.className = 'box';
+        const f = document.createElement('iframe');
+        f.title = v.name;
+        f.srcdoc = `<!doctype html><html lang="en"><head><meta charset="utf-8">${fonts}<style>${BASE}${v.css}</style></head><body>${html}<script>(${boot})()<\/script></body></html>`;
+        box.append(f);
+        pane.append(h, box);
+        stage.append(pane);
+      }
+      let view = 'suggested',
+        width = 0;
+      function layout() {
+        document
+          .querySelectorAll('[data-view]')
+          .forEach((b) => b.setAttribute('aria-pressed', b.dataset.view === view));
+        document
+          .querySelectorAll('[data-w]')
+          .forEach((b) => b.setAttribute('aria-pressed', +b.dataset.w === width));
+        facts.innerHTML =
+          view === 'all'
+            ? '<b>Side by side.</b> The same page three times, shrunk to fit. Use one option at a time to judge text size.'
+            : V[view].facts;
+        document
+          .querySelectorAll('.pane')
+          .forEach((p) => p.classList.toggle('on', view === 'all' || p.dataset.id === view));
+        document.querySelectorAll('.pane.on .box').forEach((box) => {
+          const w = width || (view === 'all' ? 1440 : box.clientWidth),
+            s = Math.min(1, box.clientWidth / w),
+            f = box.firstChild;
+          f.style.width = w + 'px';
+          f.style.height = box.clientHeight / s + 'px';
+          f.style.transform = `scale(${s})`;
+          f.style.left = Math.max(0, (box.clientWidth - w * s) / 2) + 'px';
+          if (view !== 'all')
+            facts.insertAdjacentText(
+              'beforeend',
+              `  Shown at ${w}px wide${s < 1 ? `, shrunk to ${Math.round(s * 100)}%` : ''}.`,
+            );
+        });
+      }
+      document.getElementById('views').addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        if (b) {
+          view = b.dataset.view;
+          layout();
+        }
+      });
+      document.getElementById('widths').addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        if (b) {
+          width = +b.dataset.w;
+          layout();
+        }
+      });
+      addEventListener('resize', layout);
+      layout();
+    </script>
+  </body>
+</html>

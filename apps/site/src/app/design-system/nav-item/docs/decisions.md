@@ -119,3 +119,12 @@ outside this conversion's scope — flagged, not acted on.
 
 No variant union — `active`/`nested` are plain booleans, `href` is a plain string. Nothing to put
 in a types file per `.claude/rules/file-organization.md`.
+
+## Pill, not a flush left border (2026-11-27)
+
+The docs shell is Doc Article v3: floating 18px-radius panels, so a square row with a 2px left
+bar clipped awkwardly inside the rounded corner. The item is now a 10px pill
+(`--ngpt-sys-shape-corner-small-alt`) with no border; the active state is the fill alone (neutral
+bg lift, or accent-tinted bg with accent text for a nested item). Supersedes the radius-0 spec in
+`Sidebar Nav Item.md`; the design handoff copy is not edited. `--ngpt-comp-nav-border-width` is no
+longer used by this component.

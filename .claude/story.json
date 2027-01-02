@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "projects": {
+    "table": {
+      "path": "libs/table/**",
+      "domainDir": "libs/table",
+      "paths": {
+        "prd": "{domainDir}/docs/0-product/sorting.md",
+        "stories": "{domainDir}/src/stories/{story}/",
+        "host": "*-story-host.component.ts"
+      },
+      "docs": { "conventions": "{domainDir}/docs/3-ui/stories.md" },
+      "sources": {
+        "anchors": ["data-grid / table"],
+        "packages": ["ag-grid-community", "@tanstack/table-core", "primeng", "@angular/cdk"],
+        "internal": ["{domainDir}/src/stories/**", "{domainDir}/docs/**"]
+      },
+      "skills": {
+        "create": ["story:stack-angular"],
+        "implement": ["angular-developer", "story:stack-angular"],
+        "docs": ["story:stack-angular"]
+      },
+      "typecheck": "nx run shared-table:typecheck"
+    }
+  }
+}

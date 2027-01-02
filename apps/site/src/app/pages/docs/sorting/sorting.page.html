@@ -1,0 +1,250 @@
+<!-- page: /state-layer/sorting -->
+<ngpt-docs-shell [pageState]="pageState()">
+  <article ngptProse>
+    @if (pageState().eyebrow; as eyebrow) {
+    <span ngptCategoryBadge>{{ eyebrow }}</span>
+    }
+    <h1>{{ pageState().h1 }}</h1>
+
+    <p>
+      <code ngptCodeChip>withSorting()</code> adds sorting to a table. The sort state is an ordered
+      array of rules. An earlier rule takes priority over a later one. Clicking a column cycles it
+      through ascending, descending and unsorted.
+    </p>
+
+    <ngpt-demo-block demo="sorting/basic-table" />
+
+    <h2 id="import">Import</h2>
+    <ngpt-code-block [code]="snippets.IMPORT" language="ts" />
+
+    <h2 id="usage">Usage</h2>
+    <p>
+      Compose <code ngptCodeChip>withSorting()</code> into <code ngptCodeChip>createTable()</code>.
+      Call <code ngptCodeChip>toggleSort()</code> from a header click. Each call advances the
+      column: ascending, descending, unsorted. Toggling another column replaces the sort with that
+      column alone. Without a comparator, strings, numbers and dates compare automatically.
+    </p>
+    <ngpt-code-block [code]="snippets.USAGE" language="ts" />
+    <p>
+      Set the sort from code with <code ngptCodeChip>setSorting()</code>, and remove it with
+      <code ngptCodeChip>clearSorting()</code>:
+    </p>
+    <ngpt-code-block [code]="snippets.SET_SORTING" language="ts" />
+    <p>
+      Each rule names a column and a direction. <code ngptCodeChip>table.sorting()</code> reads the
+      current rules. It is <code ngptCodeChip>[]</code> when the table is unsorted:
+    </p>
+    <ngpt-code-block [code]="snippets.SORT_RULE" language="ts" />
+
+    <h2 id="schema">Schema</h2>
+    <p>
+      The <code ngptCodeChip>schema</code> option sets per-column sort rules. It is a function. It
+      gets <code ngptCodeChip>path</code>, a handle for each column keyed by the column ids your
+      <code ngptCodeChip>columns</code> declare. Call a declarator on a handle to set that column's
+      rule:
+    </p>
+    <ngpt-code-block [code]="snippets.SCHEMA" language="ts" />
+    <table>
+      <thead>
+        <tr>
+          <th>Declarator</th>
+          <th>Effect</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code ngptCodeChip>sortFn(path.x, compare)</code></td>
+          <td>Sets the column's comparator. Default: automatic string, number, date</td>
+        </tr>
+        <tr>
+          <td><code ngptCodeChip>sortable(path.x, {{ '{' }} enable {{ '}' }})</code></td>
+          <td>Gates <code ngptCodeChip>toggleSort()</code> for the column. Default: sortable</td>
+        </tr>
+        <tr>
+          <td>
+            <code ngptCodeChip>sortNulls(path.x, {{ '{' }} order?, emptyString? {{ '}' }})</code>
+          </td>
+          <td>
+            Places empty values. <code ngptCodeChip>order</code> is
+            <code ngptCodeChip>'first'</code> or <code ngptCodeChip>'last'</code>, default
+            <code ngptCodeChip>'last'</code>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      An unknown column id throws at construction. Two declarators of the same kind on one column
+      also throw. Different kinds on one column are fine. Recipes below use each declarator.
+    </p>
+
+    <h2 id="recipes">Recipes</h2>
+
+    <h3 id="multi-column-sort">Multi-column sort</h3>
+    <ngpt-demo-block demo="sorting/multi-column-sort" />
+    <p>
+      Pass <code ngptCodeChip>multi: true</code> to add each clicked column to the rules instead, in
+      click order:
+    </p>
+    <ngpt-code-block [code]="snippets.MULTI_SORT" language="ts" />
+
+    <h3 id="server-side-sorting">Server-side sorting</h3>
+    <ngpt-demo-block demo="sorting/server-side-sorting" />
+    <p>
+      With <code ngptCodeChip>manual: true</code>, the table updates its sort state but does not
+      sort rows itself. Its data must arrive already sorted.
+      <code ngptCodeChip>sortChanged</code> fires on every change. Fetch sorted data and write it to
+      your <code ngptCodeChip>data</code> signal:
+    </p>
+    <ngpt-code-block [code]="snippets.SERVER_SORT" language="ts" />
+
+    <h3 id="custom-comparator">Custom comparator</h3>
+    <ngpt-demo-block demo="sorting/custom-comparator" />
+    <p>
+      <code ngptCodeChip>sortFn</code> sets one column's comparator. Without one, the column uses
+      the automatic comparison:
+    </p>
+    <ngpt-code-block [code]="snippets.CUSTOM_COMPARATOR" language="ts" />
+    <p>
+      The comparator receives two rows. Its optional third argument, <code ngptCodeChip>ctx</code>,
+      reads another declared column's value for a row:
+    </p>
+    <ngpt-code-block [code]="snippets.COMPARATOR_CTX" language="ts" />
+
+    <h3 id="place-empty-values">Place empty values</h3>
+    <ngpt-demo-block demo="sorting/place-empty-values" />
+    <p>
+      <code ngptCodeChip>sortNulls</code> puts <code ngptCodeChip>null</code> and
+      <code ngptCodeChip>undefined</code> first or last, whatever the direction. The default is
+      <code ngptCodeChip>'last'</code>. An empty string <code ngptCodeChip>''</code> is a normal
+      value unless you opt it in:
+    </p>
+    <ngpt-code-block [code]="snippets.SORT_NULLS" language="ts" />
+    <p>
+      This applies to your own <code ngptCodeChip>sortFn</code> too. A comparator does not need its
+      own null checks.
+    </p>
+
+    <h3 id="disable-a-column">Disable a column</h3>
+    <p>
+      <code ngptCodeChip>sortable</code> decides whether
+      <code ngptCodeChip>toggleSort()</code> affects the column. Columns are sortable by default.
+      <code ngptCodeChip>enable</code> is read each time <code ngptCodeChip>toggleSort()</code>
+      runs:
+    </p>
+    <ngpt-code-block [code]="snippets.SORTABLE" language="ts" />
+
+    <h3 id="shared-rules">Shared rules</h3>
+    <p>
+      <code ngptCodeChip>sortingSchema</code> is an identity helper. It only types the column
+      handle:
+    </p>
+    <ngpt-code-block [code]="snippets.SORTING_SCHEMA" language="ts" />
+
+    <h2 id="api-reference">API Reference</h2>
+
+    <h3 id="config">Config</h3>
+    <ngpt-code-block [code]="snippets.CONFIG" language="ts" />
+    <p>
+      <code ngptCodeChip>path</code> in <code ngptCodeChip>schema</code> is keyed by the column ids
+      your <code ngptCodeChip>columns</code> declare. An unknown id throws at construction.
+    </p>
+
+    <h3 id="members">Members</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Member</th>
+          <th>Meaning</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code ngptCodeChip>sorting</code></td>
+          <td>
+            Signal of the current rules. Earlier rules take priority.
+            <code ngptCodeChip>[]</code> when unsorted
+          </td>
+        </tr>
+        <tr>
+          <td><code ngptCodeChip>sortDirections</code></td>
+          <td>Signal of a map from column id to direction. An unsorted column is absent</td>
+        </tr>
+        <tr>
+          <td><code ngptCodeChip>sortChanged</code></td>
+          <td>
+            Observable that fires on every sort change. It is the trigger for
+            <code ngptCodeChip>manual</code>
+          </td>
+        </tr>
+        <tr>
+          <td><code ngptCodeChip>toggleSort(id)</code></td>
+          <td>
+            Advances the column: ascending, descending, unsorted. No-op if not
+            <code ngptCodeChip>sortable</code>
+          </td>
+        </tr>
+        <tr>
+          <td><code ngptCodeChip>setSorting(rules)</code></td>
+          <td>Replaces the whole sort state, whatever <code ngptCodeChip>multi</code> says</td>
+        </tr>
+        <tr>
+          <td><code ngptCodeChip>clearSorting()</code></td>
+          <td>Removes every rule</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3 id="types">Types</h3>
+    <ngpt-code-block [code]="snippets.TYPES" language="ts" />
+
+    <h3 id="error-handling">Error handling</h3>
+    <p>
+      A failure in one column does not crash the table. Each is reported once per column per
+      evaluation with <code ngptCodeChip>console.error</code>:
+    </p>
+    <ul>
+      <li>A column <code ngptCodeChip>accessor</code> that throws sorts that row as empty.</li>
+      <li>
+        A <code ngptCodeChip>sortFn</code> that throws leaves that comparison unordered, so the
+        column falls back to input order.
+      </li>
+      <li>
+        A <code ngptCodeChip>sortable</code> <code ngptCodeChip>enable</code> that throws counts as
+        sortable.
+      </li>
+    </ul>
+
+    <h2 id="accessibility">Accessibility</h2>
+    <p>
+      The library ships no sort header directive yet, and it sets no
+      <code ngptCodeChip>aria-sort</code>. Set it yourself from
+      <code ngptCodeChip>sortDirections</code>:
+    </p>
+    <ngpt-code-block [code]="snippets.ARIA_HTML" language="html" />
+    <ngpt-code-block [code]="snippets.ARIA_TS" language="ts" />
+    <p>
+      Render the header control as a button so keyboard users can reach
+      <code ngptCodeChip>toggleSort()</code>.
+    </p>
+
+    <h2 id="limitations">Limitations</h2>
+    <ul>
+      <li>
+        <strong>No sort UI ships.</strong> There is no header directive, sort icon or priority
+        badge. You call <code ngptCodeChip>toggleSort()</code> from your own markup.
+      </li>
+      <li>
+        <strong>No per-click modifier.</strong> <code ngptCodeChip>multi</code> is fixed when the
+        table is created. You cannot choose between replace and accumulate on each click.
+      </li>
+      <li>
+        <strong>No table-wide null placement.</strong> <code ngptCodeChip>sortNulls</code> is set
+        per column. There is no <code ngptCodeChip>withSorting({{ '{' }} nulls {{ '}' }})</code>.
+      </li>
+      <li>
+        <strong>No escape from the null rule.</strong> A <code ngptCodeChip>sortFn</code> that
+        orders empty values itself is overridden by <code ngptCodeChip>sortNulls</code>.
+      </li>
+    </ul>
+  </article>
+</ngpt-docs-shell>

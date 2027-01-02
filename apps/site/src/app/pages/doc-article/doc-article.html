@@ -1,0 +1,14 @@
+<ngpt-docs-shell [pageState]="pageState()">
+  <article ngptProse>
+    @if (pageState().eyebrow; as eyebrow) {
+    <span ngptCategoryBadge class="doc-article__eyebrow">{{ eyebrow }}</span>
+    }
+    <h1>{{ pageState().h1 }}</h1>
+
+    @if (body.hasValue()) {
+    <ngpt-markdown-body [source]="body.value()" />
+    } @else if (body.error()) {
+    <p role="alert">This page's content could not be loaded.</p>
+    }
+  </article>
+</ngpt-docs-shell>
