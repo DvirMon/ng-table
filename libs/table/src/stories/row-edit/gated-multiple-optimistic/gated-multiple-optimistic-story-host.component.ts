@@ -9,7 +9,7 @@ import {
   revertEdit,
   swapRowId,
 } from '../../../mutations/optimistic-mutations';
-import { NgTableRowFieldDirective } from '../../../directives/ng-table-row-field.directive';
+import { NgsTableRowFieldDirective } from '../../../directives/ngs-table-row-field.directive';
 import type { RowId } from '../../../api/types';
 import { DEPT_OPTIONS, EDIT_ROWS_MOCK } from '../fixtures/mock';
 import { createTable } from '../../../api/create-table';
@@ -33,8 +33,8 @@ import type { SaveAllOutcome } from './gated-multiple-optimistic.types';
  * `../gated-single-optimistic/` and `../gated-single-pessimistic/` for that.
  */
 @Component({
-  selector: 'ng-gated-multiple-optimistic-story-host',
-  imports: [FormField, NgTableRowFieldDirective, GatedMultipleOptimisticToolbarComponent],
+  selector: 'ngs-gated-multiple-optimistic-story-host',
+  imports: [FormField, NgsTableRowFieldDirective, GatedMultipleOptimisticToolbarComponent],
   templateUrl: './gated-multiple-optimistic-story-host.component.html',
   styleUrl: '../../styles/story-host.css',
 })

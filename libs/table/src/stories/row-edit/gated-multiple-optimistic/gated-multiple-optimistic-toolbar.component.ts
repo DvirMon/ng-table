@@ -4,7 +4,7 @@ import type { SaveAllOutcome } from './gated-multiple-optimistic.types';
 /** Toolbar for multi-row gated editing — insert position, Clear all, Save All, and the last
  * Save All outcome. */
 @Component({
-  selector: 'ng-gated-multiple-optimistic-toolbar',
+  selector: 'ngs-gated-multiple-optimistic-toolbar',
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './gated-multiple-optimistic-toolbar.component.html',
   styleUrls: ['../../styles/story-host.css'],

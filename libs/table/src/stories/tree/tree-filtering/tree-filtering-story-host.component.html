@@ -8,13 +8,13 @@
     change it.
   </p>
 
-  <ng-tree-filtering-toolbar [nameField]="filterForm.name" (clearFilter)="clearFilter()" />
+  <ngs-tree-filtering-toolbar [nameField]="filterForm.name" (clearFilter)="clearFilter()" />
 
   <p class="story-host__summary" role="status">
     <strong>{{ rowCount() }} rows</strong>
   </p>
 
-  <table class="story-host__table" [ngTable]="table">
+  <table class="story-host__table" [ngsTable]="table">
     <thead>
       <tr>
         @for (column of table.renderColumns(); track column.id) {
@@ -25,11 +25,11 @@
     <tbody>
       @for (row of table.renderRows(); track row.id) {
         @if (row.data; as task) {
-          <tr [ngTableRow]="row" ngTableTreeRow>
+          <tr [ngsTableRow]="row" ngsTableTreeRow>
             @for (column of table.renderColumns(); track column.id) {
               <td class="story-host__cell">
                 @if (column.id === 'name') {
-                  <button ngTableTreeToggle [attr.aria-label]="'Children of ' + task.name">
+                  <button ngsTableTreeToggle [attr.aria-label]="'Children of ' + task.name">
                     ▸
                   </button>
                   {{ task.name }}

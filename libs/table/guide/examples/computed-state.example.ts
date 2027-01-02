@@ -4,14 +4,14 @@ import {
   createColumns,
   createTable,
   insertRow,
-  NgTableCellDirective,
-  NgTableDirective,
-  NgTableRowDirective,
+  NgsTableCellDirective,
+  NgsTableDirective,
+  NgsTableRowDirective,
   patchRow,
   type RowId,
   withComputed,
   withSelection,
-} from 'ng-signal-table';
+} from 'ngs-table';
 
 interface Line {
   id: number;
@@ -23,15 +23,15 @@ interface Line {
 @Component({
   selector: 'app-computed-state',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CurrencyPipe, NgTableDirective, NgTableRowDirective, NgTableCellDirective],
+  imports: [CurrencyPipe, NgsTableDirective, NgsTableRowDirective, NgsTableCellDirective],
   template: `
     <button type="button" (click)="add()">Add line</button>
 
-    <table [ngTable]="table" aria-label="Cart">
+    <table [ngsTable]="table" aria-label="Cart">
       <tbody>
         @for (row of table.renderRows(); track row.id) {
-          <tr [ngTableRow]="row">
-            <td [ngTableCell]="0">
+          <tr [ngsTableRow]="row">
+            <td [ngsTableCell]="0">
               <input
                 type="checkbox"
                 [checked]="table.selectedRows().has(row.id)"
@@ -40,7 +40,7 @@ interface Line {
               />
               {{ row.data?.item }}
             </td>
-            <td [ngTableCell]="1">
+            <td [ngsTableCell]="1">
               {{ row.data?.qty }}
               <button type="button" (click)="addOne(row.id, row.data?.qty ?? 0)">+1</button>
             </td>

@@ -19,7 +19,7 @@ Decisions: [TR47, TR48](../../../../../../../decisions/tree.md) · [D11](../../1
 
 In `libs/table/docs/3-ui/directives/tree.md`:
 
-- § ngTableTreeToggle: add that the button is always `type="button"`, even over a template `type`.
+- § ngsTableTreeToggle: add that the button is always `type="button"`, even over a template `type`.
 - "Non-expandable row" bullet: a leaf shows `aria-expanded="false"` (was "omits").
 - Attribute-ownership table: split the toggle row. "Shared trigger core (internal)" owns `type`, `aria-expanded` and `data-expanded`. The tree toggle owns `disabled`, `aria-hidden` and `data-disabled`.
 - § Dev checks: delete the "Nameless button" and "Disabled leaf skipped" bullets.

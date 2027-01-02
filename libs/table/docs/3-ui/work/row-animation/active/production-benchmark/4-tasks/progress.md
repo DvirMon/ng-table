@@ -1,4 +1,4 @@
-# Implementation Progress — Production benchmark for `ngTableRowAnimation`
+# Implementation Progress — Production benchmark for `ngsTableRowAnimation`
 
 **Source:** [discovery-production-benchmark.md](../../../discovery-production-benchmark.md)
 (§ Decision, § Synthesis, § Proposed setup). Context: `handoffs/handoff-row-animation-bench.md`.

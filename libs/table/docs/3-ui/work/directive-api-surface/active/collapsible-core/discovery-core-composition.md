@@ -184,7 +184,7 @@ Requirements come from the caller's constraints and from D1, D2, D4 and D7 [R30]
   22.1.2 [R2], and its newest library composes this way [S7]. If the lib never goes through
   ng-packagr (source-consumed via path alias, as today [R24]), (2a) has no blocker beyond public
   `isOpen`/`toggle`.
-- **(2) keeps the feature directive free of any base.** `ngTableTreeToggle` stays a flat class,
+- **(2) keeps the feature directive free of any base.** `ngsTableTreeToggle` stays a flat class,
   and its tests need no knowledge of a parent.
 - **The `ɵ`-prefix export is a recognized Angular convention** for "visible to the compiler, not
   API" [S7]. Accepting it is a defensible amendment to the "not exported" contract rather than
@@ -282,7 +282,7 @@ its own selector, its disabled/`aria-hidden` branch and its dev throw, per D1 an
 | R22 | node_modules/@angular/compiler-cli/bundles/chunk-B4766EOF.js:5174                            | 22.1.2          | yes — read                                                                                                           |
 | R23 | libs/table/tsconfig.json:27-33                                                               | —               | yes — read                                                                                                           |
 | R24 | libs/table/project.json:28-37                                                                | —               | yes — read                                                                                                           |
-| R25 | libs/table/src/directives/ng-table-tree-toggle.directive.ts:54-89                           | —               | yes — read                                                                                                           |
+| R25 | libs/table/src/directives/ngs-table-tree-toggle.directive.ts:54-89                           | —               | yes — read                                                                                                           |
 | R26 | libs/table/docs/3-ui/directives/expansion.md:325                                             | —               | yes — read                                                                                                           |
 | R27 | libs/table/docs/decisions/tree.md:89                                                         | —               | yes — read                                                                                                           |
 | R28 | libs/table/CLAUDE.md:84                                                                      | —               | yes — read ("`hostDirectives` only for unconditional or internal-mechanism behavior")                                |

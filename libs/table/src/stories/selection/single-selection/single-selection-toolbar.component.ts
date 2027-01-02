@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, output } from '@angular/core';
 
 /** Toolbar for the single-selection story: clear and restore-conflicting-selection demo actions. */
 @Component({
-  selector: 'ng-single-selection-toolbar',
+  selector: 'ngs-single-selection-toolbar',
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './single-selection-toolbar.component.html',
   styleUrls: ['../../styles/story-host.css'],

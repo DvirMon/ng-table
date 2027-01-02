@@ -3,10 +3,10 @@ import { form } from '@angular/forms/signals';
 import { createTable } from '../../../api/create-table';
 import { withFiltering } from '../../../api/features/with-filtering';
 import { withTree } from '../../../api/features/with-tree/feature';
-import { NgTableDirective } from '../../../directives/ng-table.directive';
-import { NgTableRowDirective } from '../../../directives/ng-table-row.directive';
-import { NgTableTreeRowDirective } from '../../../directives/ng-table-tree-row.directive';
-import { NgTableTreeToggleDirective } from '../../../directives/ng-table-tree-toggle.directive';
+import { NgsTableDirective } from '../../../directives/ngs-table.directive';
+import { NgsTableRowDirective } from '../../../directives/ngs-table-row.directive';
+import { NgsTableTreeRowDirective } from '../../../directives/ngs-table-tree-row.directive';
+import { NgsTableTreeToggleDirective } from '../../../directives/ngs-table-tree-toggle.directive';
 import { TREE_ROWS_MOCK } from '../fixtures/mock';
 import { treeConfig } from '../fixtures/schema';
 import type { TaskRow } from '../fixtures/types';
@@ -18,12 +18,12 @@ import { TreeFilteringToolbarComponent } from './tree-filtering-toolbar.componen
  * (TR22, TR36, TR38, TR39, TR42).
  */
 @Component({
-  selector: 'ng-tree-filtering-story-host',
+  selector: 'ngs-tree-filtering-story-host',
   imports: [
-    NgTableDirective,
-    NgTableRowDirective,
-    NgTableTreeRowDirective,
-    NgTableTreeToggleDirective,
+    NgsTableDirective,
+    NgsTableRowDirective,
+    NgsTableTreeRowDirective,
+    NgsTableTreeToggleDirective,
     TreeFilteringToolbarComponent,
   ],
   templateUrl: './tree-filtering-story-host.component.html',

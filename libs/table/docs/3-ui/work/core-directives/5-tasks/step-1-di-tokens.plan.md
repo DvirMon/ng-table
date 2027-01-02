@@ -2,7 +2,7 @@
 
 ## PR scope
 
-`table.tokens.ts` — `NG_TABLE_STORE` and `NG_TABLE_ROW` injection tokens.
+`table.tokens.ts` — `NGS_TABLE_STORE` and `NGS_TABLE_ROW` injection tokens.
 
 ## Task type
 
@@ -22,7 +22,7 @@ angular-implementer
 
 ## Why This Step Exists
 
-Both `NgTableDirective` and `NgTableRowDirective` (Steps 2, 3) self-provide under these tokens and every descendant directive injects them. Tokens must exist before either directive can reference them, and splitting them into their own file avoids a circular import between the two directive files.
+Both `NgsTableDirective` and `NgsTableRowDirective` (Steps 2, 3) self-provide under these tokens and every descendant directive injects them. Tokens must exist before either directive can reference them, and splitting them into their own file avoids a circular import between the two directive files.
 
 ## What To Do
 
@@ -31,11 +31,11 @@ Create `table.tokens.ts` with two `InjectionToken`s, typed against the directive
 ```ts
 import { InjectionToken } from '@angular/core';
 
-import type { NgTableDirective } from './ng-table.directive';
-import type { NgTableRowDirective } from './ng-table-row.directive';
+import type { NgsTableDirective } from './ngs-table.directive';
+import type { NgsTableRowDirective } from './ngs-table-row.directive';
 
-export const NG_TABLE_STORE = new InjectionToken<NgTableDirective>('NG_TABLE_STORE');
-export const NG_TABLE_ROW = new InjectionToken<NgTableRowDirective>('NG_TABLE_ROW');
+export const NGS_TABLE_STORE = new InjectionToken<NgsTableDirective>('NGS_TABLE_STORE');
+export const NGS_TABLE_ROW = new InjectionToken<NgsTableRowDirective>('NGS_TABLE_ROW');
 ```
 
 Use `import type` for the directive class references — this file only needs the types, not the runtime classes, which keeps the token file free of a circular runtime dependency with Steps 2/3.
@@ -55,11 +55,11 @@ Use `import type` for the directive class references — this file only needs th
 
 ## Acceptance Checks
 
-- [ ] `table.tokens.ts` exports `NG_TABLE_STORE: InjectionToken<NgTableDirective>`
-- [ ] `table.tokens.ts` exports `NG_TABLE_ROW: InjectionToken<NgTableRowDirective>`
+- [ ] `table.tokens.ts` exports `NGS_TABLE_STORE: InjectionToken<NgsTableDirective>`
+- [ ] `table.tokens.ts` exports `NGS_TABLE_ROW: InjectionToken<NgsTableRowDirective>`
 - [ ] Both directive imports use `import type`
 - [ ] `nx typecheck shared-design-system` passes
 
 ---
 
-[Step 2: NgTableDirective](step-2-ng-table-directive.plan.md) →
+[Step 2: NgsTableDirective](step-2-ngs-table-directive.plan.md) →

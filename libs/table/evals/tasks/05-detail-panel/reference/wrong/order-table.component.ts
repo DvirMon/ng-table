@@ -2,38 +2,38 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import {
   createColumns,
   createTable,
-  NgTableCellDirective,
-  NgTableDirective,
-  NgTablePanelDirective,
-  NgTablePanelToggleDirective,
-  NgTableRowDirective,
+  NgsTableCellDirective,
+  NgsTableDirective,
+  NgsTablePanelDirective,
+  NgsTablePanelToggleDirective,
+  NgsTableRowDirective,
   withExpansion,
-} from 'ng-signal-table';
+} from 'ngs-table';
 import { ORDERS, type Order } from './orders';
 
 @Component({
   selector: 'app-order-table',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    NgTableDirective,
-    NgTableRowDirective,
-    NgTableCellDirective,
-    NgTablePanelDirective,
-    NgTablePanelToggleDirective,
+    NgsTableDirective,
+    NgsTableRowDirective,
+    NgsTableCellDirective,
+    NgsTablePanelDirective,
+    NgsTablePanelToggleDirective,
   ],
   template: `
-    <table [ngTable]="table" aria-label="Orders">
+    <table [ngsTable]="table" aria-label="Orders">
       <tbody>
         @for (row of table.renderRows(); track row.id) {
-          <tr [ngTableRow]="row">
-            <td [ngTableCell]="0">
-              <button type="button" ngTablePanelToggle>Notes</button>
+          <tr [ngsTableRow]="row">
+            <td [ngsTableCell]="0">
+              <button type="button" ngsTablePanelToggle>Notes</button>
             </td>
-            <td [ngTableCell]="1">{{ row.data?.customer }}</td>
+            <td [ngsTableCell]="1">{{ row.data?.customer }}</td>
           </tr>
           <tr>
             <td colspan="2">
-              <div [ngTablePanel]="row.id">{{ row.data?.notes }}</div>
+              <div [ngsTablePanel]="row.id">{{ row.data?.notes }}</div>
             </td>
           </tr>
         }

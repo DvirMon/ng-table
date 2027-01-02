@@ -1,5 +1,5 @@
 ---
-title: UI Layer — Sort (ngTableSort)
+title: UI Layer — Sort (ngsTableSort)
 type: architecture
 version: 0.3
 date: 2026-07-31
@@ -9,13 +9,13 @@ code: none
 audience: developers
 ---
 
-# UI Layer — Sort (`ngTableSort`)
+# UI Layer — Sort (`ngsTableSort`)
 
 ## Executive Summary
 
 Opt-in directive on `<th>` that reflects sort state via `aria-sort` **and now owns activation handling** — reading the configured modifier key off the triggering event and calling `store.toggleSort(columnId, { accumulate })`. **This revises the prior session's decision** that the directive was purely display-only with the consumer wiring `(click)` directly to the store; see "Why This Reverses the Prior Decision" below.
 
-**Compile-time dependency:** requires `ngTableColumn` on the same element (reads `columnId()` from it via sibling DI) — unchanged. `ngTableColumn` is itself unimplemented (see [`columns.md`](columns.md)), so this directive cannot be built until it lands.
+**Compile-time dependency:** requires `ngsTableColumn` on the same element (reads `columnId()` from it via sibling DI) — unchanged. `ngsTableColumn` is itself unimplemented (see [`columns.md`](columns.md)), so this directive cannot be built until it lands.
 
 **This spec diverges from the shipped `api/features/with-sorting.ts`** — it requires a state-layer change that is not ticketed. See [Divergence From the Shipped `withSorting()`](#️-divergence-from-the-shipped-withsorting) below before building against it.
 
@@ -23,7 +23,7 @@ Opt-in directive on `<th>` that reflects sort state via `aria-sort` **and now ow
 
 ## Why This Reverses the Prior Decision
 
-**Prior decision (last session):** `ngTableSort` was display-only (`aria-sort` binding only); the consumer's own `<button>` called `store.toggleSort(col.id)` directly via `(click)`. That was the right call _at the time_ because the call was a single trivial forward — no per-click context needed, and routing it through the directive would have been indirection with no payoff.
+**Prior decision (last session):** `ngsTableSort` was display-only (`aria-sort` binding only); the consumer's own `<button>` called `store.toggleSort(col.id)` directly via `(click)`. That was the right call _at the time_ because the call was a single trivial forward — no per-click context needed, and routing it through the directive would have been indirection with no payoff.
 
 **What changed:** modifier-key detection is genuine per-activation logic — reading `event.shiftKey`/`ctrlKey`/`metaKey` (mapped from a configurable choice of which key means "accumulate") and translating that into `{ accumulate: boolean }`. This is exactly the kind of interaction logic directives exist to own. If it stayed in the consumer's template as `(click)="store.toggleSort(col.id, { accumulate: $event.shiftKey })"`, the modifier-key choice would be hardcoded per call site — the "configurable modifier key" user story would need either a duplicated config lookup in every consumer's template, or centralizing it in the directive.
 
@@ -35,7 +35,7 @@ Opt-in directive on `<th>` that reflects sort state via `aria-sort` **and now ow
 
 ```ts
 @Directive({
-  selector: 'th[ngTableSort]',
+  selector: 'th[ngsTableSort]',
   host: {
     '[attr.aria-sort]': 'ariaSort()',
     '(click)': 'onActivate($event)',
@@ -43,9 +43,9 @@ Opt-in directive on `<th>` that reflects sort state via `aria-sort` **and now ow
     '(keydown.space)': 'onActivate($event)',
   },
 })
-export class NgTableSortDirective {
-  private readonly table = inject(NG_TABLE_STORE); // see core.md — resolves to NgTableDirective
-  private readonly column = inject(NgTableColumnDirective); // same-element DI, sibling directive
+export class NgsTableSortDirective {
+  private readonly table = inject(NGS_TABLE_STORE); // see core.md — resolves to NgsTableDirective
+  private readonly column = inject(NgsTableColumnDirective); // same-element DI, sibling directive
 
   private get store() {
     return this.table.store();
@@ -99,7 +99,7 @@ export class NgTableSortDirective {
 ```html
 @for (col of visibleColumns(); track col.id) {
 <!-- see columns.md — columns() is unfiltered -->
-<th [ngTableColumn]="col.id" ngTableSort>
+<th [ngsTableColumn]="col.id" ngsTableSort>
   <button type="button">…</button>
 </th>
 }
@@ -143,7 +143,7 @@ No default icon or animation shipped. `data-sort-direction` remains the intended
 
 ## Open Questions
 
-- [ ] **Input name/shape for the configurable modifier key** — shown above as `modifierKey` on `ngTableSort` directly; not finalized.
-- [ ] **Modifier config scope** — table-wide (`ngTable` provides a default all `ngTableSort` instances inherit) vs. per-`ngTableSort` (shown above, each column configured independently). Table-wide seems the more likely fit (a consumer almost certainly wants one consistent modifier across all sortable columns, not a different key per column), but not decided this session.
+- [ ] **Input name/shape for the configurable modifier key** — shown above as `modifierKey` on `ngsTableSort` directly; not finalized.
+- [ ] **Modifier config scope** — table-wide (`ngsTable` provides a default all `ngsTableSort` instances inherit) vs. per-`ngsTableSort` (shown above, each column configured independently). Table-wide seems the more likely fit (a consumer almost certainly wants one consistent modifier across all sortable columns, not a different key per column), but not decided this session.
 - [ ] **Multi-sort priority visual indicator** — carried over from `with-sorting.md`, now flagged as more load-bearing: since single-column-replace is the default action, the moment a user successfully accumulates a second column via modifier+click is the only feedback confirming the modifier registered at all. Previously deferred as lower-stakes; no longer safe to defer indefinitely.
-- [ ] Should `ngTableSort` expose `data-sort-direction` as a host binding itself, or leave it fully to consumer-authored logic reading `ariaSort()`? (Carried over, unrelated to this revision.)
+- [ ] Should `ngsTableSort` expose `data-sort-direction` as a host binding itself, or leave it fully to consumer-authored logic reading `ariaSort()`? (Carried over, unrelated to this revision.)

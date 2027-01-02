@@ -15,7 +15,7 @@ export default {
     {
       id: 'toggle-a11y',
       message: 'the toggle does not expose aria-expanded',
-      ok: (f) => f.has('ngTablePanelToggle') || /aria-expanded|ariaExpanded/.test(f.all),
+      ok: (f) => f.has('ngsTablePanelToggle') || /aria-expanded|ariaExpanded/.test(f.all),
     },
     {
       id: 'panel-hidden',

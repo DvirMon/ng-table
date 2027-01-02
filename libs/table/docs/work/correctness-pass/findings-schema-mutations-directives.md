@@ -166,9 +166,9 @@ applied inconsistently across construction checks _within the same fold_.
 
 ---
 
-## F5 — `NgTableRowDirective` registers its element in an `effect()` with no cleanup
+## F5 — `NgsTableRowDirective` registers its element in an `effect()` with no cleanup
 
-`directives/ng-table-row.directive.ts:48-54`
+`directives/ngs-table-row.directive.ts:48-54`
 
 ```ts
 effect(() => {
@@ -190,7 +190,7 @@ Nothing enforces it: `docs/3-ui/directives/row-animation.md` states no
 
 ```html
 @for (row of table.renderRows(); track $index) {
-<tr [ngTableRow]="row">
+<tr [ngsTableRow]="row">
   …
 </tr>
 }
@@ -199,7 +199,7 @@ Nothing enforces it: `docs/3-ui/directives/row-animation.md` states no
 Delete a row from the middle. Angular reuses the DOM instances and
 destroys only the tail, so every surviving instance re-runs its effect
 under a new id while the deleted row's id keeps its entry in
-`NgTableRowAnimationDirective.rowElements`, holding a live
+`NgsTableRowAnimationDirective.rowElements`, holding a live
 `HTMLElement` for the table's whole lifetime. On a table with churn
 (live feed, paginated list re-keyed per page) the map grows without
 bound.
@@ -243,11 +243,11 @@ unregister(id, el)); })` closes it without depending on the consumer's
   and `createRow`'s array form resolve the inserted index against the
   _newly written_ array, and the stale `indexById` they pass cannot
   produce a false hit because `resolveIndex` verifies it.
-- **`ng-table.directive.ts`**, **`ng-table-cell.directive.ts`**,
-  **`ng-table-header-cell.directive.ts`**, **`table.tokens.ts`** — no
+- **`ngs-table.directive.ts`**, **`ngs-table-cell.directive.ts`**,
+  **`ngs-table-header-cell.directive.ts`**, **`table.tokens.ts`** — no
   inline styles, no attribute duplicated for styling and data, no
   subscriptions.
-- **`ng-table-row-animation.directive.ts`** — `afterRenderEffect` is
+- **`ngs-table-row-animation.directive.ts`** — `afterRenderEffect` is
   destroy-scoped by Angular; `unregisterRowElement` identity-checks
   before deleting, so a re-entering row with the same id is not
   unregistered by the leaving instance; `element.animate()` sets no
@@ -260,7 +260,7 @@ unregister(id, el)); })` closes it without depending on the consumer's
 
 ## Considered, not reported as defects
 
-**`ng-table-row.directive.ts:28` binds `isExpanded` from a core
+**`ngs-table-row.directive.ts:28` binds `isExpanded` from a core
 directive.** This is the letter of the "which `RenderRow` fields a
 directive may bind" rule, but the reviewer could not construct the lie
 it warns about. `flattenVisible` (`engine/flatten.ts:30,40`) stamps
@@ -286,10 +286,10 @@ could still record into the discarded rules array. No scenario reaches
 a live table — `columnSchema()` propagates the throw and returns
 nothing.
 
-**`ng-table-row-field.directive.ts` is a structural directive that
+**`ngs-table-row-field.directive.ts` is a structural directive that
 creates and clears embedded views**, against the attribute-only locked
 invariant. Its docstring declares the intent openly and it ships from a
-separate `ng-signal-table/forms` entry point, so it reads as a deliberate
+separate `ngs-table/forms` entry point, so it reads as a deliberate
 carve-out. No correctness failure found: the view is created once and
 its context mutated in place, `viewRef` is nulled alongside `clear()`,
 `ViewContainerRef` tears down on destroy. Flagged only because the

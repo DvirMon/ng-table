@@ -1,4 +1,4 @@
-# Implementation Progress — Table: tree directive pair — row hooks + ngTableTreeToggle
+# Implementation Progress — Table: tree directive pair — row hooks + ngsTableTreeToggle
 
 **Issue:** #183
 **Branch:** feat/183-tree-directive-pair

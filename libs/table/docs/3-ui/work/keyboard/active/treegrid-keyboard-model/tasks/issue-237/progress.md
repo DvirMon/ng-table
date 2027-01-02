@@ -12,7 +12,7 @@ graph LR
   S4 --> S5
 ```
 
-Dependency: S1 → S2 → S3 → S4 → S5 (S2–S4 all edit the keydown/focus handling in `ng-table.directive.ts`; nothing is parallel-safe).
+Dependency: S1 → S2 → S3 → S4 → S5 (S2–S4 all edit the keydown/focus handling in `ngs-table.directive.ts`; nothing is parallel-safe).
 
 | Step                                        | Title                                                      | Status  |
 | ------------------------------------------- | ---------------------------------------------------------- | ------- |

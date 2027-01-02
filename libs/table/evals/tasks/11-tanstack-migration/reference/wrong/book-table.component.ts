@@ -3,31 +3,31 @@ import {
   contains,
   createColumns,
   createTable,
-  NgTableCellDirective,
-  NgTableDirective,
-  NgTableHeaderCellDirective,
-  NgTableRowDirective,
+  NgsTableCellDirective,
+  NgsTableDirective,
+  NgsTableHeaderCellDirective,
+  NgsTableRowDirective,
   withFiltering,
   withSorting,
-} from 'ng-signal-table';
+} from 'ngs-table';
 import { type Book, BOOKS } from './books';
 
 @Component({
   selector: 'app-book-table',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    NgTableDirective,
-    NgTableRowDirective,
-    NgTableCellDirective,
-    NgTableHeaderCellDirective,
+    NgsTableDirective,
+    NgsTableRowDirective,
+    NgsTableCellDirective,
+    NgsTableHeaderCellDirective,
   ],
   template: `
     <input #q aria-label="Title" (input)="table.filters.title().value.set(q.value)" />
-    <table [ngTable]="table" aria-label="Books">
+    <table [ngsTable]="table" aria-label="Books">
       <thead>
         <tr>
           @for (column of table.renderColumns(); track column.id) {
-            <th [ngTableHeaderCell]="$index">
+            <th [ngsTableHeaderCell]="$index">
               <button type="button" (click)="table.toggleSort(column.id)">
                 {{ column.label }}
               </button>
@@ -37,9 +37,9 @@ import { type Book, BOOKS } from './books';
       </thead>
       <tbody>
         @for (row of table.getRowModel().rows; track row.id) {
-          <tr [ngTableRow]="row">
-            <td [ngTableCell]="0">{{ row.data?.title }}</td>
-            <td [ngTableCell]="1">{{ row.data?.year }}</td>
+          <tr [ngsTableRow]="row">
+            <td [ngsTableCell]="0">{{ row.data?.title }}</td>
+            <td [ngsTableCell]="1">{{ row.data?.year }}</td>
           </tr>
         }
       </tbody>

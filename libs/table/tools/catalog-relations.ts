@@ -1,7 +1,7 @@
 /**
  * Hand-written data for `generate-catalog.ts`: what the source cannot say by itself.
  *
- * Every name here must be an export of `ng-signal-table` or `ng-signal-table/forms`; the generator
+ * Every name here must be an export of `ngs-table` or `ngs-table/forms`; the generator
  * fails otherwise. Every `with*()` export needs an entry in `FEATURE_RELATIONS`.
  */
 
@@ -14,8 +14,8 @@ export const FEATURE_RELATIONS: Record<string, readonly string[]> = {
     'ExpansionMembers',
     'ExpansionChange',
     'ExpansionWriteOptions',
-    'NgTablePanelDirective',
-    'NgTablePanelToggleDirective',
+    'NgsTablePanelDirective',
+    'NgsTablePanelToggleDirective',
   ],
   withFiltering: [
     'Filters',
@@ -83,8 +83,8 @@ export const FEATURE_RELATIONS: Record<string, readonly string[]> = {
     'createRow',
     'endEdit',
     'clearEdit',
-    'NgTableRowFieldDirective',
-    'NgTableRowFieldContext',
+    'NgsTableRowFieldDirective',
+    'NgsTableRowFieldContext',
   ],
   withRowSchema: [
     'hidden',
@@ -128,8 +128,8 @@ export const FEATURE_RELATIONS: Record<string, readonly string[]> = {
     'expandable',
     'ExpansionChange',
     'ParentLink',
-    'NgTableTreeRowDirective',
-    'NgTableTreeToggleDirective',
+    'NgsTableTreeRowDirective',
+    'NgsTableTreeToggleDirective',
   ],
 };
 

@@ -20,8 +20,8 @@ export default {
     },
     {
       id: 'tree-row',
-      message: 'group rows lack ngTableTreeRow',
-      ok: (f) => f.has('ngTableTreeRow'),
+      message: 'group rows lack ngsTableTreeRow',
+      ok: (f) => f.has('ngsTableTreeRow'),
     },
   ],
 };

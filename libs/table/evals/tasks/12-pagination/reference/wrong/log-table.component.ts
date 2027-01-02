@@ -2,11 +2,11 @@ import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/c
 import {
   createColumns,
   createTable,
-  NgTableCellDirective,
-  NgTableDirective,
-  NgTableRowDirective,
+  NgsTableCellDirective,
+  NgsTableDirective,
+  NgsTableRowDirective,
   withPagination,
-} from 'ng-signal-table';
+} from 'ngs-table';
 import { type LogEntry, LOGS } from './logs';
 
 const PAGE_SIZE = 10;
@@ -14,13 +14,13 @@ const PAGE_SIZE = 10;
 @Component({
   selector: 'app-log-table',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTableDirective, NgTableRowDirective, NgTableCellDirective],
+  imports: [NgsTableDirective, NgsTableRowDirective, NgsTableCellDirective],
   template: `
-    <table [ngTable]="table" aria-label="Log">
+    <table [ngsTable]="table" aria-label="Log">
       <tbody>
         @for (row of table.renderRows(); track row.id) {
-          <tr [ngTableRow]="row">
-            <td [ngTableCell]="0">{{ row.data?.message }}</td>
+          <tr [ngsTableRow]="row">
+            <td [ngsTableCell]="0">{{ row.data?.message }}</td>
           </tr>
         }
       </tbody>

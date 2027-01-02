@@ -1,4 +1,4 @@
-# Agent evals for `ng-signal-table`
+# Agent evals for `ngs-table`
 
 Measures whether the shipped docs, the pointer block, the skill and the MCP
 server help an agent write working table code. Not part of the package.
@@ -47,7 +47,7 @@ Each adds one channel to the one before.
 | Arm       | The agent gets                                                             |
 | --------- | -------------------------------------------------------------------------- |
 | `none`    | The package without `docs/`, `skills/`, `README.md`. Types and JSDoc stay. |
-| `docs`    | Plus `node_modules/ng-signal-table/docs/`.                                 |
+| `docs`    | Plus `node_modules/ngs-table/docs/`.                                       |
 | `pointer` | Plus the block from `guide/agent-setup.md` in `CLAUDE.md`.                 |
 | `skill`   | Plus the skill in `.claude/skills/`.                                       |
 | `mcp`     | Plus the MCP server.                                                       |
@@ -74,7 +74,7 @@ node libs/table/evals/run.mjs --dry-run
 One-time setup, outside this repository and outside your home folder:
 
 ```sh
-mkdir C:/ng-eval && cd C:/ng-eval
+mkdir C:/ngs-eval && cd C:/ngs-eval
 npm init -y
 npm install @angular/core@22 @angular/common@22 @angular/forms@22 \
   @angular/compiler@22 @angular/compiler-cli@22 typescript rxjs tslib
@@ -84,10 +84,10 @@ Then build the library, set `ANTHROPIC_API_KEY`, and:
 
 ```sh
 node libs/table/evals/run.mjs --execute \
-  --package dist/libs/table --root C:/ng-eval --trials 1
+  --package dist/libs/table --root C:/ngs-eval --trials 1
 ```
 
-The `mcp` arm uses `npx -y ng-signal-table-mcp`. Before it is published, pass
+The `mcp` arm uses `npx -y ngs-table-mcp`. Before it is published, pass
 `--mcp-config <file>` pointing at the local server.
 
 ## Isolation

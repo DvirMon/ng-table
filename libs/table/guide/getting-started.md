@@ -7,11 +7,11 @@ symbols:
   [
     createTable,
     createColumns,
-    NgTableDirective,
-    NgTableRowDirective,
-    NgTableCellDirective,
-    NgTableHeaderCellDirective,
-    NgTableRowMoveDirective,
+    NgsTableDirective,
+    NgsTableRowDirective,
+    NgsTableCellDirective,
+    NgsTableHeaderCellDirective,
+    NgsTableRowMoveDirective,
     insertRow,
     removeRow,
     patchRow,
@@ -27,10 +27,10 @@ You give `createTable()` a signal of rows. It returns a store of signals.
 Your template loops over the store and renders your own markup.
 
 ```sh
-npm install ng-signal-table
+npm install ngs-table
 ```
 
-Needs `@angular/core` and `rxjs`. `ng-signal-table/forms` also needs
+Needs `@angular/core` and `rxjs`. `ngs-table/forms` also needs
 `@angular/forms`.
 
 Example: [minimal-table.example.ts](examples/minimal-table.example.ts)
@@ -93,13 +93,13 @@ You can also write the data signal yourself, with a new array.
 
 Add each class you use to the component `imports`.
 
-| Selector                                          | Input                | Purpose                             |
-| ------------------------------------------------- | -------------------- | ----------------------------------- |
-| `table[ngTable]`, `div[ngTable]`                  | the table store      | Grid role, keyboard navigation.     |
-| `tr[ngTableRow]`, `div[ngTableRow]`               | a render row         | Row role and `aria-rowindex`.       |
-| `td[ngTableCell]`, `div[ngTableCell]`             | 0-based column index | Cell role, focus stop.              |
-| `th[ngTableHeaderCell]`, `div[ngTableHeaderCell]` | 0-based column index | Header role, focus stop.            |
-| `table[ngTableRowMove]` (with `ngTable`)          | `flipTiming`         | Animates rows that change position. |
+| Selector                                            | Input                | Purpose                             |
+| --------------------------------------------------- | -------------------- | ----------------------------------- |
+| `table[ngsTable]`, `div[ngsTable]`                  | the table store      | Grid role, keyboard navigation.     |
+| `tr[ngsTableRow]`, `div[ngsTableRow]`               | a render row         | Row role and `aria-rowindex`.       |
+| `td[ngsTableCell]`, `div[ngsTableCell]`             | 0-based column index | Cell role, focus stop.              |
+| `th[ngsTableHeaderCell]`, `div[ngsTableHeaderCell]` | 0-based column index | Header role, focus stop.            |
+| `table[ngsTableRowMove]` (with `ngsTable`)          | `flipTiming`         | Animates rows that change position. |
 
 Sorting markup, checkboxes and styles are yours. There is no sort directive.
 

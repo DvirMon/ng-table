@@ -4,17 +4,17 @@ import {
   createTable,
   createTableFeature,
   type Feature,
-  NgTableCellDirective,
-  NgTableDirective,
-  NgTableRowDirective,
+  NgsTableCellDirective,
+  NgsTableDirective,
+  NgsTableRowDirective,
   type RowOf,
   type Shape,
   stage,
   stageSchema,
-} from 'ng-signal-table';
+} from 'ngs-table';
 
 // Names a new pipeline stage. This makes `name: 'page'` type-check.
-declare module 'ng-signal-table' {
+declare module 'ngs-table' {
   interface PipelineStageRegistry {
     page: true;
   }
@@ -65,13 +65,13 @@ interface City {
 @Component({
   selector: 'app-custom-feature',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTableDirective, NgTableRowDirective, NgTableCellDirective],
+  imports: [NgsTableDirective, NgsTableRowDirective, NgsTableCellDirective],
   template: `
-    <table [ngTable]="table" aria-label="Cities">
+    <table [ngsTable]="table" aria-label="Cities">
       <tbody>
         @for (row of table.renderRows(); track row.id) {
-          <tr [ngTableRow]="row">
-            <td [ngTableCell]="0">{{ row.data?.name }}</td>
+          <tr [ngsTableRow]="row">
+            <td [ngsTableCell]="0">{{ row.data?.name }}</td>
           </tr>
         }
       </tbody>

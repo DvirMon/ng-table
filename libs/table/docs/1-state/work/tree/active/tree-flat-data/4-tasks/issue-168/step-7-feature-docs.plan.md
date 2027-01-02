@@ -24,7 +24,7 @@ Decisions: [D5, D9, D18, D21](../../1-decisions.md)
   - that `manual` computes none
 - In `tree.md`, describe:
   - `RenderRow.isContextRow`
-  - `ngTableTreeRow` and its `data-context-row` attribute
+  - `ngsTableTreeRow` and its `data-context-row` attribute
   - `hasChildren`, which comes from the filtered view
 - Give each doc a short usage snippet.
 - Leave ADR-0028 and `CONTEXT.md` alone. They already cover the slot and the glossary term.

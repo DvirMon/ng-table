@@ -4,7 +4,7 @@ import { form, FormField } from '@angular/forms/signals';
 import { beginEdit } from '../../../mutations/row-edit-mutations';
 import { captureEdit, revertEdit } from '../../../mutations/optimistic-mutations';
 import { patchRow } from '../../../mutations/row-mutations';
-import { NgTableRowFieldDirective } from '../../../directives/ng-table-row-field.directive';
+import { NgsTableRowFieldDirective } from '../../../directives/ngs-table-row-field.directive';
 import type { RowId } from '../../../api/types';
 import { DEPT_OPTIONS, EDIT_ROWS_MOCK } from '../fixtures/mock';
 import { createTable } from '../../../api/create-table';
@@ -25,8 +25,8 @@ import { ExternalWriteToolbarComponent } from './external-write-toolbar.componen
  * no open session to move forward.
  */
 @Component({
-  selector: 'ng-external-write-story-host',
-  imports: [FormField, JsonPipe, NgTableRowFieldDirective, ExternalWriteToolbarComponent],
+  selector: 'ngs-external-write-story-host',
+  imports: [FormField, JsonPipe, NgsTableRowFieldDirective, ExternalWriteToolbarComponent],
   templateUrl: './external-write-story-host.component.html',
   styleUrls: ['../../styles/story-host.css', './external-write.css'],
 })

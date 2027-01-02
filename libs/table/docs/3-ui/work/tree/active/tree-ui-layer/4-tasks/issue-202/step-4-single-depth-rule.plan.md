@@ -9,7 +9,7 @@ files:
 
 # Step 4 — One depth rule in grouping-story.css
 
-The stylesheet indents label cells from `--ng-table-row-depth` with a single rule and drops the chevron styles.
+The stylesheet indents label cells from `--ngs-table-row-depth` with a single rule and drops the chevron styles.
 It leaves every host template untouched.
 
 Decisions: [G79](../../../../../../../decisions/grouping.md) | [D9](../../1-decisions.md)
@@ -18,18 +18,18 @@ Decisions: [G79](../../../../../../../decisions/grouping.md) | [D9](../../1-deci
 
 ```css
 .grouping-story__cell--label {
-  padding-inline-start: calc(0.6rem + var(--ng-table-row-depth, 0) * var(--grouping-indent));
+  padding-inline-start: calc(0.6rem + var(--ngs-table-row-depth, 0) * var(--grouping-indent));
 }
 ```
 
 - Delete the six `[data-depth='N']` selectors, `--grouping-depth`, and their comments.
-- Update the top comment. Depth comes from core `ngTableRow`'s `--ng-table-row-depth`.
+- Update the top comment. Depth comes from core `ngsTableRow`'s `--ngs-table-row-depth`.
 - Delete every `.grouping-story__chevron` rule, including its reduced-motion block.
 
 ## Watch out
 
-- `row-edit/grouping-editing` also loads this file and already binds `[ngTableRow]`. It needs no edit.
-- Keep the `[data-row-kind='group']` rules. `ngTableRow` emits that attribute.
+- `row-edit/grouping-editing` also loads this file and already binds `[ngsTableRow]`. It needs no edit.
+- Keep the `[data-row-kind='group']` rules. `ngsTableRow` emits that attribute.
 
 ## Out of scope
 

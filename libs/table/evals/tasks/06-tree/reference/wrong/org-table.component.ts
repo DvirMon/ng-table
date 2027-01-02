@@ -2,35 +2,35 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import {
   createColumns,
   createTable,
-  NgTableCellDirective,
-  NgTableDirective,
-  NgTableRowDirective,
-  NgTableTreeRowDirective,
-  NgTableTreeToggleDirective,
+  NgsTableCellDirective,
+  NgsTableDirective,
+  NgsTableRowDirective,
+  NgsTableTreeRowDirective,
+  NgsTableTreeToggleDirective,
   withTree,
-} from 'ng-signal-table';
+} from 'ngs-table';
 import { EMPLOYEES, type Employee } from './employees';
 
 @Component({
   selector: 'app-org-table',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    NgTableDirective,
-    NgTableRowDirective,
-    NgTableCellDirective,
-    NgTableTreeRowDirective,
-    NgTableTreeToggleDirective,
+    NgsTableDirective,
+    NgsTableRowDirective,
+    NgsTableCellDirective,
+    NgsTableTreeRowDirective,
+    NgsTableTreeToggleDirective,
   ],
   template: `
-    <table [ngTable]="table" aria-label="Organisation">
+    <table [ngsTable]="table" aria-label="Organisation">
       <tbody>
         @for (row of table.renderRows(); track row.id) {
-          <tr ngTableTreeRow>
+          <tr ngsTableTreeRow>
             <td
-              [ngTableCell]="0"
-              style="padding-inline-start: calc(var(--ng-table-row-depth) * 1.5rem)"
+              [ngsTableCell]="0"
+              style="padding-inline-start: calc(var(--ngs-table-row-depth) * 1.5rem)"
             >
-              <button type="button" ngTableTreeToggle>{{ row.isExpanded ? '-' : '+' }}</button>
+              <button type="button" ngsTableTreeToggle>{{ row.isExpanded ? '-' : '+' }}</button>
               {{ row.data?.name }}
             </td>
           </tr>

@@ -60,7 +60,7 @@ describe('server', () => {
   it('keeps instructions usable when cut', () => {
     expect(INSTRUCTIONS.length).toBeLessThan(2000);
     const head = INSTRUCTIONS.slice(0, 512);
-    expect(head).toContain('ng-signal-table');
+    expect(head).toContain('ngs-table');
     expect(head).toContain('not TanStack Table');
     expect(head).toContain('not in your training data');
     expect(head).toContain('search_docs before writing');
@@ -89,13 +89,13 @@ describe('server', () => {
     ['search_docs', { query: 'sorting' }, 'get_doc("sorting")'],
     ['get_doc', { id: 'sorting' }, '# Sorting'],
     ['get_example', { topic: 'withSorting' }, 'sorting.example.ts'],
-    ['get_api', { symbol: 'createTable' }, "from 'ng-signal-table'"],
+    ['get_api', { symbol: 'createTable' }, "from 'ngs-table'"],
   ])('%s answers with a version line', async (name, args, expected) => {
     const { isError, text } = await client.call(name, args);
 
     expect(isError).toBe(false);
     expect(text).toContain(expected);
-    expect(text).toMatch(/^ng-signal-table \S+ docs, from the bundled copy/);
+    expect(text).toMatch(/^ngs-table \S+ docs, from the bundled copy/);
     expect(text.length).toBeLessThanOrEqual(MAX_RESULT_CHARS);
   });
 

@@ -18,10 +18,10 @@ export interface PanelRegistry {
 let nextTableSeq = 0;
 
 /**
- * Creates the registry one `ngTable` host provides to its panels and toggles.
+ * Creates the registry one `ngsTable` host provides to its panels and toggles.
  *
  * @remarks
- * Panel ids take the form `ng-t<table>-panel-<row id>`, URI-encoded so a row id containing
+ * Panel ids take the form `ngs-t<table>-panel-<row id>`, URI-encoded so a row id containing
  * a space still yields a single-token `id`. Panels are keyed by host element, so a host
  * unregisters only its own entry. Note: in dev mode, registering a second panel for the
  * same row throws; `movePanel` skips that check so two reused views can swap rows.
@@ -32,7 +32,7 @@ export function createPanelRegistry(): PanelRegistry {
   const toggles = new Map<RowId, HTMLElement>();
 
   function mintPanelId(id: RowId): string {
-    return `ng-t${tableSeq}-panel-${encodeURIComponent(String(id))}`;
+    return `ngs-t${tableSeq}-panel-${encodeURIComponent(String(id))}`;
   }
 
   function hasOtherHostFor(id: RowId, host: HTMLElement): boolean {
@@ -45,7 +45,9 @@ export function createPanelRegistry(): PanelRegistry {
   function registerPanel(id: RowId, host: HTMLElement): string {
     const isDev = typeof ngDevMode !== 'undefined' && !!ngDevMode;
     if (isDev && hasOtherHostFor(id, host)) {
-      throw new Error(`ngTablePanel: row "${String(id)}" already has a panel — one panel per row.`);
+      throw new Error(
+        `ngsTablePanel: row "${String(id)}" already has a panel — one panel per row.`,
+      );
     }
     return movePanel(host, id);
   }
@@ -96,5 +98,7 @@ export function createPanelRegistry(): PanelRegistry {
   };
 }
 
-/** Injects the panel registry of the nearest `ngTable` host. */
-export const NG_TABLE_PANEL_REGISTRY = new InjectionToken<PanelRegistry>('NG_TABLE_PANEL_REGISTRY');
+/** Injects the panel registry of the nearest `ngsTable` host. */
+export const NGS_TABLE_PANEL_REGISTRY = new InjectionToken<PanelRegistry>(
+  'NGS_TABLE_PANEL_REGISTRY',
+);

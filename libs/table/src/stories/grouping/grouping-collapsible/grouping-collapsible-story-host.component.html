@@ -14,7 +14,7 @@
     </p>
   }
 
-  <ng-grouping-collapsible-toolbar
+  <ngs-grouping-collapsible-toolbar
     [isRefetching]="isRefetching()"
     [isRenested]="isRenested()"
     (expandAll)="expandAllGroups()"
@@ -44,7 +44,7 @@
     right now.
   </p>
 
-  <table [ngTable]="table" class="story-host__table grouping-story__table">
+  <table [ngsTable]="table" class="story-host__table grouping-story__table">
     <thead>
       <tr>
         @for (column of table.renderColumns(); track column.id) {
@@ -60,14 +60,14 @@
     <tbody>
       @for (row of table.renderRows(); track row.id) {
         @if (row.kind === 'group') {
-          <tr [ngTableRow]="row" ngTableTreeRow>
+          <tr [ngsTableRow]="row" ngsTableTreeRow>
             <td
               class="story-host__cell"
-              [ngTableCell]="0"
+              [ngsTableCell]="0"
               [attr.colspan]="table.renderColumns().length"
             >
               <button
-                ngTableTreeToggle
+                ngsTableTreeToggle
                 [attr.aria-label]="
                   (row.groupKey?.value | isBlankGroup)
                     ? 'the unlabelled group'
@@ -87,14 +87,14 @@
             </td>
           </tr>
         } @else {
-          <tr [ngTableRow]="row" ngTableTreeRow>
+          <tr [ngsTableRow]="row" ngsTableTreeRow>
             @for (column of table.renderColumns(); track column.id; let isFirst = $first) {
               <td
                 class="story-host__cell"
                 [class.grouping-story__cell--numeric]="column.id === 'amount'"
               >
                 @if (isFirst) {
-                  <button ngTableTreeToggle [attr.aria-label]="'Line items on deal ' + row.id">
+                  <button ngsTableTreeToggle [attr.aria-label]="'Line items on deal ' + row.id">
                     ▸
                   </button>
                 }

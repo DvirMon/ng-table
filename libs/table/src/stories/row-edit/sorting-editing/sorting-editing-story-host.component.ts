@@ -3,10 +3,10 @@ import { form, FormField } from '@angular/forms/signals';
 import { discardEdit, releaseEdit, revertEdit } from '../../../mutations/optimistic-mutations';
 import { beginEdit, endEdit } from '../../../mutations/row-edit-mutations';
 import type { RowId } from '../../../api/types';
-import { NgTableDirective } from '../../../directives/ng-table.directive';
-import { NgTableRowMoveDirective } from '../../../directives/ng-table-row-move.directive';
-import { NgTableRowDirective } from '../../../directives/ng-table-row.directive';
-import { NgTableRowFieldDirective } from '../../../directives/ng-table-row-field.directive';
+import { NgsTableDirective } from '../../../directives/ngs-table.directive';
+import { NgsTableRowMoveDirective } from '../../../directives/ngs-table-row-move.directive';
+import { NgsTableRowDirective } from '../../../directives/ngs-table-row.directive';
+import { NgsTableRowFieldDirective } from '../../../directives/ngs-table-row-field.directive';
 import { NullableTextFieldDirective } from './nullable-text-field.directive';
 import { createRowHoldProbe } from './row-hold-probe';
 import { SORT_EDIT_ROWS_MOCK } from './sorting-editing.mock';
@@ -29,13 +29,13 @@ import { withRowEdit } from '../../../api/features/with-row-edit';
  * row-hold ships.
  */
 @Component({
-  selector: 'ng-sorting-editing-story-host',
+  selector: 'ngs-sorting-editing-story-host',
   imports: [
     FormField,
-    NgTableDirective,
-    NgTableRowMoveDirective,
-    NgTableRowDirective,
-    NgTableRowFieldDirective,
+    NgsTableDirective,
+    NgsTableRowMoveDirective,
+    NgsTableRowDirective,
+    NgsTableRowFieldDirective,
     NullableTextFieldDirective,
     SortingEditingToolbarComponent,
   ],

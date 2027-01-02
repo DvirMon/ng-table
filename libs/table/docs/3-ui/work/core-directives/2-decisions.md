@@ -1,4 +1,4 @@
-# Decisions — NG Signal Table core directives
+# Decisions — NGS Table core directives
 
 **Backfilled 2026-08-07.** The grill and spec stages ran as architecture-drilling sessions before this workspace existed, so their decisions live in the domain's own docs rather than here. This file is an index into them plus the backfill's own notes — it is not the primary record.
 
@@ -6,9 +6,9 @@
 
 | Decision                                                                                                           | Recorded in                                                |
 | ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------- |
-| Store reaches directives via a required `[ngTable]` input + `useExisting` self-provide, not `provideTableStore()` | `../../../directives/core.md` — "Store Connection Pattern" |
-| `ngTableRow` binds `RenderRow<TRow>`, not raw `TRow` and not a bare `RowId`                                       | `../../../directives/core.md` — "Directive: `ngTableRow`" |
-| Header `<tr>` carries no `ngTableRow`                                                                             | `../../../directives/core.md`                              |
+| Store reaches directives via a required `[ngsTable]` input + `useExisting` self-provide, not `provideTableStore()` | `../../../directives/core.md` — "Store Connection Pattern" |
+| `ngsTableRow` binds `RenderRow<TRow>`, not raw `TRow` and not a bare `RowId`                                       | `../../../directives/core.md` — "Directive: `ngsTableRow`" |
+| Header `<tr>` carries no `ngsTableRow`                                                                             | `../../../directives/core.md`                              |
 | Store owns the data contract; directives may override presentation only                                            | `../../../directives/columns.md` — "The Override Boundary" |
 | `store.columns()` is unfiltered/unsorted — templates derive visible/order themselves                               | `../../../directives/columns.md`                           |
 | Attribute-only directives; no custom Angular structural directives                                                 | `../../../overview.md` (locked)                            |
@@ -25,13 +25,13 @@
 
 **`isComplex: true`.** Four directives, two DI tokens, a generic store type crossing the directive boundary as `unknown`, and a documented interaction with CDK virtual scroll.
 
-**`specPath` points at `core.md` alone,** though the spec is split across `core.md` (three directives) and `columns.md` (the fourth). `state.json` holds one `specPath`; `core.md` is the larger share and links to `columns.md`. Anything reading `specPath` and stopping there will miss `ngTableColumn` — read both.
+**`specPath` points at `core.md` alone,** though the spec is split across `core.md` (three directives) and `columns.md` (the fourth). `state.json` holds one `specPath`; `core.md` is the larger share and links to `columns.md`. Anything reading `specPath` and stopping there will miss `ngsTableColumn` — read both.
 
 ## Deliberately deferred (not decisions, open questions)
 
 These are recorded as open in `../../../architecture.md` and must **not** be resolved by whoever implements this ticket:
 
-- `ColumnDef` presentation fields (`width`, `label`) — keeps `[ngColumnWidth]` out of scope
-- Custom header/cell template mechanism (`ngColumnHeader`-style)
+- `ColumnDef` presentation fields (`width`, `label`) — keeps `[ngsColumnWidth]` out of scope
+- Custom header/cell template mechanism (`ngsColumnHeader`-style)
 - Row height / CDK `itemSize` value
 - `aria-live` status message ownership — deferred by decision, blocks nothing

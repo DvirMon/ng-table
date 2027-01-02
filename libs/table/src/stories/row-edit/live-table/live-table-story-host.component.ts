@@ -38,7 +38,7 @@ const EDITABLE_FIELDS: readonly EditableField[] = ['name', 'dept'];
  * The local undo slot stays local-only.
  */
 @Component({
-  selector: 'ng-live-table-story-host',
+  selector: 'ngs-live-table-story-host',
   imports: [
     FormField,
     FocusNewRowDirective,

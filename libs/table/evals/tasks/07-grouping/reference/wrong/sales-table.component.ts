@@ -3,32 +3,32 @@ import {
   aggregate,
   createColumns,
   createTable,
-  NgTableCellDirective,
-  NgTableDirective,
-  NgTableRowDirective,
+  NgsTableCellDirective,
+  NgsTableDirective,
+  NgsTableRowDirective,
   withExpansion,
   withGrouping,
-} from 'ng-signal-table';
+} from 'ngs-table';
 import { SALES, type Sale } from './sales';
 
 @Component({
   selector: 'app-sales-table',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTableDirective, NgTableRowDirective, NgTableCellDirective],
+  imports: [NgsTableDirective, NgsTableRowDirective, NgsTableCellDirective],
   template: `
-    <table [ngTable]="table" aria-label="Sales">
+    <table [ngsTable]="table" aria-label="Sales">
       <tbody>
         @for (row of table.renderRows(); track row.id) {
-          <tr [ngTableRow]="row">
+          <tr [ngsTableRow]="row">
             @if (row.kind === 'group') {
-              <td [ngTableCell]="0" colspan="3">
+              <td [ngsTableCell]="0" colspan="3">
                 <button type="button" (click)="table.expansion.toggle(row.id)">Toggle</button>
                 {{ row.groupKey?.value }} ({{ row.aggregates?.['amount'] }})
               </td>
             } @else {
-              <td [ngTableCell]="0">{{ row.data?.region }}</td>
-              <td [ngTableCell]="1">{{ row.data?.product }}</td>
-              <td [ngTableCell]="2">{{ row.data?.amount }}</td>
+              <td [ngsTableCell]="0">{{ row.data?.region }}</td>
+              <td [ngsTableCell]="1">{{ row.data?.product }}</td>
+              <td [ngsTableCell]="2">{{ row.data?.amount }}</td>
             }
           </tr>
         }

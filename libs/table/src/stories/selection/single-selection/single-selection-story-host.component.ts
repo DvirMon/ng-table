@@ -18,7 +18,7 @@ import { SingleSelectionToolbarComponent } from './single-selection-toolbar.comp
  * what it rejected.
  */
 @Component({
-  selector: 'ng-single-selection-story-host',
+  selector: 'ngs-single-selection-story-host',
   imports: [SingleSelectionToolbarComponent],
   templateUrl: './single-selection-story-host.component.html',
   styleUrls: ['../../styles/story-host.css', '../selection-story.css'],

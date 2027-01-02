@@ -8,9 +8,9 @@ files:
   - libs/table/src/directives/cell-widgets.types.ts (new)
   - libs/table/src/directives/cell-widgets.spec.ts (new)
   - libs/table/src/directives/focus-registry.ts
-  - libs/table/src/directives/ng-table.directive.ts
-  - libs/table/src/directives/ng-table-cell.directive.ts
-  - libs/table/src/directives/ng-table.directive.spec.ts
+  - libs/table/src/directives/ngs-table.directive.ts
+  - libs/table/src/directives/ngs-table-cell.directive.ts
+  - libs/table/src/directives/ngs-table.directive.spec.ts
 ---
 
 # Step 1 — Find a cell's widgets and keep them out of the Tab order
@@ -31,8 +31,8 @@ Decisions: K6a, K32, K33, K35, K38
 - `composite`: any text input, textarea, select or contenteditable; more than one widget; or any descendant with role `grid`, `treegrid`, `listbox` or `tree`, whatever the count (K38).
 - Not counted (still marked `-1`): disabled controls, `input[type=hidden]`, `aria-hidden` elements, elements whose original tabindex is `-1` (K35).
 - The count reads the saved original tabindex, never the live attribute.
-- `ngTableCell` marks its existing descendants when it registers.
-- `ngTable` owns one `MutationObserver` on its host (`childList` + `subtree`). It marks newly added focusables inside registered cells only; disconnect on destroy.
+- `ngsTableCell` marks its existing descendants when it registers.
+- `ngsTable` owns one `MutationObserver` on its host (`childList` + `subtree`). It marks newly added focusables inside registered cells only; disconnect on destroy.
 - The focus registry stores each cell's widget kind and refreshes it when the observer fires.
 
 ## Watch out

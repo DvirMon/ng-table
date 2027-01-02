@@ -2,9 +2,9 @@ import { Component, computed, input, signal } from '@angular/core';
 import {
   aggregate,
   createTable,
-  NgTableDirective,
-  NgTableCellDirective,
-  NgTableRowDirective,
+  NgsTableDirective,
+  NgsTableCellDirective,
+  NgsTableRowDirective,
   patchRow,
   withGrouping,
 } from '../../../index';
@@ -34,13 +34,13 @@ const BREAKABLE_ROW_AMOUNT =
  * reported once per column per evaluation rather than once per group.
  */
 @Component({
-  selector: 'ng-grouping-aggregates-story-host',
+  selector: 'ngs-grouping-aggregates-story-host',
   templateUrl: './grouping-aggregates-story-host.component.html',
   styleUrls: ['../../styles/story-host.css', '../grouping-story.css'],
   imports: [
-    NgTableDirective,
-    NgTableRowDirective,
-    NgTableCellDirective,
+    NgsTableDirective,
+    NgsTableRowDirective,
+    NgsTableCellDirective,
     ...GROUPING_STORY_PIPES,
     GroupingAggregatesToolbarComponent,
   ],

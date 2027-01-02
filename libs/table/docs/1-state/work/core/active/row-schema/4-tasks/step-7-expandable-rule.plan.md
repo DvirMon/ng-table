@@ -6,7 +6,7 @@ depends_on: [3]
 files:
   - libs/table/src/api/features/with-expansion.ts
   - libs/table/src/api/features/with-tree/
-  - libs/table/src/directives/ng-table-tree-row.directive.ts
+  - libs/table/src/directives/ngs-table-tree-row.directive.ts
   - libs/table/src/index.ts
   - libs/table/src/api/features/expansion/rules.ts (new, candidate home of `expandable`)
   - libs/table/src/api/features/with-tree/nest.ts (guard removal)
@@ -21,7 +21,7 @@ Add `expandable(p, { when })` in `withExpansion({ schema })` and `withTree` sche
 
 ## Watch out
 
-Tree rule replaces structural `hasChildren` when declared; no rule keeps structure (recommended). One `expandable` key per feature. Decide who guards a throwing `when` and the message. Decide whether tree `state()` ignores hidden rows (recommended yes). Decide the panel chevron: `ng-table-panel-toggle.directive.ts` is outside this step's files. `expand(ids)` is not filtered. Migrate the 3 `isExpandable` specs and rename 2 more in their own commit.
+Tree rule replaces structural `hasChildren` when declared; no rule keeps structure (recommended). One `expandable` key per feature. Decide who guards a throwing `when` and the message. Decide whether tree `state()` ignores hidden rows (recommended yes). Decide the panel chevron: `ngs-table-panel-toggle.directive.ts` is outside this step's files. `expand(ids)` is not filtered. Migrate the 3 `isExpandable` specs and rename 2 more in their own commit.
 
 ## Out of scope
 

@@ -1,4 +1,4 @@
-# Implementation Progress — Table: ngTablePanelToggle directive
+# Implementation Progress — Table: ngsTablePanelToggle directive
 
 **Issue:** #212
 **Branch:** feat/212-panel-toggle
@@ -17,7 +17,7 @@ Parallel-safe: none (steps 1–3 edit the toggle file) · Dependency: 1 → 2 �
 
 | Step | Title                                    | Status  |
 | ---- | ---------------------------------------- | ------- |
-| 1    | The ngTablePanelToggle directive        | ✅ done |
+| 1    | The ngsTablePanelToggle directive        | ✅ done |
 | 2    | Toggle aria-controls                     | ✅ done |
 | 3    | Toggle registers with the panel registry | ✅ done |
 | 4    | Destroy-path focus return                | ✅ done |

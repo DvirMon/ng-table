@@ -22,7 +22,7 @@ Step: [step-1-column-hidden-rename.plan.md](step-1-column-hidden-rename.plan.md)
     - `stateOf`: the key list becomes `['hidden', 'label', 'meta']`. The `?.visible ?? true` fallback in the parity test becomes `?.hidden ?? false`.
   - `mutations/update-columns.spec.ts`: covers `toggleColumnVisibility` and `setColumns`. Its final name is in Open.
   - `columns-schema/schema.spec.ts`, `api/create-columns.spec.ts`, `api/create-table.spec.ts`, `api/features/compose-features.spec.ts` (imports `VISIBLE`): rename and flip.
-  - Literal-only renames (`visible: true|false` in fixtures and `it` names): `with-filtering/feature.spec.ts`, `with-sorting/feature.spec.ts`, `directives/ng-table.directive.spec.ts`, `engine/cells.spec.ts`, `engine/compose-table.spec.ts`, `engine/core.spec.ts`, `engine/filters/build.spec.ts`, `engine/grouping/clusters.spec.ts`. A literal `visible: true` becomes `hidden: false`.
+  - Literal-only renames (`visible: true|false` in fixtures and `it` names): `with-filtering/feature.spec.ts`, `with-sorting/feature.spec.ts`, `directives/ngs-table.directive.spec.ts`, `engine/cells.spec.ts`, `engine/compose-table.spec.ts`, `engine/core.spec.ts`, `engine/filters/build.spec.ts`, `engine/grouping/clusters.spec.ts`. A literal `visible: true` becomes `hidden: false`.
   - Type specs: `api/create-columns.types.spec.ts` and `mutations/update-columns.types.spec.ts`, literals only.
   - Not part of this rename: `flattenVisible`, "visible rows" and `visibleColumns`-style prose mean row or render visibility. Leave them alone.
 - `wire-columns-schema.spec.ts` builds stores with `TestBed.runInInjectionContext` and drives async with `makeControllableResource`. Reuse both. Don't mock `metadataAsync`.

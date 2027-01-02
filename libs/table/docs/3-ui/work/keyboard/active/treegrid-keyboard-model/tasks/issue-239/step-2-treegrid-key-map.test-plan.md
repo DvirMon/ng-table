@@ -1,7 +1,7 @@
 # Step 2 test plan — Treegrid key map
 
 Step: [step-2-treegrid-key-map.plan.md](step-2-treegrid-key-map.plan.md)
-Spec file: `libs/table/src/directives/keyboard-nav.tree.spec.ts` (new, for seams A–G, laid out like `keyboard-nav.grid.spec.ts`), plus `libs/table/src/directives/ng-table.directive.spec.ts` (seam H, in a new `describe` block)
+Spec file: `libs/table/src/directives/keyboard-nav.tree.spec.ts` (new, for seams A–G, laid out like `keyboard-nav.grid.spec.ts`), plus `libs/table/src/directives/ngs-table.directive.spec.ts` (seam H, in a new `describe` block)
 
 ## Behaviour coverage
 | Id | Behaviour | Source | Tested by |
@@ -113,7 +113,7 @@ Fixture for A–G: rows `a`(0), `a1`(1), `a1x`(2), `a2`(1), `b`(0). Columns `nam
 
 ### H. In a `withTree()` host, ← on a focused grandchild row → DOM focus on its parent row element
 - Test: `it('moves DOM focus to the parent row on ArrowLeft from a focused tree row')`
-- Fixture: a new `TreeHost` built on `mockTaskTreeRows` with `withTree()` (link `parentId`). Expand `t1` and `t1a` through the tree API, so the render order is `t1`, `t1a`, `t1a1`, `t2`. Rows carry `ngTableRow` + `ngTableTreeRow`. Use the existing `press`/`flush` shape. Do not reuse `setupGrid`: widening it would edit existing test code.
+- Fixture: a new `TreeHost` built on `mockTaskTreeRows` with `withTree()` (link `parentId`). Expand `t1` and `t1a` through the tree API, so the render order is `t1`, `t1a`, `t1a1`, `t2`. Rows carry `ngsTableRow` + `ngsTableTreeRow`. Use the existing `press`/`flush` shape. Do not reuse `setupGrid`: widening it would edit existing test code.
 - Asserts: after focusing the `t1a1` row element and pressing ArrowLeft:
   - `table.focus()` equals `{ area: 'body', rowId: 't1a', columnId: null }`;
   - `document.activeElement` is the `t1a` row element;
@@ -146,7 +146,7 @@ Fixture for A–G: rows `a`(0), `a1`(1), `a1x`(2), `a2`(1), `b`(0). Columns `nam
 None — no public type surface in this step. `keyboard-nav.types.ts` is not exported from `index.ts` (K22, K39).
 
 ## Not tested
-- → on a row is left to `ngTableTreeRow` when the row is collapsed and expandable — that is the tree row's `preventDefault()` (K14b), owned by step 3. Core skipping prevented events is covered by `ng-table.directive.spec.ts` — 'ignores a key event a consumer already prevented'.
+- → on a row is left to `ngsTableTreeRow` when the row is collapsed and expandable — that is the tree row's `preventDefault()` (K14b), owned by step 3. Core skipping prevented events is covered by `ngs-table.directive.spec.ts` — 'ignores a key event a consumer already prevented'.
 - Host role `treegrid` and row registration/tabindex — step 1.
 - Group rows left out of the order — covered by the existing 'skips group header rows when choosing the first-entry cell'. The filter is the same `kind !== 'group'` filter already used in `navigateGridOnKeydown`. A grouped tree table is not in this step's fixtures.
 - Panels left out — no panel target exists in the key map yet (K8b slice). There is nothing to exclude, so no test can fail.

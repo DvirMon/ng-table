@@ -4,10 +4,10 @@ import {
   expandable,
   hidden,
   metadata,
-  NgTableDirective,
-  NgTablePanelDirective,
-  NgTablePanelToggleDirective,
-  NgTableRowDirective,
+  NgsTableDirective,
+  NgsTablePanelDirective,
+  NgsTablePanelToggleDirective,
+  NgsTableRowDirective,
   selectable,
   withExpansion,
   withRowSchema,
@@ -26,14 +26,14 @@ import { ticketConfig } from '../fixtures/schema';
  * `withSelection` adds `selectable`; `withExpansion` adds `expandable`.
  */
 @Component({
-  selector: 'ng-row-schema-demo-story-host',
+  selector: 'ngs-row-schema-demo-story-host',
   templateUrl: './row-schema-demo-story-host.component.html',
   styleUrls: ['../../styles/story-host.css', '../row-schema-story.css'],
   imports: [
-    NgTableDirective,
-    NgTableRowDirective,
-    NgTablePanelToggleDirective,
-    NgTablePanelDirective,
+    NgsTableDirective,
+    NgsTableRowDirective,
+    NgsTablePanelToggleDirective,
+    NgsTablePanelDirective,
   ],
 })
 export class RowSchemaDemoStoryHostComponent {

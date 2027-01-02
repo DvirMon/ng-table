@@ -30,16 +30,16 @@ Evidence column.
 | #   | Decision                                                            | Status  | Evidence                                                                                                                                                          |
 | --- | ------------------------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | D1  | Enter/exit is consumer-owned (`animate.enter`/`.leave`)             | ✅ done | `3c72f70` — grouping-editing story wired with a consumer-owned fade                                                                                               |
-| D2  | FLIP tolerates a leaving row (id-keyed registry)                    | ✅ done | Now in `ng-table-row-animation.directive.ts` (relocated from `ngTable` by Change 1)                                                                             |
-| D3  | Row animation is opt-in (`ngTableRowAnimation`)                    | ✅ done | Change 1 — `libs/table/src/directives/ng-table-row-animation.directive.ts`                                                                                       |
-| D4  | Rows reach it through an optional token                             | ✅ done | Change 1 — `NG_TABLE_ROW_ANIMATION` in `table.tokens.ts`, `ngTableRow` injects it optionally                                                                    |
-| D5  | Offset is a CSS custom property; CSS owns the transform             | ✅ done | Change 1 — `ng-table-row.directive.ts` now binds `[style.--ng-table-row-flip-offset]`, no `[style.transform]`                                                   |
-| D6  | Final names (`ngTableRowAnimation`, `data-row-animation`, …)       | ✅ done | Change 1 — names match exactly; CSS export path (`ng-signal-table/...`) deferred with D8                                                                               |
-| D7  | Aligned with ADR-0026 — `data-row-flipping` attribute, not a class  | ✅ done | Change 1 — `[attr.data-row-flipping]`, `row-animation.css` in `@layer ng-table` with input tokens + reduced-motion branch                                        |
+| D2  | FLIP tolerates a leaving row (id-keyed registry)                    | ✅ done | Now in `ngs-table-row-animation.directive.ts` (relocated from `ngsTable` by Change 1)                                                                             |
+| D3  | Row animation is opt-in (`ngsTableRowAnimation`)                    | ✅ done | Change 1 — `libs/table/src/directives/ngs-table-row-animation.directive.ts`                                                                                       |
+| D4  | Rows reach it through an optional token                             | ✅ done | Change 1 — `NGS_TABLE_ROW_ANIMATION` in `table.tokens.ts`, `ngsTableRow` injects it optionally                                                                    |
+| D5  | Offset is a CSS custom property; CSS owns the transform             | ✅ done | Change 1 — `ngs-table-row.directive.ts` now binds `[style.--ngs-table-row-flip-offset]`, no `[style.transform]`                                                   |
+| D6  | Final names (`ngsTableRowAnimation`, `data-row-animation`, …)       | ✅ done | Change 1 — names match exactly; CSS export path (`ngs-table/...`) deferred with D8                                                                               |
+| D7  | Aligned with ADR-0026 — `data-row-flipping` attribute, not a class  | ✅ done | Change 1 — `[attr.data-row-flipping]`, `row-animation.css` in `@layer ngs-table` with input tokens + reduced-motion branch                                        |
 | D8  | Package manifest — out of scope this pass, ships as relative import | ✅ done | Decided: no publishable build exists (`build` uses `@angular/build:application`, not ng-packagr) — nothing to implement here until that build is wired separately |
 | D9  | Zero-offset check is exact (`=== 0`, no jitter threshold)           | ✅ done | Change 1 — `flipOffsetStyle()` computed checks `=== 0`                                                                                                            |
 | D10 | Reduced motion stays CSS-only, JS always measures                   | ✅ done | Change 1 — reduced-motion branch is CSS-only in `row-animation.css`; directive has no `matchMedia` read                                                           |
-| D11 | Token typed to the directive class, `useExisting`                   | ✅ done | Change 1 — matches `NG_TABLE_STORE`/`NG_TABLE_ROW` pattern exactly                                                                                              |
+| D11 | Token typed to the directive class, `useExisting`                   | ✅ done | Change 1 — matches `NGS_TABLE_STORE`/`NGS_TABLE_ROW` pattern exactly                                                                                              |
 
 ## Changes (implementation checklist, 1-9)
 
@@ -61,7 +61,7 @@ partly implemented.
 
 | #   | Change                                                    | Status                                                                                                |
 | --- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| 1   | `ngTableRowAnimation` (D3) + row registry (D2) relocated | ✅ done                                                                                               |
+| 1   | `ngsTableRowAnimation` (D3) + row registry (D2) relocated | ✅ done                                                                                               |
 | 2   | New directive spec (2 cases)                              | ✅ done                                                                                               |
 | 3   | Sorting-editing story adopts the directive                | ✅ done                                                                                               |
 | 4   | `grouping-editing-story-host.component.html`              | ✅ done                                                                                               |

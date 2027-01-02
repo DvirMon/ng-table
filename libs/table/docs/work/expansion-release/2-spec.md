@@ -173,7 +173,7 @@ A new method on the panel slice: `table.expansion.release(ids?)`.
 - An options parameter on `release()`.
 - Exporting `ExpansionSlice` or any other slice type from `index.ts`.
 - A tree counterpart.
-- Any directive change — `ngTablePanel` and the panel toggle are
+- Any directive change — `ngsTablePanel` and the panel toggle are
   untouched.
 - Closing open panels as part of a release.
 

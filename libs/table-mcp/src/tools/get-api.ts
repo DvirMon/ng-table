@@ -8,7 +8,7 @@ export const registerGetApi: RegisterTool = (server, loaded) => {
   server.registerTool(
     'get_api',
     {
-      title: 'Look up one ng-signal-table symbol',
+      title: 'Look up one ngs-table symbol',
       description:
         'Return the import path, signature, documentation and related symbols of one exported function, type or directive.',
       inputSchema: z.object({
@@ -16,7 +16,7 @@ export const registerGetApi: RegisterTool = (server, loaded) => {
           .string()
           .min(1)
           .max(120)
-          .describe('Exported name, for example "createTable" or "NgTableDirective".'),
+          .describe('Exported name, for example "createTable" or "NgsTableDirective".'),
       }),
       annotations: READ_ONLY,
     },

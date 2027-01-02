@@ -4,15 +4,15 @@ import {
   createColumns,
   createTable,
   metadata,
-  NgTableCellDirective,
-  NgTableDirective,
-  NgTableHeaderCellDirective,
-  NgTableRowDirective,
+  NgsTableCellDirective,
+  NgsTableDirective,
+  NgsTableHeaderCellDirective,
+  NgsTableRowDirective,
   readColumnMeta,
   reorderColumns,
   hidden,
   toggleColumnHidden,
-} from 'ng-signal-table';
+} from 'ngs-table';
 
 interface Employee {
   id: number;
@@ -27,10 +27,10 @@ const ALIGN = createColumnMetaKey<'start' | 'end'>();
   selector: 'app-column-schema',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    NgTableDirective,
-    NgTableRowDirective,
-    NgTableCellDirective,
-    NgTableHeaderCellDirective,
+    NgsTableDirective,
+    NgsTableRowDirective,
+    NgsTableCellDirective,
+    NgsTableHeaderCellDirective,
   ],
   template: `
     <label>
@@ -40,19 +40,19 @@ const ALIGN = createColumnMetaKey<'start' | 'end'>();
     <button type="button" (click)="toggleName()">Toggle name column</button>
     <button type="button" (click)="salaryFirst()">Salary first</button>
 
-    <table [ngTable]="table" aria-label="Employees">
+    <table [ngsTable]="table" aria-label="Employees">
       <thead>
         <tr>
           @for (column of table.renderColumns(); track column.id) {
-            <th [ngTableHeaderCell]="$index">{{ column.label }}</th>
+            <th [ngsTableHeaderCell]="$index">{{ column.label }}</th>
           }
         </tr>
       </thead>
       <tbody>
         @for (row of table.renderRows(); track row.id) {
-          <tr [ngTableRow]="row">
+          <tr [ngsTableRow]="row">
             @for (column of table.renderColumns(); track column.id) {
-              <td [ngTableCell]="$index" [style.text-align]="align(column)">
+              <td [ngsTableCell]="$index" [style.text-align]="align(column)">
                 {{ row.cells[column.id] }}
               </td>
             }

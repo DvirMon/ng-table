@@ -1,7 +1,7 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.dvirmon/ng-signal-table",
-  "description": "Docs, examples and API lookup for ng-signal-table, the headless Angular table library.",
+  "name": "io.github.dvirmon/ngs-table",
+  "description": "Docs, examples and API lookup for ngs-table, the headless Angular table library.",
   "repository": {
     "url": "https://github.com/DvirMon/ng-table",
     "source": "github",
@@ -11,7 +11,7 @@
   "packages": [
     {
       "registryType": "npm",
-      "identifier": "ng-signal-table-mcp",
+      "identifier": "ngs-table-mcp",
       "version": "0.1.0",
       "transport": { "type": "stdio" }
     }

@@ -6,8 +6,8 @@ depends_on: [1, 3]
 files:
   - libs/table/src/directives/focus-registry.ts
   - libs/table/src/directives/cell-widgets.ts
-  - libs/table/src/directives/ng-table.directive.ts
-  - libs/table/src/directives/ng-table.directive.spec.ts
+  - libs/table/src/directives/ngs-table.directive.ts
+  - libs/table/src/directives/ngs-table.directive.spec.ts
 ---
 
 # Step 5 — Tab walk on a focused row

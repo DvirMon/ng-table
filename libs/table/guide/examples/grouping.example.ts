@@ -4,15 +4,15 @@ import {
   aggregate,
   createColumns,
   createTable,
-  NgTableCellDirective,
-  NgTableDirective,
-  NgTableRowDirective,
-  NgTableTreeRowDirective,
-  NgTableTreeToggleDirective,
+  NgsTableCellDirective,
+  NgsTableDirective,
+  NgsTableRowDirective,
+  NgsTableTreeRowDirective,
+  NgsTableTreeToggleDirective,
   removeGroupLevel,
   withGrouping,
   withTree,
-} from 'ng-signal-table';
+} from 'ngs-table';
 
 interface Sale {
   id: number;
@@ -27,34 +27,34 @@ const sum = (rows: Sale[]): number => rows.reduce((total, sale) => total + sale.
   selector: 'app-grouping',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    NgTableDirective,
-    NgTableRowDirective,
-    NgTableCellDirective,
-    NgTableTreeRowDirective,
-    NgTableTreeToggleDirective,
+    NgsTableDirective,
+    NgsTableRowDirective,
+    NgsTableCellDirective,
+    NgsTableTreeRowDirective,
+    NgsTableTreeToggleDirective,
   ],
   template: `
     <button type="button" (click)="toggleRegion()">
       {{ table.isGroupedBy('region') ? 'Ungroup' : 'Group by region' }}
     </button>
 
-    <table [ngTable]="table" aria-label="Sales">
+    <table [ngsTable]="table" aria-label="Sales">
       <tbody>
         @for (row of table.renderRows(); track row.id) {
-          <tr [ngTableRow]="row" ngTableTreeRow>
+          <tr [ngsTableRow]="row" ngsTableTreeRow>
             @if (row.kind === 'group') {
               <!-- A group row has no data. Render one full-width cell. -->
-              <td [ngTableCell]="0" [attr.colspan]="table.renderColumns().length">
-                <button type="button" ngTableTreeToggle>
+              <td [ngsTableCell]="0" [attr.colspan]="table.renderColumns().length">
+                <button type="button" ngsTableTreeToggle>
                   {{ row.isExpanded ? '▾' : '▸' }}
                 </button>
                 {{ row.groupKey?.label }}: {{ row.groupKey?.value }} (total
                 {{ row.aggregates?.['amount'] }})
               </td>
             } @else {
-              <td [ngTableCell]="0">{{ row.data?.region }}</td>
-              <td [ngTableCell]="1">{{ row.data?.product }}</td>
-              <td [ngTableCell]="2">{{ row.data?.amount }}</td>
+              <td [ngsTableCell]="0">{{ row.data?.region }}</td>
+              <td [ngsTableCell]="1">{{ row.data?.product }}</td>
+              <td [ngsTableCell]="2">{{ row.data?.amount }}</td>
             }
           </tr>
         }

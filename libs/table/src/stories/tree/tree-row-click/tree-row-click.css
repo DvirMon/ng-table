@@ -5,6 +5,6 @@
  * This rule applies only to rows with children (`[data-expandable]`). Leaf rows
  * retain their default cursor, so the page's handler can skip them safely.
  */
-[ngTableTreeRow][data-expandable] {
+[ngsTableTreeRow][data-expandable] {
   cursor: pointer;
 }

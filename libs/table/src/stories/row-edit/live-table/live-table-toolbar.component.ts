@@ -4,7 +4,7 @@ import { ChangeDetectionStrategy, Component, input, output, signal } from '@angu
  * affordance. Sort controls live in the `<th>` headers, not here. The commit counter reads
  * table state, so it stays on the host, not here. */
 @Component({
-  selector: 'ng-live-table-toolbar',
+  selector: 'ngs-live-table-toolbar',
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './live-table-toolbar.component.html',
   styleUrls: ['../../styles/story-host.css', './live-table-story-host.component.css'],

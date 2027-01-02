@@ -14,7 +14,7 @@
     </p>
   }
 
-  <ng-gated-bulk-optimistic-toolbar
+  <ngs-gated-bulk-optimistic-toolbar
     (addBulkRows)="addBulkRows($event)"
     (saveBatch)="saveBatch()"
     (discardAllPending)="discardAllPending()"
@@ -40,7 +40,7 @@
         <tr [class.story-host__row--saving]="isSaving">
           <td class="story-host__cell">
             @if (isEditing) {
-              <ng-container *ngTableRowField="row; from: rows; let field">
+              <ng-container *ngsTableRowField="row; from: rows; let field">
                 <input type="text" [formField]="field.name" placeholder="name" />
               </ng-container>
             } @else {
@@ -49,7 +49,7 @@
           </td>
           <td class="story-host__cell">
             @if (isEditing) {
-              <ng-container *ngTableRowField="row; from: rows; let field">
+              <ng-container *ngsTableRowField="row; from: rows; let field">
                 <select [formField]="field.dept">
                   @for (dept of deptOptions; track dept) {
                     <option [value]="dept">{{ dept }}</option>

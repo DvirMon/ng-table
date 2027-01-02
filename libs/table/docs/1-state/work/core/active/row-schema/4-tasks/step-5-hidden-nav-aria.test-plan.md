@@ -1,10 +1,10 @@
 # Step 5 test plan — Keyboard nav and aria-rowcount skip hidden rows
 
-Step: [step-5-hidden-nav-aria.plan.md](step-5-hidden-nav-aria.plan.md) · Spec: `libs/table/src/directives/keyboard-nav.grid.spec.ts`, `libs/table/src/directives/keyboard-nav.tree.spec.ts` (pure key maps), `libs/table/src/directives/ng-table.directive.spec.ts` (wiring, Tab stop, `aria-rowcount`)
+Step: [step-5-hidden-nav-aria.plan.md](step-5-hidden-nav-aria.plan.md) · Spec: `libs/table/src/directives/keyboard-nav.grid.spec.ts`, `libs/table/src/directives/keyboard-nav.tree.spec.ts` (pure key maps), `libs/table/src/directives/ngs-table.directive.spec.ts` (wiring, Tab stop, `aria-rowcount`)
 
 ## Harness
 - This step depends only on step 2, and `withRowSchema` arrives in step 3. The directive specs therefore mark a row hidden through step 2's engine `hidden` slot. Use a small test-only feature declared with `createTableFeature`. Put that feature and the hidden-row fixtures in `table.mock.ts`, not inline (lib CLAUDE.md). Its exact shape comes from step 2 (see Open).
-- Keyboard specs follow the `setupGrid` pattern already used in `ng-table.directive.spec.ts`. Append `root` to `document.body`. Call `flush()` (`TestBed.tick()` and then `detectChanges()`). Dispatch a real `KeyboardEvent` with `bubbles`/`cancelable`. Clear `document.body` in `afterEach`. Do not mock `nextGridTarget`/`nextTreegridTarget`: the bug under test is in the directive passing hidden rows to them.
+- Keyboard specs follow the `setupGrid` pattern already used in `ngs-table.directive.spec.ts`. Append `root` to `document.body`. Call `flush()` (`TestBed.tick()` and then `detectChanges()`). Dispatch a real `KeyboardEvent` with `bubbles`/`cancelable`. Clear `document.body` in `afterEach`. Do not mock `nextGridTarget`/`nextTreegridTarget`: the bug under test is in the directive passing hidden rows to them.
 - Render the hidden row in the template (the consumer's CSS-hide case). Do not skip it with `@if`. Its cells must exist, so a missed skip puts DOM focus visibly on the hidden row's cell. It does not get absorbed by the "no element" path.
 - `aria-rowindex` stays `index + 1` and is not renumbered. So the existing `cell(rowId, col)` lookup by `[aria-rowindex]` stays valid while a row is hidden: hidden row 2 keeps index 2.
 - Pure key-map specs build `NavOrder`/`TreegridNavOrder` literals, as in the sibling `keyboard-nav.*.spec.ts` files. No TestBed.
@@ -15,7 +15,7 @@ Step: [step-5-hidden-nav-aria.plan.md](step-5-hidden-nav-aria.plan.md) · Spec: 
 |---|---|---|
 | D9-nav | Keyboard navigation skips hidden rows (D9 bullet 1) | A, B, D, E, F, G, H, K. PageDown counting only visible rows is over budget (C) |
 | D9-aria | `aria-rowcount` leaves hidden rows out (D9 bullet 4) | Not tested: both seams (I, J) are over budget, low damage. See Open |
-| D9-rowindex | `aria-rowindex` may have gaps (D9 bullet 4) | Not tested: no code change. `ngTableRow` keeps binding `index + 1`, and gaps are what it already does |
+| D9-rowindex | `aria-rowindex` may have gaps (D9 bullet 4) | Not tested: no code change. `ngsTableRow` keeps binding `index + 1`, and gaps are what it already does |
 | D6-counts | Paging and row counts (`totalRowCount`) still include hidden rows | Not this step's test. This step must not change `totalRowCount`; only `ariaRowCount` in the directive changes |
 
 ## Seams (red→green order; A–E are pure key-map seams, F–H and K are directive seams after A)

@@ -1,6 +1,6 @@
 # ng-table
 
-Docs/marketing site for NG Signal Table. See [CONTEXT.md](CONTEXT.md) for what this app is, its zones, and the
+Docs/marketing site for NGS Table. See [CONTEXT.md](CONTEXT.md) for what this app is, its zones, and the
 glossary. See [docs/CONVENTIONS.md](docs/CONVENTIONS.md) before writing or editing any component, layout
 region, or page block — it fixes selectors/inputs for every domain so they don't drift from each other.
 

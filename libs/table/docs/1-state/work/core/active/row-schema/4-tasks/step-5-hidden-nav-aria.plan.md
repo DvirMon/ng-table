@@ -5,7 +5,7 @@ commit: feat
 depends_on: [2]
 files:
   - libs/table/src/directives/keyboard-nav.ts
-  - libs/table/src/directives/ng-table.directive.ts
+  - libs/table/src/directives/ngs-table.directive.ts
 ---
 # Step 5 — Keyboard nav and aria-rowcount skip hidden rows
 

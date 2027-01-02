@@ -38,7 +38,7 @@ Source: [`features/row-editing.md`](../../../1-state/features/row-editing.md),
 | F8    | External write while row open (stale snapshot)                                   | `rebaseEdit` → `captureEdit`                                                        | `external-write/`                                                                                                                                                                      |
 | F9    | Row removed externally while open (ADR-0006 pruning)                             | n/a (engine reconciliation)                                                         | not demoed                                                                                                                                                                             |
 | F10   | Close-all                                                                        | `clearEditing`                                                                      | `gated-edit/`                                                                                                                                                                          |
-| F11   | `*ngTableRowField` directive (field binding)                                    | n/a                                                                                 | `table-row-field-demo`                                                                                                                                                                 |
+| F11   | `*ngsTableRowField` directive (field binding)                                    | n/a                                                                                 | `table-row-field-demo`                                                                                                                                                                 |
 
 F3 + F7 combined is explicitly **unsupported** (D31.2/G4) — do not build that combination. D39
 narrows that to gated tables only: a live table's session is delimited by focus, which is
@@ -57,7 +57,7 @@ Storybook actions-panel-only triggers — buttons are part of the rendered story
 | **S6 — Live table + rollback** _(new, D39)_ | F1b                 | The live table composing `withOptimistic()` — no `beginEdit`, no `endEdit`, nothing ever open. Focus captures a restore point, blur writes and fires the save, the server response releases or reverts. Reuses S4's MSW setup and its success/failure/latency control. **Must be a sibling of S1, not a change to it** — S1 is the D29 reference that the minimal table needs nothing composed.   |
 | **S5 — External write / reconciliation**    | F8, F9              | "Simulate server push" button patches `data` under the open row (`rebaseEdit` trigger) and a "Remove row externally" button deletes it from `data` while open (ADR-0006 pruning). This is G12's suggested addition — currently `rebaseEdit` only runs in unit tests.                                                                                                                              |
 
-No standalone directive story: `*ngTableRowField` (F11) is already exercised by every gated
+No standalone directive story: `*ngsTableRowField` (F11) is already exercised by every gated
 story (S2, S5) — a dedicated story would just re-render S2 with the editing flow stripped out.
 Dropped.
 

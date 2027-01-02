@@ -1,7 +1,7 @@
 # Step 3 test plan — Keys, click and DOM focus
 
 Step: [step-3-keys-click-dom-focus.plan.md](step-3-keys-click-dom-focus.plan.md)
-Spec file: `libs/table/src/directives/ng-table.directive.spec.ts` (new `describe('keyboard and DOM focus')` block with its own `GridHost`; step 2 creates the file)
+Spec file: `libs/table/src/directives/ngs-table.directive.spec.ts` (new `describe('keyboard and DOM focus')` block with its own `GridHost`; step 2 creates the file)
 
 ## Behaviour coverage
 
@@ -20,7 +20,7 @@ Spec file: `libs/table/src/directives/ng-table.directive.spec.ts` (new `describe
 ## Stubs (red phase)
 
 None. Every test goes through the existing directives
-(`NgTableDirective`, `NgTableRowDirective`, `NgTableCellDirective`)
+(`NgsTableDirective`, `NgsTableRowDirective`, `NgsTableCellDirective`)
 and the shipped `table.focus` member. `focus-registry.ts` is
 internal: the spec's Testing Decisions say "never internal
 registries", so no test imports it. `nextBodyTarget` comes from
@@ -37,11 +37,11 @@ the seam's Asserts.
 Shared setup:
 
 - Host component `GridHost`. An `<button>Outside</button>` sits
-  next to `<table [ngTable]="table"><tbody>`, then
+  next to `<table [ngsTable]="table"><tbody>`, then
   `@for (row of table.renderRows(); track row.id)`
-  `<tr [ngTableRow]="row">`, then
+  `<tr [ngsTableRow]="row">`, then
   `@for (col of table.renderColumns(); track col.id; let i = $index)`
-  `<td [ngTableCell]="i">`.
+  `<td [ngsTableCell]="i">`.
 - Table: `createTable(data, { trackBy: mockTrackBy, columns:
 createColumns(noData<MockRow>(), (col) => [col('id'),
 col('name')]) })`, with `data = signal<MockRow[]>(mockRows)`

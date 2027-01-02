@@ -11,8 +11,8 @@ behavior versus no behavior.
 
 - **Change events sit on the state owner, never on the trigger.** This holds for ng-primitives,
   Radix, Zag, React Aria, TanStack and AG Grid [S1][S3][S17][S23][S21][S25][S26].
-- In ng-signal-table the owner is `table.tree`, and it already emits `changed` [R7].
-- So an `expandedChange` output on `ngTableTreeToggle` would only duplicate `changed` — unless
+- In ngs-table the owner is `table.tree`, and it already emits `changed` [R7].
+- So an `expandedChange` output on `ngsTableTreeToggle` would only duplicate `changed` — unless
   its payload carries something the store can't: the user's gesture, a pre-write cancel, or
   animation completion [S26][S31][S16][S11].
 - Row-click-to-toggle inside the row primitive is shipped by React Aria, @angular/aria and
@@ -141,7 +141,7 @@ accordion().isOpen(value()))`) and `onOpenChange` routed to `accordion().toggle(
 
 ### Q4 — store-owned state: is a trigger output redundant?
 
-- ng-signal-table directives declare no outputs today — no `output(`, `@Output` or `model(` under
+- ngs-table directives declare no outputs today — no `output(`, `@Output` or `model(` under
   `libs/table/src` [R3].
 - The tree toggle writes `table.tree.toggle(row.id)` directly. Its state is read back from
   `RenderRow.isExpanded` [R1].
@@ -185,7 +185,7 @@ accordion().isOpen(value()))`) and `onOpenChange` routed to `accordion().toggle(
 - **React Aria chevron:** a press stops propagation by default [S20].
 - **TanStack, Radix, ng-primitives, Headless UI:** no row concept. Whole-row toggling is
   consumer markup [S25][S15][S1][S24].
-- **ng-signal-table today:**
+- **ngs-table today:**
   - TR36 makes whole-row toggling a consumer `(click)` on the `<tr>` [R4].
   - TR44: the toggle neither prevents default nor stops propagation, and the consumer's
     handler skips clicks from inside the button [R4][R5].
@@ -208,7 +208,7 @@ Where each peer puts the change event, and how its trigger and row behave.
 | Headless UI@2.2.10                          | none [S24]                                    | —                                 | —                          | not read                   | n/a                                       |
 | TanStack table-core@8.21.3                  | table option [S25]                            | no [S25]                          | consumer-owned state [S25] | no [S25]                   | consumer [S25]                            |
 | AG Grid@36.2.0                              | grid event [S26]                              | **yes** — `event` [S26]           | not read                   | marker only [S29]          | **double-click**, icon-guarded [S27][S28] |
-| ng-signal-table (main)                           | store `changed` [R7]                          | no [R7]                           | no [R1]                    | no (TR44) [R4]             | consumer recipe [R5]                      |
+| ngs-table (main)                           | store `changed` [R7]                          | no [R7]                           | no [R1]                    | no (TR44) [R4]             | consumer recipe [R5]                      |
 
 ## Synthesis
 
@@ -220,18 +220,18 @@ Where each peer puts the change event, and how its trigger and row behave.
   - Native activation through the `<button>`.
   - `data-*` state hooks.
   - Disabled semantics.
-  - ng-signal-table already matches this [R1][R2][R6].
+  - ngs-table already matches this [R1][R2][R6].
 - **Owns, with API — the API attaches to the state owner.** This is the real ng-primitives line:
   - Behavior is fine inside a primitive (`beforematch`, enter/exit, toggling) [S1].
   - _Outputs_ appear only where `controlledState` lives [S1][S3].
-  - ng-signal-table's owner is the store. The analog of `ngpAccordionValueChange` is
+  - ngs-table's owner is the store. The analog of `ngpAccordionValueChange` is
     `table.tree.changed`, which already exists [R7].
 - **Must not own (converge).**
   - Styling — every library here [S5][R6].
-  - DOM structure — ng-signal-table's attribute-only invariant [R12]. Peers that render
+  - DOM structure — ngs-table's attribute-only invariant [R12]. Peers that render
     (Material, RAC) differ by design.
 - **Text is NOT a convergence point.** React Aria ships a localized expand/collapse label on the
-  chevron [S19]. ADR-0029 (on #199's branch) moves ng-signal-table to "generic default label, no dev
+  chevron [S19]. ADR-0029 (on #199's branch) moves ngs-table to "generic default label, no dev
   warning" [R11]. That conflicts with TR39's "no library text + dev warning" [R4]. The brief's
   "must not own text" no longer holds once ADR-0029 merges.
 
@@ -253,7 +253,7 @@ Where each peer puts the change event, and how its trigger and row behave.
   [S26][S31]. Only Radix and Base UI let the consumer cancel the library's write
   [S16][S31].
 
-**Candidate (a) — outputs on `ngTableTreeToggle` / `ngTablePanelToggle`.**
+**Candidate (a) — outputs on `ngsTableTreeToggle` / `ngsTablePanelToggle`.**
 
 - **As a mirror of state** (`expandedChange(boolean)`): it would duplicate `table.tree.changed`
   scoped to one row. The only precedent is CDK `CdkTreeNode.expandedChange` [S9].
@@ -262,13 +262,13 @@ Where each peer puts the change event, and how its trigger and row behave.
   - That partial-stream gap does not exist in any owner-placed peer [S7][S9]. CDK's per-node
     event avoids it by projecting the central diff, not the click.
 - **As a gesture event** (`{ event, row }`, AG Grid / Base UI style [S26][S31]): it carries
-  something `changed` can't. An `ngTableRow`-level or table-level event would cover row-click
+  something `changed` can't. An `ngsTableRow`-level or table-level event would cover row-click
   as well.
 - **As a cancelable request:** needs a pre-write hook. The Radix-style alternative needs no new
   API: the toggle skips its write when `event.defaultPrevented` is already true [S16].
 - **For the panel:** the open set lives in `table.expansion` [R10]. An `opened`/`closed` pair
   would mirror it. The non-redundant event is **leave-complete** (Material
-  `afterCollapse` [S11] / Zag `onExitComplete` [S23]), and that belongs on `ngTablePanel`,
+  `afterCollapse` [S11] / Zag `onExitComplete` [S23]), and that belongs on `ngsTablePanel`,
   which already owns the leave via `DestroyRef` [R9].
 - **Reopens:**
   - TR33's "toggle = `table.tree.toggle()`" contract, only if the write becomes cancelable.
@@ -279,7 +279,7 @@ Where each peer puts the change event, and how its trigger and row behave.
   - The locked invariant "state lives in the store's signals" [R12] is strained by the mirror
     variant only.
 
-**Candidate (b) — opt-in whole-row click + guard inside `ngTableTreeRow`.**
+**Candidate (b) — opt-in whole-row click + guard inside `ngsTableTreeRow`.**
 
 - **Reopens TR36** (whole-row toggling is consumer `(click)`) and **TR44**: the guard moves
   inside. TR44's no-`stopPropagation` half survives if the guard is AG Grid's marker or
@@ -364,8 +364,8 @@ Where each peer puts the change event, and how its trigger and row behave.
 | S30 | https://unpkg.com/primeng@22.1.2/fesm2022/primeng-treetable.mjs (`handleRowClick`)                                                        | 22.1.2             | partly — row guard read; toggler truncated                                                            |
 | S31 | https://base-ui.com/react/components/collapsible                                                                                          | 1.8.0              | yes — docs page (version on page)                                                                     |
 | S32 | https://registry.npmjs.org/@angular/aria/latest                                                                                           | 22.2.1             | yes — registry                                                                                        |
-| R1  | `libs/table/src/directives/ng-table-tree-toggle.directive.ts`                                                                            | main (feat-189 wt) | yes — read                                                                                            |
-| R2  | `libs/table/src/directives/ng-table-tree-row.directive.ts`                                                                               | main (feat-189 wt) | yes — read                                                                                            |
+| R1  | `libs/table/src/directives/ngs-table-tree-toggle.directive.ts`                                                                            | main (feat-189 wt) | yes — read                                                                                            |
+| R2  | `libs/table/src/directives/ngs-table-tree-row.directive.ts`                                                                               | main (feat-189 wt) | yes — read                                                                                            |
 | R3  | grep `output\(\|@Output\|model\(` over `libs/table/src`                                                                                   | main (feat-189 wt) | yes — 0 hits                                                                                          |
 | R4  | `libs/table/docs/decisions/tree.md` TR33-TR46 (l.84-97)                                                                                   | main (feat-189 wt) | yes — read                                                                                            |
 | R5  | `libs/table/docs/3-ui/directives/tree.md` "Whole-row click" (l.95-113)                                                                    | main (feat-189 wt) | yes — read                                                                                            |

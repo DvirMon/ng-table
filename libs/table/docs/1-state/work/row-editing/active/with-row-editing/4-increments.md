@@ -131,7 +131,7 @@ falsifiable the way E2 made D24 falsifiable.
 **Decisions:** D28 (call order selects discard-vs-reset), D31/D31.1/D31.2 (optimistic save), D14
 single mode.
 
-**Depends on:** E3, E4, and D31's library work. Uses E5' (`*ngTableRowField`) to bind fields.
+**Depends on:** E3, E4, and D31's library work. Uses E5' (`*ngsTableRowField`) to bind fields.
 
 **Scope:** `apps/demo/src/app/table-row-edit-demo/` — a **new** component, not a mode toggle on
 `table-edit-demo`, which deliberately composes no editing feature at all (D29) and must keep
@@ -151,13 +151,13 @@ writing the demo reveals. If `applyEach` + two `debounce` lines reads fine, O19 
 
 ---
 
-## E5' — `*ngTableRowField` directive _(optional, any time after E2, independent of E5)_
+## E5' — `*ngsTableRowField` directive _(optional, any time after E2, independent of E5)_
 
 **Ships:** folds E2's `@if (row.sourceIndex !== undefined) { @let field = rows[row.sourceIndex]; }`
 into one structural directive line.
 
 **Decision:** D33, fully specified — supersedes D23's directive-clause rejection. Exported from a
-secondary entry point (`ng-signal-table/forms`), not the root barrel, so the core surface stays
+secondary entry point (`ngs-table/forms`), not the root barrel, so the core surface stays
 forms-free even at type level.
 
 **Depends on:** E1 (`sourceIndex`), E2 (the pattern it folds). Does not depend on, or block, E5 —
@@ -166,7 +166,7 @@ either order or both.
 
 **Open questions blocking it:** none.
 
-**Scope:** `directives/ng-table-row-field.directive.ts` + `.resolve.ts`, `forms/index.ts` (new
+**Scope:** `directives/ngs-table-row-field.directive.ts` + `.resolve.ts`, `forms/index.ts` (new
 secondary barrel), `tsconfig.base.json` path entry, colocated spec, a standalone demo (not
 `table-edit-demo`, per the brief).
 

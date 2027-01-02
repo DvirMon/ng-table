@@ -4,11 +4,11 @@ type: code
 commit: feat
 depends_on: [2]
 files:
-  - libs/table/src/directives/ng-table-panel.directive.ts
-  - libs/table/src/directives/ng-table-panel.directive.spec.ts
+  - libs/table/src/directives/ngs-table-panel.directive.ts
+  - libs/table/src/directives/ngs-table-panel.directive.spec.ts
 ---
 
-# Step 3 — ngTablePanel: close paths and focus return
+# Step 3 — ngsTablePanel: close paths and focus return
 
 This step adds `close()`, the Esc handler, focus return and the destroy-time `inert` write to the panel. It leaves focus-return tests and the toggle directive for #212.
 
@@ -21,7 +21,7 @@ After closing on Esc, the panel calls `event.preventDefault()` to mark Esc handl
 - Add `exportAs` and the Esc listener to the existing host metadata:
 
 ```ts
-@Directive({ selector: '[ngTablePanel]', exportAs: 'ngTablePanel',
+@Directive({ selector: '[ngsTablePanel]', exportAs: 'ngsTablePanel',
   host: { …, '(keydown.escape)': 'onEscape($event)' } })
 close(): void  // collapse([id]), then returnFocus({ allowBody: true })
 ```
@@ -47,9 +47,9 @@ close(): void  // collapse([id]), then returnFocus({ allowBody: true })
 ## Done when
 
 - [ ] The tests in the test plan pass.
-- [ ] A consumer can call `p.close()` through `#p="ngTablePanel"`.
+- [ ] A consumer can call `p.close()` through `#p="ngsTablePanel"`.
 - [ ] A panel removed by `@if` carries `inert` immediately after the closing change detection.
 
 ---
 
-← [Step 2: ngTablePanel: identity, inert and wiring errors](step-2-panel-identity-inert.plan.md)
+← [Step 2: ngsTablePanel: identity, inert and wiring errors](step-2-panel-identity-inert.plan.md)

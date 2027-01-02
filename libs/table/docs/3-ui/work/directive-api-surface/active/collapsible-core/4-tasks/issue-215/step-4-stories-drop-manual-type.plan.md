@@ -19,12 +19,12 @@ Decisions: [D11](../../1-decisions.md)
 
 ## Do
 
-- Remove the `type="button"` attribute from each `<button ngTableTreeToggle>`.
+- Remove the `type="button"` attribute from each `<button ngsTableTreeToggle>`.
 - Keep each `[attr.aria-label]`.
 
 ## Watch out
 
-- Touch only buttons that carry `ngTableTreeToggle`. Other buttons in those templates keep their `type`.
+- Touch only buttons that carry `ngsTableTreeToggle`. Other buttons in those templates keep their `type`.
 
 ## Out of scope
 
@@ -33,7 +33,7 @@ Decisions: [D11](../../1-decisions.md)
 
 ## Done when
 
-- [ ] `grep` finds no `type="button"` on any `ngTableTreeToggle` button under `libs/table/src/stories`.
+- [ ] `grep` finds no `type="button"` on any `ngsTableTreeToggle` button under `libs/table/src/stories`.
 
 ---
 

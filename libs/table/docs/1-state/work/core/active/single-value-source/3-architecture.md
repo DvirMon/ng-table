@@ -456,7 +456,7 @@ there. `columns` and `core` were both already-registered
 capabilities in `docs/status.md` showing `—` in the Decisions
 column; `core.md` would have shipped empty, since none of
 this workspace's decisions touch the
-`ngTable`/`ngTableRow` store-connection layer. `G73`–`G76`
+`ngsTable`/`ngsTableRow` store-connection layer. `G73`–`G76`
 in `grouping.md` and the ADR-0025 rename rows owed to
 `grouping.md`/`sorting.md` are unaffected and stay where they
 are — `columns.md` cross-references them rather than

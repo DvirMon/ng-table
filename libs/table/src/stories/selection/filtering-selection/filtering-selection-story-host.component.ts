@@ -7,8 +7,8 @@ import { withSorting } from '../../../api/features/with-sorting';
 import { selectAllIds } from '../../../api/features/with-selection/utils';
 import type { RowId } from '../../../api/types';
 import { removeRow } from '../../../mutations/row-mutations';
-import { NgTableDirective } from '../../../directives/ng-table.directive';
-import { NgTableRowDirective } from '../../../directives/ng-table-row.directive';
+import { NgsTableDirective } from '../../../directives/ngs-table.directive';
+import { NgsTableRowDirective } from '../../../directives/ngs-table-row.directive';
 import { INVOICE_ROWS_MOCK, STATUS_OPTIONS, TAG_OPTIONS } from '../../filtering/fixtures/mock';
 import { selectionInvoiceConfig } from '../../filtering/fixtures/schema';
 import type { InvoiceRow } from '../../filtering/fixtures/types';
@@ -24,8 +24,8 @@ import { FilteringSelectionToolbarComponent } from './filtering-selection-toolba
  * Selection restores exactly as it was once the filter clears; only deleting a row prunes it.
  */
 @Component({
-  selector: 'ng-filtering-selection-story-host',
-  imports: [NgTableDirective, NgTableRowDirective, FilteringSelectionToolbarComponent],
+  selector: 'ngs-filtering-selection-story-host',
+  imports: [NgsTableDirective, NgsTableRowDirective, FilteringSelectionToolbarComponent],
   templateUrl: './filtering-selection-story-host.component.html',
   styleUrls: ['../../styles/story-host.css', '../../filtering/filtering-story.css'],
 })

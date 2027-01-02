@@ -12,7 +12,7 @@ import type {
 
 export const MAX_FILE_BYTES = 1024 * 1024;
 
-const LIBRARY = 'ng-signal-table';
+const LIBRARY = 'ngs-table';
 const EXAMPLE_SUFFIX = '.example.ts';
 // `src/` and `dist/` both sit one level below the package root.
 const PACKAGE_ROOT = resolve(import.meta.dirname, '..');
@@ -26,8 +26,7 @@ export interface LoadOptions {
 }
 
 export function loadContent(options: LoadOptions): ContentResult {
-  const log =
-    options.log ?? ((message: string) => console.error(`[ng-signal-table-mcp] ${message}`));
+  const log = options.log ?? ((message: string) => console.error(`[ngs-table-mcp] ${message}`));
   let fallbackReason = `${LIBRARY} is not installed in the project`;
 
   try {

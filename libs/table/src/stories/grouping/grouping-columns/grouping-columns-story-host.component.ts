@@ -2,9 +2,9 @@ import { Component, computed, input, signal } from '@angular/core';
 import {
   addGroupLevel,
   createTable,
-  NgTableDirective,
-  NgTableCellDirective,
-  NgTableRowDirective,
+  NgsTableDirective,
+  NgsTableCellDirective,
+  NgsTableRowDirective,
   removeGroupLevel,
   setGroupLevels,
   withGrouping,
@@ -26,10 +26,15 @@ import type { GroupedColumnMode } from './grouping-columns.types';
  * `table.columns()`, never a write to it, so the user's own column layout is left untouched.
  */
 @Component({
-  selector: 'ng-grouping-columns-story-host',
+  selector: 'ngs-grouping-columns-story-host',
   templateUrl: './grouping-columns-story-host.component.html',
   styleUrls: ['../../styles/story-host.css', '../grouping-story.css'],
-  imports: [NgTableDirective, NgTableRowDirective, NgTableCellDirective, ...GROUPING_STORY_PIPES],
+  imports: [
+    NgsTableDirective,
+    NgsTableRowDirective,
+    NgsTableCellDirective,
+    ...GROUPING_STORY_PIPES,
+  ],
 })
 export class GroupingColumnsStoryHostComponent {
   readonly groupedColumnMode = input<GroupedColumnMode>('keep');

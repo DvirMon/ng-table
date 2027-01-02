@@ -36,10 +36,10 @@ createTable(
 ```
 
 ```html
-<tr [ngTableRow]="row" ngTableTreeRow>
+<tr [ngsTableRow]="row" ngsTableTreeRow>
   <td>
     @if (column.id === 'name') {
-    <button type="button" ngTableTreeToggle [attr.aria-label]="'Children of ' + row.data.name">
+    <button type="button" ngsTableTreeToggle [attr.aria-label]="'Children of ' + row.data.name">
       ▸
     </button>
     } {{ cell }}
@@ -62,7 +62,7 @@ createTable(
 - The toggle sits on every row, in the `name` cell, keyed by `column.id === 'name'`.
   No `@if (row.hasChildren)` around it.
 - No hand-written `aria-expanded`, no per-depth CSS.
-- `<tr [ngTableRow]="row" ngTableTreeRow>`, with no bare `ngTableRow` attribute beside the binding.
+- `<tr [ngsTableRow]="row" ngsTableTreeRow>`, with no bare `ngsTableRow` attribute beside the binding.
 - Do not add `stopPropagation` to the toggle.
 
 ## Out of scope

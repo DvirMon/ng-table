@@ -23,7 +23,7 @@
   </div>
 
   <table
-    [ngTable]="table"
+    [ngsTable]="table"
     class="story-host__table row-schema-story__table"
     [class.row-schema-story__table--reveal]="revealHidden()"
   >
@@ -47,7 +47,7 @@
       @for (row of table.renderRows(); track row.id) {
         @let isSelected = selectedRowIds.has(row.id);
         <tr
-          [ngTableRow]="row"
+          [ngsTableRow]="row"
           [class.row-schema-story__row--selected]="isSelected"
           [attr.aria-selected]="isSelected"
         >
@@ -64,7 +64,7 @@
             <td class="story-host__cell">
               @if (column.id === 'name') {
                 <button
-                  ngTablePanelToggle
+                  ngsTablePanelToggle
                   class="row-schema-story__toggle"
                   [attr.aria-label]="'Details of ' + row.data?.name"
                 >
@@ -82,7 +82,7 @@
           <tr>
             <td class="story-host__cell" [attr.colspan]="table.renderColumns().length + 1">
               <div
-                [ngTablePanel]="row.id"
+                [ngsTablePanel]="row.id"
                 class="row-schema-story__panel"
                 role="region"
                 [attr.aria-label]="'Details of ' + row.data?.name"

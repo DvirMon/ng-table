@@ -4,16 +4,16 @@ slug: /getting-started/introduction
 archetype: Doc Article
 ---
 
-NG Signal Table separates what a table _knows_ from what it _shows_.
+NGS Table separates what a table _knows_ from what it _shows_.
 
 ## Three layers
 
 1. **State layer.** `createTable()` returns a table instance that owns rows, columns and every
    feature's state as signals.
 2. **Columns layer.** `columnSchema()` declares per-column rules such as visibility.
-3. **UI layer.** Attribute directives like `ngTable` and `ngTableCell` connect your own
+3. **UI layer.** Attribute directives like `ngsTable` and `ngsTableCell` connect your own
    markup to the state. They never insert, remove or reorder DOM;
-   the one exception is the structural `ngTableRowField` from `ng-signal-table/forms`.
+   the one exception is the structural `ngsTableRowField` from `ngs-table/forms`.
 
 ## Features compose as arguments
 

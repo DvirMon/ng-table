@@ -5,7 +5,7 @@
     every header at every depth shows one.
   </p>
 
-  <ng-grouping-aggregates-toolbar
+  <ngs-grouping-aggregates-toolbar
     [isSummaryBroken]="isSummaryBroken()"
     (toggleBrokenSummary)="toggleBrokenSummary()"
   />
@@ -33,7 +33,7 @@
     </p>
   }
 
-  <table [ngTable]="table" class="story-host__table grouping-story__table">
+  <table [ngsTable]="table" class="story-host__table grouping-story__table">
     <thead>
       <tr>
         @for (column of table.renderColumns(); track column.id) {
@@ -43,11 +43,11 @@
     </thead>
     <tbody>
       @for (row of table.renderRows(); track row.id) {
-        <tr [ngTableRow]="row">
+        <tr [ngsTableRow]="row">
           @if (row.kind === 'group') {
             @for (column of table.renderColumns(); track column.id; let isFirst = $first) {
               @if (isFirst) {
-                <td class="story-host__cell grouping-story__cell--label" [ngTableCell]="0">
+                <td class="story-host__cell grouping-story__cell--label" [ngsTableCell]="0">
                   @if (row.groupKey?.value | isBlankGroup) {
                     <span class="grouping-story__group-label grouping-story__group-label--blank">
                       no value

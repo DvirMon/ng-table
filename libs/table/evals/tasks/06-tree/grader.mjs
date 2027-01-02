@@ -9,13 +9,13 @@ export default {
     },
     {
       id: 'tree-row',
-      message: 'rows lack ngTableTreeRow (no keyboard open/close)',
-      ok: (f) => f.has('ngTableTreeRow'),
+      message: 'rows lack ngsTableTreeRow (no keyboard open/close)',
+      ok: (f) => f.has('ngsTableTreeRow'),
     },
     {
       id: 'mouse-toggle',
       message: 'no button opens a branch with the mouse',
-      ok: (f) => f.has('ngTableTreeToggle') || /tree\.toggle\(/.test(f.all),
+      ok: (f) => f.has('ngsTableTreeToggle') || /tree\.toggle\(/.test(f.all),
     },
     {
       id: 'initially-open',
@@ -25,7 +25,7 @@ export default {
     {
       id: 'indent',
       message: 'rows are not indented by depth',
-      ok: (f) => /--ng-table-row-depth|\.depth\b/.test(f.all),
+      ok: (f) => /--ngs-table-row-depth|\.depth\b/.test(f.all),
     },
   ],
 };
