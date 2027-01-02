@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, resource } from '@angular/core';
+import {
+  afterRenderEffect,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  resource,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { MarkdownBody } from '../../content/markdown-body/markdown-body';
@@ -27,6 +34,10 @@ export class DocArticle {
 
   protected readonly pageState = computed(() => this.data()['pageState'] as PageState);
 
+  private readonly fragment = toSignal(this.route.fragment, {
+    initialValue: this.route.snapshot.fragment,
+  });
+
   protected readonly body = resource({
     params: () => this.pageState().entry?.slug,
     loader: async ({ params: slug, abortSignal }) => {
@@ -37,5 +48,13 @@ export class DocArticle {
       }
       return response.text();
     },
+  });
+
+  /** A deep link (`/page#heading`) loads before the body exists, so scroll once it has rendered. */
+  private readonly scrollToFragment = afterRenderEffect(() => {
+    const fragment = this.fragment();
+    if (fragment && this.body.hasValue()) {
+      document.getElementById(fragment)?.scrollIntoView({ block: 'start' });
+    }
   });
 }

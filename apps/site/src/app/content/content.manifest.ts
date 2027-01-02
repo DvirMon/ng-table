@@ -12,20 +12,15 @@ export const CONTENT_MANIFEST: ContentManifest = {
       ]
     },
     {
-      "label": "0. Getting Started",
+      "label": "Getting Started",
       "entries": [
         "/getting-started/introduction"
       ]
     },
     {
-      "label": "1. State Layer",
+      "label": "State Layer",
       "entries": [
-        "/state-layer/sorting"
-      ]
-    },
-    {
-      "label": "2. Features",
-      "entries": [
+        "/state-layer/sorting",
         "/features/row-editing"
       ]
     }
@@ -37,7 +32,7 @@ export const CONTENT_MANIFEST: ContentManifest = {
       "section": null,
       "archetype": "Section Landing",
       "eyebrow": null,
-      "hidden": false,
+      "hidden": true,
       "order": 0,
       "prev": null,
       "next": "/getting-started/introduction",
@@ -52,12 +47,12 @@ export const CONTENT_MANIFEST: ContentManifest = {
     {
       "slug": "/getting-started/introduction",
       "label": "Introduction",
-      "section": "0. Getting Started",
+      "section": "Getting Started",
       "archetype": "Doc Article",
-      "eyebrow": "0. Getting Started",
+      "eyebrow": "Getting Started",
       "hidden": false,
       "order": 1,
-      "prev": "/overview",
+      "prev": null,
       "next": "/state-layer/sorting",
       "headings": [
         {
@@ -75,23 +70,33 @@ export const CONTENT_MANIFEST: ContentManifest = {
     {
       "slug": "/state-layer/sorting",
       "label": "Sorting",
-      "section": "1. State Layer",
+      "section": "State Layer",
       "archetype": "Doc Article",
-      "eyebrow": "1. State Layer",
+      "eyebrow": "State Layer",
       "hidden": false,
       "order": 2,
       "prev": "/getting-started/introduction",
       "next": "/features/row-editing",
       "headings": [
         {
-          "anchor": "sort-state",
+          "anchor": "import",
           "level": 2,
-          "text": "Sort state"
+          "text": "Import"
         },
         {
-          "anchor": "methods",
+          "anchor": "usage",
           "level": 2,
-          "text": "Methods"
+          "text": "Usage"
+        },
+        {
+          "anchor": "schema",
+          "level": 2,
+          "text": "Schema"
+        },
+        {
+          "anchor": "recipes",
+          "level": 2,
+          "text": "Recipes"
         },
         {
           "anchor": "multi-column-sort",
@@ -100,22 +105,72 @@ export const CONTENT_MANIFEST: ContentManifest = {
         },
         {
           "anchor": "server-side-sorting",
-          "level": 2,
+          "level": 3,
           "text": "Server-side sorting"
         },
         {
-          "anchor": "per-column-rules",
+          "anchor": "custom-comparator",
+          "level": 3,
+          "text": "Custom comparator"
+        },
+        {
+          "anchor": "place-empty-values",
+          "level": 3,
+          "text": "Place empty values"
+        },
+        {
+          "anchor": "disable-a-column",
+          "level": 3,
+          "text": "Disable a column"
+        },
+        {
+          "anchor": "shared-rules",
+          "level": 3,
+          "text": "Shared rules"
+        },
+        {
+          "anchor": "api-reference",
           "level": 2,
-          "text": "Per-column rules"
+          "text": "API Reference"
+        },
+        {
+          "anchor": "config",
+          "level": 3,
+          "text": "Config"
+        },
+        {
+          "anchor": "members",
+          "level": 3,
+          "text": "Members"
+        },
+        {
+          "anchor": "types",
+          "level": 3,
+          "text": "Types"
+        },
+        {
+          "anchor": "error-handling",
+          "level": 3,
+          "text": "Error handling"
+        },
+        {
+          "anchor": "accessibility",
+          "level": 2,
+          "text": "Accessibility"
+        },
+        {
+          "anchor": "limitations",
+          "level": 2,
+          "text": "Limitations"
         }
       ]
     },
     {
       "slug": "/features/row-editing",
       "label": "Row Editing",
-      "section": "2. Features",
+      "section": "State Layer",
       "archetype": "Doc Article",
-      "eyebrow": "2. Features",
+      "eyebrow": "State Layer",
       "hidden": false,
       "order": 3,
       "prev": "/state-layer/sorting",
@@ -142,9 +197,9 @@ export const CONTENT_MANIFEST: ContentManifest = {
           "text": "Live table"
         },
         {
-          "anchor": "live-table-with-rollback",
+          "anchor": "live-with-rollback",
           "level": 3,
-          "text": "Live table with rollback"
+          "text": "Live with rollback"
         },
         {
           "anchor": "gated-table",
@@ -172,9 +227,9 @@ export const CONTENT_MANIFEST: ContentManifest = {
           "text": "Delete with rollback"
         },
         {
-          "anchor": "a-server-push-under-an-open-row",
+          "anchor": "server-push",
           "level": 3,
-          "text": "A server push under an open row"
+          "text": "Server push"
         },
         {
           "anchor": "api-reference",

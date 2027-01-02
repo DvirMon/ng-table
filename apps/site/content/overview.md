@@ -2,6 +2,7 @@
 label: Overview
 slug: /overview
 archetype: Section Landing
+hidden: true
 ---
 
 NGP Table is a headless data table for Angular. You bring the markup and the styles; the table

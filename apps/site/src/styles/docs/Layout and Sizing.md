@@ -83,7 +83,7 @@ occupies" is wrong — the two values are independent and only this file relates
 
 | Token                               | Value              | Usage                                                                                           |
 | ----------------------------------- | ------------------ | ----------------------------------------------------------------------------------------------- |
-| --ngpt-sys-comp-eyebrow-gap         | 6px                | Category badge → H1                                                                             |
+| --ngpt-sys-comp-eyebrow-gap         | 12px               | Category badge → H1                                                                             |
 | --ngpt-sys-comp-nav-section-gap     | 18px               | Sidebar section label top margin                                                                |
 | --ngpt-comp-navbar-height           | 56px               | Top navbar                                                                                      |
 | --ngpt-comp-navbar-logo-size        | 22px               | Logo mark, square                                                                               |
@@ -117,7 +117,7 @@ occupies" is wrong — the two values are independent and only this file relates
   --ngpt-sys-layout-scroll-offset: 72px;
   --ngpt-sys-layout-wide-measure: 1080px;
   --ngpt-sys-layout-prose-measure: 720px;
-  --ngpt-sys-comp-eyebrow-gap: 6px;
+  --ngpt-sys-comp-eyebrow-gap: 12px;
   --ngpt-sys-comp-nav-section-gap: 18px;
   --ngpt-comp-navbar-height: 56px;
   --ngpt-comp-navbar-logo-size: 22px;
