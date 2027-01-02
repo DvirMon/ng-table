@@ -1,11 +1,22 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { createColumns, createTable, sortNulls, withSorting } from 'ng-signal-table';
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import {
+  createColumns,
+  createTable,
+  NgTableCellDirective,
+  NgTableDirective,
+  NgTableHeaderCellDirective,
+  NgTableRowDirective,
+  sortNulls,
+  withSorting,
+} from 'ng-signal-table';
 import { TASKS } from './place-empty-values.mock';
 import type { Task } from './place-empty-values.types';
 
-// Binds the row type for `createColumns`; the function is never called.
-const taskWitness = (): readonly Task[] | undefined => undefined;
-const columns = createColumns(taskWitness, (col) => [col('title'), col('owner'), col('estimate')]);
+const SORT_VIEW = {
+  asc: { ariaSort: 'ascending', arrow: '▲' },
+  desc: { ariaSort: 'descending', arrow: '▼' },
+  none: { ariaSort: 'none', arrow: '' },
+} as const;
 
 /**
  * `sortNulls()` places empty values on one end, whatever the direction. Sort Estimate ascending
@@ -14,14 +25,21 @@ const columns = createColumns(taskWitness, (col) => [col('title'), col('owner'),
 @Component({
   selector: 'ngpt-sorting-place-empty-values-demo',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    NgTableDirective,
+    NgTableRowDirective,
+    NgTableCellDirective,
+    NgTableHeaderCellDirective,
+  ],
   template: `
-    <table>
+    <table [ngTable]="table" aria-label="Tasks">
       <thead>
         <tr>
-          @for (column of headers; track column.id) {
-            <th [attr.aria-sort]="ariaSort(column.id)">
-              <button type="button" (click)="table.toggleSort(column.id)">
-                {{ column.label }} {{ indicator(column.id) }}
+          @for (header of headers(); track header.id) {
+            <th [ngTableHeaderCell]="$index" [attr.aria-sort]="header.ariaSort">
+              <button type="button" (click)="table.toggleSort(header.id)">
+                {{ header.label }}
+                <span aria-hidden="true">{{ header.arrow }}</span>
               </button>
             </th>
           }
@@ -29,13 +47,11 @@ const columns = createColumns(taskWitness, (col) => [col('title'), col('owner'),
       </thead>
       <tbody>
         @for (row of table.renderRows(); track row.id) {
-          @if (row.sourceIndex !== undefined) {
-            <tr>
-              <td>{{ data()[row.sourceIndex].title }}</td>
-              <td>{{ data()[row.sourceIndex].owner }}</td>
-              <td>{{ data()[row.sourceIndex].estimate ?? '(none)' }}</td>
-            </tr>
-          }
+          <tr [ngTableRow]="row">
+            <td [ngTableCell]="0">{{ row.data?.title }}</td>
+            <td [ngTableCell]="1">{{ row.data?.owner }}</td>
+            <td [ngTableCell]="2">{{ row.data?.estimate ?? '(none)' }}</td>
+          </tr>
         }
       </tbody>
     </table>
@@ -67,15 +83,17 @@ const columns = createColumns(taskWitness, (col) => [col('title'), col('owner'),
   `,
 })
 export class SortingPlaceEmptyValuesDemo {
-  protected readonly headers = [
-    { id: 'title', label: 'Title' },
-    { id: 'owner', label: 'Owner' },
-    { id: 'estimate', label: 'Estimate' },
-  ] as const;
   protected readonly data = signal<Task[]>(TASKS);
+
+  protected readonly columns = createColumns(this.data, (col) => [
+    col('title', { label: 'Title' }),
+    col('owner', { label: 'Owner' }),
+    col('estimate', { label: 'Estimate' }),
+  ]);
+
   protected readonly table = createTable(
     this.data,
-    { trackBy: 'id', columns },
+    { trackBy: 'id', columns: this.columns },
     withSorting({
       schema: (path) => {
         sortNulls(path.estimate, { order: 'first' });
@@ -83,13 +101,12 @@ export class SortingPlaceEmptyValuesDemo {
     }),
   );
 
-  protected ariaSort(id: string): 'ascending' | 'descending' | 'none' {
-    const direction = this.table.sortDirections().get(id);
-    return direction === 'asc' ? 'ascending' : direction === 'desc' ? 'descending' : 'none';
-  }
-
-  protected indicator(id: string): string {
-    const direction = this.table.sortDirections().get(id);
-    return direction === 'asc' ? '▲' : direction === 'desc' ? '▼' : '';
-  }
+  protected readonly headers = computed(() => {
+    const directions = this.table.sortDirections();
+    return this.table.renderColumns().map(({ id, label }) => ({
+      id,
+      label,
+      ...SORT_VIEW[directions.get(id) ?? 'none'],
+    }));
+  });
 }

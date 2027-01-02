@@ -1,12 +1,22 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { createColumns, createTable, withSorting } from 'ng-signal-table';
+import {
+  createColumns,
+  createTable,
+  NgTableCellDirective,
+  NgTableDirective,
+  NgTableHeaderCellDirective,
+  NgTableRowDirective,
+  withSorting,
+} from 'ng-signal-table';
 import { UNSORTED_PEOPLE, fetchSortedPeople } from './server-side-sorting.mock';
 import type { Person } from './server-side-sorting.types';
 
-// Binds the row type for `createColumns`; the function is never called.
-const personWitness = (): readonly Person[] | undefined => undefined;
-const columns = createColumns(personWitness, (col) => [col('name'), col('dept'), col('age')]);
+const SORT_VIEW = {
+  asc: { ariaSort: 'ascending', arrow: '▲' },
+  desc: { ariaSort: 'descending', arrow: '▼' },
+  none: { ariaSort: 'none', arrow: '' },
+} as const;
 
 /**
  * `withSorting({ manual: true })` updates the sort state but never sorts the rows. Each change
@@ -16,28 +26,33 @@ const columns = createColumns(personWitness, (col) => [col('name'), col('dept'),
 @Component({
   selector: 'ngpt-sorting-server-side-sorting-demo',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    NgTableDirective,
+    NgTableRowDirective,
+    NgTableCellDirective,
+    NgTableHeaderCellDirective,
+  ],
   template: `
-    <table [attr.aria-busy]="isLoading()">
+    <table [ngTable]="table" aria-label="People" [attr.aria-busy]="isLoading()">
       <thead>
         <tr>
-          @for (column of headers; track column.id) {
-            <th [attr.aria-sort]="ariaSort(column.id)">
-              <button type="button" (click)="table.toggleSort(column.id)">
-                {{ column.label }} {{ indicator(column.id) }}
+          @for (header of headers(); track header.id) {
+            <th [ngTableHeaderCell]="$index" [attr.aria-sort]="header.ariaSort">
+              <button type="button" (click)="table.toggleSort(header.id)">
+                {{ header.label }}
+                <span aria-hidden="true">{{ header.arrow }}</span>
               </button>
             </th>
           }
         </tr>
       </thead>
-      <tbody [style.opacity]="isLoading() ? 0.5 : 1">
+      <tbody>
         @for (row of table.renderRows(); track row.id) {
-          @if (row.sourceIndex !== undefined) {
-            <tr>
-              <td>{{ data()[row.sourceIndex].name }}</td>
-              <td>{{ data()[row.sourceIndex].dept }}</td>
-              <td>{{ data()[row.sourceIndex].age }}</td>
-            </tr>
-          }
+          <tr [ngTableRow]="row">
+            <td [ngTableCell]="0">{{ row.data?.name }}</td>
+            <td [ngTableCell]="1">{{ row.data?.dept }}</td>
+            <td [ngTableCell]="2">{{ row.data?.age }}</td>
+          </tr>
         }
       </tbody>
     </table>
@@ -49,6 +64,9 @@ const columns = createColumns(personWitness, (col) => [col('name'), col('dept'),
       background: #1f2937;
       color: #e5e7eb;
       font-family: system-ui, sans-serif;
+    }
+    table[aria-busy='true'] tbody {
+      opacity: 0.5;
     }
     th,
     td {
@@ -69,18 +87,29 @@ const columns = createColumns(personWitness, (col) => [col('name'), col('dept'),
   `,
 })
 export class SortingServerSideSortingDemo {
-  protected readonly headers = [
-    { id: 'name', label: 'Name' },
-    { id: 'dept', label: 'Department' },
-    { id: 'age', label: 'Age' },
-  ] as const;
   protected readonly data = signal<Person[]>(UNSORTED_PEOPLE);
   protected readonly isLoading = signal(false);
+
+  protected readonly columns = createColumns(this.data, (col) => [
+    col('name', { label: 'Name' }),
+    col('dept', { label: 'Department' }),
+    col('age', { label: 'Age' }),
+  ]);
+
   protected readonly table = createTable(
     this.data,
-    { trackBy: 'id', columns },
+    { trackBy: 'id', columns: this.columns },
     withSorting({ manual: true }),
   );
+
+  protected readonly headers = computed(() => {
+    const directions = this.table.sortDirections();
+    return this.table.renderColumns().map(({ id, label }) => ({
+      id,
+      label,
+      ...SORT_VIEW[directions.get(id) ?? 'none'],
+    }));
+  });
 
   constructor() {
     this.table.sortChanged.pipe(takeUntilDestroyed()).subscribe((rules) => {
@@ -90,15 +119,5 @@ export class SortingServerSideSortingDemo {
         this.isLoading.set(false);
       });
     });
-  }
-
-  protected ariaSort(id: string): 'ascending' | 'descending' | 'none' {
-    const direction = this.table.sortDirections().get(id);
-    return direction === 'asc' ? 'ascending' : direction === 'desc' ? 'descending' : 'none';
-  }
-
-  protected indicator(id: string): string {
-    const direction = this.table.sortDirections().get(id);
-    return direction === 'asc' ? '▲' : direction === 'desc' ? '▼' : '';
   }
 }
