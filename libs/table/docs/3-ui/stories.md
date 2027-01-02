@@ -1,14 +1,14 @@
 ---
 title: Storybook story conventions
 type: reference
-status: reflects current practice as of the 26 stories in src/stories/
+status: reflects current practice as of the 32 stories in src/stories/
 date: 2026-09-19
 ---
 
 # Storybook story conventions — `libs/table`
 
 Read this before adding or extending a story in `src/stories/`. It records the pattern the
-existing 26 stories already follow, so a new one doesn't drift from it. Not previously written
+existing 32 stories already follow, so a new one doesn't drift from it. Not previously written
 down anywhere — reverse-engineered from the shipped stories; correct it in place if practice
 moves on.
 
@@ -75,8 +75,10 @@ src/stories/
 │       grouping-order/  grouping-columns/  grouping-collapsible/  grouping-selection/
 ├── selection/                               ← fixtures/ + selection-story.css + 3 hosts
 │   └── multi-selection/  single-selection/  filtering-selection/
-└── tree/                                    ← fixtures/ + 3 hosts + tree.mdx
-    └── tree-basic/  tree-filtering/  tree-row-click/
+├── row-schema/                              ← fixtures/ + row-schema-story.css + 2 hosts + row-schema.mdx
+│   └── row-schema-demo/  hidden-rows/
+└── tree/                                    ← fixtures/ + 4 hosts + tree.mdx
+    └── tree-basic/  tree-filtering/  tree-row-click/  tree-expandable/
 ```
 
 **A feature's own stylesheet sits beside its `fixtures/`, not inside it.** `filtering-story.css`,
@@ -134,7 +136,7 @@ Optimistic` nesting — 9 entries doesn't warrant three levels. Promote if it ou
 | `tree/fixtures/mock.ts`              | `TREE_ROWS_MOCK` — flat project-plan rows, depth 0 to 3, three roots, a leaf beside a parent at every depth; the term "review" yields a depth-3 match under two non-matching ancestors, a second match in another branch, a matching parent with no matching children, and one branch with no match                                                                                                                                                                                                   |
 | `tree/fixtures/schema.ts`            | `treeColumns` (`name` first) and `treeConfig`, shared by all three hosts                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `styles/story-host.css`              | Shared story styling; every feature's own stylesheet layers after it                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| `styles/code-tabs.css`               | The mdx HTML/TS toggle, shared by the five feature docs pages                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `styles/code-tabs.css`               | The mdx HTML/TS toggle, shared by the seven feature docs pages                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `styles/tree-recipe.css`             | The tree UI spec's styling recipe, verbatim — depth indent, chevron turn, hidden leaf toggle, dimmed context rows, reduced motion. Loaded by every tree host and `grouping-collapsible/`; `tree-row-click/` adds one local rule beside it                                                                                                                                                                                                                                                             |
 
 **No `ui/` folder outside `row-edit/`.** Demo-only instrumentation that belongs to exactly one

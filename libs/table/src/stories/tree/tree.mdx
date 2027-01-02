@@ -2,6 +2,7 @@ import { Meta, Canvas, Source } from '@storybook/addon-docs/blocks';
 import * as BasicStories from './tree-basic/tree-basic.stories';
 import * as FilteredStories from './tree-filtering/tree-filtering.stories';
 import * as RowClickStories from './tree-row-click/tree-row-click.stories';
+import * as ExpandableStories from './tree-expandable/tree-expandable.stories';
 import basicClass from './tree-basic/tree-basic-story-host.component.ts?raw';
 import basicTemplate from './tree-basic/tree-basic-story-host.component.html?raw';
 import basicToolbarClass from './tree-basic/tree-basic-toolbar.component.ts?raw';
@@ -14,6 +15,8 @@ import filteredFilters from './tree-filtering/tree-filtering.filters.ts?raw';
 import rowClickClass from './tree-row-click/tree-row-click-story-host.component.ts?raw';
 import rowClickTemplate from './tree-row-click/tree-row-click-story-host.component.html?raw';
 import rowClickStyles from './tree-row-click/tree-row-click.css?raw';
+import expandableClass from './tree-expandable/tree-expandable-story-host.component.ts?raw';
+import expandableTemplate from './tree-expandable/tree-expandable-story-host.component.html?raw';
 import treeStyles from '../styles/tree-recipe.css?raw';
 import treeSchema from './fixtures/schema.ts?raw';
 import sharedStyles from '../styles/story-host.css?raw';
@@ -27,11 +30,11 @@ Hierarchical row expansion by parent-child links, navigated via outline expand/c
 
 **`Basic` is the one to copy.** Its host composes `withTree({ parentId: row => row.parentId, initial: [...] })` and nothing else, so nothing in its source is another lesson's setup — no second feature and no row handler.
 
-Each story composes the fewest features its lesson needs. Where a second feature does appear — `withFiltering()` in `Filtered` — the page says what it is there to make visible.
+Each story composes the fewest features its lesson needs. Where a second feature does appear — `withFiltering()` in `Filtered` — the page says what it is there to make visible. `Expandable rule` adds no second feature: it is `withTree()` again, with one row rule in its `schema`.
 
 For group-header expansion, see [`Table / Grouping`](?path=/docs/table-grouping--docs), its Collapsible section. For a tree chevron beside a panel chevron within groups, see [#190](https://github.com/DvirMon/ng-table/issues/190)'s `expansion/panel-in-groups/` story. The [tree UI spec](https://github.com/DvirMon/ng-table/blob/main/libs/table/docs/3-ui/directives/tree.md) describes the directive pair and styling recipe.
 
-Shared across all of them: `fixtures/schema.ts` (one column list and one `treeConfig`) and `styles/tree-recipe.css`. Those are at the bottom of this page, once.
+Shared across all four: `fixtures/schema.ts` (one column list and one `treeConfig`) and `styles/tree-recipe.css`. Those are at the bottom of this page, once.
 
 ---
 
@@ -189,7 +192,47 @@ The handler is the tree UI spec's guard written out with named booleans: skip wh
 
 ---
 
-## Shared across the three stories
+## Expandable rule — when a parent may not open
+
+`withTree({ schema })` declaring `expandable(p, { when })`. This is the replacement for the
+removed `isExpandable` config callback, and the same rule `withExpansion()` takes for its detail
+panel — see [Row Schema](?path=/docs/table-row-schema--docs) for the rule language.
+
+A parent the rule rejects is treated as a leaf: the directive writes no `data-expandable`, so the
+shared recipe hides its toggle, and `tree.expand()` with no ids walks past it. The rule narrows
+the structural check rather than replacing it — a row with no children stays a leaf whatever the
+rule says. Untick the rule in the toolbar to compare against plain structure on the same rows.
+
+One consequence worth knowing before you build a readout on it: a rejected parent and a true leaf
+both report `hasChildren === false`, so the template cannot tell them apart. This story names the
+blocked parents from the data's own `parentId` links instead.
+
+<Canvas of={ExpandableStories.TreeExpandable} />
+
+<div className="code-tabs">
+  <div className="code-tabs-list">
+    <label className="code-tabs-tab">
+      <input type="radio" name="tree-expandable-source" defaultChecked />
+      TS
+    </label>
+    <label className="code-tabs-tab">
+      <input type="radio" name="tree-expandable-source" />
+      HTML
+    </label>
+  </div>
+  <div className="code-tabs-panels">
+    <div className="code-tabs-panel">
+      <Source code={expandableClass} language="tsx" />
+    </div>
+    <div className="code-tabs-panel">
+      <Source code={expandableTemplate} language="html" />
+    </div>
+  </div>
+</div>
+
+---
+
+## Shared across the four stories
 
 <div className="code-tabs">
   <div className="code-tabs-list">
