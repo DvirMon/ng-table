@@ -2,10 +2,10 @@ import { Component, signal } from '@angular/core';
 import {
   createTable,
   withTree,
-  NgTableDirective,
-  NgTableRowDirective,
-  NgTableTreeRowDirective,
-  NgTableTreeToggleDirective,
+  NgsTableDirective,
+  NgsTableRowDirective,
+  NgsTableTreeRowDirective,
+  NgsTableTreeToggleDirective,
 } from '../../../index';
 import { TREE_ROWS_MOCK } from '../fixtures/mock';
 import { treeConfig } from '../fixtures/schema';
@@ -24,7 +24,7 @@ import type { TaskRow } from '../fixtures/types';
  * by the recipe while keeping their width for label alignment.
  */
 @Component({
-  selector: 'ng-tree-row-click-story-host',
+  selector: 'ngs-tree-row-click-story-host',
   templateUrl: './tree-row-click-story-host.component.html',
   styleUrls: [
     '../../styles/story-host.css',
@@ -32,10 +32,10 @@ import type { TaskRow } from '../fixtures/types';
     './tree-row-click.css',
   ],
   imports: [
-    NgTableDirective,
-    NgTableRowDirective,
-    NgTableTreeRowDirective,
-    NgTableTreeToggleDirective,
+    NgsTableDirective,
+    NgsTableRowDirective,
+    NgsTableTreeRowDirective,
+    NgsTableTreeToggleDirective,
   ],
 })
 export class TreeRowClickStoryHostComponent {
@@ -78,6 +78,6 @@ export class TreeRowClickStoryHostComponent {
       return false;
     }
 
-    return event.target.closest('[ngTableTreeToggle]') !== null;
+    return event.target.closest('[ngsTableTreeToggle]') !== null;
   }
 }

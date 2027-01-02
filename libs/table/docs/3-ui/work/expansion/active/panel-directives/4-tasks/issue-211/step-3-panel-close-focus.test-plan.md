@@ -1,18 +1,18 @@
-# Step 3 test plan — ngTablePanel: close paths and focus return
+# Step 3 test plan — ngsTablePanel: close paths and focus return
 
 Step: [step-3-panel-close-focus.plan.md](step-3-panel-close-focus.plan.md)
-Spec file: `libs/table/src/directives/ng-table-panel.directive.spec.ts`
+Spec file: `libs/table/src/directives/ngs-table-panel.directive.spec.ts`
 
 ## Stubs (red phase)
 
-- `@Directive({ ..., exportAs: 'ngTablePanel' })` on the existing `NgTablePanelDirective`. Real metadata, not a stub. Without it, a host template using `#p="ngTablePanel"` fails at TestBed compile and hides the real red.
-- `close(): void` on `NgTablePanelDirective` throws `not implemented: close`.
+- `@Directive({ ..., exportAs: 'ngsTablePanel' })` on the existing `NgsTablePanelDirective`. Real metadata, not a stub. Without it, a host template using `#p="ngsTablePanel"` fails at TestBed compile and hides the real red.
+- `close(): void` on `NgsTablePanelDirective` throws `not implemented: close`.
 - No stub for the Esc listener. Seam B and C tests fail on their assertions until green adds `'(keydown.escape)'`.
 - No stub for the destroy-hook `inert` write. Seam D fails on its assertion until green adds it.
 
 Host: extend step 2's default host (`@if`), and add `animate.leave="panel--leave"` to the panel element. Seed two open rows with `withExpansion({ initial: [rowA, rowB] })`, using two row ids from step 2's fixture. Inside each panel add:
 
-- a close button, `<button (click)="p.close()">Close {{id}}</button>`, with `#p="ngTablePanel"` on the panel;
+- a close button, `<button (click)="p.close()">Close {{id}}</button>`, with `#p="ngsTablePanel"` on the panel;
 - an inner button with `(keydown.escape)="$event.preventDefault()"`, labelled e.g. `Handles Esc {{id}}`.
   Query by role/name. Assert through `table.expansion()`, never the registry. Esc events are `new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })`. `cancelable: true` is required, or `preventDefault()` does nothing.
 
@@ -57,7 +57,7 @@ None — no public type surface in this step.
 - Destroy with focus outside the panel does not move focus. Deferred to #212: in #211 `toggleOf(id)` always returns `null`, so the test cannot fail. The spec's Testing Decisions lists it, so #212's plan must pick it up.
 - Focus returns to the toggle after `close()` or Esc, including from `<body>`. Deferred to #212 for the same reason.
 - `returnFocus` running before the destroy-time `inert` write. Only observable with a toggle; deferred to #212. Seam D pins the `inert` half.
-- Faking a toggle by injecting `NG_TABLE_PANEL_REGISTRY` in the host. Rejected: the spec bans assertions through the registry.
+- Faking a toggle by injecting `NGS_TABLE_PANEL_REGISTRY` in the host. Rejected: the spec bans assertions through the registry.
 - Non-Escape keys do not close. Angular's key filter does that.
 - Esc on a closed kept-mounted panel. `collapse([id])` on a closed id is `withExpansion`'s own spec.
 - `toggleOf(id)?.isConnected` check. No toggle in #211; #201 owns the row-gone case.

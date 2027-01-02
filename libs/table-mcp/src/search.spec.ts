@@ -41,7 +41,7 @@ describe('search', () => {
     expect(search(content, 'zzzz', undefined, 8).hits).toEqual([]);
   });
 
-  it.each(['ng-signal-table', 'ng-signal-table-mcp'])('ignores %s in a query', (name) => {
+  it.each(['ngs-table', 'ngs-table-mcp'])('ignores %s in a query', (name) => {
     expect(search(content, `how do I use ${name}`, undefined, 8).hits).toEqual([]);
     expect(search(content, `${name} expand details`, undefined, 8).hits).toEqual(
       search(content, 'expand details', undefined, 8).hits,

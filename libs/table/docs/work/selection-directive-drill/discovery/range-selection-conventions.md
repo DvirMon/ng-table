@@ -190,7 +190,7 @@ TanStack PR #6409 is real but merged into `beta` on 2026-07-12, not into
 ## Against
 
 - APG puts no Shift-click rule in any pattern. It covers keyboard only, so pointer behavior rests entirely on library precedent [S1][S2].
-- The moving-anchor libraries (TanStack, MUI) are the headless and checkbox-first ones, the closest peers to `ng-signal-table`. On peer evidence alone, the moving anchor wins [S9][S12].
+- The moving-anchor libraries (TanStack, MUI) are the headless and checkbox-first ones, the closest peers to `ngs-table`. On peer evidence alone, the moving anchor wins [S9][S12].
 
 ## Not researched
 

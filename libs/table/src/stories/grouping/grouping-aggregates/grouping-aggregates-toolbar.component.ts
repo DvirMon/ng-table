@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 
 /** Toolbar for the aggregates story — poisons or restores the one row `sumAmount` refuses. */
 @Component({
-  selector: 'ng-grouping-aggregates-toolbar',
+  selector: 'ngs-grouping-aggregates-toolbar',
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './grouping-aggregates-toolbar.component.html',
   styleUrls: ['../../styles/story-host.css'],

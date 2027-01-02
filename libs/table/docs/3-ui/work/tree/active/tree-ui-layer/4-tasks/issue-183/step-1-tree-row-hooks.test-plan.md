@@ -1,12 +1,12 @@
 # Step 1 test plan — tree-row hooks
 
 Step: [step-1-tree-row-hooks.plan.md](step-1-tree-row-hooks.plan.md)
-Spec file: `libs/table/src/directives/ng-table-tree-row.directive.spec.ts`
+Spec file: `libs/table/src/directives/ngs-table-tree-row.directive.spec.ts`
 
 ## Stubs (red phase)
 
 - None. The step adds no new symbol. It adds two host
-  bindings to the existing `NgTableTreeRowDirective`. The
+  bindings to the existing `NgsTableTreeRowDirective`. The
   tests import only what already exists (`HostComponent`,
   `setup()`, `mockDataRenderRow()`), so red fails on
   assertions, not on imports.
@@ -98,7 +98,7 @@ None — no public type surface in this step.
   Asserting it here would pull the engine's behaviour into
   the directive's spec. The directive only sees the resolved
   `hasChildren`, which E already drives.
-- `div[ngTableRow][ngTableTreeRow]` host variant: same
+- `div[ngsTableRow][ngsTableTreeRow]` host variant: same
   `host` bindings on the same class. A second host would fail
   on the same bug as the `tr` host.
 - Attribute ownership (D5): checked statically. Removing row

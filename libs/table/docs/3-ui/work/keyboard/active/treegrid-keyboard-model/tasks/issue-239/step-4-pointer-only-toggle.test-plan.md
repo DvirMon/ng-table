@@ -1,7 +1,7 @@
 # Step 4 test plan — Pointer-only toggle
 
 Step: [step-4-pointer-only-toggle.plan.md](step-4-pointer-only-toggle.plan.md)
-Spec file: `libs/table/src/directives/ng-table-tree-toggle.directive.spec.ts`
+Spec file: `libs/table/src/directives/ngs-table-tree-toggle.directive.spec.ts`
 
 ## Behaviour coverage
 | Id | Behaviour | Source | Tested by |
@@ -15,7 +15,7 @@ Spec file: `libs/table/src/directives/ng-table-tree-toggle.directive.spec.ts`
 
 ## Stubs (red phase)
 None. The step creates no new symbol that a test imports. The tests
-use the existing `NgTableTreeToggleDirective` and fail on their
+use the existing `NgsTableTreeToggleDirective` and fail on their
 assertions against current code: it binds `aria-expanded`,
 binds `aria-hidden` only on leaves, binds no `tabindex`, and does
 not move focus on click.
@@ -30,7 +30,7 @@ not move focus on click.
 - Covers: AC5, AC7, US22, DW1
 - Risk: damage high, likelihood high
 - Why this seam: the step moves `aria-expanded` out of
-  `NgTableCollapsibleTrigger`. Two bugs are possible. The binding
+  `NgsTableCollapsibleTrigger`. Two bugs are possible. The binding
   can stay in the base, so the button and the row (step 3) both
   announce the state, which breaks K5's single owner. Or
   `data-expanded` can move out with it and drop silently, which
@@ -61,7 +61,7 @@ not move focus on click.
 ### C. Clicking a tree toggle moves DOM focus to its row
 - Test: `it('moves focus to its row when the toggle is clicked, even with focus outside the grid')`
 - Asserts: attach the fixture to `document.body`, the same way
-  `ng-table.directive.spec.ts` does. `document.activeElement` is
+  `ngs-table.directive.spec.ts` does. `document.activeElement` is
   `document.body` first. After `clickToggle('t1')` (plus
   `TestBed.tick()`/`flushEffects` for the `afterNextRender` sync),
   `document.activeElement` is t1's `<tr>`, and the child row `t1a`
@@ -78,19 +78,19 @@ not move focus on click.
   call replacing the `table.tree.toggle` call instead of
   following it.
 - Order reason: independent of A and B. It relies on step 1's row
-  focus registration and the `ngTable` sync effect.
+  focus registration and the `ngsTable` sync effect.
 
 ## Types phase (after green)
 None — no public type surface in this step.
 
 ## Not tested
 - The panel toggle keeps `aria-expanded` after the split. Covered
-  by `ng-table-panel-toggle.directive.spec.ts`: 'reflects the
+  by `ngs-table-panel-toggle.directive.spec.ts`: 'reflects the
   store when the row is opened by something other than the toggle'
   checks `"true"`, and 'opens its row on click: the store holds the
   row id' checks `"false"`.
 - Click toggles open, then closed. Covered by the existing
-  `ng-table-tree-toggle.directive.spec.ts` tests 'opens a
+  `ngs-table-tree-toggle.directive.spec.ts` tests 'opens a
   collapsed parent on click…' and 'closes an open parent on a
   second click…' once they are amended (see Decisions applied).
 - Group header toggle under `withGrouping()` + `withTree()`. Covered
@@ -122,7 +122,7 @@ None — no public type surface in this step.
 
 ---
 Relevant paths:
-- libs/table/src/directives/ng-table-tree-toggle.directive.spec.ts
-- libs/table/src/directives/ng-table-panel-toggle.directive.spec.ts
+- libs/table/src/directives/ngs-table-tree-toggle.directive.spec.ts
+- libs/table/src/directives/ngs-table-panel-toggle.directive.spec.ts
 - libs/table/src/directives/cell-widgets.spec.ts
-- libs/table/src/directives/ng-table.directive.spec.ts (pattern for attaching to document and asserting `document.activeElement`, around line 366)
+- libs/table/src/directives/ngs-table.directive.spec.ts (pattern for attaching to document and asserting `document.activeElement`, around line 366)

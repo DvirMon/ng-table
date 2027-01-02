@@ -1,7 +1,7 @@
 # Step 2 test plan — A cell with one widget focuses that widget
 
 Step: [step-2-single-widget-cell.plan.md](step-2-single-widget-cell.plan.md)
-Spec file: `libs/table/src/directives/ng-table.directive.spec.ts`
+Spec file: `libs/table/src/directives/ngs-table.directive.spec.ts`
 
 ## Behaviour coverage
 
@@ -17,7 +17,7 @@ Spec file: `libs/table/src/directives/ng-table.directive.spec.ts`
 
 ## Stubs (red phase)
 
-- None. The tests drive only the existing `NgTableDirective`, `NgTableRowDirective` and `NgTableCellDirective` through the DOM. Step 2 exports no new symbol the tests import. Step 1's `cell-widgets.ts` is real code by the time this step starts.
+- None. The tests drive only the existing `NgsTableDirective`, `NgsTableRowDirective` and `NgsTableCellDirective` through the DOM. Step 2 exports no new symbol the tests import. Step 1's `cell-widgets.ts` is real code by the time this step starts.
 
 ## Edits to existing tests (red phase, approved behaviour change per K34)
 
@@ -35,7 +35,7 @@ Both edits fail against step 1 code (red) and pass in green. They also give a bu
 
 ## Seams — in red-green order
 
-New `describe('NgTableDirective single-widget cells')` in the spec file. It has its own host, `WidgetGridHost`:
+New `describe('NgsTableDirective single-widget cells')` in the spec file. It has its own host, `WidgetGridHost`:
 
 - rows 1–3 from `mockRows`, columns `id` and `name`;
 - every `name` cell holds one `<input type="checkbox" [attr.aria-label]="'Select ' + row.id">` behind `@if (showCheckbox())`, with `showCheckbox = signal(true)`;
@@ -115,6 +115,6 @@ It reuses the `setupGrid` helper shape: `flush`, `cell`, `press`, `tabStops`. Wi
 - Button vs checkbox vs link as a single widget: classification is step 1's spec. The focusing path here does not depend on the widget kind. The two edited existing tests exercise a button, the new describe a checkbox.
 - A lone disabled button cell (classified `none`, gets cell focus): classification is step 1's (K35). Step 2's focusing path only reads the kind.
 - DO4 Space/Enter stay native: nothing in step 2 handles them, so the test passes before and after this step. A test that cannot fail in red is a plan defect. It belongs to step 3, where Enter gains a meaning: carry it as a step 3 seam ("Enter on a single-widget cell is not prevented").
-- DO5 click on the widget writes the store: covered by `ng-table.directive.spec.ts` — `'writes the focused cell to the store on focusin (a button inside the cell)'`, edited above for its Tab-stop half.
+- DO5 click on the widget writes the store: covered by `ngs-table.directive.spec.ts` — `'writes the focused cell to the store on focusin (a button inside the cell)'`, edited above for its Tab-stop half.
 - A widget added to the active plain cell (the reverse of D): same step 1 reclassification mechanism as D. Low damage: the cell keeps the single stop, and only focus lands on the cell instead of the widget.
 - Focus on the padding of a single-widget cell (cell focused, widget is the Tab stop): no store change, no code path in this step.

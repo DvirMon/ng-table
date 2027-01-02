@@ -52,7 +52,7 @@ createTable(
 - The toggle name is `'Children of ' + row.data.name`, with no level.
 - The toggle sits on every row in the `name` cell, keyed by `column.id === 'name'`.
   No `@if (row.hasChildren)` around it.
-- `<tr [ngTableRow]="row" ngTableTreeRow>`, with no bare `ngTableRow` attribute beside the binding.
+- `<tr [ngsTableRow]="row" ngsTableTreeRow>`, with no bare `ngsTableRow` attribute beside the binding.
 - Context rows are dimmed by the recipe's `[data-context-row]` rule, not by host code.
 - The row count must not change when a revealed parent is closed.
 

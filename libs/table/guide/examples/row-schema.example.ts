@@ -5,11 +5,11 @@ import {
   createTable,
   hidden,
   metadata,
-  NgTableCellDirective,
-  NgTableDirective,
-  NgTableRowDirective,
+  NgsTableCellDirective,
+  NgsTableDirective,
+  NgsTableRowDirective,
   withRowSchema,
-} from 'ng-signal-table';
+} from 'ngs-table';
 
 interface Ticket {
   id: number;
@@ -24,7 +24,7 @@ const PRIORITY = createRowMetaKey<Ticket['priority']>({ attr: 'priority' });
 @Component({
   selector: 'app-row-schema',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTableDirective, NgTableRowDirective, NgTableCellDirective],
+  imports: [NgsTableDirective, NgsTableRowDirective, NgsTableCellDirective],
   styles: `
     tr[data-priority='high'] {
       font-weight: bold;
@@ -36,14 +36,14 @@ const PRIORITY = createRowMetaKey<Ticket['priority']>({ attr: 'priority' });
       Show archived
     </label>
 
-    <table [ngTable]="table" aria-label="Tickets">
+    <table [ngsTable]="table" aria-label="Tickets">
       <tbody>
         @for (row of table.renderRows(); track row.id) {
           <!-- A hidden rule only marks the row. The template skips it. -->
           @if (!row.hidden()) {
-            <tr [ngTableRow]="row">
-              <td [ngTableCell]="0">{{ row.data?.title }}</td>
-              <td [ngTableCell]="1">{{ row.meta(priorityKey)() }}</td>
+            <tr [ngsTableRow]="row">
+              <td [ngsTableCell]="0">{{ row.data?.title }}</td>
+              <td [ngsTableCell]="1">{{ row.meta(priorityKey)() }}</td>
             </tr>
           }
         }

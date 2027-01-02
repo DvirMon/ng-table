@@ -70,7 +70,7 @@
   </p>
 
   <table
-    [ngTable]="table"
+    [ngsTable]="table"
     class="story-host__table grouping-story__table"
     [class.grouping-story__table--sticky]="stickyHeaders()"
   >
@@ -83,11 +83,11 @@
     </thead>
     <tbody>
       @for (row of table.renderRows(); track row.id) {
-        <tr [ngTableRow]="row">
+        <tr [ngsTableRow]="row">
           @if (row.kind === 'group') {
             <td
               class="story-host__cell grouping-story__cell--label"
-              [ngTableCell]="0"
+              [ngsTableCell]="0"
               [attr.colspan]="table.renderColumns().length"
             >
               @if (row.groupKey?.value | isBlankGroup) {

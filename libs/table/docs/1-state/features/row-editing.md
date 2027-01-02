@@ -137,11 +137,11 @@ Raw form:
 Folded, via the optional directive (D33):
 
 ```ts
-import { NgTableRowFieldDirective } from 'ng-signal-table/forms';
+import { NgsTableRowFieldDirective } from 'ngs-table/forms';
 ```
 
 ```html
-<td *ngTableRowField="row; from: rows; let field">
+<td *ngsTableRowField="row; from: rows; let field">
   <input [field]="field.name" />
 </td>
 ```
@@ -149,7 +149,7 @@ import { NgTableRowFieldDirective } from 'ng-signal-table/forms';
 Guard and bind in one line. Its `ngTemplateContextGuard` asserts the narrowed `FieldTree<TRow>`
 **once, at the directive boundary**, which is precisely what killed the resolver-function form.
 
-**Secondary entry point, deliberately.** `ng-signal-table/forms`, never the root barrel ג€” a consumer
+**Secondary entry point, deliberately.** `ngs-table/forms`, never the root barrel ג€” a consumer
 who never edits never resolves `@angular/forms` through this library, even at type level.
 
 ---

@@ -1,16 +1,16 @@
 // Rules every task shares. A check is { id, message, ok(facts) }.
 
 const DIRECTIVES = {
-  ngTable: ['NgTableDirective', ['table', 'div']],
-  ngTableRow: ['NgTableRowDirective', ['tr', 'div']],
-  ngTableCell: ['NgTableCellDirective', ['td', 'div']],
-  ngTableHeaderCell: ['NgTableHeaderCellDirective', ['th', 'div']],
-  ngTableTreeRow: ['NgTableTreeRowDirective', ['tr', 'div']],
-  ngTableTreeToggle: ['NgTableTreeToggleDirective', ['button']],
-  ngTablePanel: ['NgTablePanelDirective', null],
-  ngTablePanelToggle: ['NgTablePanelToggleDirective', ['button']],
-  ngTableRowMove: ['NgTableRowMoveDirective', ['table', 'div']],
-  ngTableRowField: ['NgTableRowFieldDirective', null],
+  ngsTable: ['NgsTableDirective', ['table', 'div']],
+  ngsTableRow: ['NgsTableRowDirective', ['tr', 'div']],
+  ngsTableCell: ['NgsTableCellDirective', ['td', 'div']],
+  ngsTableHeaderCell: ['NgsTableHeaderCellDirective', ['th', 'div']],
+  ngsTableTreeRow: ['NgsTableTreeRowDirective', ['tr', 'div']],
+  ngsTableTreeToggle: ['NgsTableTreeToggleDirective', ['button']],
+  ngsTablePanel: ['NgsTablePanelDirective', null],
+  ngsTablePanelToggle: ['NgsTablePanelToggleDirective', ['button']],
+  ngsTableRowMove: ['NgsTableRowMoveDirective', ['table', 'div']],
+  ngsTableRowField: ['NgsTableRowFieldDirective', null],
 };
 
 const usedDirectives = (facts) =>
@@ -24,9 +24,9 @@ export const commonChecks = (componentName) => [
   },
   {
     id: 'uses-library',
-    message: 'createTable() from ng-signal-table is not used',
+    message: 'createTable() from ngs-table is not used',
     ok: (f) =>
-      f.imports.some((i) => i.from === 'ng-signal-table' && i.name === 'createTable') &&
+      f.imports.some((i) => i.from === 'ngs-table' && i.name === 'createTable') &&
       f.uses('createTable'),
   },
   {
@@ -39,9 +39,9 @@ export const commonChecks = (componentName) => [
   },
   {
     id: 'invented-api',
-    message: 'uses an API that ng-signal-table does not have',
+    message: 'uses an API that ngs-table does not have',
     ok: (f) =>
-      !/\b(useTable|createAngularTable|getRowModel|getCoreRowModel|createColumnHelper|flexRender|withPagination|ngTableSort|ngTableColumn)\b/.test(
+      !/\b(useTable|createAngularTable|getRowModel|getCoreRowModel|createColumnHelper|flexRender|withPagination|ngsTableSort|ngsTableColumn)\b/.test(
         f.all,
       ),
   },
@@ -63,18 +63,18 @@ export const commonChecks = (componentName) => [
   },
   {
     id: 'tree-row-host',
-    message: 'ngTableTreeRow without ngTableRow on the same element matches nothing',
+    message: 'ngsTableTreeRow without ngsTableRow on the same element matches nothing',
     ok: (f) =>
       f.elements.every(
-        (e) => !e.attributes.has('ngTableTreeRow') || e.attributes.has('ngTableRow'),
+        (e) => !e.attributes.has('ngsTableTreeRow') || e.attributes.has('ngsTableRow'),
       ),
   },
   {
     id: 'cell-index',
-    message: 'ngTableCell / ngTableHeaderCell takes a column index, not an id',
+    message: 'ngsTableCell / ngsTableHeaderCell takes a column index, not an id',
     ok: (f) =>
       f.elements.every((e) =>
-        ['ngTableCell', 'ngTableHeaderCell'].every(
+        ['ngsTableCell', 'ngsTableHeaderCell'].every(
           (a) => !/\.id\b|^\s*'/.test(e.attributes.get(a) ?? ''),
         ),
       ),
@@ -82,6 +82,6 @@ export const commonChecks = (componentName) => [
   {
     id: 'grid-markup',
     message: 'the table, row and cell directives are not all used',
-    ok: (f) => ['ngTable', 'ngTableRow', 'ngTableCell'].every((a) => f.has(a)),
+    ok: (f) => ['ngsTable', 'ngsTableRow', 'ngsTableCell'].every((a) => f.has(a)),
   },
 ];

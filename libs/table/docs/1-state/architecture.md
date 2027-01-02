@@ -11,7 +11,7 @@ audience: developers
 
 ## Executive Summary
 
-This document indexes the feature-by-feature design of the NG Signal Table state layer (`createTable()`), continuing from the top-level decisions locked in `overview.md`. Each feature has its own reference file with full detail: state shape, methods, events, `manual` contract, compile-time dependencies, and open questions. **This is an architecture/spec document, not an implementation** — it defines the contract a developer builds against, not the working `composeTable()` / `TableFeatureSpec` code itself.
+This document indexes the feature-by-feature design of the NGS Table state layer (`createTable()`), continuing from the top-level decisions locked in `overview.md`. Each feature has its own reference file with full detail: state shape, methods, events, `manual` contract, compile-time dependencies, and open questions. **This is an architecture/spec document, not an implementation** — it defines the contract a developer builds against, not the working `composeTable()` / `TableFeatureSpec` code itself.
 
 The remaining undrilled features are present as stub files awaiting a future drilling session.
 

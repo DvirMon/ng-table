@@ -24,13 +24,13 @@ interface Field {
 
 // "table" and "with" match nearly every entry, so they say nothing about intent.
 const STOP_WORDS = new Set(
-  'a an and are be can do does for from how i in is it my of on or the to use using what with table ng'.split(
+  'a an and are be can do does for from how i in is it my of on or the to use using what with table ngs'.split(
     ' ',
   ),
 );
 
-// Our own name says nothing about intent, but "signal" alone does ("signal forms").
-const PACKAGE_NAME = /\bng-signal-table(?:-mcp)?\b/gi;
+// Our own name says nothing about intent.
+const PACKAGE_NAME = /\bngs-table(?:-mcp)?\b/gi;
 
 const EXACT_SYMBOL = 1000;
 const PAGE_OF_SYMBOL = 500;
@@ -103,7 +103,7 @@ export function foreignNames(text: string): ForeignName[] {
 }
 
 export const foreignNote = ({ name, use }: ForeignName): string =>
-  `${name} is not part of ng-signal-table: ${use}.`;
+  `${name} is not part of ngs-table: ${use}.`;
 
 /** Up to `max` candidates that look like `input`. */
 export function closeMatches(input: string, candidates: Iterable<string>, max = 5): string[] {

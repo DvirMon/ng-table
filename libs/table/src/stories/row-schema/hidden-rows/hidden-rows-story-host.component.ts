@@ -3,10 +3,10 @@ import {
   createTable,
   expandable,
   hidden,
-  NgTableDirective,
-  NgTablePanelDirective,
-  NgTablePanelToggleDirective,
-  NgTableRowDirective,
+  NgsTableDirective,
+  NgsTablePanelDirective,
+  NgsTablePanelToggleDirective,
+  NgsTableRowDirective,
   withExpansion,
   withRowSchema,
 } from '../../../index';
@@ -23,14 +23,14 @@ import { ticketConfig } from '../fixtures/schema';
  * counting them (D6, D9).
  */
 @Component({
-  selector: 'ng-hidden-rows-story-host',
+  selector: 'ngs-hidden-rows-story-host',
   templateUrl: './hidden-rows-story-host.component.html',
   styleUrls: ['../../styles/story-host.css', '../row-schema-story.css'],
   imports: [
-    NgTableDirective,
-    NgTableRowDirective,
-    NgTablePanelToggleDirective,
-    NgTablePanelDirective,
+    NgsTableDirective,
+    NgsTableRowDirective,
+    NgsTablePanelToggleDirective,
+    NgsTablePanelDirective,
   ],
 })
 export class HiddenRowsStoryHostComponent {
@@ -60,7 +60,7 @@ export class HiddenRowsStoryHostComponent {
    * The directive instance, read for its own `aria-rowcount` value. Mirroring the formula here
    * would prove nothing — this is the number actually written to the DOM.
    */
-  private readonly tableDirective = viewChild.required(NgTableDirective);
+  private readonly tableDirective = viewChild.required(NgsTableDirective);
 
   protected readonly ariaRowCount = computed(() => this.tableDirective().ariaRowCount());
 

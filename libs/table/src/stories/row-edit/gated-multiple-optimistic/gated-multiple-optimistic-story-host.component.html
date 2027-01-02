@@ -15,7 +15,7 @@
     </p>
   }
 
-  <ng-gated-multiple-optimistic-toolbar
+  <ngs-gated-multiple-optimistic-toolbar
     [saveAllOutcome]="saveAllOutcome()"
     (addRow)="addBlankRow($event)"
     (clearAll)="clearAll()"
@@ -43,7 +43,7 @@
         >
           <td class="story-host__cell">
             @if (isEditing) {
-              <ng-container *ngTableRowField="row; from: rows; let field">
+              <ng-container *ngsTableRowField="row; from: rows; let field">
                 @let needsUniqueNameFlag =
                   field
                     .name()
@@ -79,7 +79,7 @@
           </td>
           <td class="story-host__cell">
             @if (isEditing) {
-              <ng-container *ngTableRowField="row; from: rows; let field">
+              <ng-container *ngsTableRowField="row; from: rows; let field">
                 <select [formField]="field.dept">
                   @for (dept of deptOptions; track dept) {
                     <option [value]="dept">{{ dept }}</option>

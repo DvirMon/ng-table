@@ -76,11 +76,11 @@ Vite, tapable, Babel) and MUI X DataGrid's pipe-processor registry — see Alter
 
    > **Resolved 2026-09-26 (#153): merging works; the `name: string` fallback is not
    > needed.** A compile probe augmented a stand-in registry via
-   > `declare module 'ng-signal-table'` and checked it through `ngc`, the `index.ts` barrel
+   > `declare module 'ngs-table'` and checked it through `ngc`, the `index.ts` barrel
    > (which re-exports the interface via `export type { … }`), and a real `createTable()`
    > call through the generated overloads — the merged literal was accepted, a missing
    > one rejected, and the literal member type survived. Run twice: against source (the
-   > in-repo `ng-signal-table` alias points at `src/`) and against `ngc`-emitted `.d.ts`,
+   > in-repo `ngs-table` alias points at `src/`) and against `ngc`-emitted `.d.ts`,
    > the latter being what a third-party consumer sees. Both passed.
 
 4. **Runtime invariants** (data-dependent, stage evaluation): row-id uniqueness and

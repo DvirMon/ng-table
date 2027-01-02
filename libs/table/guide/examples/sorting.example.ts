@@ -2,14 +2,14 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import {
   createColumns,
   createTable,
-  NgTableCellDirective,
-  NgTableDirective,
-  NgTableHeaderCellDirective,
-  NgTableRowDirective,
+  NgsTableCellDirective,
+  NgsTableDirective,
+  NgsTableHeaderCellDirective,
+  NgsTableRowDirective,
   sortable,
   sortNulls,
   withSorting,
-} from 'ng-signal-table';
+} from 'ngs-table';
 
 interface Invoice {
   id: number;
@@ -22,21 +22,21 @@ interface Invoice {
   selector: 'app-sorting',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    NgTableDirective,
-    NgTableRowDirective,
-    NgTableCellDirective,
-    NgTableHeaderCellDirective,
+    NgsTableDirective,
+    NgsTableRowDirective,
+    NgsTableCellDirective,
+    NgsTableHeaderCellDirective,
   ],
   template: `
     <button type="button" (click)="table.clearSorting()">Clear sorting</button>
 
-    <table [ngTable]="table" aria-label="Invoices">
+    <table [ngsTable]="table" aria-label="Invoices">
       <thead>
         <tr>
           @for (column of table.renderColumns(); track column.id) {
             @let direction = table.sortDirections().get(column.id);
             <th
-              [ngTableHeaderCell]="$index"
+              [ngsTableHeaderCell]="$index"
               [attr.aria-sort]="
                 direction === 'asc' ? 'ascending' : direction === 'desc' ? 'descending' : null
               "
@@ -53,10 +53,10 @@ interface Invoice {
       </thead>
       <tbody>
         @for (row of table.renderRows(); track row.id) {
-          <tr [ngTableRow]="row">
-            <td [ngTableCell]="0">{{ row.data?.customer }}</td>
-            <td [ngTableCell]="1">{{ row.data?.amount }}</td>
-            <td [ngTableCell]="2">{{ row.data?.paidOn?.toDateString() ?? 'Unpaid' }}</td>
+          <tr [ngsTableRow]="row">
+            <td [ngsTableCell]="0">{{ row.data?.customer }}</td>
+            <td [ngsTableCell]="1">{{ row.data?.amount }}</td>
+            <td [ngsTableCell]="2">{{ row.data?.paidOn?.toDateString() ?? 'Unpaid' }}</td>
           </tr>
         }
       </tbody>

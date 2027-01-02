@@ -42,7 +42,7 @@ What a person clicks in shipped implementations, and what the stories adopt.
 | Affordance                  | Peers                                                                                                                               | Story does                                                                                        | Why                                                              |
 | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
 | Toggle position             | Chevron left of the name, inside the name column (monday, ClickUp, Smartsheet; products §1, synthesis 2)                            | Same — toggle in the `name` cell, before the text                                                 | converged                                                        |
-| Indentation                 | One column only (Smartsheet "Primary Column only"; products §2). AG Grid indents via a CSS variable, others inline (competitors §6) | Recipe: toggle's `margin-inline-start` off `--ng-table-row-depth`, so only the name cell indents | converged + TR41                                                 |
+| Indentation                 | One column only (Smartsheet "Primary Column only"; products §2). AG Grid indents via a CSS variable, others inline (competitors §6) | Recipe: toggle's `margin-inline-start` off `--ngs-table-row-depth`, so only the name cell indents | converged + TR41                                                 |
 | Leaf alignment              | Four answers; PrimeNG keeps the toggle, `visibility: hidden` (competitors §7)                                                       | Toggle rendered on every row; directive disables a leaf's, recipe hides it                        | TR38 = PrimeNG                                                   |
 | Bulk open/close             | Every product ships one (monday ⋯ menu, ClickUp view menu, Smartsheet header menu; products §1)                                     | Toolbar `Expand all` / `Collapse all` + tri-state readout                                         | converged; no table gesture covers it, so not a rule-5 duplicate |
 | Toggle as Tab stop          | Grid vendors take it out of Tab (`<span>` / `tabindex=-1`); TanStack keeps a button (competitors §1)                                | Native `<button>`, a Tab stop; leaf skipped                                                       | **deviates — TR36**, no roving focus yet                         |
@@ -58,11 +58,11 @@ Read from host `.ts`/`.html`. Grep for `withTree(` in `src/stories` hits one hos
 
 | Story                                                                | Composes / configured with                                                                                                                                                                    | Actually demonstrates                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `grouping/grouping-collapsible/` (`Table / Grouping`, `Collapsible`) | `withGrouping({ initial: COLLAPSIBLE_GROUPING_LEVELS })` + `withTree({ parentId: row => row.parentId })` over `GROUPING_ROWS_MOCK`; `httpResource` refetch; `forceFailure` / `latencyMs` args | Group headers open/close via `ngTableTreeRow` + `ngTableTreeToggle`, named by the page. One data row (`d4`) with two flat children, one level deep, opened by a **hand-written** `<button>` with its own `aria-expanded` calling `table.tree.toggle(row.id)`. Expand all passes `table.groupIds()` only, so it never opens `d4`; no tri-state. Collapse state survives refetch (success and failure) and resets on regroup. Indentation by per-depth `[data-depth='N']` rules in `grouping-story.css`, not `--ng-table-row-depth` |
+| `grouping/grouping-collapsible/` (`Table / Grouping`, `Collapsible`) | `withGrouping({ initial: COLLAPSIBLE_GROUPING_LEVELS })` + `withTree({ parentId: row => row.parentId })` over `GROUPING_ROWS_MOCK`; `httpResource` refetch; `forceFailure` / `latencyMs` args | Group headers open/close via `ngsTableTreeRow` + `ngsTableTreeToggle`, named by the page. One data row (`d4`) with two flat children, one level deep, opened by a **hand-written** `<button>` with its own `aria-expanded` calling `table.tree.toggle(row.id)`. Expand all passes `table.groupIds()` only, so it never opens `d4`; no tri-state. Collapse state survives refetch (success and failure) and resets on regroup. Indentation by per-depth `[data-depth='N']` rules in `grouping-story.css`, not `--ngs-table-row-depth` |
 | `filtering/client-filtering/` (`Table / Filtering`, `Client`)        | `withFiltering({ schema: clientInvoiceFilters })` over flat invoices                                                                                                                          | No tree. Reference only: layout of `<story>.filters.ts` beside the host, toolbar component, `form(table.filters().value)`, `totalRowCount()` readout                                                                                                                                                                                                                                                                                                                                                                                 |
 
 No host composes `withTree()` with `withFiltering()`, `withSorting()` or `withSelection()`. No
-host renders `ngTableTreeRow` on a data row, a leaf toggle, or `--ng-table-row-depth`.
+host renders `ngsTableTreeRow` on a data row, a leaf toggle, or `--ngs-table-row-depth`.
 
 ## 2. Cross-reference against the product doc
 
@@ -81,7 +81,7 @@ Mark = canvas today. "→" = the target story below.
 | 1.9 Reduced motion                           | ❌                                     | Recipe's `prefers-reduced-motion` branch on canvas          | **Basic** (via `tree-story.css`; every host loads it)                                            |
 | 2.1 Match never hidden under a closed parent | ❌                                     | Filter + default reveal                                     | **Filtered**                                                                                     |
 | 2.2 Close a revealed parent mid-filter       | ❌                                     | The same toggle on a context row                            | **Filtered** (no extra code)                                                                     |
-| 2.3 Tell a match from a context row          | ❌                                     | `ngTableTreeRow` + `[data-context-row]` dim                | **Filtered**                                                                                     |
+| 2.3 Tell a match from a context row          | ❌                                     | `ngsTableTreeRow` + `[data-context-row]` dim                | **Filtered**                                                                                     |
 | 2.4 State back when the filter clears        | ❌                                     | Open branches, filter, clear                                | **Filtered** (Clear button + hint)                                                               |
 | 2.5 Matched parent's whole branch (F-T2)     | ❌                                     | `includeDescendants` is construction-time                   | left out (filtering)                                                                             |
 | 2.6 Toggle only when it shows something      | ❌                                     | A matching parent whose children all miss renders as a leaf | **Filtered** (fixture row)                                                                       |
@@ -122,8 +122,8 @@ src/stories/tree/
 ```
 
 Every host: `styleUrls: ['../../styles/story-host.css', '../tree-story.css']` (+ local css for
-RowClick); `<tr [ngTableRow]="row" ngTableTreeRow>`; the toggle
-`<button type="button" ngTableTreeToggle [attr.aria-label]="'Children of ' + …name">▸</button>`
+RowClick); `<tr [ngsTableRow]="row" ngsTableTreeRow>`; the toggle
+`<button type="button" ngsTableTreeToggle [attr.aria-label]="'Children of ' + …name">▸</button>`
 on **every** row, in the `name` cell, keyed by `column.id === 'name'` (not `$first`). No
 hand-written `aria-expanded`, no per-depth CSS, no `@if (row.hasChildren)` around the toggle — the
 leaf case is the directive's and the recipe's job (1.5, 2.6).
@@ -145,7 +145,7 @@ one to copy — no second feature, no row handler.
 | Product story covered | Covered by                                                                                                                                                                                                |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1.1                   | **new** — flat fixture nested by `parentId`, depth 0–3, indentation from the recipe                                                                                                                       |
-| 1.2                   | **new** — `ngTableTreeToggle`; hint: open a child, close its parent, reopen → child still open                                                                                                           |
+| 1.2                   | **new** — `ngsTableTreeToggle`; hint: open a child, close its parent, reopen → child still open                                                                                                           |
 | 1.3                   | **new** — `tree-basic-toolbar` with `expandAll`/`collapseAll` outputs → `table.tree.expand()` / `table.tree.collapse()`; host readout `@switch (table.tree.state())` → "All open / Some open / None open" |
 | 1.5                   | **new** — leaf toggles present, `data-disabled`, hidden by the recipe, width kept                                                                                                                         |
 | 1.7                   | **new** — native button: Tab reaches parents only, Enter/Space toggle; page-named; hint states the TR34 limit (no depth announced)                                                                        |
@@ -164,7 +164,7 @@ composes two features and its lesson (context rows) has states a person walks in
 | --------------------- | ----------------------------------------------------------------------------------------------------------- |
 | 2.1 / F-T1            | **new** — type the term; ancestors of each match are kept and shown open (reveal)                           |
 | 2.2                   | **new** — close one revealed parent; keep typing; it stays closed                                           |
-| 2.3                   | **new** — recipe's `[ngTableTreeRow][data-context-row] { opacity: 0.6 }`; matches stay full                |
+| 2.3                   | **new** — recipe's `[ngsTableTreeRow][data-context-row] { opacity: 0.6 }`; matches stay full                |
 | 2.4                   | **new** — hint: open a non-matching branch, filter, Clear → that branch is open again, revealed ones closed |
 | 2.6                   | **new** — the matching parent with no matching children shows a hidden, inert toggle                        |
 | 3.1                   | **new** — host readout `{{ table.totalRowCount() }} rows`; closing a revealed parent does not change it     |
@@ -173,9 +173,9 @@ composes two features and its lesson (context rows) has states a person walks in
 
 `withTree({ parentId })` only, no toolbar. `<tr … (click)="toggleFromRowClick(row, $event)">`.
 The handler is the tree UI spec's guard written out with named booleans: skip when the target is
-inside `[ngTableTreeToggle]` (an `instanceof Element` guard, no `as`), skip a row without
+inside `[ngsTableTreeToggle]` (an `instanceof Element` guard, no `as`), skip a row without
 children, else `table.tree.toggle(row.id)`. `tree-row-click.css`: `cursor: pointer` on
-`[ngTableTreeRow][data-expandable]`.
+`[ngsTableTreeRow][data-expandable]`.
 
 Standalone because the spec's default is **toggle-only**: folding a row handler into `Basic`
 would make the opt-in the copied baseline (the "wrong distinction" test, same reason

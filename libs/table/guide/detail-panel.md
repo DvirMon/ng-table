@@ -3,7 +3,7 @@ id: detail-panel
 title: Detail panel
 summary: Open extra content under a row with withExpansion.
 keywords: [expand, expansion, detail row, accordion, panel, master detail]
-symbols: [withExpansion, expandable, NgTablePanelDirective, NgTablePanelToggleDirective]
+symbols: [withExpansion, expandable, NgsTablePanelDirective, NgsTablePanelToggleDirective]
 example: examples/detail-panel.example.ts
 ---
 
@@ -55,10 +55,10 @@ that the `expandable` rules allow.
 
 ## Directives
 
-- `button[ngTablePanelToggle]`: inside an `ngTableRow`. Toggles that row
+- `button[ngsTablePanelToggle]`: inside an `ngsTableRow`. Toggles that row
   and sets `aria-expanded` and `aria-controls`.
-- `[ngTablePanel]="row.id"`: marks the panel. Sets an `id` and `inert`
-  while closed. Escape closes it. Exported as `ngTablePanel` with `close()`.
+- `[ngsTablePanel]="row.id"`: marks the panel. Sets an `id` and `inert`
+  while closed. Escape closes it. Exported as `ngsTablePanel` with `close()`.
 
 ## Limits
 

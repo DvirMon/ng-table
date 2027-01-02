@@ -5,7 +5,7 @@
     leaf row does not respond to clicks.
   </p>
 
-  <table [ngTable]="table" class="story-host__table">
+  <table [ngsTable]="table" class="story-host__table">
     <thead>
       <tr>
         @for (column of table.renderColumns(); track column.id) {
@@ -15,11 +15,11 @@
     </thead>
     <tbody>
       @for (row of table.renderRows(); track row.id) {
-        <tr [ngTableRow]="row" ngTableTreeRow (click)="toggleFromRowClick(row, $event)">
+        <tr [ngsTableRow]="row" ngsTableTreeRow (click)="toggleFromRowClick(row, $event)">
           @for (column of table.renderColumns(); track column.id) {
             <td class="story-host__cell">
               @if (column.id === 'name') {
-                <button ngTableTreeToggle [attr.aria-label]="'Children of ' + row.data?.name">
+                <button ngsTableTreeToggle [attr.aria-label]="'Children of ' + row.data?.name">
                   ▸
                 </button>
               }

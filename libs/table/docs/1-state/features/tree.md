@@ -203,14 +203,14 @@ that reason is a **context row** (D18):
   feature contributes the engine's accumulating `contextRows` slot (today, `withFiltering()`).
   `undefined` when nothing contributes, and always `undefined` on a synthesized group row.
   Stamped centrally by the core, beside `index` and `sourceIndex`.
-- **`ngTableTreeRow`** — an opt-in directive on the row host
-  (`tr[ngTableRow][ngTableTreeRow]`, `div[ngTableRow][ngTableTreeRow]`) that reflects the
+- **`ngsTableTreeRow`** — an opt-in directive on the row host
+  (`tr[ngsTableRow][ngsTableTreeRow]`, `div[ngsTableRow][ngsTableTreeRow]`) that reflects the
   flag as a presence-only `data-context-row` attribute (D21, ADR-0026 rule 1): `""` on a context
   row, absent otherwise, removed when the row stops being one. It reads the row from
-  `ngTableRow` and takes no input of its own; the core row directive is unchanged.
+  `ngsTableRow` and takes no input of its own; the core row directive is unchanged.
 
 ```html
-<tr [ngTableRow]="row" ngTableTreeRow>
+<tr [ngsTableRow]="row" ngsTableTreeRow>
   …
 </tr>
 ```

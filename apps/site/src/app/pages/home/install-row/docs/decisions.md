@@ -86,7 +86,7 @@ is about CSS literals and there is no CSS-reachable form of a `setTimeout` argum
 written spec left implicit: row `gap: 12px` → `--ngpt-sys-space-300`, padding
 `14px 14px 14px 18px` → `--ngpt-sys-space-350` / `--ngpt-sys-space-450`, `border-radius: 10px` →
 `--ngpt-sys-shape-corner-small-alt`, command text color `--ngpt-text-secondary`, `$` prompt color
-`--ngpt-text-muted`. All copy in the frame (`ng add ng-signal-table`, `data-content="MOCK"`) was
+`--ngpt-text-muted`. All copy in the frame (`ng add ngs-table`, `data-content="MOCK"`) was
 ignored — `command()` is the only source of the actual string, supplied by the caller.
 
 ## Deviations from the fixed contract

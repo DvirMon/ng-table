@@ -1,7 +1,7 @@
 {
   "name": "ng-table",
   "version": "0.0.0",
-  "description": "Nx workspace for ng-signal-table — a signal-based Angular table engine (libs/table) and its docs site (apps/site). Each project owns its own CONTEXT.md glossary and docs/adr/.",
+  "description": "Nx workspace for ngs-table — a signal-based Angular table engine (libs/table) and its docs site (apps/site). Each project owns its own CONTEXT.md glossary and docs/adr/.",
   "license": "MIT",
   "private": true,
   "engines": {

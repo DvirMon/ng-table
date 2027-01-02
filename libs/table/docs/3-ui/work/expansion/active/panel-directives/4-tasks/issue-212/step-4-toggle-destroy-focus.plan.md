@@ -4,8 +4,8 @@ type: code
 commit: fix
 depends_on: [3]
 files:
-  - libs/table/src/directives/ng-table-panel.directive.ts
-  - libs/table/src/directives/ng-table-panel.directive.spec.ts
+  - libs/table/src/directives/ngs-table-panel.directive.ts
+  - libs/table/src/directives/ngs-table-panel.directive.spec.ts
 ---
 
 # Step 4 — Destroy-path focus return
@@ -20,14 +20,14 @@ The first run of the specs found a defect in the panel directive. When `table.ex
 
 ## Do
 
-Specs (already written in `ng-table-panel.directive.spec.ts`, using the `UnmountPanelHost` fixture; keep them as they are):
+Specs (already written in `ngs-table-panel.directive.spec.ts`, using the `UnmountPanelHost` fixture; keep them as they are):
 
 - Unmount with focus inside the panel. Collapse through `table.expansion.collapse()`, not `close()`. Focus returns to the toggle.
 - Collapse all through `table.expansion.collapse()` with focus on `<body>`. Focus does not move. Put "on body" in the test name.
 - Only a connected toggle is focused. Disconnected toggle gets no `focus` call.
 - Ordering pin. A `focusin` listener on the toggle records `panel.hasAttribute('inert')` when focus arrives during unmount. It records `false`, so focus return runs before the destroy-time `inert` write.
 
-Source fix in `ng-table-panel.directive.ts`:
+Source fix in `ngs-table-panel.directive.ts`:
 
 - Track whether focus is inside the panel while it is mounted: host `(focusin)` sets a private flag true; host `(focusout)` sets it false, but ignores the event when `!host.isConnected` (a focusout caused by the DOM removal itself).
 - In `ngOnDestroy`, treat focus as inside when the flag is set **or** `host.contains(document.activeElement)`. Keep `allowBody: false`; keep focus return before the `inert` write.
@@ -47,7 +47,7 @@ Source fix in `ng-table-panel.directive.ts`:
 
 ## Done when
 
-- [ ] The four cases pass, and the rest of `ng-table-panel.directive.spec.ts` still passes.
+- [ ] The four cases pass, and the rest of `ngs-table-panel.directive.spec.ts` still passes.
 - [ ] `nx run shared-table:typecheck` and `typecheck-spec` clean.
 
 ---

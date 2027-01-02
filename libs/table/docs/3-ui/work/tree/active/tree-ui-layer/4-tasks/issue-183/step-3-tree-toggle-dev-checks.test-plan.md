@@ -1,16 +1,16 @@
 # Step 3 test plan — tree-toggle dev checks (D7, D8, D13)
 
 Step: [step-3-tree-toggle-dev-checks.plan.md](step-3-tree-toggle-dev-checks.plan.md)
-Spec file: `libs/table/src/directives/ng-table-tree-toggle.directive.spec.ts` (extends the step-2 file)
+Spec file: `libs/table/src/directives/ngs-table-tree-toggle.directive.spec.ts` (extends the step-2 file)
 
 ## Stubs (red phase)
 
-- None. `NgTableTreeToggleDirective` already exists from step 2.
+- None. `NgsTableTreeToggleDirective` already exists from step 2.
   Red fails on missing behaviour: no throw and no `console.warn`.
 
 Harness notes:
 
-- Reuse step 2's real `createTable(...)` + `ngTable` host. Add
+- Reuse step 2's real `createTable(...)` + `ngsTable` host. Add
   a variant without `withTree()`.
 - Name sources are host-template variants on the `<button>`.
 - Warnings: `vi.spyOn(console, 'warn').mockImplementation(() => {})`,
@@ -25,7 +25,7 @@ Harness notes:
 ### A. Table without `withTree()` → first render throws, naming both parties
 
 - Test: `it('throws on first render when the table has no withTree()')`
-- Asserts: `expect(() => setup({ tree: false })).toThrow(/ngTableTreeToggle[\s\S]*withTree\(\)/)`.
+- Asserts: `expect(() => setup({ tree: false })).toThrow(/ngsTableTreeToggle[\s\S]*withTree\(\)/)`.
   `setup` runs `createComponent` + `detectChanges`. The regex
   pins the two names and their order, not the full wording.
 - Why this seam: catches a missing guard, where the toggle stays
@@ -41,7 +41,7 @@ Harness notes:
   enabled, no leaves rendered) and a button with no
   `aria-label`, `aria-labelledby` or text. After first render,
   `console.warn` has been called 2 times. Each call's first
-  argument contains `ngTableTreeToggle`.
+  argument contains `ngsTableTreeToggle`.
 - Why this seam: catches a missing check, a global once-only
   flag (1 call), and a double-fired hook (4 calls).
 - Order reason: independent. The base case for D7.
@@ -88,10 +88,10 @@ None — no public type surface in this step.
   the render has already failed.
 - Warning after a toggle is destroyed and re-created: a new
   instance is a new toggle, covered by C.
-- A `<tr>` without `ngTableTreeRow` is not an error (D8):
-  covered by step 2 A, whose host has no `ngTableTreeRow`.
+- A `<tr>` without `ngsTableTreeRow` is not an error (D8):
+  covered by step 2 A, whose host has no `ngsTableTreeRow`.
 
-Trimmed: B ("row without `ngTableTreeRow` → no error, toggle
+Trimmed: B ("row without `ngsTableTreeRow` → no error, toggle
 works") — duplicate of step 2 A.
 
 Settled: whitespace-only text counts as no name

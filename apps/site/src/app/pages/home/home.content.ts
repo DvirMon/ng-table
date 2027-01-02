@@ -28,7 +28,7 @@ export const HOME_CONTENT: HomeContent = {
         icon: 'lucideTag',
         title: 'Attribute-only directives',
         description:
-          'ng-prefixed directives style your table — never insert, remove, or reorder DOM.',
+          'ngs-prefixed directives style your table — never insert, remove, or reorder DOM.',
       },
       {
         icon: 'lucideColumns3',
@@ -60,12 +60,12 @@ export const HOME_CONTENT: HomeContent = {
     eyebrow: 'Get Started',
     heading: 'Install and go',
     description: 'Add the package and start composing.',
-    command: 'npm install ng-signal-table',
+    command: 'npm install ngs-table',
   },
   footerLinks: [
     { label: 'Sponsor', href: '#' },
     { label: 'Discord', href: '#' },
     { label: 'GitHub', href: '#' },
   ],
-  footerCopyright: 'Copyright © 2026 NG Signal Table',
+  footerCopyright: 'Copyright © 2026 NGS Table',
 };

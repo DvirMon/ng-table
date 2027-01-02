@@ -3,13 +3,13 @@ import {
   createColumns,
   createTable,
   expandable,
-  NgTableCellDirective,
-  NgTableDirective,
-  NgTablePanelDirective,
-  NgTablePanelToggleDirective,
-  NgTableRowDirective,
+  NgsTableCellDirective,
+  NgsTableDirective,
+  NgsTablePanelDirective,
+  NgsTablePanelToggleDirective,
+  NgsTableRowDirective,
   withExpansion,
-} from 'ng-signal-table';
+} from 'ngs-table';
 
 interface Order {
   id: number;
@@ -21,35 +21,35 @@ interface Order {
   selector: 'app-detail-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    NgTableDirective,
-    NgTableRowDirective,
-    NgTableCellDirective,
-    NgTablePanelDirective,
-    NgTablePanelToggleDirective,
+    NgsTableDirective,
+    NgsTableRowDirective,
+    NgsTableCellDirective,
+    NgsTablePanelDirective,
+    NgsTablePanelToggleDirective,
   ],
   template: `
     <button type="button" (click)="table.expansion.collapse()">Close all</button>
 
-    <table [ngTable]="table" aria-label="Orders">
+    <table [ngsTable]="table" aria-label="Orders">
       <tbody>
         @for (row of table.renderRows(); track row.id) {
-          <tr [ngTableRow]="row">
-            <td [ngTableCell]="0">
+          <tr [ngsTableRow]="row">
+            <td [ngsTableCell]="0">
               <button
                 type="button"
-                ngTablePanelToggle
+                ngsTablePanelToggle
                 [attr.aria-label]="'Details of order ' + row.id"
               >
                 +
               </button>
             </td>
-            <td [ngTableCell]="1">{{ row.data?.customer }}</td>
+            <td [ngsTableCell]="1">{{ row.data?.customer }}</td>
           </tr>
           <!-- Mount on first open, then hide. Form input and scroll state survive closing. -->
           @if (table.expansion.everExpanded().has(row.id)) {
             <tr [hidden]="!table.expansion().has(row.id)">
               <td [attr.colspan]="table.renderColumns().length">
-                <div [ngTablePanel]="row.id" role="region" aria-label="Order details">
+                <div [ngsTablePanel]="row.id" role="region" aria-label="Order details">
                   {{ row.data?.note }}
                   <input aria-label="Comment" />
                 </div>

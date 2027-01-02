@@ -31,7 +31,7 @@ const REPO_LINK =
   /https:\/\/(?:github\.com\/DvirMon\/ng-table\/(?:blob|tree)|raw\.githubusercontent\.com\/DvirMon\/ng-table)\/main\/([^\s"')#?]+)/g;
 const LINK_TARGET = /\]\(([^)\s]+)\)|(?:href|src)="([^"]+)"/g;
 // The library's own naming patterns. Anything else in inline code is not checked.
-const LIBRARY_SYMBOL = /\b(?:with[A-Z]\w*|create[A-Z]\w*|NgTable\w+)\b/g;
+const LIBRARY_SYMBOL = /\b(?:with[A-Z]\w*|create[A-Z]\w*|NgsTable\w+)\b/g;
 
 interface Fence {
   lang: string;
@@ -127,10 +127,7 @@ function checkInlineSymbols(text: string, exported: ReadonlySet<string>): string
   return [...prose.matchAll(/`[^`\n]+`/g)].flatMap((span) =>
     [...span[0].matchAll(LIBRARY_SYMBOL)]
       .filter(([name]) => !exported.has(name))
-      .map(
-        ([name]) =>
-          `README.md:${lineOf(text, span.index)} unknown ng-signal-table symbol "${name}"`,
-      ),
+      .map(([name]) => `README.md:${lineOf(text, span.index)} unknown ngs-table symbol "${name}"`),
   );
 }
 

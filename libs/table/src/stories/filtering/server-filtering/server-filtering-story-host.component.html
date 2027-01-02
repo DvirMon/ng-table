@@ -15,7 +15,7 @@
     </p>
   }
 
-  <ng-server-filtering-toolbar
+  <ngs-server-filtering-toolbar
     [searchField]="searchForm.search"
     [statusField]="searchForm.status"
     [amountField]="searchForm.amount"
@@ -50,7 +50,7 @@
     </p>
   }
 
-  <table class="story-host__table" [ngTable]="table">
+  <table class="story-host__table" [ngsTable]="table">
     <thead>
       <tr>
         @for (column of table.renderColumns(); track column.id) {
@@ -61,7 +61,7 @@
     <tbody>
       @for (row of table.renderRows(); track row.id) {
         @if (row.data; as invoice) {
-          <tr [ngTableRow]="row">
+          <tr [ngsTableRow]="row">
             <td class="story-host__cell filtering-story__cell--numeric">{{ invoice.id }}</td>
             <td class="story-host__cell">{{ invoice.customer }}</td>
             <td class="story-host__cell">{{ invoice.status }}</td>

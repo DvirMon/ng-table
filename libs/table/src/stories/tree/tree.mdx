@@ -151,7 +151,7 @@ The toggle appears on every row in the name cell and reads 'Children of [name]' 
 
 `withTree({ parentId: row => row.parentId })` only, no toolbar. Clicking anywhere on a parent row's text toggles its expansion, while the toggle button (chevron) still works independently. The toggle's click bubbles to the row handler, which must guard against it — this story shows why the page (not the table) is responsible for that guard. A leaf row does not respond to clicks.
 
-The handler is the tree UI spec's guard written out with named booleans: skip when the target is inside `[ngTableTreeToggle]` (an `instanceof Element` guard, no type assertion), skip a row without children, else toggle. The CSS adds `cursor: pointer` to rows that can be toggled.
+The handler is the tree UI spec's guard written out with named booleans: skip when the target is inside `[ngsTableTreeToggle]` (an `instanceof Element` guard, no type assertion), skip a row without children, else toggle. The CSS adds `cursor: pointer` to rows that can be toggled.
 
 <Canvas of={RowClickStories.RowClick} />
 

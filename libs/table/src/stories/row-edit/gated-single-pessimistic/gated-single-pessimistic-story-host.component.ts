@@ -9,7 +9,7 @@ import {
   revertEdit,
   swapRowId,
 } from '../../../mutations/optimistic-mutations';
-import { NgTableRowFieldDirective } from '../../../directives/ng-table-row-field.directive';
+import { NgsTableRowFieldDirective } from '../../../directives/ngs-table-row-field.directive';
 import type { RowId } from '../../../api/types';
 import { DEPT_OPTIONS, EDIT_ROWS_MOCK } from '../fixtures/mock';
 import { createTable } from '../../../api/create-table';
@@ -32,8 +32,8 @@ import { InsertRowToolbarComponent } from '../ui/insert-row-toolbar.component';
  * while the row stays open.
  */
 @Component({
-  selector: 'ng-gated-single-pessimistic-story-host',
-  imports: [FormField, NgTableRowFieldDirective, InsertRowToolbarComponent],
+  selector: 'ngs-gated-single-pessimistic-story-host',
+  imports: [FormField, NgsTableRowFieldDirective, InsertRowToolbarComponent],
   templateUrl: './gated-single-pessimistic-story-host.component.html',
   styleUrl: '../../styles/story-host.css',
 })

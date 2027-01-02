@@ -5,7 +5,7 @@ import type { RowId } from '../../../api/types';
 /** Toolbar for the raw-form-write demo — add a row via the form's root value signal, and the
  * current editing map / last save error for context. */
 @Component({
-  selector: 'ng-form-write-mutations-toolbar',
+  selector: 'ngs-form-write-mutations-toolbar',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [JsonPipe],
   templateUrl: './form-write-mutations-toolbar.component.html',

@@ -4,17 +4,17 @@ import {
   createColumns,
   createTable,
   equals,
-  NgTableCellDirective,
-  NgTableDirective,
-  NgTableRowDirective,
+  NgsTableCellDirective,
+  NgsTableDirective,
+  NgsTableRowDirective,
   withFiltering,
-} from 'ng-signal-table';
+} from 'ngs-table';
 import { PRODUCTS, type Product } from './products';
 
 @Component({
   selector: 'app-product-table',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTableDirective, NgTableRowDirective, NgTableCellDirective],
+  imports: [NgsTableDirective, NgsTableRowDirective, NgsTableCellDirective],
   template: `
     <input #name aria-label="Name" (input)="table.filters.name().value.set(name.value)" />
     <select #category aria-label="Category" (change)="setCategory(category.value)">
@@ -22,12 +22,12 @@ import { PRODUCTS, type Product } from './products';
       <option value="tools">Tools</option>
       <option value="toys">Toys</option>
     </select>
-    <table [ngTable]="table" aria-label="Products">
+    <table [ngsTable]="table" aria-label="Products">
       <tbody>
         @for (row of table.renderRows(); track row.id) {
-          <tr [ngTableRow]="row">
-            <td [ngTableCell]="0">{{ row.data?.name }}</td>
-            <td [ngTableCell]="1">{{ row.data?.category }}</td>
+          <tr [ngsTableRow]="row">
+            <td [ngsTableCell]="0">{{ row.data?.name }}</td>
+            <td [ngsTableCell]="1">{{ row.data?.category }}</td>
           </tr>
         }
       </tbody>

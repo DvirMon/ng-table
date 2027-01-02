@@ -23,7 +23,7 @@ leave alone; ADR-0016 moved an import edge between two folders).
 | 0002 | `createTable()` returns an instance              | accepted                                                 | PASS           | the public factory call shape at every call site, and the "store reaches directives by input, never DI" rule — `directives/table.tokens.ts:8` provides the _directive_, not the store                                                                                               |
 | 0003 | In-house composition engine                      | accepted                                                 | PASS           | the feature contract itself — `engine/types.ts` `TableFeatureSpec`; every `with-*()` file implements it                                                                                                                                                                             |
 | 0004 | Source layout by lifecycle phase                 | accepted (3 amendments)                                  | PASS           | folder layout + "one barrel per domain" — `src/index.ts:1-6` is the only public surface; exactly 4 `index.ts` files exist under `libs/table/src`                                                                                                                                    |
-| 0005 | Generic table host (`<table>` + `<div>`)         | proposed (shipped)                                       | PASS           | all four directive selectors (`ng-table.directive.ts:22`, `-row:8`, `-header-cell:9`, `-cell:6`), and the `totalRowCount` override carve-out in `engine/slots.ts:6`                                                                                                                |
+| 0005 | Generic table host (`<table>` + `<div>`)         | proposed (shipped)                                       | PASS           | all four directive selectors (`ngs-table.directive.ts:22`, `-row:8`, `-header-cell:9`, `-cell:6`), and the `totalRowCount` override carve-out in `engine/slots.ts:6`                                                                                                                |
 | 0006 | Features reconcile row-id state                  | accepted                                                 | PASS           | `engine/types.ts:91` `onRowsRemoved`, implemented by four unrelated features (`with-expansion.ts:227`, `with-selection.ts:181`, `editing-state.ts:244`, `compose-features.ts:154`)                                                                                                  |
 | 0007 | Features claim member keys                       | accepted                                                 | PASS           | `engine/slots.ts` `SlotRegistry` + `CORE_MEMBER_KEYS:22`; every feature and every derive block is a claimant                                                                                                                                                                        |
 | 0008 | Split `api/` into `api/`/`schema/`/`mutations/`  | accepted                                                 | PASS           | top-level folder layout — decides where any new schema or mutation file lands                                                                                                                                                                                                       |
@@ -51,7 +51,7 @@ rather than misfiled.
   runs. `SortRule` (`api/types.ts:17`) is an array-of-rules shape that expresses both defaults
   equally well, so it is not constrained by the choice. `toggleSort`/`setSorting` appear in
   `with-grouping.spec.ts` and `with-selection.spec.ts` only as store members, never asserting
-  single-vs-multi. `directives/ng-table-header-cell.directive.ts:4-5` explicitly defers
+  single-vs-multi. `directives/ngs-table-header-cell.directive.ts:4-5` explicitly defers
   `aria-sort` to the sort feature, so no directive reads it either. The string `ADR-0001` appears
   in no `.ts` file under `libs/table/src`; its only citations are sorting's own docs
   (`docs/0-product/sorting.md`, `docs/1-state/work/sorting/...`).
@@ -64,7 +64,7 @@ rather than misfiled.
 - **What it constrains.** Two things at once. (a) The move itself — `src/ui/table/` →
   `libs/shared/table`, alias `@acme/table` — a completed one-time action whose paths are now
   stale: the lib is `libs/table` (`libs/table/project.json:2` still names the Nx project
-  `shared-table`) and the alias is `ng-signal-table` (`tsconfig.base.json` `paths`). (b) A residual
+  `shared-table`) and the alias is `ngs-table` (`tsconfig.base.json` `paths`). (b) A residual
   namespace claim: the table owns the `ngp` selector prefix and must not share it with
   `ng-primitives`.
 - **Grep evidence, both directions.** The namespace claim has live teeth in this repo —
@@ -87,7 +87,7 @@ rather than misfiled.
 ## Unverified
 
 - **ADR-0005's status.** The record says `proposed`, but dual-tag selectors, `aria-rowcount` via
-  `totalRowCount` (`ng-table.directive.ts:33`) and `aria-rowindex` (`ng-table-row.directive.ts:15`)
+  `totalRowCount` (`ngs-table.directive.ts:33`) and `aria-rowindex` (`ngs-table-row.directive.ts:15`)
   are all shipped. Whether "proposed" is stale or some part is genuinely still open was not
   established; the verdict does not depend on it.
 - **ADR-0009's original repo.** The design-system lib it describes is not present here

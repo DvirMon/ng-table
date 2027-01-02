@@ -38,7 +38,7 @@ const { values: args } = parseArgs({
     budget: { type: 'string', default: '2' },
     root: {
       type: 'string',
-      default: process.platform === 'win32' ? 'C:\\ng-eval' : '/tmp/ng-eval',
+      default: process.platform === 'win32' ? 'C:\\ngs-eval' : '/tmp/ngs-eval',
     },
     package: { type: 'string' },
     'mcp-config': { type: 'string' },
@@ -56,9 +56,9 @@ const unknown = [...arms.filter((a) => !ARMS[a]), ...tasks.filter((t) => !taskId
 if (unknown.length) throw new Error(`unknown arm or task: ${unknown.join(', ')}`);
 
 function defaultMcpConfig() {
-  const npx = ['npx', '-y', 'ng-signal-table-mcp'];
+  const npx = ['npx', '-y', 'ngs-table-mcp'];
   const [command, ...rest] = process.platform === 'win32' ? ['cmd', '/c', ...npx] : npx;
-  return { mcpServers: { 'ng-signal-table': { command, args: rest } } };
+  return { mcpServers: { 'ngs-table': { command, args: rest } } };
 }
 
 function claudeArgs(arm, workspace) {
@@ -79,7 +79,7 @@ function claudeArgs(arm, workspace) {
   ];
   if (ARMS[arm].mcp) {
     list.push('--mcp-config', join(workspace, 'mcp.json'));
-    allowed.push('mcp__ng-signal-table');
+    allowed.push('mcp__ngs-table');
   }
   // Read, Glob and Grep are not listed: they are allowed inside the workspace only.
   const repo = REPO.replaceAll('\\', '/').replace(/^([A-Za-z]):/, (_, d) => `//${d.toLowerCase()}`);
@@ -90,13 +90,13 @@ function claudeArgs(arm, workspace) {
 
 function checkIsolation() {
   if (!args.package || !existsSync(join(args.package, 'package.json'))) {
-    throw new Error('--package must point to the built ng-signal-table folder');
+    throw new Error('--package must point to the built ngs-table folder');
   }
   if (!existsSync(join(root, 'node_modules', '@angular', 'compiler-cli'))) {
     throw new Error(`install the base dependencies in ${root} first (see README.md)`);
   }
-  if (['ng-signal-table', 'ng-signal-table-mcp'].some((name) => existsSync(join(root, 'node_modules', name)))) {
-    throw new Error(`${root}/node_modules must not contain ng-signal-table packages`);
+  if (['ngs-table', 'ngs-table-mcp'].some((name) => existsSync(join(root, 'node_modules', name)))) {
+    throw new Error(`${root}/node_modules must not contain ngs-table packages`);
   }
   if (!process.env.ANTHROPIC_API_KEY) {
     throw new Error('ANTHROPIC_API_KEY is required: trials use an empty CLAUDE_CONFIG_DIR');
@@ -117,7 +117,7 @@ function buildWorkspace(arm, task, workspace) {
   cpSync(join(taskDir(task), 'starter'), workspace, { recursive: true });
   writeFileSync(
     join(workspace, 'package.json'),
-    JSON.stringify({ name: 'app', private: true, dependencies: { 'ng-signal-table': '*' } }, null, 2),
+    JSON.stringify({ name: 'app', private: true, dependencies: { 'ngs-table': '*' } }, null, 2),
   );
   writeFileSync(
     join(workspace, 'tsconfig.json'),
@@ -142,7 +142,7 @@ function buildWorkspace(arm, task, workspace) {
     ),
   );
 
-  const installed = join(workspace, 'node_modules', 'ng-signal-table');
+  const installed = join(workspace, 'node_modules', 'ngs-table');
   cpSync(args.package, installed, { recursive: true });
   if (!skill) rmSync(join(installed, 'skills'), { recursive: true, force: true });
   if (!docs) {
@@ -151,7 +151,7 @@ function buildWorkspace(arm, task, workspace) {
   }
   if (pointer) {
     const page = readFileSync(join(installed, 'docs', 'agent-setup.md'), 'utf8');
-    const block = page.match(/<!-- ng-signal-table:start -->[\s\S]*?<!-- ng-signal-table:end -->/)?.[0];
+    const block = page.match(/<!-- ngs-table:start -->[\s\S]*?<!-- ngs-table:end -->/)?.[0];
     if (!block) throw new Error('pointer block not found in agent-setup.md');
     writeFileSync(join(workspace, 'CLAUDE.md'), `${block}\n`);
   }
@@ -204,7 +204,7 @@ function measure(transcript) {
     toolCalls: toolUses.length,
     // Whether the agent opened the shipped docs at all.
     readDocs: toolUses.some((t) =>
-      /ng-signal-table[\\/]+docs|mcp__ng-signal-table/.test(JSON.stringify(t)),
+      /ngs-table[\\/]+docs|mcp__ngs-table/.test(JSON.stringify(t)),
     ),
   };
 }

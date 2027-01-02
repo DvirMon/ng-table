@@ -1,5 +1,5 @@
 ---
-title: UI Layer — Column Identity (ngTableColumn)
+title: UI Layer — Column Identity (ngsTableColumn)
 type: architecture
 version: 0.2
 date: 2026-07-31
@@ -9,15 +9,15 @@ code: none
 audience: developers
 ---
 
-# UI Layer — Column Identity (`ngTableColumn`)
+# UI Layer — Column Identity (`ngsTableColumn`)
 
 ## Executive Summary
 
-`ngTableColumn` resolves a template-referenced column id against the store's column config, and is the boundary directive between store-owned data contract and directive-local presentation overrides.
+`ngsTableColumn` resolves a template-referenced column id against the store's column config, and is the boundary directive between store-owned data contract and directive-local presentation overrides.
 
 **Revised 2026-07-31** to sync with `createTable()`, `ColumnDefInput` and the schema argument — see "Where Column Definitions Live" below.
 
-**Not implemented.** No `NgTableColumnDirective` exists in `src/directives/`, and nothing is exported for it from `index.ts`. Every directive that names it as a dependency (`sort.md`, `resizing.md`) is blocked on this file shipping first.
+**Not implemented.** No `NgsTableColumnDirective` exists in `src/directives/`, and nothing is exported for it from `index.ts`. Every directive that names it as a dependency (`sort.md`, `resizing.md`) is blocked on this file shipping first.
 
 ---
 
@@ -70,12 +70,12 @@ entirely, see [columns.md COL4](../../decisions/columns.md).)
 Note the current `ColumnDef` carries **no presentation fields at all** — no `width`, no `label`. So today every presentation property is directive-only, with no store-side fallback; the "store's copy is an unused default" framing from v0.1 describes fields that were never implemented. See Open Questions.
 
 ```ts
-@Directive({ selector: '[ngTableColumn]' })
-export class NgTableColumnDirective {
-  readonly columnId = input.required<string>({ alias: 'ngTableColumn' });
-  readonly width = input<number | undefined>(undefined, { alias: 'ngColumnWidth' });
+@Directive({ selector: '[ngsTableColumn]' })
+export class NgsTableColumnDirective {
+  readonly columnId = input.required<string>({ alias: 'ngsTableColumn' });
+  readonly width = input<number | undefined>(undefined, { alias: 'ngsColumnWidth' });
 
-  private readonly table = inject(NG_TABLE_STORE);
+  private readonly table = inject(NGS_TABLE_STORE);
   readonly column = computed(() =>
     this.table
       .store()
@@ -87,11 +87,11 @@ export class NgTableColumnDirective {
 
 ```html
 <!-- Width override, this template instance only -->
-<th [ngTableColumn]="col.id" [ngColumnWidth]="300">Status</th>
+<th [ngsTableColumn]="col.id" [ngsColumnWidth]="300">Status</th>
 
 <!-- Custom header content instead of store's default label -->
-<th [ngTableColumn]="col.id">
-  <ng-template ngColumnHeader><mat-icon>info</mat-icon> Status</ng-template>
+<th [ngsTableColumn]="col.id">
+  <ng-template ngsColumnHeader><mat-icon>info</mat-icon> Status</ng-template>
 </th>
 ```
 
@@ -101,19 +101,19 @@ A template override never writes back to the store — `accessor`, `hidden`, `or
 
 ## Rendering — No Structural Directive
 
-Columns are rendered via native `@for` over the store's columns, per `overview.md`'s rendering philosophy (no custom NG Signal Table structural directives). `col.id` from the loop variable is the single source of truth referenced everywhere the column needs identifying — in `[ngTableColumn]`, in sort activation (see `sort.md`), in cell rendering (see `core.md`) — avoiding string-literal duplication.
+Columns are rendered via native `@for` over the store's columns, per `overview.md`'s rendering philosophy (no custom NGS Table structural directives). `col.id` from the loop variable is the single source of truth referenced everywhere the column needs identifying — in `[ngsTableColumn]`, in sort activation (see `sort.md`), in cell rendering (see `core.md`) — avoiding string-literal duplication.
 
-The consumer's own template holds the `createTable()` instance directly (it's a component field), so it reads `table.columns()` — it does not go through `NG_TABLE_STORE`; that token exists for _directives_ nested inside the table (see `core.md`).
+The consumer's own template holds the `createTable()` instance directly (it's a component field), so it reads `table.columns()` — it does not go through `NGS_TABLE_STORE`; that token exists for _directives_ nested inside the table (see `core.md`).
 
 **`store.columns()` is unfiltered and unsorted** — it holds every column in author order, including `hidden: true` ones. Presentation order and visibility are the store's job, not the template's: `table.renderColumns()` is the columns not hidden, in render order, the column-side twin of `renderRows` ([#142](https://github.com/DvirMon/ng-table/issues/142)). A template renders straight from it — no filter, no sort:
 
 ```html
-<table [ngTable]="table">
+<table [ngsTable]="table">
   <thead>
     <tr>
-      <!-- header row carries no ngTableRow — it has no RenderRow, see core.md -->
+      <!-- header row carries no ngsTableRow — it has no RenderRow, see core.md -->
       @for (col of table.renderColumns(); track col.id) {
-      <th [ngTableColumn]="col.id">…</th>
+      <th [ngsTableColumn]="col.id">…</th>
       }
     </tr>
   </thead>
@@ -126,6 +126,6 @@ The consumer's own template holds the `createTable()` instance directly (it's a 
 
 ## Open Questions
 
-- [ ] Custom header/cell template mechanism (`ngColumnHeader`-style `@ContentChild`) shown above as illustrative — exact API (input vs. structural template ref, naming) not yet finalized.
-- [ ] **Presentation fields on `ColumnDef`** — `width` and a header `label` are referenced throughout this file but exist nowhere in `api/types.ts`. Decide: keep presentation strictly directive-local (status quo, template must supply labels itself), or add optional presentation fields to `ColumnDefInput` so a column can carry its own default label/width. Blocks `resizing.md`, which needs to know whether `[ngColumnWidth]` overrides a store value or _is_ the only value.
+- [ ] Custom header/cell template mechanism (`ngsColumnHeader`-style `@ContentChild`) shown above as illustrative — exact API (input vs. structural template ref, naming) not yet finalized.
+- [ ] **Presentation fields on `ColumnDef`** — `width` and a header `label` are referenced throughout this file but exist nowhere in `api/types.ts`. Decide: keep presentation strictly directive-local (status quo, template must supply labels itself), or add optional presentation fields to `ColumnDefInput` so a column can carry its own default label/width. Blocks `resizing.md`, which needs to know whether `[ngsColumnWidth]` overrides a store value or _is_ the only value.
 - [x] **Should the DS ship the hidden/order derivation?** Yes — `table.renderColumns()`, shipped in [#142](https://github.com/DvirMon/ng-table/issues/142)/[#143](https://github.com/DvirMon/ng-table/issues/143). See `1-state/columns.md`.

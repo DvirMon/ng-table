@@ -56,7 +56,7 @@ rather than treated as load-bearing.
 
 ## Copyright text hardcoded
 
-`page-footer/docs/spec.md`'s own HTML mock hardcodes `Copyright © 2026 NG Signal Table` directly inside
+`page-footer/docs/spec.md`'s own HTML mock hardcodes `Copyright © 2026 NGS Table` directly inside
 `<footer>`, and the fixed contract only names a `links` input — no `copyrightText`/similar. Kept
 it as a literal text node (no wrapping `<p>`) to match the mock's flat structure exactly, so the
 empty-`links()` case renders byte-identical markup content to the spec.
@@ -143,7 +143,7 @@ encapsulation id, the mechanic ADR-0005 records for `prose`), so they must live 
 
 ## Copyright line becomes projected content
 
-The spec's mock is `<footer class="page-footer">Copyright © 2026 NG Signal Table</footer>` — the string is
+The spec's mock is `<footer class="page-footer">Copyright © 2026 NGS Table</footer>` — the string is
 the footer's _content_, and under the inversion content is the consumer's. It also puts the copy
 where `CONVENTIONS.md` #6 wants it (authored copy in `home.content.ts`, never hardcoded in a
 block). The earlier decision to hardcode it ("§ Copyright text hardcoded") is superseded: it was

@@ -15,13 +15,13 @@ the optional stylesheets that read them**, and each sheet owns its own token lis
 Proposed contract:
 
 - State goes out as `data-*`: presence for booleans, a value for enums [S1][S2].
-- Measured values go out as output `--ng-table-*` variables.
+- Measured values go out as output `--ngs-table-*` variables.
 - The library sets classes only where Angular's `animate.enter`/`animate.leave` needs one
   [S17].
 - The library ships one opt-in sheet per capability, never loaded automatically. Each sheet
   sits in a cascade layer and reads its own input tokens [S12][S20].
 
-This keeps D3–D5. It questions D6's `ng-table-row--flip` class. It reverses
+This keeps D3–D5. It questions D6's `ngs-table-row--flip` class. It reverses
 `styling-tokens.md`'s rejection of the headless model, along with its directive-level tokens.
 
 ## Method
@@ -126,13 +126,13 @@ This keeps D3–D5. It questions D6's `ng-table-row--flip` class. It reverses
 
 **ng-table today**
 
-- `ngTableRow` binds `[style.transform]` and `[class.ng-table-row--flip]` [R1]
-- The JSDoc in `ngTable` says the offset feeds a `--ng-table-row-flip-offset` binding and a
+- `ngsTableRow` binds `[style.transform]` and `[class.ngs-table-row--flip]` [R1]
+- The JSDoc in `ngsTable` says the offset feeds a `--ngs-table-row-flip-offset` binding and a
   `data-row-flip` binding. Neither exists [R2]
-- No `--ng-table-*` variable and no `data-sort-direction` exists in `src/`. Both appear only in
+- No `--ngs-table-*` variable and no `data-sort-direction` exists in `src/`. Both appear only in
   docs [R3][R4]
 - `row-flip.css` is the only shipped sheet, one rule, with no reduced-motion handling [R5]
-- Stories import it by relative path (`../../../row-flip.css`) [R6]. `ng-signal-table` is only a
+- Stories import it by relative path (`../../../row-flip.css`) [R6]. `ngs-table` is only a
   `tsconfig.base.json` path alias to `index.ts`, and `libs/table` has no `package.json`/`exports`
   [R7][R8]
 
@@ -142,7 +142,7 @@ This keeps D3–D5. It questions D6's `ng-table-row--flip` class. It reverses
 | --------------------------------- | ------------------------------------------------- | -------------------------------------------------------------- | ----------------------------------------------------------- | ----------------------------------------------- | ----------------------------------------- |
 | Boolean state                     | presence `data-*` [S1]                            | private classes [S22]                                          | classes [S25]                                               | presence `data-*` [S14]                         | none shipped                              |
 | Enum state                        | valued `data-*` [S4]                              | private classes [S22]                                          | —                                                           | —                                               | valued `data-row-kind`, `data-depth` [R1] |
-| Library-applied animation phase   | `data-enter`/`data-exit` [S8]                     | —                                                              | class `cdk-drag-animating` [S25]                            | `data-starting-style`/`data-ending-style` [S27] | class `ng-table-row--flip` [R1]          |
+| Library-applied animation phase   | `data-enter`/`data-exit` [S8]                     | —                                                              | class `cdk-drag-animating` [S25]                            | `data-starting-style`/`data-ending-style` [S27] | class `ngs-table-row--flip` [R1]          |
 | Output variables (library writes) | yes, measured [S3]                                | no                                                             | no [S20]                                                    | yes, measured [S14]                             | none (JSDoc claims one) [R2]              |
 | Input tokens (consumer writes)    | none read by components; example theme only [S12] | component + system, Sass-validated [S9][S16]                   | none [S20]                                                  | none [S14]                                      | none in src [R3]                          |
 | Inline geometry styles            | yes [S3]                                          | —                                                              | yes, transform/sticky [S25][S26]                            | not checked                                     | yes, `transform` [R1]                     |
@@ -154,7 +154,7 @@ This keeps D3–D5. It questions D6's `ng-table-row--flip` class. It reverses
 - **State channel: ng-primitives and Base UI agree, and CDK disagrees.** The two headless
   libraries use `data-*` with a strict presence-for-booleans rule [S1][S14]. CDK uses classes
   [S25]. Material keeps its classes private [S22]. The existing repo convention already
-  matches the headless pair. The only class ng-table applies is `ng-table-row--flip`, and it
+  matches the headless pair. The only class ng-table applies is `ngs-table-row--flip`, and it
   follows CDK's `cdk-drag-animating` pattern [S25][R1]. In ng-primitives, that spot would be a
   presence attribute, as `data-enter`/`data-exit` are [S8].
 - **Classes have one legitimate place: Angular's `animate.*` API.** `animate.enter`/
@@ -164,7 +164,7 @@ This keeps D3–D5. It questions D6's `ng-table-row--flip` class. It reverses
   `data-*`; a class the library only _names_ is a preset argument for `animate.*`.
 - **Variables: the headless libraries and Material do opposite things.** Headless means
   output-only variables [S3][S14]. Material means input-only tokens with private names and a
-  Sass gate [S9][S22]. A token needs a reader. With no shipped CSS, `--ng-table-cell-bg` is
+  Sass gate [S9][S22]. A token needs a reader. With no shipped CSS, `--ngs-table-cell-bg` is
   just a name the consumer both writes and reads, not an API. So each input token belongs to
   the sheet that reads it.
 - **Material's system layer comes from owning a design system.** Its prebuilt themes are
@@ -195,9 +195,9 @@ This keeps D3–D5. It questions D6's `ng-table-row--flip` class. It reverses
 | Channel                             | Rule                                                                                         | Examples                                                        |
 | ----------------------------------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
 | State                               | `data-*`. Presence for booleans (`""`/absent), a value for enums. Never `="true"`/`="false"` | `data-row-kind="group"`, `data-depth="2"`, `data-row-animation` |
-| Measured values                     | output `--ng-table-<part>-<measure>`, written by the library, read-only to the consumer     | `--ng-table-row-flip-offset`                                   |
-| Animation phase the library applies | `data-*` presence attribute, not a class                                                     | `ng-table-row--flip` → e.g. `data-flipping` (see Conflicts)    |
-| Preset hooks the consumer applies   | class names, **only** as arguments to Angular `animate.enter`/`animate.leave`                | `ng-table-row--enter`, `ng-table-row--leave`                  |
+| Measured values                     | output `--ngs-table-<part>-<measure>`, written by the library, read-only to the consumer     | `--ngs-table-row-flip-offset`                                   |
+| Animation phase the library applies | `data-*` presence attribute, not a class                                                     | `ngs-table-row--flip` → e.g. `data-flipping` (see Conflicts)    |
+| Preset hooks the consumer applies   | class names, **only** as arguments to Angular `animate.enter`/`animate.leave`                | `ngs-table-row--enter`, `ngs-table-row--leave`                  |
 | Inline styles                       | none, which keeps the invariant. Geometry goes out as an output variable                     | D5                                                              |
 
 **2. What the library ships**
@@ -207,7 +207,7 @@ This keeps D3–D5. It questions D6's `ng-table-row--flip` class. It reverses
   custom properties on a root selector, never component rules [S21].
 - Never imported by `index.ts`, and no `_CdkPrivateStyleLoader`-style automatic loading.
 - Every sheet:
-  - wrapped in `@layer ng-table`, so the consumer's unlayered rules always win without
+  - wrapped in `@layer ngs-table`, so the consumer's unlayered rules always win without
     specificity fights (the `@layer cdk-resets` precedent) [S25];
   - selects only on the public `data-*` hooks, never on directive selectors [R9];
   - has a `prefers-reduced-motion` branch for any motion [S20].
@@ -216,13 +216,13 @@ This keeps D3–D5. It questions D6's `ng-table-row--flip` class. It reverses
 
 **3. Tokens**
 
-- Name: `--ng-table-<part>-<property>`, e.g. `--ng-table-row-flip-duration`,
-  `--ng-table-row-flip-easing`.
+- Name: `--ngs-table-<part>-<property>`, e.g. `--ngs-table-row-flip-duration`,
+  `--ngs-table-row-flip-easing`.
 - **Input tokens exist only in a shipped sheet, and each sheet lists the tokens it reads.**
 - Each read carries a literal fallback, Material-style:
-  `transition: transform var(--ng-table-row-flip-duration, 300ms) …` [S9].
+  `transition: transform var(--ngs-table-row-flip-duration, 300ms) …` [S9].
 - No shipped system layer. A consumer maps tokens to their own design system:
-  `--ng-table-row-flip-duration: var(--my-motion-medium)`.
+  `--ngs-table-row-flip-duration: var(--my-motion-medium)`.
 - Docs mark each variable **output** (the library writes it) or **input** (the consumer
   writes it).
 
@@ -236,7 +236,7 @@ This keeps D3–D5. It questions D6's `ng-table-row--flip` class. It reverses
   padding-inline-start: 2rem;
 }
 [data-row-animation] [data-row-kind] {
-  transform: translateY(var(--ng-table-row-flip-offset, 0));
+  transform: translateY(var(--ngs-table-row-flip-offset, 0));
 }
 [data-row-animation] [data-flipping] {
   transition: transform 200ms ease-out;
@@ -253,7 +253,7 @@ the same hooks: `data-[row-kind=group]:font-semibold` (styling-tokens.md, still 
 - Reverses:
   - the rejection of ng-primitives' headless model (its premise, an in-house design-system
     component with Atera tokens, is gone);
-  - `--ng-table-cell-bg` as a directive-level token (nothing reads it);
+  - `--ngs-table-cell-bg` as a directive-level token (nothing reads it);
   - "values as CSS custom properties" as a directive concern. It narrows to _measured_ values.
 - Open questions to move: the row height / CDK `itemSize` question stops being a token-catalog
   question (see Unverified).
@@ -262,7 +262,7 @@ the same hooks: `data-[row-kind=group]:font-semibold` (styling-tokens.md, still 
 
 1. `libs/table/CLAUDE.md`: "No inline styles on directives". Shipped code binds
    `[style.transform]` [R1][R10]. D5 fixes it.
-2. The same invariant, "State as `data-*`", against the applied class `ng-table-row--flip`
+2. The same invariant, "State as `data-*`", against the applied class `ngs-table-row--flip`
    [R1]. The plan's D6 keeps it "unchanged" [R11]. The ADR has two options: make it a presence
    attribute, or record it as an exception.
 3. `row-animation.md` v0.4 says the library ships enter/exit support with "no class" [R9]. Plan
@@ -271,19 +271,19 @@ the same hooks: `data-[row-kind=group]:font-semibold` (styling-tokens.md, still 
 4. `row-animation.md` rejects `[style.--x.px]` as "not reliably applied" [R9]. A static read of
    Angular 22.1.2 and ng-primitives' shipped usage both point the other way [S28][S29][S30].
    See Unverified.
-5. The docs promise `@import 'ng-signal-table/row-flip.css'` [R9], and nothing publishes it [R7][R8].
-6. Stale JSDoc in `ng-table.directive.ts` names a variable and an attribute that do not exist
+5. The docs promise `@import 'ngs-table/row-flip.css'` [R9], and nothing publishes it [R7][R8].
+6. Stale JSDoc in `ngs-table.directive.ts` names a variable and an attribute that do not exist
    [R2].
 7. `row-animation.md`: "border-collapse cannot be shipped". D5's host attribute makes it
    shippable [R9][R11].
 8. The `ngp` prefix is shared with ng-primitives' own `--ngp-*` variables and `ngp*`
-   selectors. There is no collision today (no `table` primitive, and no `--ng-table` in
+   selectors. There is no collision today (no `table` primitive, and no `--ngs-table` in
    0.130.3) [S12][S31].
 
 ## Against
 
 - Material deliberately keeps its variables **private** and puts a validated Sass API in
-  front of them [S18][S22]. Publishing `--ng-table-*` names as public API gives up the ability
+  front of them [S18][S22]. Publishing `--ngs-table-*` names as public API gives up the ability
   to rename them without a breaking change, and it gives up typo detection.
 - CDK, the closest Angular precedent for "headless with a few sheets", uses **classes** for
   state [S25]. The data-attribute rule follows the React-lineage headless libraries, not CDK.
@@ -300,7 +300,7 @@ the same hooks: `data-[row-kind=group]:font-semibold` (styling-tokens.md, still 
 - **Does `[style.--x.px]` work in Angular 22.1.2?** A static read says yes: the suffix is
   appended by `normalizeSuffix`, and `--` names go through `setProperty` [S28][S29].
   ng-primitives ships the form [S30]. Not run. row-animation.md's failure happened alongside
-  the `querySelectorAll('[ngTableRow]')` bug, which it also records [R9], so the cause may
+  the `querySelectorAll('[ngsTableRow]')` bug, which it also records [R9], so the cause may
   have been misattributed. To confirm: the D5 devtools check in the plan's Verification
   section [R11].
 - **Setting `--mat-table-background-color` in plain CSS changes a mat-table.** This is an
@@ -345,15 +345,15 @@ the same hooks: `data-[row-kind=group]:font-semibold` (styling-tokens.md, still 
 | S28 | `node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:5123-5143` (`applyStyling`), `:17019` (`normalizeSuffix`)                                | 22.1.2        | yes, source read                                                                                                                 |
 | S29 | `node_modules/@angular/platform-browser/fesm2022/_dom_renderer-chunk.mjs:647-655` (`setStyle`)                                                      | 22.1.2        | yes, source read                                                                                                                 |
 | S30 | `node_modules/ng-primitives/fesm2022/ng-primitives-combobox.mjs:106-117`                                                                            | 0.130.3       | yes, source read                                                                                                                 |
-| S31 | `node_modules/ng-primitives` (grep for `ngTable` and `--ng-table`)                                                                                | 0.130.3       | yes, negative result                                                                                                             |
-| R1  | `libs/table/src/directives/ng-table-row.directive.ts:20-32`                                                                                        | —             | yes, read                                                                                                                        |
-| R2  | `libs/table/src/directives/ng-table.directive.ts:87-95`                                                                                            | —             | yes, read                                                                                                                        |
-| R3  | `libs/table/src` (grep for `--ng-table-` and `data-sort-direction`)                                                                                | —             | yes, one hit only: the JSDoc in R2                                                                                               |
+| S31 | `node_modules/ng-primitives` (grep for `ngsTable` and `--ngs-table`)                                                                                | 0.130.3       | yes, negative result                                                                                                             |
+| R1  | `libs/table/src/directives/ngs-table-row.directive.ts:20-32`                                                                                        | —             | yes, read                                                                                                                        |
+| R2  | `libs/table/src/directives/ngs-table.directive.ts:87-95`                                                                                            | —             | yes, read                                                                                                                        |
+| R3  | `libs/table/src` (grep for `--ngs-table-` and `data-sort-direction`)                                                                                | —             | yes, one hit only: the JSDoc in R2                                                                                               |
 | R4  | `libs/table/docs/3-ui/cross-cutting/styling-tokens.md`                                                                                              | —             | yes, read                                                                                                                        |
 | R5  | `libs/table/src/row-flip.css`                                                                                                                       | —             | yes, read                                                                                                                        |
 | R6  | `libs/table/src/stories/row-edit/grouping-editing/grouping-editing-flip.css:1`                                                                      | —             | yes, read                                                                                                                        |
 | R7  | `tsconfig.base.json:17`                                                                                                                             | —             | yes, read                                                                                                                        |
 | R8  | `libs/table/project.json` (no `package.json`/`ng-package.json` in `libs/table/`)                                                                    | —             | yes, read, plus a glob                                                                                                           |
-| R9  | `libs/table/docs/3-ui/directives/row-animation.md` ("Rejected: custom-property indirection", "Target `tr[ngTableRow]` directly", "Enter and exit") | —             | yes, read                                                                                                                        |
+| R9  | `libs/table/docs/3-ui/directives/row-animation.md` ("Rejected: custom-property indirection", "Target `tr[ngsTableRow]` directly", "Enter and exit") | —             | yes, read                                                                                                                        |
 | R10 | `libs/table/CLAUDE.md`, "Locked invariants"                                                                                                         | —             | yes, read                                                                                                                        |
 | R11 | `libs/table/docs/3-ui/work/row-animation/1-plan-grouping-moves.md` D3-D6, Verification                                                              | —             | yes, read                                                                                                                        |

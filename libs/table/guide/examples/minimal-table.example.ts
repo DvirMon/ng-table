@@ -2,11 +2,11 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import {
   createColumns,
   createTable,
-  NgTableCellDirective,
-  NgTableDirective,
-  NgTableHeaderCellDirective,
-  NgTableRowDirective,
-} from 'ng-signal-table';
+  NgsTableCellDirective,
+  NgsTableDirective,
+  NgsTableHeaderCellDirective,
+  NgsTableRowDirective,
+} from 'ngs-table';
 
 interface Person {
   id: number;
@@ -18,25 +18,25 @@ interface Person {
   selector: 'app-minimal-table',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    NgTableDirective,
-    NgTableRowDirective,
-    NgTableCellDirective,
-    NgTableHeaderCellDirective,
+    NgsTableDirective,
+    NgsTableRowDirective,
+    NgsTableCellDirective,
+    NgsTableHeaderCellDirective,
   ],
   template: `
-    <table [ngTable]="table" aria-label="People">
+    <table [ngsTable]="table" aria-label="People">
       <thead>
         <tr>
           @for (column of table.renderColumns(); track column.id) {
-            <th [ngTableHeaderCell]="$index">{{ column.label }}</th>
+            <th [ngsTableHeaderCell]="$index">{{ column.label }}</th>
           }
         </tr>
       </thead>
       <tbody>
         @for (row of table.renderRows(); track row.id) {
-          <tr [ngTableRow]="row">
+          <tr [ngsTableRow]="row">
             @for (column of table.renderColumns(); track column.id) {
-              <td [ngTableCell]="$index">{{ row.cells[column.id] }}</td>
+              <td [ngsTableCell]="$index">{{ row.cells[column.id] }}</td>
             }
           </tr>
         }

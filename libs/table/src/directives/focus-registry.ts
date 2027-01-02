@@ -65,7 +65,7 @@ export interface FocusRegistry {
   isRowWalkTarget(target: Node, boundary: HTMLElement): boolean;
 }
 
-/** Creates the registry one `ngTable` host provides to its cells. */
+/** Creates the registry one `ngsTable` host provides to its cells. */
 export function createFocusRegistry(): FocusRegistry {
   const elementByKey = new Map<string, HTMLElement>();
   const cellByElement = new Map<HTMLElement, RegistryCell>();
@@ -280,5 +280,7 @@ export function createFocusRegistry(): FocusRegistry {
   };
 }
 
-/** Token for the focus registry of the nearest `ngTable` host. */
-export const NG_TABLE_FOCUS_REGISTRY = new InjectionToken<FocusRegistry>('NG_TABLE_FOCUS_REGISTRY');
+/** Token for the focus registry of the nearest `ngsTable` host. */
+export const NGS_TABLE_FOCUS_REGISTRY = new InjectionToken<FocusRegistry>(
+  'NGS_TABLE_FOCUS_REGISTRY',
+);

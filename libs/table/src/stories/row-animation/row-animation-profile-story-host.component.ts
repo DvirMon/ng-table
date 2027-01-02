@@ -1,8 +1,8 @@
 import { Component, signal } from '@angular/core';
 
-import { NgTableDirective } from '../../directives/ng-table.directive';
-import { NgTableRowMoveDirective } from '../../directives/ng-table-row-move.directive';
-import { NgTableRowDirective } from '../../directives/ng-table-row.directive';
+import { NgsTableDirective } from '../../directives/ngs-table.directive';
+import { NgsTableRowMoveDirective } from '../../directives/ngs-table-row-move.directive';
+import { NgsTableRowDirective } from '../../directives/ngs-table-row.directive';
 import { createColumns } from '../../api/create-columns';
 import { createTable } from '../../api/create-table';
 import type { TableConfig } from '../../api/types';
@@ -17,11 +17,11 @@ const PROFILE_TABLE_CONFIG: TableConfig<MockRow> = {
   columns: createColumns(profileRowsWitness, (col) => [col('name')]),
 };
 
-// Same table as the benchmark (ng-table-row-move.bench.spec.ts), outside the test
+// Same table as the benchmark (ngs-table-row-move.bench.spec.ts), outside the test
 // runner, so a Chrome performance profile of one reversal shows where the time goes.
 @Component({
-  selector: 'ng-row-animation-profile-story-host',
-  imports: [NgTableDirective, NgTableRowMoveDirective, NgTableRowDirective],
+  selector: 'ngs-row-animation-profile-story-host',
+  imports: [NgsTableDirective, NgsTableRowMoveDirective, NgsTableRowDirective],
   template: `
     <div class="story-host">
       <p class="story-host__hint">
@@ -32,10 +32,10 @@ const PROFILE_TABLE_CONFIG: TableConfig<MockRow> = {
         <button type="button" (click)="reverseRows()">Reverse {{ rowCount }} rows</button>
         <button type="button" (click)="moveFirstRowDown()">Move first row down 3</button>
       </div>
-      <table class="story-host__table" [ngTable]="table" ngTableRowMove>
+      <table class="story-host__table" [ngsTable]="table" ngsTableRowMove>
         <tbody>
           @for (row of table.renderRows(); track row.id) {
-            <tr [ngTableRow]="row">
+            <tr [ngsTableRow]="row">
               <td class="story-host__cell">{{ row.data?.name }}</td>
             </tr>
           }

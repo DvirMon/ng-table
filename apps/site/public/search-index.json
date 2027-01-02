@@ -5,7 +5,7 @@
     "title": "Overview",
     "section": "Overview",
     "breadcrumb": "Overview",
-    "body": "NG Signal Table is a headless data table for Angular. You bring the markup and the styles; the table brings the state: sorting, filtering, grouping, selection, expansion and row editing, all as signals.",
+    "body": "NGS Table is a headless data table for Angular. You bring the markup and the styles; the table brings the state: sorting, filtering, grouping, selection, expansion and row editing, all as signals.",
     "entryOrder": 0
   },
   {
@@ -23,7 +23,7 @@
     "title": "Introduction",
     "section": "0. Getting Started",
     "breadcrumb": "0. Getting Started › Introduction",
-    "body": "NG Signal Table separates what a table knows from what it shows.",
+    "body": "NGS Table separates what a table knows from what it shows.",
     "entryOrder": 1
   },
   {
@@ -32,7 +32,7 @@
     "title": "Three layers",
     "section": "0. Getting Started",
     "breadcrumb": "0. Getting Started › Introduction › Three layers",
-    "body": "State layer. createTable() returns a table instance that owns rows, columns and every feature's state as signals. Columns layer. columnSchema() declares per-column rules such as visibility. UI layer. Attribute directives like ngTable and ngTableCell connect your own markup to the state. They never insert, remove or reorder DOM; the one exception is the structural ngTableRowField from ng-signal-table/forms.",
+    "body": "State layer. createTable() returns a table instance that owns rows, columns and every feature's state as signals. Columns layer. columnSchema() declares per-column rules such as visibility. UI layer. Attribute directives like ngsTable and ngsTableCell connect your own markup to the state. They never insert, remove or reorder DOM; the one exception is the structural ngsTableRowField from ngs-table/forms.",
     "entryOrder": 1
   },
   {

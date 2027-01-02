@@ -2,9 +2,9 @@ import { Component, input, signal } from '@angular/core';
 import {
   addGroupLevel,
   createTable,
-  NgTableCellDirective,
-  NgTableDirective,
-  NgTableRowDirective,
+  NgsTableCellDirective,
+  NgsTableDirective,
+  NgsTableRowDirective,
   removeGroupLevel,
   reorderGroupLevels,
   setGroupLevels,
@@ -25,10 +25,15 @@ import { GROUPING_STORY_PIPES } from '../grouping-story.pipes';
  * remove them; every write goes through an updater on `table.grouping`.
  */
 @Component({
-  selector: 'ng-grouping-basic-story-host',
+  selector: 'ngs-grouping-basic-story-host',
   templateUrl: './grouping-basic-story-host.component.html',
   styleUrls: ['../../styles/story-host.css', '../grouping-story.css'],
-  imports: [NgTableDirective, NgTableRowDirective, NgTableCellDirective, ...GROUPING_STORY_PIPES],
+  imports: [
+    NgsTableDirective,
+    NgsTableRowDirective,
+    NgsTableCellDirective,
+    ...GROUPING_STORY_PIPES,
+  ],
 })
 export class GroupingBasicStoryHostComponent {
   readonly showCount = input(true);

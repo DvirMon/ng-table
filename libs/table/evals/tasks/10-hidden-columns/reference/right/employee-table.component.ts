@@ -2,41 +2,41 @@ import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core
 import {
   createColumns,
   createTable,
-  NgTableCellDirective,
-  NgTableDirective,
-  NgTableHeaderCellDirective,
-  NgTableRowDirective,
+  NgsTableCellDirective,
+  NgsTableDirective,
+  NgsTableHeaderCellDirective,
+  NgsTableRowDirective,
   hidden,
   toggleColumnHidden,
-} from 'ng-signal-table';
+} from 'ngs-table';
 import { type Employee, EMPLOYEES } from './employees';
 
 @Component({
   selector: 'app-employee-table',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    NgTableDirective,
-    NgTableRowDirective,
-    NgTableCellDirective,
-    NgTableHeaderCellDirective,
+    NgsTableDirective,
+    NgsTableRowDirective,
+    NgsTableCellDirective,
+    NgsTableHeaderCellDirective,
   ],
   template: `
     @for (id of optional; track id) {
       <label><input type="checkbox" checked (change)="toggle(id)" />{{ id }}</label>
     }
-    <table [ngTable]="table" aria-label="Employees">
+    <table [ngsTable]="table" aria-label="Employees">
       <thead>
         <tr>
           @for (column of table.renderColumns(); track column.id) {
-            <th [ngTableHeaderCell]="$index">{{ column.label }}</th>
+            <th [ngsTableHeaderCell]="$index">{{ column.label }}</th>
           }
         </tr>
       </thead>
       <tbody>
         @for (row of table.renderRows(); track row.id) {
-          <tr [ngTableRow]="row">
+          <tr [ngsTableRow]="row">
             @for (column of table.renderColumns(); track column.id) {
-              <td [ngTableCell]="$index">{{ row.cells[column.id] }}</td>
+              <td [ngsTableCell]="$index">{{ row.cells[column.id] }}</td>
             }
           </tr>
         }

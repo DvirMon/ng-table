@@ -4,13 +4,13 @@ type: code
 commit: feat
 depends_on: []
 files:
-  - libs/table/src/directives/ng-table-tree-row.directive.ts
-  - libs/table/src/directives/ng-table-tree-row.directive.spec.ts
+  - libs/table/src/directives/ngs-table-tree-row.directive.ts
+  - libs/table/src/directives/ngs-table-tree-row.directive.spec.ts
 ---
 
 # Step 1 — Tree-row hooks
 
-`NgTableTreeRowDirective` gains presence-only `data-expandable` and `data-expanded` beside `data-context-row`.
+`NgsTableTreeRowDirective` gains presence-only `data-expandable` and `data-expanded` beside `data-context-row`.
 Step 4 uses them on group headers.
 
 Decisions: [D3, D5](../../1-decisions.md)
@@ -29,7 +29,7 @@ host: {
 
 - `isExpandable` reads `hasChildren === true`.
 - `isExpanded` reads `isExpanded === true`.
-- Both read from `this.row.ngTableRow()`.
+- Both read from `this.row.ngsTableRow()`.
 - Update the class's one-line JSDoc to cover all three hooks.
 
 ## Watch out
@@ -40,7 +40,7 @@ host: {
 
 ## Out of scope
 
-- Core `ngTableRow` changes (row `aria-expanded`, `--ng-table-row-depth`) belong to issue #182.
+- Core `ngsTableRow` changes (row `aria-expanded`, `--ngs-table-row-depth`) belong to issue #182.
 
 ## Done when
 

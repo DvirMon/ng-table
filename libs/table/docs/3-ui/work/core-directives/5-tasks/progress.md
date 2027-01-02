@@ -6,8 +6,8 @@
 | Step | Title                     | Status  | PR  |
 | ---- | ------------------------- | ------- | --- |
 | 1    | DI tokens                 | ✅ done | —   |
-| 2    | NgTableDirective         | ✅ done | —   |
-| 3    | NgTableRowDirective      | ✅ done | —   |
+| 2    | NgsTableDirective         | ✅ done | —   |
+| 3    | NgsTableRowDirective      | ✅ done | —   |
 | 4    | Barrel exports            | ✅ done | —   |
-| 5    | NgTableDirective spec    | ✅ done | —   |
-| 6    | NgTableRowDirective spec | ✅ done | —   |
+| 5    | NgsTableDirective spec    | ✅ done | —   |
+| 6    | NgsTableRowDirective spec | ✅ done | —   |

@@ -3,28 +3,28 @@
  * or build their own based on the data-* hooks and CSS custom properties. */
 
 /* Indent the toggle itself off the inherited depth. */
-[ngTableTreeToggle] {
-  margin-inline-start: calc(var(--ng-table-row-depth, 0) * 1.25rem);
+[ngsTableTreeToggle] {
+  margin-inline-start: calc(var(--ngs-table-row-depth, 0) * 1.25rem);
   transition: rotate 150ms ease;
 }
 
 /* Rotate the chevron when open. */
-[ngTableTreeToggle][data-expanded] {
+[ngsTableTreeToggle][data-expanded] {
   rotate: 90deg;
 }
 
 /* Keep a leaf toggle's width so labels align. */
-[ngTableTreeToggle][data-disabled] {
+[ngsTableTreeToggle][data-disabled] {
   visibility: hidden;
 }
 
 /* Dim ancestors kept only for a filter match. */
-[ngTableTreeRow][data-context-row] {
+[ngsTableTreeRow][data-context-row] {
   opacity: 0.6;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [ngTableTreeToggle] {
+  [ngsTableTreeToggle] {
     transition: none;
   }
 }

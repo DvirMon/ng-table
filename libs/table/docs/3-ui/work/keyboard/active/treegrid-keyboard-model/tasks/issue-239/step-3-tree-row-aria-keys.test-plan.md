@@ -1,7 +1,7 @@
 # Step 3 test plan — Tree row ARIA and keys
 
 Step: [step-3-tree-row-aria-keys.plan.md](step-3-tree-row-aria-keys.plan.md)
-Spec file: `libs/table/src/directives/ng-table-tree-row.directive.spec.ts`
+Spec file: `libs/table/src/directives/ngs-table-tree-row.directive.spec.ts`
 
 ## Behaviour coverage
 | Id | Behaviour | Source | Tested by |
@@ -17,7 +17,7 @@ Spec file: `libs/table/src/directives/ng-table-tree-row.directive.spec.ts`
 | K5c | Core row keeps `role`, `aria-rowindex`, `data-*` | spec § Role and ARIA; issue AC4 | Not tested |
 
 ## Stubs (red phase)
-- None. The step adds host bindings and a host `(keydown)` listener to the existing `NgTableTreeRowDirective`. It creates no symbol that a test imports. In red, every seam fails on an assertion, not on `not implemented`.
+- None. The step adds host bindings and a host `(keydown)` listener to the existing `NgsTableTreeRowDirective`. It creates no symbol that a test imports. In red, every seam fails on an assertion, not on `not implemented`.
 
 ## Seams — in red-green order
 ### A. Row `depth` → `aria-level` = depth + 1
@@ -46,7 +46,7 @@ Spec file: `libs/table/src/directives/ng-table-tree-row.directive.spec.ts`
 
 ### D. → on a focused collapsed row expands it; ← on an expanded row collapses it
 - Test: `it.each(['ArrowRight', 'ArrowLeft'])('handles %s on the row itself: toggles toward the key and prevents default')`
-- Asserts: a new host uses a real `createTable(mockTaskTreeRows, …, withTree(...))` under `[ngTable]`, with `ngTableTreeRow` on each row. ArrowRight is dispatched on row `t1` (collapsed); ArrowLeft is dispatched on `t1` after `table.tree.expand('t1')`. Each is a bubbling, cancelable `KeyboardEvent`. After `detectChanges`, `t1a` is rendered for → and gone for ←, and `t1`'s `aria-expanded` is `'true'` / `'false'`. A probe `keydown` listener, added on the row element after the directive, records `defaultPrevented === true`.
+- Asserts: a new host uses a real `createTable(mockTaskTreeRows, …, withTree(...))` under `[ngsTable]`, with `ngsTableTreeRow` on each row. ArrowRight is dispatched on row `t1` (collapsed); ArrowLeft is dispatched on `t1` after `table.tree.expand('t1')`. Each is a bubbling, cancelable `KeyboardEvent`. After `detectChanges`, `t1a` is rendered for → and gone for ←, and `t1`'s `aria-expanded` is `'true'` / `'false'`. A probe `keydown` listener, added on the row element after the directive, records `defaultPrevented === true`.
 - Covers: US14, US16, K14b
 - Risk: damage high, likelihood high
 - Why this seam: catches a missing or reversed key mapping, and a missing `preventDefault()`. Without `preventDefault()`, the host key map also acts on the same press, e.g. → expands and also moves into the first cell.
@@ -78,7 +78,7 @@ Spec file: `libs/table/src/directives/ng-table-tree-row.directive.spec.ts`
 
 ### H. RTL swaps expand and collapse
 - Test: `it('expands on ArrowLeft and collapses on ArrowRight under RTL')`
-- Asserts: with `direction: rtl` set on the `<table>` host (the way `ng-table.directive.spec.ts` does it), ArrowLeft on collapsed `t1` renders `t1a`, and ArrowRight then removes it. Both presses are prevented.
+- Asserts: with `direction: rtl` set on the `<table>` host (the way `ngs-table.directive.spec.ts` does it), ArrowLeft on collapsed `t1` renders `t1a`, and ArrowRight then removes it. Both presses are prevented.
 - Covers: US12/AC8
 - Risk: damage low, likelihood low
 - Why this seam: catches a row handler that reads `event.key` directly instead of going through the same direction swap as the host key map (`isRtlAt`, `swapHorizontal`).
@@ -88,15 +88,15 @@ Spec file: `libs/table/src/directives/ng-table-tree-row.directive.spec.ts`
 None — no public type surface in this step.
 
 ## Not tested
-- Core row keeps `role`, `aria-rowindex`, `data-*` (K5c): covered by the existing `ng-table-row.directive.spec.ts` tests for those bindings. Step 3 adds none of these attributes to the tree row, so a test here would only re-check the core row.
+- Core row keeps `role`, `aria-rowindex`, `data-*` (K5c): covered by the existing `ngs-table-row.directive.spec.ts` tests for those bindings. Step 3 adds none of these attributes to the tree row, so a test here would only re-check the core row.
 - Unchanged `data-context-row` / `data-expandable` / `data-expanded`: covered by the existing tests in this spec file ('marks an expandable row…', 'omits data-expanded…', etc.). They are read-only.
 - Spying on `table.tree.expand/collapse/toggle` calls: tested through rendered rows and `aria-expanded` instead. A spy would tie the tests to which method is called, not to the result.
 - Dynamic update of `aria-level` when the same row's depth changes: it is the same binding as A, so it fails on the same bug. One seam.
-- Re-reading RTL at keypress (host switched mid-session): covered for the host by `ng-table.directive.spec.ts` — 'reads the host direction at keypress, so ArrowRight follows RTL once the host switches'. Over budget for the row: damage low, likelihood low.
+- Re-reading RTL at keypress (host switched mid-session): covered for the host by `ngs-table.directive.spec.ts` — 'reads the host direction at keypress, so ArrowRight follows RTL once the host switches'. Over budget for the row: damage low, likelihood low.
 - ← to parent, → into the first cell, and ↑ from the first row to the header: owned by step 2 (key map). This step only leaves those keys unhandled (F).
 - Group header rows (K8a →/← in treegrid): no outline line asks the tree row to handle group headers. Their expandable or leaf behaviour follows the same `hasChildren`/`isExpanded` fields, so D–F cover the logic.
 
 ## Decisions applied
-- `NG_TABLE_STORE` is injected with `{ optional: true }`; the keys do nothing without it, so the existing specs stay untouched.
-- `ngTable` exposes an RTL reader that the row uses, not the private host.
+- `NGS_TABLE_STORE` is injected with `{ optional: true }`; the keys do nothing without it, so the existing specs stay untouched.
+- `ngsTable` exposes an RTL reader that the row uses, not the private host.
 - `aria-level` and `aria-expanded` are always bound, like the `data-*` attributes.

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 
 /** Department filter select — reports the raw select value, `''` meaning "All". */
 @Component({
-  selector: 'ng-derived-state-toolbar',
+  selector: 'ngs-derived-state-toolbar',
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './derived-state-toolbar.component.html',
   styleUrls: ['../../styles/story-host.css'],

@@ -5,7 +5,7 @@ import type { AddBulkRowsPayload } from './gated-bulk-optimistic.types';
  * save/discard actions. Owns the count/insert-position knobs; `gated-bulk-optimistic.state.ts`
  * keeps only the pending-row tracking the host needs for its own table. */
 @Component({
-  selector: 'ng-gated-bulk-optimistic-toolbar',
+  selector: 'ngs-gated-bulk-optimistic-toolbar',
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './gated-bulk-optimistic-toolbar.component.html',
   styleUrls: ['../../styles/story-host.css'],

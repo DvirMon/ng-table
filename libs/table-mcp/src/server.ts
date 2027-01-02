@@ -15,7 +15,7 @@ export type { ContentResult, ContentStore } from './content.types.ts';
  * The whole text must stay under 2,000.
  */
 export const INSTRUCTIONS = [
-  'Docs for ng-signal-table, a headless, signal-based data table library for Angular.',
+  'Docs for ngs-table, a headless, signal-based data table library for Angular.',
   'It is not TanStack Table or AG Grid, and it is not in your training data:',
   'do not guess its API. Call search_docs before writing or changing table code,',
   'then get_example for a complete component, get_doc for a guide page and',
@@ -34,10 +34,7 @@ export function createServer(loaded: ContentResult): McpServer {
   const { version } = JSON.parse(
     readFileSync(join(import.meta.dirname, '..', 'package.json'), 'utf8'),
   ) as { version: string };
-  const server = new McpServer(
-    { name: 'ng-signal-table', version },
-    { instructions: INSTRUCTIONS },
-  );
+  const server = new McpServer({ name: 'ngs-table', version }, { instructions: INSTRUCTIONS });
 
   // Fixed order keeps `tools/list` stable for prompt caching.
   for (const register of [registerSearchDocs, registerGetDoc, registerGetExample, registerGetApi]) {

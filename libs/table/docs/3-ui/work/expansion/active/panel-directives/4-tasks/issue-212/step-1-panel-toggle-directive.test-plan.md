@@ -1,24 +1,24 @@
-# Step 1 test plan — `ngTablePanelToggle` directive
+# Step 1 test plan — `ngsTablePanelToggle` directive
 
 Trimmed: A's after-click attribute checks (restate D).
 
 Step: [step-1-panel-toggle-directive.plan.md](step-1-panel-toggle-directive.plan.md)
-Spec file: `libs/table/src/directives/ng-table-panel-toggle.directive.spec.ts`
+Spec file: `libs/table/src/directives/ngs-table-panel-toggle.directive.spec.ts`
 
 ## Stubs (red phase)
 
-- `@Directive({ selector: 'button[ngTablePanelToggle]' }) export class NgTablePanelToggleDirective extends NgTableCollapsibleTrigger`, in `libs/table/src/directives/ng-table-panel-toggle.directive.ts`.
+- `@Directive({ selector: 'button[ngsTablePanelToggle]' }) export class NgsTablePanelToggleDirective extends NgsTableCollapsibleTrigger`, in `libs/table/src/directives/ngs-table-panel-toggle.directive.ts`.
   - `protected override readonly isOpen: Signal<boolean>`: a `computed` that throws `not implemented`.
   - `protected override toggle(): void`: throws `not implemented`.
 - Also exported from `libs/table/src/index.ts`, so the spec's import resolves in red.
 
-Host fixtures (spec-local, modeled on `ng-table-tree-toggle.directive.spec.ts`):
+Host fixtures (spec-local, modeled on `ngs-table-tree-toggle.directive.spec.ts`):
 
 - `ExpansionHost`: `createTable(signal(mockTaskTreeRows), { trackBy: 'id', columns }, withExpansion())`.
-  - Template: `@for (row of table.renderRows(); track row.id)` → `<tr [ngTableRow]="row"><td><button ngTablePanelToggle [attr.aria-label]="'Toggle ' + row.id">`.
+  - Template: `@for (row of table.renderRows(); track row.id)` → `<tr [ngsTableRow]="row"><td><button ngsTablePanelToggle [attr.aria-label]="'Toggle ' + row.id">`.
   - `table` is public, so tests can read `table.expansion()` and call `table.expansion.expand([...])`.
 - `NoExpansionHost`: same template, `createTable` without `withExpansion()`.
-- Imports: `NgTableDirective`, `NgTableRowDirective` (the source of `NG_TABLE_ROW`) and the new directive.
+- Imports: `NgsTableDirective`, `NgsTableRowDirective` (the source of `NGS_TABLE_ROW`) and the new directive.
 - `setup()` helper with `toggle(id)` and `clickToggle(id)` (click + `detectChanges`), as in the tree spec.
 - Rows `t1` and `t2` come from `mockTaskTreeRows`. No inline fixtures.
 
@@ -53,7 +53,7 @@ Host fixtures (spec-local, modeled on `ng-table-tree-toggle.directive.spec.ts`):
   - the t2 toggle's `aria-expanded` is `"false"` and it has no `data-expanded`
 - Why this seam: catches a wrong row id, which A cannot see.
   - Example: `isOpen` checks `expansion().size > 0`.
-  - Example: the id is read from a shared or first row instead of `NG_TABLE_ROW`.
+  - Example: the id is read from a shared or first row instead of `NGS_TABLE_ROW`.
 - Order reason: builds on A (same click; adds the cross-row assertion).
 
 ### D. Store written outside the toggle (`table.expansion.expand(['t1'])`) → toggle shows `aria-expanded="true"`
@@ -64,16 +64,16 @@ Host fixtures (spec-local, modeled on `ng-table-tree-toggle.directive.spec.ts`):
   - `data-expanded=""`
 - Why this seam: catches `isOpen` kept as local state that is flipped on click instead of being derived from `expansion()`.
   - That bug passes A, B and C.
-  - It breaks with programmatic opens and with `ngTablePanel`'s `close()` / Esc.
+  - It breaks with programmatic opens and with `ngsTablePanel`'s `close()` / Esc.
 - Order reason: builds on A's attribute assertions. It uses a different write path, so it is not a duplicate of A.
 
-### E. Table without `withExpansion()` → first render throws, naming `ngTablePanelToggle` and `withExpansion()`
+### E. Table without `withExpansion()` → first render throws, naming `ngsTablePanelToggle` and `withExpansion()`
 
 - Test: `it('throws on first render when the table has no withExpansion()')`
-- Asserts: `expect(() => setup(NoExpansionHost)).toThrow(/ngTablePanelToggle[\s\S]*withExpansion\(\)/)`
+- Asserts: `expect(() => setup(NoExpansionHost)).toThrow(/ngsTablePanelToggle[\s\S]*withExpansion\(\)/)`
 - Why this seam: catches a missing or misnamed construction check.
   - Without it, the guard in `toggle()` makes the button silently do nothing.
-  - It also catches a message copied from `ngTablePanel` that names the wrong directive. The regex requires `ngTablePanelToggle`; a copied `ngTablePanel` message fails it.
+  - It also catches a message copied from `ngsTablePanel` that names the wrong directive. The regex requires `ngsTablePanelToggle`; a copied `ngsTablePanel` message fails it.
 - Order reason: independent. It touches only the constructor check. It goes in its own `describe('... dev checks')`, as in the tree spec.
 
 ## Types phase (written in red, proven by green's typecheck)
@@ -83,7 +83,7 @@ None — no public type surface in this step.
 ## Not tested
 
 - `type="button"` forced, and the click bubbling to the row without `preventDefault`.
-  - That is the shared core's behavior (`NgTableCollapsibleTrigger`).
+  - That is the shared core's behavior (`NgsTableCollapsibleTrigger`).
   - The tree toggle spec already pins it.
   - Re-testing would only check the base class again, not this directive's logic.
 - `expansion.toggle(id)` semantics (flip, `changed` emission, multi-expand). These belong to the state layer and are already in `with-expansion.spec.ts`. This spec asserts only that the toggle calls it with its own row id. Per the own-domain rule.

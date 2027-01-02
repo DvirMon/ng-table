@@ -4,9 +4,9 @@ type: code
 commit: feat
 depends_on: [4]
 files:
-  - libs/table/src/directives/ng-table.directive.ts
-  - libs/table/src/directives/ng-table-header-cell.directive.ts
-  - libs/table/src/directives/ng-table.directive.spec.ts
+  - libs/table/src/directives/ngs-table.directive.ts
+  - libs/table/src/directives/ngs-table-header-cell.directive.ts
+  - libs/table/src/directives/ngs-table.directive.spec.ts
 ---
 
 # Step 6 — Header widgets
@@ -20,7 +20,7 @@ Decisions: K6a, K6b, K6c, K7, K41, K42
 
 Rebase onto `origin/main` first. If #237 is not merged, stop and say so.
 
-Header cells already register in the same focus registry as body cells (step 3). #237 detects widgets over registered elements, so it should apply to headers with no header special case. Run the step 6 tests; for each that fails, add the smallest fix in `ng-table.directive.ts` or `ng-table-header-cell.directive.ts`:
+Header cells already register in the same focus registry as body cells (step 3). #237 detects widgets over registered elements, so it should apply to headers with no header special case. Run the step 6 tests; for each that fails, add the smallest fix in `ngs-table.directive.ts` or `ngs-table-header-cell.directive.ts`:
 
 - A header cell holding exactly one non-text widget (a plain `<button>`): arrowing onto the header focuses the button. Enter and Space stay native.
 - A header cell holding a text input: the cell is focused. Enter or F2 enters the input. Esc returns focus to the cell. Arrow keys typed in the input move the caret, not the grid.
@@ -34,7 +34,7 @@ A seam that passes right after the rebase with no step 6 change is a plan defect
 
 ## Out of scope
 
-- `ngTableSort` itself, and the `sort.md` text (#237).
+- `ngsTableSort` itself, and the `sort.md` text (#237).
 - Multi-widget, `<select>` and `contenteditable` headers.
 - Div-grid parity (#238).
 
@@ -42,4 +42,4 @@ A seam that passes right after the rebase with no step 6 change is a plan defect
 
 - `nx run shared-table:typecheck` clean.
 - `nx run shared-table:typecheck-spec` clean.
-- The new `describe` in `ng-table.directive.spec.ts` passes.
+- The new `describe` in `ngs-table.directive.spec.ts` passes.

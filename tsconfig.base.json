@@ -14,8 +14,8 @@
     "skipLibCheck": true,
     "skipDefaultLibCheck": true,
     "paths": {
-      "ng-signal-table": ["./libs/table/src/index.ts"],
-      "ng-signal-table/forms": ["./libs/table/src/forms/index.ts"]
+      "ngs-table": ["./libs/table/src/index.ts"],
+      "ngs-table/forms": ["./libs/table/src/forms/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

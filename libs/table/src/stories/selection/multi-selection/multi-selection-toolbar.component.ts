@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, output } from '@angular/core';
 
 /** Toolbar for the multi-selection story: lock/restore/delete-externally demo actions. */
 @Component({
-  selector: 'ng-multi-selection-toolbar',
+  selector: 'ngs-multi-selection-toolbar',
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './multi-selection-toolbar.component.html',
   styleUrls: ['../../styles/story-host.css'],

@@ -1,6 +1,6 @@
 /**
  * Completes `dist/libs/table-mcp` after `tsc`: package files plus `libs/table/guide/`
- * as `content/`, the fallback used when `ng-signal-table` is not installed.
+ * as `content/`, the fallback used when `ngs-table` is not installed.
  */
 
 import { cpSync, rmSync } from 'node:fs';

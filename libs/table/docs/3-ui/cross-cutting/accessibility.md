@@ -11,7 +11,7 @@ audience: developers
 
 ## Executive Summary
 
-General ARIA-wiring principles applying across all NG Signal Table directives. Feature-specific accessibility detail (e.g. sort's `aria-sort`/keyboard pattern) lives in that feature's own reference file (`sort.md`); this document covers what's shared.
+General ARIA-wiring principles applying across all NGS Table directives. Feature-specific accessibility detail (e.g. sort's `aria-sort`/keyboard pattern) lives in that feature's own reference file (`sort.md`); this document covers what's shared.
 
 ---
 
@@ -48,7 +48,7 @@ Directives wire ARIA only where native semantics + text content don't already co
 ```html
 <!-- sibling of the table, not a child — a <div> is not valid table content -->
 <div class="sr-only" aria-live="polite">{{ statusMessage() }}</div>
-<table [ngTable]="table">
+<table [ngsTable]="table">
   …
 </table>
 ```
@@ -64,7 +64,7 @@ Directives wire ARIA only where native semantics + text content don't already co
 
 This decision was made in this UI-layer session _before_ virtual scroll was drilled, and turned out to be a direct prerequisite for `virtual-scroll.md`'s design working cleanly — locking it early avoided having to revisit it once virtualization's DOM-recycling behavior was considered.
 
-**Deferred, not decided:** per-cell `aria-live` scoped to inline-edit validation errors is a legitimate future exception — genuinely local, user-triggered, low-frequency, unlike bulk state changes. Reserved for a future `ngTableCellEdit` directive, out of scope for base `ngTableCell`.
+**Deferred, not decided:** per-cell `aria-live` scoped to inline-edit validation errors is a legitimate future exception — genuinely local, user-triggered, low-frequency, unlike bulk state changes. Reserved for a future `ngsTableCellEdit` directive, out of scope for base `ngsTableCell`.
 
 ---
 
@@ -72,12 +72,12 @@ This decision was made in this UI-layer session _before_ virtual scroll was dril
 
 **Decision:** the host is `role="grid"` always, and becomes a `treegrid` with `withTree()`. The earlier table-by-default decision is superseded by [ADR-0030](../../adr/0030-table-wide-keyboard-model.md), which holds the rationale and the keyboard model.
 
-Shipped: `ngTable` sets `role="grid"` and `ngTableCell` sets `role="gridcell"`. The body is one Tab stop through a roving tabindex, moved with the arrow keys (see [`core.md`](../directives/core.md)).
+Shipped: `ngsTable` sets `role="grid"` and `ngsTableCell` sets `role="gridcell"`. The body is one Tab stop through a roving tabindex, moved with the arrow keys (see [`core.md`](../directives/core.md)).
 
 ---
 
 ## Open Questions
 
-- [ ] **Who owns `statusMessage()`?** **Ownership resolved 2026-10-01 — library-owned (ADR-0029 category 8), which rules out (a); choosing between (b) and (c) — the mechanism — stays open.** Original deferral (2026-07-31) — blocks nothing, revisit before shipping to users. Three options: (a) consumer-authored `computed()` over the store's event streams — zero DS surface, every consumer reinvents wording; (b) a `TableStore` member contributed by each feature — puts user-facing English inside the state layer; (c) a dedicated `ngTableStatus` directive in the UI layer that subscribes to the streams and renders the region itself — keeps copy in the UI layer where it belongs, adds one directive. Blocks this file from being more than a sketch.
+- [ ] **Who owns `statusMessage()`?** **Ownership resolved 2026-10-01 — library-owned (ADR-0029 category 8), which rules out (a); choosing between (b) and (c) — the mechanism — stays open.** Original deferral (2026-07-31) — blocks nothing, revisit before shipping to users. Three options: (a) consumer-authored `computed()` over the store's event streams — zero DS surface, every consumer reinvents wording; (b) a `TableStore` member contributed by each feature — puts user-facing English inside the state layer; (c) a dedicated `ngsTableStatus` directive in the UI layer that subscribes to the streams and renders the region itself — keeps copy in the UI layer where it belongs, adds one directive. Blocks this file from being more than a sketch.
 
 See `sort.md` for the one known limitation carried forward (screen readers not reliably announcing `aria-sort` value changes on their own).

@@ -60,7 +60,7 @@ Updaters: `setGroupLevels`, `addGroupLevel(id, index?)`,
 
 ## Template
 
-A group row has `data: null`. Render one cell with `[ngTableCell]="0"` and a
+A group row has `data: null`. Render one cell with `[ngsTableCell]="0"` and a
 `colspan`. Its label is `row.groupKey?.label` (the column label) and its
 value `row.groupKey?.value`.
 

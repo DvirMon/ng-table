@@ -1,6 +1,6 @@
 ---
 title: ng-table
-summary: 'Dark-only documentation and marketing site for NG Signal Table (`ng-signal-table`); does not implement the table itself.'
+summary: 'Dark-only documentation and marketing site for NGS Table (`ngs-table`); does not implement the table itself.'
 depends-on: [Table]
 ---
 
@@ -8,7 +8,7 @@ depends-on: [Table]
 
 ## What this is
 
-A dark-only documentation and marketing website for **NG Signal Table** (`ng-signal-table`, `libs/table`), a
+A dark-only documentation and marketing website for **NGS Table** (`ngs-table`, `libs/table`), a
 headless Angular table primitive: `createTable()` + `with-*()` feature plugins + attribute-only directives.
 Two zones: a marketing page at `/`, and docs under `/docs`. This app is the site; it does not implement the
 table itself.
@@ -59,8 +59,8 @@ Distributed during Wave 0 per the repo's docs-by-responsibility convention (`.cl
 Each moved spec carries a one-line provenance note pointing back to `docs/design-handoff/`.
 
 **Descoped:** the handoff's `specs/index.md` lists 17 components; `Table Row.md` was dropped. It mocked
-the shipped NG Signal Table product's own row rendering (out of scope per `specs/index.md` § Out of scope: "The
-NG Signal Table product component itself — styled by the shipped library"), not a docs-site DS primitive. Its
+the shipped NGS Table product's own row rendering (out of scope per `specs/index.md` § Out of scope: "The
+NGS Table product component itself — styled by the shipped library"), not a docs-site DS primitive. Its
 spec is recoverable from git history (moved in the spec-distribution commit) if a real need for it
 surfaces later.
 

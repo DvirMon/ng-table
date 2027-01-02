@@ -141,7 +141,7 @@ what a template loop should actually iterate.
 
 ```ts
 @for (col of table.renderColumns(); track col.id) {
-  <th [ngTableColumn]="col.id">{{ col.label }}</th>
+  <th [ngsTableColumn]="col.id">{{ col.label }}</th>
 }
 ```
 

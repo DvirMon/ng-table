@@ -12,8 +12,8 @@ files:
 
 # Step 4 — Collapsible-grouping story host uses the tree pair
 
-The host renders through `ngTable` and `ngTableRow`.
-Group headers use `ngTableTreeRow` and `ngTableTreeToggle` instead of a hand-written toggle.
+The host renders through `ngsTable` and `ngsTableRow`.
+Group headers use `ngsTableTreeRow` and `ngsTableTreeToggle` instead of a hand-written toggle.
 The story's `.mdx` shows the pair.
 
 Decisions: [D11, D12](../../1-decisions.md)
@@ -21,12 +21,12 @@ Decisions: [D11, D12](../../1-decisions.md)
 ## Do
 
 ```html
-<table [ngTable]="table" ...>
+<table [ngsTable]="table" ...>
   ...
-  <tr [ngTableRow]="row" ngTableTreeRow>
+  <tr [ngsTableRow]="row" ngsTableTreeRow>
     <td>
       <button
-        ngTableTreeToggle
+        ngsTableTreeToggle
         class="grouping-story__chevron"
         [attr.aria-label]="<group name, no state words>"
       ></button>
@@ -35,8 +35,8 @@ Decisions: [D11, D12](../../1-decisions.md)
 </table>
 ```
 
-- Import `NgTableDirective`, `NgTableRowDirective`, `NgTableTreeRowDirective` and `NgTableTreeToggleDirective` in the host.
-- Data rows also bind `[ngTableRow]="row"`.
+- Import `NgsTableDirective`, `NgsTableRowDirective`, `NgsTableTreeRowDirective` and `NgsTableTreeToggleDirective` in the host.
+- Data rows also bind `[ngsTableRow]="row"`.
 - Remove the header row's `(click)`. Toggling is button-only.
 - Drop "or anywhere on the header row" from the hint text.
 - `grouping.mdx` shows the pair in a snippet.
@@ -47,7 +47,7 @@ Decisions: [D11, D12](../../1-decisions.md)
 - Remove the hand-written `[attr.aria-expanded]` on group-header buttons. The toggle owns it.
 - Chevron CSS that reads `[aria-expanded]` should key on `[data-expanded]`.
 - If the chevron CSS lives in a host stylesheet, add that file to `files` in this step's frontmatter.
-- Keep the header's `data-row-kind` and `data-depth` hand bindings off the row. `ngTableRow` binds them.
+- Keep the header's `data-row-kind` and `data-depth` hand bindings off the row. `ngsTableRow` binds them.
 
 ## Out of scope
 
@@ -59,7 +59,7 @@ Decisions: [D11, D12](../../1-decisions.md)
 
 - [ ] No group-header `<tr>` has a `(click)`.
 - [ ] Group headers have no hand-written `aria-expanded`.
-- [ ] The `.mdx` snippet uses `<tr [ngTableRow]="row" ngTableTreeRow>`, with no bare `ngTableRow` beside the binding.
+- [ ] The `.mdx` snippet uses `<tr [ngsTableRow]="row" ngsTableTreeRow>`, with no bare `ngsTableRow` beside the binding.
 
 ---
 

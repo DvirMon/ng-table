@@ -92,8 +92,8 @@ interface WithExpansionConfig<TRow> {
   Declared in `withExpansion({ schema })`; rules AND, and no rule means every row can expand.
   It gates the bare `expand()` only: an explicit `expand(ids)`, `toggle` and `set` are not
   gated, so a consumer or a restore can still open any id. The UI side is the one exception:
-  `ngTablePanelToggle` on a rejected row is `disabled` and marked `data-expandable="false"`
-  ([directive spec](../../3-ui/directives/expansion.md#ngtablepaneltoggle)). A throwing `when` reads as no rule
+  `ngsTablePanelToggle` on a rejected row is `disabled` and marked `data-expandable="false"`
+  ([directive spec](../../3-ui/directives/expansion.md#ngstablepaneltoggle)). A throwing `when` reads as no rule
   and reports once (ADR-0014). The panel's key is internal to `withExpansion` and is separate
   from the tree's, so a panel rule never limits `withTree()`, and the reverse.
 

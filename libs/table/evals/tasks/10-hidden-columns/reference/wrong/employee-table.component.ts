@@ -2,32 +2,32 @@ import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core
 import {
   createColumns,
   createTable,
-  NgTableCellDirective,
-  NgTableDirective,
-  NgTableRowDirective,
-} from 'ng-signal-table';
+  NgsTableCellDirective,
+  NgsTableDirective,
+  NgsTableRowDirective,
+} from 'ngs-table';
 import { type Employee, EMPLOYEES } from './employees';
 
 @Component({
   selector: 'app-employee-table',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTableDirective, NgTableRowDirective, NgTableCellDirective],
+  imports: [NgsTableDirective, NgsTableRowDirective, NgsTableCellDirective],
   template: `
     <label><input type="checkbox" checked (change)="showEmail.set(!showEmail())" />email</label>
     <label><input type="checkbox" checked (change)="showTeam.set(!showTeam())" />team</label>
-    <table [ngTable]="table" aria-label="Employees">
+    <table [ngsTable]="table" aria-label="Employees">
       <tbody>
         @for (row of table.renderRows(); track row.id) {
-          <tr [ngTableRow]="row">
-            <td [ngTableCell]="0">{{ row.data?.name }}</td>
+          <tr [ngsTableRow]="row">
+            <td [ngsTableCell]="0">{{ row.data?.name }}</td>
             @if (showEmail()) {
-              <td [ngTableCell]="1">{{ row.data?.email }}</td>
+              <td [ngsTableCell]="1">{{ row.data?.email }}</td>
             }
             @if (showTeam()) {
-              <td [ngTableCell]="2">{{ row.data?.team }}</td>
+              <td [ngsTableCell]="2">{{ row.data?.team }}</td>
             }
             @if (isAdmin()) {
-              <td [ngTableCell]="3">{{ row.data?.salary }}</td>
+              <td [ngsTableCell]="3">{{ row.data?.salary }}</td>
             }
           </tr>
         }

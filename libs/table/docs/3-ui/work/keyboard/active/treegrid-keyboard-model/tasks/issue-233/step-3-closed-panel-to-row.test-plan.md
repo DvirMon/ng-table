@@ -109,7 +109,7 @@ None — no public type surface in this step.
 
 - Grid with zero render columns (every column hidden) while a panel target recovers → `null` (AC5). Over budget: damage high, likelihood low.
 - A panel target on a row that was never opened (written directly via `moveTo`). Same code path as A (row not in `expansion()`), so it would fail on the same bug.
-- A panel closed by its own Esc returning DOM focus to its toggle (spec § Recovery rules, note). This is DOM `focusin` behaviour, owned by `ngTablePanel` / seam S2, not by this store step.
+- A panel closed by its own Esc returning DOM focus to its toggle (spec § Recovery rules, note). This is DOM `focusin` behaviour, owned by `ngsTablePanel` / seam S2, not by this store step.
 - Multi-open vs single-open for A–G. The panel rule does not read `multi`. Only H is mode-specific.
 - Feature argument order (`withTree` before or after `withExpansion`). Member lookup happens at effect run time, after the fold. Order-independence of member presence is already pinned by `opening a panel never reveals children … in either argument order`.
 - DOM focus following the recovered target (K9d). Directive concern, S2.

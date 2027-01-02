@@ -120,7 +120,7 @@ feature, which none do today.
 ### Not changed
 
 - `TableStore<TRow>`, the public contract, is untouched.
-- UI-layer DI (`NG_TABLE_STORE`, `NG_TABLE_ROW`) is untouched — the store is passed to
+- UI-layer DI (`NGS_TABLE_STORE`, `NGS_TABLE_ROW`) is untouched — the store is passed to
   directives as an input, never injected.
 - Consumer call sites and demo apps are byte-identical, and all five existing spec files pass
   unmodified. That was the migration's acceptance gate.

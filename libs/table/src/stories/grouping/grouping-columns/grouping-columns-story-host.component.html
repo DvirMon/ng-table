@@ -38,7 +38,7 @@
     <code>order</code> — the user's own layout survives every mode switch.
   </p>
 
-  <table [ngTable]="table" class="story-host__table grouping-story__table">
+  <table [ngsTable]="table" class="story-host__table grouping-story__table">
     <thead>
       <tr>
         @for (column of displayColumns(); track column.id) {
@@ -48,11 +48,11 @@
     </thead>
     <tbody>
       @for (row of table.renderRows(); track row.id) {
-        <tr [ngTableRow]="row">
+        <tr [ngsTableRow]="row">
           @if (row.kind === 'group') {
             <td
               class="story-host__cell grouping-story__cell--label"
-              [ngTableCell]="0"
+              [ngsTableCell]="0"
               [attr.colspan]="displayColumns().length"
             >
               @if (row.groupKey?.value | isBlankGroup) {

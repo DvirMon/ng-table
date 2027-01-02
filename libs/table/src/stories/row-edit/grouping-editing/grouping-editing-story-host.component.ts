@@ -5,10 +5,10 @@ import { createTable } from '../../../api/create-table';
 import { withGrouping } from '../../../api/features/with-grouping';
 import { groupOrder } from '../../../api/features/with-grouping/schema';
 import { withSorting } from '../../../api/features/with-sorting';
-import { NgTableDirective } from '../../../directives/ng-table.directive';
-import { NgTableRowMoveDirective } from '../../../directives/ng-table-row-move.directive';
-import { NgTableCellDirective } from '../../../directives/ng-table-cell.directive';
-import { NgTableRowDirective } from '../../../directives/ng-table-row.directive';
+import { NgsTableDirective } from '../../../directives/ngs-table.directive';
+import { NgsTableRowMoveDirective } from '../../../directives/ngs-table-row-move.directive';
+import { NgsTableCellDirective } from '../../../directives/ngs-table-cell.directive';
+import { NgsTableRowDirective } from '../../../directives/ngs-table-row.directive';
 import { toAriaSort } from '../fixtures/utils';
 import { NullableSelectFieldDirective } from './nullable-select-field.directive';
 import { CATEGORY_OPTIONS, GROUP_EDIT_ROWS_MOCK } from './grouping-editing.mock';
@@ -29,7 +29,7 @@ function hasCategory(key: GroupKey): boolean {
  * `withGrouping({ initial: ['category'], when })` plus a live category dropdown. A row with no
  * category yet renders flat — no header, depth 0. Picking a value commits the instant it's
  * chosen (no Save step), and the row moves under that category's header on the same write — a
- * fresh header if that category has never been picked before. `ngTableRowMove` drives the
+ * fresh header if that category has never been picked before. `ngsTableRowMove` drives the
  * FLIP glide, so the row animates into its new group instead of jumping there, and
  * `animate.enter`/`animate.leave` fade a header in or out as it's created or emptied.
  *
@@ -38,13 +38,13 @@ function hasCategory(key: GroupKey): boolean {
  * first occurrence.
  */
 @Component({
-  selector: 'ng-grouping-editing-story-host',
+  selector: 'ngs-grouping-editing-story-host',
   imports: [
     FormField,
-    NgTableDirective,
-    NgTableRowMoveDirective,
-    NgTableRowDirective,
-    NgTableCellDirective,
+    NgsTableDirective,
+    NgsTableRowMoveDirective,
+    NgsTableRowDirective,
+    NgsTableCellDirective,
     NullableSelectFieldDirective,
   ],
   templateUrl: './grouping-editing-story-host.component.html',

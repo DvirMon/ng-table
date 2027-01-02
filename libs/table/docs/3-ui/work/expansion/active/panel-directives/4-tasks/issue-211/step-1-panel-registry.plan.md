@@ -5,7 +5,7 @@ commit: feat
 depends_on: []
 files:
   - libs/table/src/directives/panel-registry.ts (new)
-  - libs/table/src/directives/ng-table.directive.ts
+  - libs/table/src/directives/ngs-table.directive.ts
 ---
 
 # Step 1 — Panel registry and its provider
@@ -16,7 +16,7 @@ Decisions: [D1, D9, D13](../../1-decisions.md) · [E44, E52, E56](../../../../..
 
 ## Do
 
-- Create `panel-registry.ts` with a factory and an `NG_TABLE_PANEL_REGISTRY` `InjectionToken`.
+- Create `panel-registry.ts` with a factory and an `NGS_TABLE_PANEL_REGISTRY` `InjectionToken`.
 - Do not export either from `index.ts`. Do not add them to `table.tokens.ts`, which is re-exported with `export *`.
 - Implement this contract:
 
@@ -31,12 +31,12 @@ interface PanelRegistry {
 }
 ```
 
-- `registerPanel` returns the minted id `ng-t${tableSeq}-panel-${encodeURIComponent(String(id))}`.
+- `registerPanel` returns the minted id `ngs-t${tableSeq}-panel-${encodeURIComponent(String(id))}`.
 - `tableSeq` is a module-level counter. Each registry instance takes its value once.
 - In dev mode, `registerPanel` throws when the `RowId` already has a panel. The message names the id and says one panel per row.
 - `panelId` is reactive and returns `null` while no panel is registered. One signal holding a `ReadonlyMap` is enough.
 - `unregisterToggle` removes the toggle only when the given host matches the registered one.
-- `NgTableDirective` provides the registry with a factory provider beside `NG_TABLE_STORE`.
+- `NgsTableDirective` provides the registry with a factory provider beside `NGS_TABLE_STORE`.
 
 ## Watch out
 
@@ -46,13 +46,13 @@ interface PanelRegistry {
 ## Out of scope
 
 - Any directive that uses the registry.
-- Tests. The registry is tested only through `ngTablePanel` in Step 2 and through the toggle in #212.
+- Tests. The registry is tested only through `ngsTablePanel` in Step 2 and through the toggle in #212.
 
 ## Done when
 
 - [ ] `index.ts` does not export the token or the factory.
-- [ ] `NgTableDirective` provides the registry.
+- [ ] `NgsTableDirective` provides the registry.
 
 ---
 
-[Step 2: ngTablePanel: identity, inert and wiring errors](step-2-panel-identity-inert.plan.md) →
+[Step 2: ngsTablePanel: identity, inert and wiring errors](step-2-panel-identity-inert.plan.md) →

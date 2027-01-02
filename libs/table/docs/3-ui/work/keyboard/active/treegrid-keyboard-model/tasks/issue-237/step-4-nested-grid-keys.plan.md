@@ -4,15 +4,15 @@ type: code
 commit: feat
 depends_on: [3]
 files:
-  - libs/table/src/directives/ng-table.directive.ts
+  - libs/table/src/directives/ngs-table.directive.ts
   - libs/table/src/directives/cell-widgets.ts
   - libs/table/src/directives/focus-registry.ts
-  - libs/table/src/directives/ng-table.directive.spec.ts
+  - libs/table/src/directives/ngs-table.directive.spec.ts
 ---
 
 # Step 4 — A nested grid is ordinary content of a multi-widget cell
 
-Treats an inner `ngTable` inside an outer cell as that cell's widgets, so the page keeps one Tab stop until the user enters.
+Treats an inner `ngsTable` inside an outer cell as that cell's widgets, so the page keeps one Tab stop until the user enters.
 Detail panels inherit this in #241.
 
 Decisions: K6c, K36, K37, K38

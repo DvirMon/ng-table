@@ -9,7 +9,7 @@ import type { FormValueControl } from '@angular/forms/signals';
  * mapped to `null`.
  */
 @Directive({
-  selector: 'select[ngNullableSelectField]',
+  selector: 'select[ngsNullableSelectField]',
   host: {
     '[value]': 'value() ?? ""',
     '(change)': 'onChange($event)',

@@ -22,15 +22,15 @@ into your project's instruction file.
 ## The block
 
 ```md
-<!-- ng-signal-table:start -->
+<!-- ngs-table:start -->
 
-## Tables: ng-signal-table
+## Tables: ngs-table
 
 Headless table state for Angular signals. You write the markup.
 It is not TanStack Table and is probably not in your training data.
-Before writing table code, read `node_modules/ng-signal-table/docs/index.md`.
+Before writing table code, read `node_modules/ngs-table/docs/index.md`.
 
-Pages, in `node_modules/ng-signal-table/docs/`:
+Pages, in `node_modules/ngs-table/docs/`:
 
 - `createTable()`, columns, directives: `getting-started.md`
 - `withSorting()`: `sorting.md`
@@ -46,37 +46,37 @@ Pages, in `node_modules/ng-signal-table/docs/`:
 - Own features, pagination: `custom-feature.md`
 - Common mistakes, feature conflicts: `mistakes.md`
 
-<!-- ng-signal-table:end -->
+<!-- ngs-table:end -->
 ```
 
 ## Skill
 
-The package ships one Agent Skill, `build-ng-signal-table`. Copy it into your
+The package ships one Agent Skill, `build-ngs-table`. Copy it into your
 project. Use `.claude/skills/` for Claude Code, `.agents/skills/` for other
 agents that read that folder. Copy it again after you upgrade.
 
 ```sh
 mkdir -p .claude/skills
-cp -r node_modules/ng-signal-table/skills/build-ng-signal-table .claude/skills/
+cp -r node_modules/ngs-table/skills/build-ngs-table .claude/skills/
 ```
 
 ```powershell
 New-Item -ItemType Directory -Force .claude/skills
-Copy-Item -Recurse node_modules/ng-signal-table/skills/build-ng-signal-table .claude/skills/
+Copy-Item -Recurse node_modules/ngs-table/skills/build-ngs-table .claude/skills/
 ```
 
 ## MCP server
 
-`ng-signal-table-mcp` is a local, read-only server over these docs. Its command is
-`npx -y ng-signal-table-mcp`. In `.mcp.json`:
+`ngs-table-mcp` is a local, read-only server over these docs. Its command is
+`npx -y ngs-table-mcp`. In `.mcp.json`:
 
 ```json
 {
   "mcpServers": {
-    "ng-signal-table": { "command": "npx", "args": ["-y", "ng-signal-table-mcp"] }
+    "ngs-table": { "command": "npx", "args": ["-y", "ngs-table-mcp"] }
   }
 }
 ```
 
 On native Windows, use `"command": "cmd"` with
-`"args": ["/c", "npx", "-y", "ng-signal-table-mcp"]`.
+`"args": ["/c", "npx", "-y", "ngs-table-mcp"]`.

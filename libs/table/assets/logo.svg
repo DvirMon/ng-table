@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-labelledby="title">
-  <title id="title">ng-signal-table</title>
+  <title id="title">ngs-table</title>
   <!-- Mid-tone fills only: both keep a 3:1 contrast on white and on near-black. -->
   <rect x="8" y="14" width="112" height="22" rx="7" fill="#0D9488" />
   <g fill="none" stroke="#0D9488" stroke-width="5">

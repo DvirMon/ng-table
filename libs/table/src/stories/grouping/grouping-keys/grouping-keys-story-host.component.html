@@ -19,7 +19,7 @@
     instead — it never coarsens a key on its own (D7).
   </p>
 
-  <table [ngTable]="table" class="story-host__table grouping-story__table">
+  <table [ngsTable]="table" class="story-host__table grouping-story__table">
     <thead>
       <tr>
         @for (column of table.renderColumns(); track column.id) {
@@ -29,11 +29,11 @@
     </thead>
     <tbody>
       @for (row of table.renderRows(); track row.id) {
-        <tr [ngTableRow]="row">
+        <tr [ngsTableRow]="row">
           @if (row.kind === 'group') {
             <td
               class="story-host__cell grouping-story__cell--label"
-              [ngTableCell]="0"
+              [ngsTableCell]="0"
               [attr.colspan]="table.renderColumns().length"
             >
               <span class="grouping-story__group-label">

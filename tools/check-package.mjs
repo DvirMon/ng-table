@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Checks a built ng-signal-table folder before it is published.
+// Checks a built ngs-table folder before it is published.
 // Usage: node tools/check-package.mjs [dir]   (default: dist/libs/table)
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';

@@ -1,4 +1,4 @@
-# NG Signal Table — implementation invariants and architecture
+# NGS Table — implementation invariants and architecture
 
 **Scope:** Internal implementation rules for table maintainers. Consumers use the public API exported from `index.ts`; those contracts are in `docs/`.
 
@@ -25,7 +25,7 @@ Consolidate via [`docs/agents/capability-docs.md`](docs/agents/capability-docs.m
 
 Architectural constraints agreed in drilling sessions. Changing them requires cross-team decision and a new ADR.
 
-- **Native `<table>` or `<div>` grid, one directive set.** Superseded 2026-08-17 by [ADR-0005](docs/adr/0005-generic-table-host.md) — selectors are dual-tag (`table[ngTable], div[ngTable]`, etc.), ARIA roles injected unconditionally regardless of host tag. Still no shadow DOM. Read the ADR before building the div-grid path.
+- **Native `<table>` or `<div>` grid, one directive set.** Superseded 2026-08-17 by [ADR-0005](docs/adr/0005-generic-table-host.md) — selectors are dual-tag (`table[ngsTable], div[ngsTable]`, etc.), ARIA roles injected unconditionally regardless of host tag. Still no shadow DOM. Read the ADR before building the div-grid path.
 - **Attribute-only directives** — never insert/remove/reorder DOM. Structural logic lives in the template (consumer's responsibility).
 - **`createTable()` returns an instance, not a class.** Consumers call `const table = createTable(…)`, not `new Table(…)`.
 - **`rows()` never returns wrapper objects.** Store yields `RenderRow<TRow>[]` directly. The one exception is row **rule state** (ADR-0031): `row.hidden()` and `row.meta(KEY)()` are signals, kept by `RowId` so they survive `renderRows` rebuilding row objects. Cell values stay plain (ADR-0022). A row marked hidden stays in `rows()`; that is not ADR-0017's hidden (removed under a collapsed parent).

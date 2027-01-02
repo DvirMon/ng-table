@@ -502,7 +502,7 @@ produces.
 
 Compiled with `tsc -p <probe>/tsconfig.json --noEmit`, the probe `tsconfig` extending
 `libs/table/tsconfig.json` (strict, `noPropertyAccessFromIndexSignature`, `isolatedModules`). P0
-imports the real library through the `ng-signal-table` path alias; P1–P4 are self-contained mirrors of
+imports the real library through the `ngs-table` path alias; P1–P4 are self-contained mirrors of
 `api/types.ts`, one generated overload, `ColumnsPath` and a `withProbe` feature built the way
 `api/create-table.types.spec.ts` builds its own. Assertions use an `Equal<A, B>` type and
 `@ts-expect-error`. Files live in this session's scratchpad (`…/scratchpad/probe/`); the snippets

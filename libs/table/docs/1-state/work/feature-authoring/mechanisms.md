@@ -176,7 +176,7 @@ export interface RenderStageRegistry {
 export type RenderStage = keyof RenderStageRegistry;
 
 // third-party package
-declare module 'ng-signal-table' {
+declare module 'ngs-table' {
   interface RenderStageRegistry {
     pin: true;
   }

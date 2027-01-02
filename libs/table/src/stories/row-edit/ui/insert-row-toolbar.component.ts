@@ -6,7 +6,7 @@ import { ChangeDetectionStrategy, Component, output, signal } from '@angular/cor
  * promoted to `ui/`).
  */
 @Component({
-  selector: 'ng-insert-row-toolbar',
+  selector: 'ngs-insert-row-toolbar',
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './insert-row-toolbar.component.html',
   styleUrls: ['../../styles/story-host.css'],

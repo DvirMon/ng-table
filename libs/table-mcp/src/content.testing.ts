@@ -7,7 +7,7 @@ import type { ContentStore } from './content.types.ts';
 export const GUIDE_ROOT = resolve(import.meta.dirname, '..', '..', 'table', 'guide');
 
 export function tempDir(): string {
-  return mkdtempSync(join(tmpdir(), 'ng-signal-table-mcp-'));
+  return mkdtempSync(join(tmpdir(), 'ngs-table-mcp-'));
 }
 
 export function writeFiles(root: string, files: Record<string, string>): void {

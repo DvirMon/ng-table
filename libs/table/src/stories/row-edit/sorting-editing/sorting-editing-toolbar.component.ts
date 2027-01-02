@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 /** Toolbar for sorting + row editing composed — clear sort and the two "add while sorted" demo
  * actions. Sort controls themselves live in the `<th>` headers, not here. */
 @Component({
-  selector: 'ng-sorting-editing-toolbar',
+  selector: 'ngs-sorting-editing-toolbar',
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './sorting-editing-toolbar.component.html',
   styleUrls: ['../../styles/story-host.css'],

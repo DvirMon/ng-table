@@ -16,7 +16,7 @@ files:
 
 # Step 1 — Four grouping hosts bind the core directives
 
-The basic, keys, when and order hosts bind `ngTable` and `ngTableRow` instead of hand-written depth and kind attributes.
+The basic, keys, when and order hosts bind `ngsTable` and `ngsTableRow` instead of hand-written depth and kind attributes.
 The other four hosts are left for Step 2, and the shared CSS for Step 4.
 
 Decisions: [G79](../../../../../../../decisions/grouping.md)
@@ -24,20 +24,20 @@ Decisions: [G79](../../../../../../../decisions/grouping.md)
 ## Do
 
 ```html
-<table [ngTable]="table" class="story-host__table grouping-story__table">
+<table [ngsTable]="table" class="story-host__table grouping-story__table">
   ...
-  <tr [ngTableRow]="row"></tr>
+  <tr [ngsTableRow]="row"></tr>
 </table>
 ```
 
-- Add `[ngTable]="table"` to the `<table>` and `[ngTableRow]="row"` to every body `<tr>`.
-- Remove the hand-written `[attr.data-row-kind]` and `[attr.data-depth]` bindings. `ngTableRow` emits both, plus `--ng-table-row-depth`.
-- Import `NgTableDirective` and `NgTableRowDirective` from `../../../index` into each host's `imports`.
+- Add `[ngsTable]="table"` to the `<table>` and `[ngsTableRow]="row"` to every body `<tr>`.
+- Remove the hand-written `[attr.data-row-kind]` and `[attr.data-depth]` bindings. `ngsTableRow` emits both, plus `--ngs-table-row-depth`.
+- Import `NgsTableDirective` and `NgsTableRowDirective` from `../../../index` into each host's `imports`.
 
 ## Watch out
 
 - Keep `[class.grouping-story__cell--label]` on label cells. Step 4 rewires the rule it reads.
-- Existing per-depth CSS keeps working. It keys on `data-depth`, which `ngTableRow` now emits.
+- Existing per-depth CSS keeps working. It keys on `data-depth`, which `ngsTableRow` now emits.
 - The `<table>` in grouping-basic spans several lines and has other bindings. Keep them.
 
 ## Out of scope
@@ -49,7 +49,7 @@ Decisions: [G79](../../../../../../../decisions/grouping.md)
 ## Done when
 
 - [ ] No `[attr.data-depth]` or `[attr.data-row-kind]` binding remains in these four hosts.
-- [ ] Each body `<tr>` binds `[ngTableRow]="row"` with no bare `ngTableRow` attribute beside it.
+- [ ] Each body `<tr>` binds `[ngsTableRow]="row"` with no bare `ngsTableRow` attribute beside it.
 
 ---
 

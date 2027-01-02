@@ -467,7 +467,7 @@ survive replacing the checkbox with a click-to-select row (U3/U4). That is node 
 and 4.2.
 
 **Design status — gap.** No directive exists yet. Keyboard interaction should be in-scope from
-the eventual `ngTableSelectionCheckbox` directive's first drilling pass, not bolted on later. See
+the eventual `ngsTableSelectionCheckbox` directive's first drilling pass, not bolted on later. See
 [`research-selection-community-pain.md`](../1-state/work/with-selection/research-selection-community-pain.md) Theme 4.
 
 ## 4.2 — Select a range from the keyboard _(multi)_ — ❌ not covered _(blocked on node H, with 1.3)_

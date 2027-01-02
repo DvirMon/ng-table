@@ -1,11 +1,11 @@
 # Step 3 test plan — Tree toggle extends the collapsible core
 
 Step: [step-3-tree-toggle-extends-core.plan.md](step-3-tree-toggle-extends-core.plan.md)
-Spec file: `libs/table/src/directives/ng-table-tree-toggle.directive.spec.ts`
+Spec file: `libs/table/src/directives/ngs-table-tree-toggle.directive.spec.ts`
 
 ## Stubs (red phase)
 
-None. The tests import only `NgTableTreeToggleDirective`, which
+None. The tests import only `NgsTableTreeToggleDirective`, which
 already exists. They assert rendered attributes only, never core
 members. Against today's toggle (no core, no `type` binding, leaf
 omits `aria-expanded`), all three seams fail on an assertion, so
@@ -32,10 +32,10 @@ the red phase is real without a stub.
 
 - Test: `it('forces type="button" even when the template sets type="submit"')`
 - Setup: new `SubmitTypeHost`, built like the existing check
-  hosts: `checksTemplate('<button ngTableTreeToggle aria-label="Toggle row" type="submit"></button>')`
+  hosts: `checksTemplate('<button ngsTableTreeToggle aria-label="Toggle row" type="submit"></button>')`
   plus `createCheckTable(CHECK_ROWS, true)`, rendered with
   `renderChecks`. Place the test in the main
-  `NgTableTreeToggleDirective` describe, not the dev-checks one.
+  `NgsTableTreeToggleDirective` describe, not the dev-checks one.
 - Asserts: every `button` in the fixture has
   `getAttribute('type') === 'button'`.
 - Why this seam: catches a core that sets `type` as a static

@@ -3,33 +3,33 @@
 Trimmed: A and B extend existing tests at :277 and :286 instead of new ones.
 
 Step: [step-3-toggle-registration.plan.md](step-3-toggle-registration.plan.md)
-Spec file: `libs/table/src/directives/ng-table-panel.directive.spec.ts`
+Spec file: `libs/table/src/directives/ngs-table-panel.directive.spec.ts`
 
 ## Stubs (red phase)
 
 None. This step adds no symbols the tests import.
-The tests import `NgTablePanelToggleDirective` (from step 1)
-and `NgTableRowDirective` (already exists).
+The tests import `NgsTablePanelToggleDirective` (from step 1)
+and `NgsTableRowDirective` (already exists).
 Red is real without stubs: `registerToggle` is never called
 today, so `toggleOf(id)` is `null` and focus never moves.
 
 Fixture changes, all in the spec:
 
 - `ClosePanelHost`: iterate `table.renderRows()`. Per row,
-  render `<tr [ngTableRow]="row"><td><button
-ngTablePanelToggle>Toggle {{ row.id }}</button></td></tr>`,
+  render `<tr [ngsTableRow]="row"><td><button
+ngsTablePanelToggle>Toggle {{ row.id }}</button></td></tr>`,
   then the existing panel `<tr>` under
   `@if (table.expansion().has(row.id))`. The panel `<tr>` gets
-  no `ngTableRow`. The toggle reads its row through
-  `NG_TABLE_ROW`, so it must sit inside a `[ngTableRow]`.
-- Add `NgTableRowDirective` and `NgTablePanelToggleDirective`
+  no `ngsTableRow`. The toggle reads its row through
+  `NGS_TABLE_ROW`, so it must sit inside a `[ngsTableRow]`.
+- Add `NgsTableRowDirective` and `NgsTablePanelToggleDirective`
   to `IMPORTS`. This is safe for the other hosts.
 - New `ReusedToggleHost`: `@for (row of orderedRows(); track
 $index)`, where `orderedRows = computed(() => reversed() ?
 [...renderRows()].reverse() : renderRows())`. The toggle row
   and panel row follow the `ClosePanelHost` shape. Use
   `withExpansion({ initial: ['t1', 't2'] })`. Following
-  `ReorderedPanelHost`, the panel binds `[ngTablePanel]=
+  `ReorderedPanelHost`, the panel binds `[ngsTablePanel]=
 "row.id"`, so `movePanel` keeps the panels correct and only
   the toggle side is under test.
 - Add a `toggle(name)` lookup to `setupClose()` beside
@@ -40,11 +40,11 @@ $index)`, where `orderedRows = computed(() => reversed() ?
 
 ### A. Focus inside the panel, then `close()` → the row's toggle gets focus
 
-- Test: extend the existing test at `ng-table-panel.directive.spec.ts:277` ("close() collapses only its own row") with a focus assertion. No new test.
+- Test: extend the existing test at `ngs-table-panel.directive.spec.ts:277` ("close() collapses only its own row") with a focus assertion. No new test.
 - Asserts: `button('Close t1').focus(); button('Close t1').click(); fixture.detectChanges();` → `document.activeElement` is `button('Toggle t1')`. It is not `Toggle t2`.
 - Why this seam: the base proof that the toggle registers
   once its row id is known. It catches a missing
-  registration, a registration made before the `NG_TABLE_ROW`
+  registration, a registration made before the `NGS_TABLE_ROW`
   input resolves (keyed `undefined`), and a registration
   keyed by the wrong row. Click alone does not move focus in
   the test DOM, so the explicit `focus()` is what puts focus
@@ -53,7 +53,7 @@ $index)`, where `orderedRows = computed(() => reversed() ?
 
 ### B. Esc inside the panel → the row's toggle gets focus
 
-- Test: extend the existing test at `ng-table-panel.directive.spec.ts:286` the same way. No new test.
+- Test: extend the existing test at `ngs-table-panel.directive.spec.ts:286` the same way. No new test.
 - Asserts: `button('Close t1').focus(); pressEscape(button('Close t1')); fixture.detectChanges();` → `document.activeElement` is `button('Toggle t1')`.
 - Why this seam: the issue's acceptance criterion. It catches
   an Esc path that collapses the row without going through
@@ -111,7 +111,7 @@ $index)`, where `orderedRows = computed(() => reversed() ?
 - Order reason: builds on A, which provides first
   registration. This tests the update path the outline calls
   out, because without `ngOnChanges` the toggle reacts to
-  `row.ngTableRow().id` itself.
+  `row.ngsTableRow().id` itself.
 
 ## Types phase (written in red, proven by green's typecheck)
 

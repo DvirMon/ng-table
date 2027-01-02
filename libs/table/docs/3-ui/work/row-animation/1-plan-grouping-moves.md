@@ -26,9 +26,9 @@ audience: developers
     until removal, so rows below get no glide and snap up when
     it is removed.
 - **D3 — row animation is opt-in and open through CSS.**
-  - FLIP moves out of `ngTable`/`ngTableRow` into its own
+  - FLIP moves out of `ngsTable`/`ngsTableRow` into its own
     opt-in public directive placed on the table,
-    `ngTableRowAnimation`. Without it: no measuring, no
+    `ngsTableRowAnimation`. Without it: no measuring, no
     transform, zero cost. Why: the "Directive composition"
     rule in [CLAUDE.md](../../../../CLAUDE.md) gives opt-in
     behaviour its own public directive, never folded into a
@@ -38,8 +38,8 @@ audience: developers
     / `animate.leave` classes for enter/exit.
   - The library ships an optional preset stylesheet,
     `row-animation.css` (absorbs `row-flip.css`), with the
-    move rules and the `ng-table-row--enter` /
-    `ng-table-row--leave` classes. Leave preset: the CSS-only
+    move rules and the `ngs-table-row--enter` /
+    `ngs-table-row--leave` classes. Leave preset: the CSS-only
     collapse now in `grouping-editing-flip.css` — shrink
     `padding-block`, `border-block-width` and `font-size` to
     0, plus a fade. (Amended by D12: keyframes, not a
@@ -52,16 +52,16 @@ audience: developers
   - The row-id registry (D2) moves with FLIP into the new
     directive.
 - **D4 — rows reach the animation through an optional token.**
-  - The consumer places `ngTableRowAnimation` once, on the
-    table. It provides the `NG_TABLE_ROW_ANIMATION` token.
-  - `ngTableRow` does
-    `inject(NG_TABLE_ROW_ANIMATION, { optional: true })`.
+  - The consumer places `ngsTableRowAnimation` once, on the
+    table. It provides the `NGS_TABLE_ROW_ANIMATION` token.
+  - `ngsTableRow` does
+    `inject(NGS_TABLE_ROW_ANIMATION, { optional: true })`.
     Without the directive it binds nothing: no offset, no
     flipping attribute, no registration. Same pattern as
-    today's optional `NG_TABLE_STORE` inject.
+    today's optional `NGS_TABLE_STORE` inject.
   - Row registration for the D2 registry goes through that
-    token, not through `ngTable`.
-  - `ngTable` loses all FLIP code (offsets, playing flag,
+    token, not through `ngsTable`.
+  - `ngsTable` loses all FLIP code (offsets, playing flag,
     registry, effect).
   - Rejected: a second row-level directive (two placements
     to remember); the table directive writing styles to row
@@ -70,7 +70,7 @@ audience: developers
 - **D5 — the offset is a CSS custom property; CSS owns the
   transform.** (Amended by D7: the gliding state is an
   attribute, not a class.)
-  - `ngTableRow` writes only `--ng-table-row-flip-offset`
+  - `ngsTableRow` writes only `--ngs-table-row-flip-offset`
     (a string with `px`, e.g. `'-42px'`) and the
     `data-row-flipping` attribute. It never writes an inline
     `transform`.
@@ -79,13 +79,13 @@ audience: developers
     computed that returns `null` when the token is absent or
     the offset is 0.
   - CSS (the preset, or the consumer's own) applies it:
-    `transform: translateY(var(--ng-table-row-flip-offset, 0))`,
+    `transform: translateY(var(--ngs-table-row-flip-offset, 0))`,
     plus the transition on `[data-row-flipping]`. A consumer
     may use another property.
   - Selector hook: the animation directive writes the
     `data-row-animation` host attribute; the preset selects on
     `[data-row-animation] [data-row-kind]`. Not on
-    `[ngTableRowAnimation]`:
+    `[ngsTableRowAnimation]`:
     [row-animation.md](../../directives/row-animation.md)
     already records that directive selectors aren't reliable
     DOM hooks.
@@ -99,18 +99,18 @@ audience: developers
   - Consumer cost, stated in the docs: own CSS must include
     the transform rule, not only the transition.
 - **D6 — final names.** Each follows an existing library
-  pattern (`ngTableRow` / `NG_TABLE_ROW`,
-  `--ng-table-cell-bg`, `data-row-kind`). (Amended by D7.)
-  - Directive: `ngTableRowAnimation`, selector
-    `table[ngTableRowAnimation], div[ngTableRowAnimation]`
+  pattern (`ngsTableRow` / `NGS_TABLE_ROW`,
+  `--ngs-table-cell-bg`, `data-row-kind`). (Amended by D7.)
+  - Directive: `ngsTableRowAnimation`, selector
+    `table[ngsTableRowAnimation], div[ngsTableRowAnimation]`
     (dual-tag, ADR-0005).
-  - Token: `NG_TABLE_ROW_ANIMATION`.
+  - Token: `NGS_TABLE_ROW_ANIMATION`.
   - Host attribute: `data-row-animation`.
   - Row attribute: `data-row-flipping` (D7).
-  - Custom property: `--ng-table-row-flip-offset`.
-  - Preset classes: `ng-table-row--enter`,
-    `ng-table-row--leave`.
-  - Stylesheet: `ng-signal-table/row-animation.css`, at
+  - Custom property: `--ngs-table-row-flip-offset`.
+  - Preset classes: `ngs-table-row--enter`,
+    `ngs-table-row--leave`.
+  - Stylesheet: `ngs-table/row-animation.css`, at
     `libs/table/src/row-animation.css`. Replaces
     `row-flip.css`, which is deleted.
   - Rejected: a shorter set without "table".
@@ -119,19 +119,19 @@ audience: developers
   (headless styling contract).**
   - The gliding state is a presence attribute,
     `data-row-flipping` (`''` or absent), not a class. The
-    library binds no classes; `ng-table-row--flip` is gone.
+    library binds no classes; `ngs-table-row--flip` is gone.
   - The preset `row-animation.css` is wrapped in
-    `@layer ng-table`, selects only on `data-*` hooks
+    `@layer ngs-table`, selects only on `data-*` hooks
     (`[data-row-animation] [data-row-kind]`,
     `[data-row-flipping]`), and has a
     `prefers-reduced-motion` branch.
   - Input tokens with fallbacks:
-    `--ng-table-row-flip-duration` (`300ms`) and
-    `--ng-table-row-flip-easing`
+    `--ngs-table-row-flip-duration` (`300ms`) and
+    `--ngs-table-row-flip-easing`
     (`cubic-bezier(0.4, 0, 0.2, 1)`). A leave duration token,
     if added, follows the same naming
-    (`--ng-table-row-leave-duration`).
-  - `ng-table-row--enter` / `--leave` stay as preset class
+    (`--ngs-table-row-leave-duration`).
+  - `ngs-table-row--enter` / `--leave` stay as preset class
     names. Allowed because the consumer passes them to
     `animate.enter` / `animate.leave`; the library never
     binds them.
@@ -149,10 +149,10 @@ audience: developers
   [grouping-editing-flip.css](../../../../src/stories/row-edit/grouping-editing/grouping-editing-flip.css)).
   Wiring a real publishable build (`@nx/angular:package`) is
   a separate, larger decision outside this ticket. The
-  `ng-signal-table/row-animation.css` import shown in Consumer API
+  `ngs-table/row-animation.css` import shown in Consumer API
   is the eventual shape once that build exists — not
   resolvable today.
-- **D9 — the zero-offset check is exact.** `ngTableRow` binds
+- **D9 — the zero-offset check is exact.** `ngsTableRow` binds
   `null` only when the computed offset is exactly `0`, no
   jitter threshold. A sub-pixel delta still binds a transform;
   browsers no-op an imperceptible transform, so a threshold
@@ -164,10 +164,10 @@ audience: developers
   transition/motion. Keeps the directive's JS unaware of the
   media query.
 - **D11 — token shape matches existing precedent.**
-  `NG_TABLE_ROW_ANIMATION` is
-  `InjectionToken<NgTableRowAnimationDirective<unknown>>`,
+  `NGS_TABLE_ROW_ANIMATION` is
+  `InjectionToken<NgsTableRowAnimationDirective<unknown>>`,
   provided via `useExisting` on the directive — same pattern
-  as `NG_TABLE_STORE` / `NG_TABLE_ROW` in
+  as `NGS_TABLE_STORE` / `NGS_TABLE_ROW` in
   [table.tokens.ts](../../../../src/directives/table.tokens.ts).
   No narrower `RowAnimationApi` interface.
 - **D12 — insert and delete use the same mechanism.** Source:
@@ -179,7 +179,7 @@ audience: developers
     same move + enter/exit mechanism here. No new API.
   - The leave preset in `row-animation.css` switches from
     `transition` to `@keyframes`. Why: a transition inside
-    `@layer ng-table` loses to the consumer's unlayered
+    `@layer ngs-table` loses to the consumer's unlayered
     form-control styles; keyframe animations beat every
     normal declaration, layered or not.
   - The collapse uses a `max-block-size` clamp on the row's
@@ -220,8 +220,8 @@ found:
 
 - AG Grid has one move mechanism for sort, group and drag.
   Group moves have no special class.
-- ngTable's FLIP effect
-  ([ng-table.directive.ts:46-81](../../../../src/directives/ng-table.directive.ts))
+- ngsTable's FLIP effect
+  ([ngs-table.directive.ts:46-81](../../../../src/directives/ngs-table.directive.ts))
   is keyed on `renderRows()`. It already animates any row whose
   id survives a change, whatever caused it.
 
@@ -242,9 +242,9 @@ Enter/exit uses Angular's own `animate.*` with the preset
 classes:
 
 ```html
-<table [ngTable]="table" ngTableRowAnimation>
+<table [ngsTable]="table" ngsTableRowAnimation>
   @for (row of table.renderRows(); track row.id) {
-  <tr [ngTableRow]="row" animate.enter="ng-table-row--enter" animate.leave="ng-table-row--leave">
+  <tr [ngsTableRow]="row" animate.enter="ngs-table-row--enter" animate.leave="ngs-table-row--leave">
     ...
   </tr>
   }
@@ -252,7 +252,7 @@ classes:
 ```
 
 ```css
-@import 'ng-signal-table/row-animation.css';
+@import 'ngs-table/row-animation.css';
 .my-table {
   border-collapse: separate;
   border-spacing: 0;
@@ -260,7 +260,7 @@ classes:
 
 /* optional: tune the preset through its input tokens */
 .my-table {
-  --ng-table-row-flip-duration: 200ms;
+  --ngs-table-row-flip-duration: 200ms;
 }
 ```
 
@@ -270,7 +270,7 @@ transition:
 
 ```css
 [data-row-animation] [data-row-kind] {
-  transform: translateY(var(--ng-table-row-flip-offset, 0));
+  transform: translateY(var(--ngs-table-row-flip-offset, 0));
 }
 [data-row-flipping] {
   transition: transform 300ms ease-out;
@@ -284,28 +284,28 @@ fades in on load.
 
 ## Changes
 
-1. **Library — `ngTableRowAnimation` (D3) with the row
+1. **Library — `ngsTableRowAnimation` (D3) with the row
    registry (D2).**
    - New public directive, selector
-     `table[ngTableRowAnimation], div[ngTableRowAnimation]`.
+     `table[ngsTableRowAnimation], div[ngsTableRowAnimation]`.
      It takes over the FLIP effect, `captureRowTops` and the
      offset / playing state now in
-     [ng-table.directive.ts](../../../../src/directives/ng-table.directive.ts)
-     (lines 39-106). Provides `NG_TABLE_ROW_ANIMATION` (D4)
+     [ngs-table.directive.ts](../../../../src/directives/ngs-table.directive.ts)
+     (lines 39-106). Provides `NGS_TABLE_ROW_ANIMATION` (D4)
      and writes the `data-row-animation` host attribute (D5).
-   - `NG_TABLE_ROW_ANIMATION` goes in
+   - `NGS_TABLE_ROW_ANIMATION` goes in
      [table.tokens.ts](../../../../src/directives/table.tokens.ts)
-     beside `NG_TABLE_STORE` / `NG_TABLE_ROW`.
-   - `ngTable` loses all FLIP code: offsets, playing flag,
+     beside `NGS_TABLE_STORE` / `NGS_TABLE_ROW`.
+   - `ngsTable` loses all FLIP code: offsets, playing flag,
      registry, effect.
-   - [ng-table-row.directive.ts](../../../../src/directives/ng-table-row.directive.ts):
-     `inject(NG_TABLE_ROW_ANIMATION, { optional: true })`
-     replaces the FLIP reads off `NG_TABLE_STORE`. Bindings
-     (D5, D7): `[style.--ng-table-row-flip-offset]` to a
+   - [ngs-table-row.directive.ts](../../../../src/directives/ngs-table-row.directive.ts):
+     `inject(NGS_TABLE_ROW_ANIMATION, { optional: true })`
+     replaces the FLIP reads off `NGS_TABLE_STORE`. Bindings
+     (D5, D7): `[style.--ngs-table-row-flip-offset]` to a
      computed returning `'<n>px'`, or `null` when the token is
      absent or the offset is 0; `[attr.data-row-flipping]` to
      `''` while gliding, else `null`. The `[style.transform]`
-     and `[class.ng-table-row--flip]` bindings are removed.
+     and `[class.ngs-table-row--flip]` bindings are removed.
      With no token: no custom property, no attribute, no
      registration.
    - Registry: through the token, each row registers
@@ -317,28 +317,28 @@ fades in on load.
      `querySelectorAll('[data-row-kind]')` + index pairing, so
      leaving rows are ignored.
    - New `libs/table/src/row-animation.css`, published as
-     `ng-signal-table/row-animation.css`. Contents, all inside
-     `@layer ng-table` (D7): - `[data-row-animation] [data-row-kind]` →
-     `transform: translateY(var(--ng-table-row-flip-offset, 0))`. - `[data-row-flipping]` → `transition: transform
-var(--ng-table-row-flip-duration, 300ms)
-var(--ng-table-row-flip-easing,
-cubic-bezier(0.4, 0, 0.2, 1))`. - `.ng-table-row--enter` → opacity-only fade in (D12). - `.ng-table-row--leave` → `@keyframes`, not a
+     `ngs-table/row-animation.css`. Contents, all inside
+     `@layer ngs-table` (D7): - `[data-row-animation] [data-row-kind]` →
+     `transform: translateY(var(--ngs-table-row-flip-offset, 0))`. - `[data-row-flipping]` → `transition: transform
+var(--ngs-table-row-flip-duration, 300ms)
+var(--ngs-table-row-flip-easing,
+cubic-bezier(0.4, 0, 0.2, 1))`. - `.ngs-table-row--enter` → opacity-only fade in (D12). - `.ngs-table-row--leave` → `@keyframes`, not a
      transition (D12): - On the row itself: `opacity` to 0, so Angular's end
      detection (it watches the `<tr>` only) sees the
      longest animation. - On `> *` and `> * *` (not `td`, so the `div` grid
      host is covered): `to { padding-block: 0;
 border-block-width: 0; font-size: 0;
 min-block-size: 0 }`, and `max-block-size` from
-     `var(--ng-table-row-leave-max-block-size, 3rem)` to 0. - `animation-fill-mode: forwards`, so nothing flashes
+     `var(--ngs-table-row-leave-max-block-size, 3rem)` to 0. - `animation-fill-mode: forwards`, so nothing flashes
      back before removal. - Duration from
-     `var(--ng-table-row-leave-duration, 200ms)`. - `@supports (interpolate-size: allow-keywords)` → the
+     `var(--ngs-table-row-leave-duration, 200ms)`. - `@supports (interpolate-size: allow-keywords)` → the
      leaving row animates `block-size` to 0 instead of the
      clamp (Chromium 129+ only). - `@media (prefers-reduced-motion: reduce)` → no
      transition, no enter/leave motion. - Trial (Storybook only, not shipped until decided): a
      `position: absolute` leave variant (D12).
    - Delete `src/row-flip.css`.
-   - Export `NgTableRowAnimationDirective` and
-     `NG_TABLE_ROW_ANIMATION` (if consumers need it) from
+   - Export `NgsTableRowAnimationDirective` and
+     `NGS_TABLE_ROW_ANIMATION` (if consumers need it) from
      [index.ts](../../../../src/index.ts), beside the other
      directives.
    - No package `exports` entry (D8) — out of scope, no
@@ -349,13 +349,13 @@ min-block-size: 0 }`, and `max-block-size` from
      `renderRows()` does not shift the measured tops of the
      rows after it.
    - A table without the directive writes no
-     `--ng-table-row-flip-offset` and no `data-row-flipping`.
+     `--ngs-table-row-flip-offset` and no `data-row-flipping`.
 
 3. **Sorting-editing story adopts the directive.** Without
-   it, it loses its glide, since `ngTable` no longer
+   it, it loses its glide, since `ngsTable` no longer
    animates.
    - [sorting-editing-story-host.component.html](../../../../src/stories/row-edit/sorting-editing/sorting-editing-story-host.component.html):
-     `ngTableRowAnimation` on the `<table>`.
+     `ngsTableRowAnimation` on the `<table>`.
    - [sorting-editing-story-host.component.ts](../../../../src/stories/row-edit/sorting-editing/sorting-editing-story-host.component.ts):
      add the directive to `imports`.
    - [sorting-editing-flip.css](../../../../src/stories/row-edit/sorting-editing/sorting-editing-flip.css):
@@ -365,22 +365,22 @@ min-block-size: 0 }`, and `max-block-size` from
      change.
 
 4. **[grouping-editing-story-host.component.html](../../../../src/stories/row-edit/grouping-editing/grouping-editing-story-host.component.html)**
-   - `<table ...>` gets `[ngTable]="table"` and
-     `ngTableRowAnimation`.
+   - `<table ...>` gets `[ngsTable]="table"` and
+     `ngsTableRowAnimation`.
    - `<tr [attr.data-row-kind] [attr.data-depth]>` becomes
-     `<tr [ngTableRow]="row"
-animate.enter="ng-table-row--enter"
-animate.leave="ng-table-row--leave">`. The directive
+     `<tr [ngsTableRow]="row"
+animate.enter="ngs-table-row--enter"
+animate.leave="ngs-table-row--leave">`. The directive
      writes both attributes itself
-     ([ng-table-row.directive.ts:12-13](../../../../src/directives/ng-table-row.directive.ts)),
+     ([ngs-table-row.directive.ts:12-13](../../../../src/directives/ngs-table-row.directive.ts)),
      so [grouping-story.css](../../../../src/stories/grouping/grouping-story.css)
      selectors keep working.
    - Hint text: one sentence that the row glides into its
      group, and a new header fades in.
 
 5. **[grouping-editing-story-host.component.ts](../../../../src/stories/row-edit/grouping-editing/grouping-editing-story-host.component.ts)**
-   - Add `NgTableDirective`, `NgTableRowDirective` and
-     `NgTableRowAnimationDirective` to `imports` (paths as in
+   - Add `NgsTableDirective`, `NgsTableRowDirective` and
+     `NgsTableRowAnimationDirective` to `imports` (paths as in
      [sorting-editing-story-host.component.ts:6-7](../../../../src/stories/row-edit/sorting-editing/sorting-editing-story-host.component.ts)).
    - Append `./grouping-editing-flip.css` to `styleUrls`.
    - JSDoc: mention the glide and the enter/exit fade.
@@ -389,19 +389,19 @@ animate.leave="ng-table-row--leave">`. The directive
    `@import` of `row-animation.css` +
    `border-collapse: separate` on `.story-host__table`. Its
    local leave collapse moves into the preset as
-   `.ng-table-row--leave`; the story uses the preset class
+   `.ngs-table-row--leave`; the story uses the preset class
    names.
 
 7. **[row-animation.md](../../directives/row-animation.md) —
    rewritten for the opt-in directive.**
-   - Executive summary: off unless `ngTableRowAnimation` is
+   - Executive summary: off unless `ngsTableRowAnimation` is
      placed; grouping reshuffles use the same mechanism; link
      the discovery doc and ADR-0026.
    - Mechanism: the directive, the token, the registry, the
      custom property + `data-row-flipping` contract (D3–D5,
      D7).
    - "Enabling the animation": directive +
-     `ng-signal-table/row-animation.css` (layer, input tokens,
+     `ngs-table/row-animation.css` (layer, input tokens,
      reduced motion), or own CSS with both the transform and
      the transition rule.
    - New "Enter and exit" section: consumer-owned pattern
@@ -430,7 +430,7 @@ animate.leave="ng-table-row--leave">`. The directive
    `row-animation.md` frontmatter changes, `npm run
 table:status`. User runs both.
 
-Library change: `ngTableRowAnimation` with the registry, the
+Library change: `ngsTableRowAnimation` with the registry, the
 token, `row-animation.css` and its package export (step 1),
 covered by the new spec (step 2).
 
@@ -455,10 +455,10 @@ Nothing is run by us.
     land correctly (the registry fix).
   - Border stays attached during the glide.
   - The `<select>` keeps focus after the move.
-  - D5 check — the `[style.--ng-table-row-flip-offset]`
+  - D5 check — the `[style.--ngs-table-row-flip-offset]`
     string binding reaches the DOM: in devtools, a moving
     row's inline style shows
-    `--ng-table-row-flip-offset: -<n>px` (not `undefinedpx`,
+    `--ngs-table-row-flip-offset: -<n>px` (not `undefinedpx`,
     not missing) during the invert frame, and no inline
     `transform`. If it never appears, the string-with-`px`
     form fails like the `.px` form did.
@@ -475,6 +475,6 @@ Nothing is run by us.
   - Delete a row, then roll back within 200 ms → one row,
     it fades in, no duplicate.
 - Storybook → sorting-editing story: rows still glide on sort.
-- Any story without `ngTableRowAnimation`: rows get no
-  `--ng-table-row-flip-offset`, no `data-row-flipping`, no
+- Any story without `ngsTableRowAnimation`: rows get no
+  `--ngs-table-row-flip-offset`, no `data-row-flipping`, no
   transform.

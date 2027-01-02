@@ -6,7 +6,7 @@ Architecture: [`3-architecture.md`](3-architecture.md).
 
 ## Problem Statement
 
-A team using `ng-signal-table` wants to write its own `with-*()` feature — row pinning, a second
+A team using `ngs-table` wants to write its own `with-*()` feature — row pinning, a second
 filter pass, a separate aggregation feature — and ship it into the same tables other teams
 use. Today it cannot, for two reasons:
 
@@ -99,7 +99,7 @@ behaviour.
 23. As a feature author, I want declared stages to work inside `composeFeatures()`, so
     that bundling features to beat the arity cap doesn't change stage behaviour.
 24. As a feature author, I want to import `TableFeatureSpec`, `Feature`, `Shape` and
-    `RowOf` from `ng-signal-table`, so that I can type a `buildXSpec()` helper and overloads
+    `RowOf` from `ngs-table`, so that I can type a `buildXSpec()` helper and overloads
     the way in-repo features do.
 25. As a feature author, I want `WritableView` and `createWritableView`, so that my feature
     can expose a writable slice like `table.grouping`.

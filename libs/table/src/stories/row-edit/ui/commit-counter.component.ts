@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, effect, input, signal } from '@angu
 /** Demo-only instrumentation, not table API: ticks once per `data` emission, to make a story's
  * commit boundary (e.g. `debounce('blur')`) observable on screen — typing alone never ticks it. */
 @Component({
-  selector: 'ng-commit-counter',
+  selector: 'ngs-commit-counter',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<span class="story-host__counter">commits: {{ count() }}</span>`,
 })
